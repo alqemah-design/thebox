@@ -6,7 +6,7 @@
 
 - حساب Cloudflare. Durable Objects وD1 متاحة في الخطة المجانية بحدود معينة، والخطة المدفوعة تبدأ تقريباً بـ ٥ دولارات شهرياً. **راجع صفحة الأسعار الحالية** لأن الحدود تتغير.
 - Node.js 20 أو أحدث على جهازك، ونسخة من المستودع.
-- لربط نطاق مثل `box.huemood.com`: يجب أن تكون إدارة DNS لنطاق `huemood.com` عند Cloudflare (انظر الخطوة ٧).
+- نطاق اللعبة `albox.fun`: يجب أن تكون إدارة DNS له عند Cloudflare (انظر الخطوة ٧).
 
 ## الخطوات
 
@@ -54,23 +54,28 @@ npm run deploy
 
 افتح الرابط من جوالين وأنشئ روماً والعب جولة. لوحة التحكم على `/admin`، وشاشة التلفزيون على `/tv`.
 
-### ٧. ربط النطاق `box.huemood.com`
+### ٧. ربط النطاق `albox.fun`
 
-من لوحة Cloudflare: **Workers & Pages ← thebox ← Settings ← Domains & Routes ← Add ← Custom domain**، واكتب `box.huemood.com`. Cloudflare يضيف سجل DNS وشهادة HTTPS تلقائياً.
+**أ. إذا اشتريت النطاق من Cloudflare نفسه (Cloudflare Registrar):** النطاق مُدار في Cloudflare تلقائياً، فانتقل مباشرة إلى «ج».
 
-هذا يتطلب أن يكون نطاق `huemood.com` مُداراً في Cloudflare:
+**ب. إذا اشتريته من جهة أخرى:**
 
-1. **Add a site** في Cloudflare واكتب `huemood.com`. Cloudflare ينسخ سجلات DNS الحالية، فيبقى موقعك على SiteGround يعمل كما هو.
-2. في SiteGround (أو عند مسجّل النطاق) غيّر خوادم الأسماء (Nameservers) إلى الخادمين اللذين يعطيك إياهما Cloudflare.
-3. انتظر حتى تصير حالة النطاق **Active** في Cloudflare (من دقائق إلى ساعات)، ثم أضف النطاق المخصص كما في الأعلى.
+1. في Cloudflare: **Add a site** (أو **Add a domain**)، واكتب `albox.fun`، واختر الخطة المجانية.
+2. يعطيك Cloudflare اسمي خادمين (Nameservers). غيّر خوادم الأسماء إليهما في لوحة الجهة التي اشتريت منها النطاق.
+3. انتظر حتى تصير حالة النطاق **Active** في Cloudflare (من دقائق إلى ساعات).
 
-> قبل تغيير خوادم الأسماء: قارن السجلات التي نسخها Cloudflare بسجلات SiteGround، وخاصة سجلات البريد (MX وTXT)، حتى لا يتأثر بريدك.
+**ج. ربط النطاق باللعبة:** من **Workers & Pages ← thebox ← Settings ← Domains & Routes ← Add ← Custom domain**:
+
+- أضف `albox.fun`.
+- ثم أضف `www.albox.fun` بنفس الطريقة، حتى يعمل الرابطان.
+
+Cloudflare يضيف سجلات DNS وشهادة HTTPS تلقائياً.
 
 ### ٨. الإعداد من لوحة التحكم
 
-افتح `https://box.huemood.com/admin`:
+افتح `https://albox.fun/admin`:
 
-- **بوابة الدفع ← رابط اللعبة العام:** اكتب `https://box.huemood.com`، ثم أضف «رابط الإشعارات» في لوحة بوابة الدفع.
+- **بوابة الدفع ← رابط اللعبة العام:** اكتب `https://albox.fun`، ثم أضف «رابط الإشعارات» في لوحة بوابة الدفع.
 - **الربح والاشتراك:** الألعاب المجانية، والسعر، ومزايا المشتركين.
 
 ## التشغيل اليومي

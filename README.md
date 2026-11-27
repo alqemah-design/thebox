@@ -43,7 +43,7 @@ npm run dev
 
 ## النشر
 
-خطوات النشر على Cloudflare كاملة في `docs/DEPLOY-CLOUDFLARE.md`: إنشاء قاعدة D1، ثم `npx wrangler deploy`، ثم ربط نطاق مثل `box.huemood.com`.
+خطوات النشر على Cloudflare كاملة في `docs/DEPLOY-CLOUDFLARE.md`: إنشاء قاعدة D1، ثم `npx wrangler deploy`، ثم ربط نطاق اللعبة `albox.fun`.
 
 تقرير الفحص الشامل في `docs/AUDIT.md`.
 
