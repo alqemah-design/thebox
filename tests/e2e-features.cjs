@@ -130,8 +130,10 @@ const spy = () => {
   step('TV shows the winner, every box opened, and the stats');
 
   // Mute button stops sound and vibration
-  const before = (await spyOf(c)).notes;
   await c.getByRole('button', { name: 'كتم الصوت والاهتزاز' }).click();
+  // Let sounds scheduled before the click (the win jingle plays ~0.7 s after the round ends) finish first.
+  await c.waitForTimeout(1500);
+  const before = (await spyOf(c)).notes;
   await a.getByRole('button', { name: /جولة جديدة/ }).click();
   await b.getByRole('button', { name: /أنا جاهز/ }).click();
   await c.waitForTimeout(500);

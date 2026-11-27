@@ -9,6 +9,7 @@ import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './ac
 import { sounds, useMuted, useWakeLock } from './feedback';
 import { GiftBox } from './GiftBox';
 import { InstallButton } from './install';
+import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
 import { call, loadSession, saveSession, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
 
@@ -151,6 +152,14 @@ function Home({ notify }: { notify: Notify }) {
   const [paywall, setPaywall] = useState(false);
   const [subscribeOnly, setSubscribeOnly] = useState(false);
   const needsAccount = !!config?.requireAccount;
+  const nameRef = useRef<HTMLInputElement>(null);
+  // First visit (not from an invite link): show the short tour once.
+  const [tour, setTour] = useState(() => !initialCode && shouldAutoShowTour());
+  /** Scroll to the start card and put the cursor in the name field. */
+  const toStart = () => {
+    document.getElementById('start')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 400);
+  };
 
   // Back from the payment page: tell the player how it went.
   useEffect(() => {
@@ -191,16 +200,24 @@ function Home({ notify }: { notify: Notify }) {
   };
 
   return (
-    <main className="screen home">
-      <div className="logo">📦</div>
-      <h1>الصندوق</h1>
-      <p className="muted">خبّئ شيئاً في صندوقك… وحاول كشف صناديق الآخرين قبل أن يكشفوا صندوقك!</p>
+    <main className={`screen home ${initialCode ? 'invite' : 'landing'}`}>
+      {initialCode ? (
+        <header className="invite-head">
+          <div className="logo">📦</div>
+          <h1>الصندوق</h1>
+          <p className="muted">أنت مدعو للعب! اكتب اسمك واضغط «دخول».</p>
+        </header>
+      ) : (
+        <LandingHero onStart={toStart} onTour={() => setTour(true)} />
+      )}
+      <section id="start" className="start-card" aria-label="ابدأ اللعب">
       {config?.announcement && <div className="announcement" role="note">📣 {config.announcement}</div>}
       {config?.maintenance && <div className="announcement warn" role="note">🛠️ اللعبة في صيانة قصيرة: لا يمكن إنشاء رومات جديدة الآن</div>}
 
       <label className="field">
         <span>اسمك</span>
         <input
+          ref={nameRef}
           value={name}
           maxLength={NAME_MAX}
           autoComplete="nickname"
@@ -255,13 +272,21 @@ function Home({ notify }: { notify: Notify }) {
         <button className={`btn ${initialCode ? 'primary' : ''}`} disabled={busy} onClick={() => go('room:join')}>دخول</button>
       </div>
       <p className="muted small center">الكود ٤ أحرف إنجليزية، تجده عند صاحب الروم</p>
+      {!initialCode && (
+        <a className="btn tv-btn start-tv" href="/tv">
+          📺 شاشة التلفزيون
+          <small>اعرض اللعبة على التلفزيون أو اللابتوب ليتابعها الجميع</small>
+        </a>
+      )}
       <InstallButton />
-      {!initialCode && <a className="link center-link" href="/tv">📺 اعرض اللعبة على التلفزيون أو اللابتوب</a>}
       {initialCode && (
         <button className="link center-link" onClick={() => { setInitialCode(''); setCode(''); history.replaceState(null, '', '/'); }}>
           أو أنشئ روماً خاصاً بك
         </button>
       )}
+      </section>
+      {!initialCode && <LandingSections onStart={toStart} onTour={() => setTour(true)} />}
+      {tour && <Tour onClose={() => { setTour(false); toStart(); }} />}
     </main>
   );
 }
