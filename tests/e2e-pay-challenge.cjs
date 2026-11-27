@@ -8,7 +8,7 @@ const http = require('node:http');
 const { readFileSync } = require('node:fs');
 const { chromium, devices } = require('playwright');
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3104';
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const MOCK_PORT = 3199;
 const SHOTS = process.env.E2E_SHOTS;
 const LOG = process.env.SERVER_LOG;

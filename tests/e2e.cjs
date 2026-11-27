@@ -2,7 +2,7 @@
 // Run with the production server up:  npm run build && PORT=3101 npm start  then  node tests/e2e.cjs
 const { chromium, devices } = require('playwright');
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3101';
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const SHOTS = process.env.E2E_SHOTS;
 
 (async () => {

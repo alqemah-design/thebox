@@ -2,7 +2,7 @@
 // Server: NODE_ENV=production ADMIN_PASSWORD=test-pass with fresh SETTINGS_FILE, on E2E_URL.
 const { chromium, devices } = require('playwright');
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3103';
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const SHOTS = process.env.E2E_SHOTS;
 const step = (m) => console.log('✓', m);
 const errors = [];

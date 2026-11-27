@@ -1,9 +1,9 @@
 // Admin API, live settings, paid-only features and the TV screen, against a running server.
 // Start the server with ADMIN_PASSWORD=test-pass and fresh SETTINGS_FILE / ACCOUNTS_FILE.
-import { io } from 'socket.io-client';
+import { Client } from './wsclient.mjs';
 import { readFileSync } from 'node:fs';
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3103';
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const LOG = process.env.SERVER_LOG;
 let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${!ok && detail ? ' — ' + detail : ''}`); };
@@ -11,8 +11,8 @@ const api = async (path, { method = 'GET', body, token } = {}) => {
   const res = await fetch(`${URL}/api/admin${path}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
   return { status: res.status, ...(await res.json()) };
 };
-const client = () => new Promise((res) => { const s = io(URL, { transports: ['websocket'], forceNew: true }); s.on('connect', () => res(s)); });
-const call = (s, ev, p = {}) => new Promise((res) => s.timeout(4000).emit(ev, p, (err, r) => res(err ? { ok: false, error: 'timeout' } : r)));
+const client = async () => new Client();
+const call = (s, ev, p = {}) => s.call(ev, p);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // --- Admin login and auth ---

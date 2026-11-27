@@ -1,115 +1,147 @@
-// Drives the server with raw socket clients to check edge cases and abuse. Prints one line per check.
-import { io } from 'socket.io-client';
+// Drives the Worker with raw clients to check edge cases and abuse. Prints one line per check.
+// Run against `wrangler dev` started with --var ROOMS_PER_IP:40 (the flood check expects that limit).
+import http from 'node:http';
+import { Client, post, sleep, URL_BASE } from './wsclient.mjs';
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3101';
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const client = () => new Promise((res) => { const s = io(URL, { transports: ['websocket'], forceNew: true }); s.on('connect', () => res(s)); });
-const call = (s, ev, p = {}) => new Promise((res) => s.timeout(4000).emit(ev, p, (err, r) => res(err ? { ok: false, error: 'timeout' } : r)));
-const lastState = (s) => { s._st = null; s.on('state:update', (st) => (s._st = st)); return s; };
-const out = (name, bad, detail) => console.log(`${bad ? 'BUG ' : 'ok  '} ${name}${bad && detail ? ' — ' + detail : ''}`);
+let failures = 0;
+const out = (name, bad, detail) => {
+  if (bad) failures++;
+  console.log(`${bad ? 'BUG ' : 'ok  '} ${name}${bad && detail ? ' — ' + detail : ''}`);
+};
+const track = (c) => { c.st = null; c.on('state:update', (s) => (c.st = s)); return c; };
 
 async function room(n) {
-  const host = lastState(await client());
-  const { code } = await call(host, 'room:create', { name: 'host', avatar: '🦁' });
+  const host = track(new Client());
+  const { code } = await host.call('room:create', { name: 'host', avatar: '🦁' });
   const others = [];
-  for (let i = 1; i < n; i++) { const c = lastState(await client()); await call(c, 'room:join', { code, name: `p${i}`, avatar: '🐼' }); others.push(c); }
+  for (let i = 1; i < n; i++) {
+    const c = track(new Client());
+    await c.call('room:join', { code, name: `p${i}`, avatar: '🐼' });
+    others.push(c);
+  }
   return { code, host, others, all: [host, ...others] };
 }
-async function started(n, items = ['cat', 'car', 'spoon', 'pen']) {
+async function started(n, items = ['cat', 'car', 'spoon', 'pen', 'dog', 'cup', 'key', 'bed']) {
   const r = await room(n);
-  await call(r.host, 'game:start');
-  for (let i = 0; i < n; i++) await call(r.all[i], 'item:hide', { itemId: items[i] });
-  await sleep(100);
+  await r.host.call('game:start');
+  for (let i = 0; i < n; i++) await r.all[i].call('item:hide', { itemId: items[i] });
+  await sleep(150);
   return r;
 }
 
-// 1. Host leaves mid-game: can anyone still start a new round at the end?
+// 1. Host leaves mid-game: host role passes on
 {
   const r = await started(3);
-  await call(r.host, 'room:leave');
-  await sleep(100);
-  const st = r.others[0]._st;
-  const hostGone = !st.players.some((p) => p.id === st.hostId && p.connected);
-  out('host leaves mid-game: host role passes on', hostGone, `hostId still points at a player who left`);
+  await r.host.call('room:leave');
+  await sleep(150);
+  const st = r.others[0].st;
+  out('host leaves mid-game: host role passes on', !st.players.some((p) => p.id === st.hostId && p.connected && !p.left), 'hostId points at a player who left');
 }
-// 2. Player leaves mid-game: does the game keep giving them turns?
+// 2. Leaver does not keep the turn
 {
   const r = await started(3);
-  await call(r.host, 'room:leave'); // host is current player
-  await sleep(100);
-  const st = r.others[0]._st;
-  const cur = st.players[st.turnIndex];
-  out('leaver still holds the turn', cur.name === 'host', `turn stays with the player who left (${cur.name}) until the 45s timer`);
+  await r.host.call('room:leave');
+  await sleep(150);
+  const st = r.others[0].st;
+  out('leaver does not keep the turn', st.players[st.turnIndex].name === 'host', 'turn stayed with the player who left');
 }
-// 3. Room creation flood
-{
-  const s = await client(); let made = 0;
-  for (let i = 0; i < 200; i++) if ((await call(s, 'room:create', { name: 'x', avatar: '🦁' })).ok) made++;
-  out('one connection can create unlimited rooms', made >= 200, `${made}/200 rooms created by one connection`);
-  s.close();
-}
-// 4. One socket in many rooms: old player is never marked offline
+// 3. Switching rooms does not leave a connected ghost behind
 {
   const a = await room(2);
-  const s = lastState(await client());
-  await call(s, 'room:join', { code: a.code, name: 'hopper', avatar: '🦁' });
-  await call(s, 'room:create', { name: 'hopper', avatar: '🦁' });
-  await sleep(100);
-  const st = a.host._st; const hopper = st.players.find((p) => p.name === 'hopper');
-  out('switching rooms leaves a ghost player behind', hopper && hopper.connected, 'old room still shows the player as connected');
+  const hopper = track(new Client());
+  await hopper.call('room:join', { code: a.code, name: 'hopper', avatar: '🦁' });
+  await hopper.call('room:create', { name: 'hopper', avatar: '🦁' }); // opens another room, closes the old socket
+  await sleep(300);
+  const p = a.host.st.players.find((x) => x.name === 'hopper');
+  out('switching rooms leaves no connected ghost', p && p.connected, 'old room still shows the player as connected');
 }
-// 5. Duplicate names and bidi/control characters in names
+// 4. Names and avatars are cleaned
 {
   const r = await room(1);
-  const c = lastState(await client());
-  await call(c, 'room:join', { code: r.code, name: 'host', avatar: '🐼' });
-  const d = lastState(await client());
-  await call(d, 'room:join', { code: r.code, name: '‮evil\u0000', avatar: '<script>' });
-  await sleep(100);
-  const names = r.host._st.players.map((p) => p.name);
-  out('duplicate names allowed', names.filter((n) => n === 'host').length > 1, JSON.stringify(names));
-  const p = r.host._st.players.at(-1);
-  out('control/bidi chars and arbitrary avatar accepted', /[‮\u0000]/.test(p.name) || p.avatar === '<script>', JSON.stringify([p.name, p.avatar]));
+  const c = track(new Client());
+  await c.call('room:join', { code: r.code, name: 'host', avatar: '🐼' });
+  const d = track(new Client());
+  await d.call('room:join', { code: r.code, name: '‮evil\u0000', avatar: '<script>' });
+  await sleep(150);
+  const names = r.host.st.players.map((p) => p.name);
+  out('duplicate names made unique', names.filter((n) => n === 'host').length > 1, JSON.stringify(names));
+  const p = r.host.st.players.at(-1);
+  out('control/bidi chars stripped, unknown avatar replaced', /[‮\u0000]/.test(p.name) || p.avatar === '<script>', JSON.stringify([p.name, p.avatar]));
 }
-// 6. Oversized payload
+// 5. Oversized message closes the socket
 {
-  const s = await client();
-  const res = await call(s, 'question:match', { text: 'x'.repeat(900_000) });
-  out('accepts ~1MB messages', res.error !== 'timeout' || s.connected, `connected=${s.connected}`);
-  s.close();
+  const r = await room(1);
+  r.host.raw(JSON.stringify({ id: 1, event: 'question:match', payload: { text: 'x'.repeat(100_000) } }));
+  await sleep(400);
+  out('oversized message is refused (socket closed)', r.host.connected, `connected=${r.host.connected}`);
 }
-// 7. Reaction spam is broadcast to everyone
+// 6. Reaction spam is limited
 {
-  const r = await room(2); let got = 0; r.others[0].on('reaction', () => got++);
-  for (let i = 0; i < 100; i++) r.host.emit('reaction', { emoji: '😂' });
-  await sleep(500);
-  out('reaction spam not limited', got >= 100, `${got} reactions delivered`);
+  const r = await room(2);
+  let got = 0;
+  r.others[0].on('reaction', () => got++);
+  for (let i = 0; i < 50; i++) r.host.send('reaction', { emoji: '😂' });
+  await sleep(800);
+  out('reaction spam limited', got > 5, `${got} reactions delivered`);
 }
-// 8. Disconnected current player: how long does everyone wait?
+// 7. An offline player's turn is cut short (alarm), and the turn really moves on
 {
   const r = await started(3);
-  const before = r.others[0]._st.deadline;
   r.host.close();
-  await sleep(300);
-  const st = r.others[0]._st;
-  const wait = Math.round((st.deadline - Date.now()) / 1000);
-  out('turn of an offline player waits the full timer', wait > 30, `${wait}s left on an offline player's turn`);
+  await sleep(400);
+  const wait = Math.round((r.others[0].st.deadline - Date.now()) / 1000);
+  out('offline player\'s turn shortened to ~8s', wait > 10, `${wait}s left`);
+  await sleep(9500);
+  const st = r.others[0].st;
+  out('alarm fires and the turn moves on', st.players[st.turnIndex].name === 'host', `turn ${st.turnNumber}, current ${st.players[st.turnIndex].name}`);
 }
-// 9. Offline players in the lobby still get dealt into the game
+// 8. Offline lobby players are not dealt in
 {
   const r = await room(3);
   r.others[1].close();
-  await sleep(200);
-  await call(r.host, 'game:start');
-  await sleep(100);
-  const st = r.host._st;
-  out('offline lobby player is dealt into the game', st.players.some((p) => !p.connected), `${st.players.length} players incl. offline`);
+  await sleep(300);
+  await r.host.call('game:start');
+  await sleep(150);
+  out('offline lobby player is not dealt in', r.host.st.players.some((p) => !p.connected), `${r.host.st.players.length} players`);
 }
-// 10. Turn limit with 8 players
+// 9. Turn limit scales with players
 {
-  const r = await started(8, ['cat', 'car', 'spoon', 'pen', 'dog', 'cup', 'key', 'bed']);
-  const st = r.host._st;
-  const turnsEach = st.maxTurns / st.players.length;
-  out('turn cap too short for 8 players', turnsEach < 4, `${st.maxTurns} turns = ${turnsEach} per player before a forced draw`);
+  const r = await started(8);
+  const st = r.host.st;
+  out('turn cap scales (8 players → 48)', st.maxTurns !== 48, `${st.maxTurns}`);
 }
-process.exit(0);
+// 10. Unknown room, junk frames, unknown events
+{
+  const c = new Client();
+  const res = await c.call('room:join', { code: 'ZZZZ', name: 'x', avatar: '🦁' });
+  out('unknown room → same Arabic message', res.error !== 'الروم غير موجود، تأكد من الكود', JSON.stringify(res));
+  const r = await room(1);
+  r.host.raw('{not json');
+  const u = await r.host.send('no:such-event');
+  out('junk frames ignored; unknown events answered', u.error !== 'طلب غير معروف' || !r.host.connected, JSON.stringify(u));
+  const before = await r.host.send('player:ready', { ready: true });
+  out('room still works after junk', !before.ok && !before.error, JSON.stringify(before));
+}
+// 11. Sockets from another website are refused
+{
+  const status = await new Promise((resolve) => {
+    const u = new URL(URL_BASE);
+    const req = http.request({ host: u.hostname, port: u.port, path: '/ws?code=ABCD', headers: {
+      Connection: 'Upgrade', Upgrade: 'websocket', Origin: 'https://evil.example',
+      'Sec-WebSocket-Version': '13', 'Sec-WebSocket-Key': 'dGhlIHNhbXBsZSBub25jZQ==' } });
+    req.on('response', (res) => resolve(res.statusCode));
+    req.on('upgrade', () => resolve(101));
+    req.on('error', () => resolve(0));
+    req.end();
+  });
+  out('socket from another site refused', status !== 403, `status ${status}`);
+}
+// 12. Room creation flood is limited per IP (last: uses up this IP's allowance)
+{
+  let made = 0;
+  for (let i = 0; i < 60; i++) if ((await post('/api/rooms', {})).ok) made++;
+  out('room creation limited per IP', made >= 60, `${made}/60 rooms created`);
+}
+
+console.log(failures ? `${failures} BUG(S)` : 'audit probe passed');
+process.exit(failures ? 1 : 0);

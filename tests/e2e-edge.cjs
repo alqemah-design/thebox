@@ -1,7 +1,7 @@
 // Edge cases in real browsers: reload, leave, kick, keyboard, screen sizes, console errors, headers.
 const { chromium, devices } = require('playwright');
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3101';
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const step = (m) => console.log('✓', m);
 const errors = [];
 

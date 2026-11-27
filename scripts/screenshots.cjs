@@ -2,7 +2,7 @@
 // Usage: server running on E2E_URL, then  node scripts/screenshots.cjs <out-dir>
 const { chromium, devices } = require('playwright');
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3101';
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const OUT = process.argv[2] ?? 'screenshots';
 const AVATARS = { سارة: '🦊', فهد: '🐯', نورة: '🦄', خالد: '🐼' };
 
