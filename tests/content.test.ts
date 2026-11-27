@@ -1,0 +1,92 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { AVATARS } from '../src/shared/sanitize';
+import {
+  DEFAULT_CONTENT, ITEMS, ITEMS_BY_ID, QUESTIONS, contentVersion, currentContent, enabledItems, setContent,
+} from '../src/shared/content';
+import { checkContent, tidyContent } from '../src/shared/contentCheck';
+import * as engine from '../src/shared/gameEngine';
+import { matchItems } from '../src/shared/matcher';
+
+afterEach(() => {
+  setContent(DEFAULT_CONTENT);
+  engine.setTimings({ hideMs: engine.HIDE_MS, askMs: engine.ASK_MS, guessMs: engine.GUESS_MS, offlineMs: engine.OFFLINE_TURN_MS });
+});
+
+const pack = () => currentContent();
+
+describe('editable content', () => {
+  it('the built-in content passes the checks', () => {
+    expect(checkContent(tidyContent(DEFAULT_CONTENT)).errors).toEqual([]);
+  });
+  it('setContent swaps content in place for every module', () => {
+    const p = pack();
+    p.version = 7;
+    p.items.push({ id: 'oud', name: 'عود', aliases: ['عود موسيقى'], icon: '🎸', category: 'متفرقات', yes: ['man_made', 'sound', 'wood'], sometimes: [] });
+    p.avatars = ['🐫', '🦅', '🐎', '🐆'];
+    setContent(p);
+    expect(contentVersion()).toBe(7);
+    expect(ITEMS_BY_ID.get('oud')?.icon).toBe('🎸');
+    expect(matchItems('عود', ITEMS)[0].value.id).toBe('oud');
+    expect(AVATARS).toEqual(['🐫', '🦅', '🐎', '🐆']);
+  });
+  it('archived items are not offered or dealt, but games already using them still work', () => {
+    const p = pack();
+    for (const i of p.items) if (i.id !== 'cat' && i.id !== 'dog' && !['car', 'spoon', 'pen', 'key', 'bed'].includes(i.id)) i.disabled = true;
+    p.items.find((i) => i.id === 'cat')!.disabled = true;
+    setContent(p);
+    expect(enabledItems().some((i) => i.id === 'cat')).toBe(false);
+    let s = engine.addPlayer(engine.addPlayer(engine.createGame('X', { id: 'a', name: 'a', avatar: '🦁' }), { id: 'b', name: 'b', avatar: '🦁' }), { id: 'c', name: 'c', avatar: '🦁' });
+    s = engine.startGame(s, 'a', 0);
+    expect(() => engine.hideItem(s, 'a', 'cat', 0)).toThrow(engine.GameError);
+    s = engine.finishHiding(s, 0, () => 0);
+    expect(s.players.every((p) => !ITEMS_BY_ID.get(p.itemId!)!.disabled)).toBe(true);
+  });
+  it('archived questions cannot be asked', () => {
+    const p = pack();
+    p.questions.find((q) => q.id === 'q_metal')!.disabled = true;
+    setContent(p);
+    let s = engine.addPlayer(engine.addPlayer(engine.createGame('X', { id: 'a', name: 'a', avatar: '🦁' }), { id: 'b', name: 'b', avatar: '🦁' }), { id: 'c', name: 'c', avatar: '🦁' });
+    s = engine.startGame(s, 'a', 0);
+    for (const [id, item] of [['a', 'cat'], ['b', 'car'], ['c', 'spoon']]) s = engine.hideItem(s, id, item, 0);
+    expect(() => engine.askQuestion(s, 'a', 'q_metal', 0)).toThrow(engine.GameError);
+    expect(s.maxTurns).toBeLessThanOrEqual(QUESTIONS.length - 1);
+  });
+  it('catches mistakes that would break the game', () => {
+    const p = pack();
+    p.items[0].yes.push('no_such_attr');
+    p.items[1].aliases.push(p.items[2].name); // ambiguous name
+    p.questions[0].attr = 'missing';
+    p.avatars = ['🦁'];
+    const r = checkContent(p);
+    expect(r.errors.join('\n')).toMatch(/صفة غير موجودة: no_such_attr/);
+    expect(r.errors.join('\n')).toMatch(/مستخدم في/);
+    expect(r.errors.join('\n')).toMatch(/يشير لصفة غير موجودة/);
+    expect(r.errors.join('\n')).toMatch(/أيقونات لاعبين/);
+  });
+  it('warns (without blocking) when two items cannot be told apart', () => {
+    const p = pack();
+    const twin = { ...p.items[0], id: 'twin', name: 'توأم', aliases: [] };
+    p.items.push(twin);
+    const r = checkContent(p);
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.join()).toMatch(/توأم/);
+  });
+  it('tidies stored texts', () => {
+    const p = pack();
+    p.items[0].aliases = ['  a  ', '', 'a', 'b'];
+    expect(tidyContent(p).items[0].aliases).toEqual(['a', 'b']);
+  });
+});
+
+describe('editable timers', () => {
+  it('the hiding, asking and offline timers follow the settings', () => {
+    engine.setTimings({ hideMs: 30_000, askMs: 20_000, offlineMs: 5_000 });
+    let s = engine.addPlayer(engine.createGame('X', { id: 'a', name: 'a', avatar: '🦁' }), { id: 'b', name: 'b', avatar: '🦁' });
+    s = engine.startGame(s, 'a', 1000);
+    expect(s.deadline).toBe(31_000);
+    s = engine.hideItem(engine.hideItem(s, 'a', 'cat', 2000), 'b', 'car', 2000);
+    expect(s.deadline).toBe(22_000);
+    s = engine.setConnected(s, 'a', false, 3000);
+    expect(s.deadline).toBe(8000);
+  });
+});

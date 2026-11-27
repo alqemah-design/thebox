@@ -1,6 +1,8 @@
 // Cleaning of text that players type and that every other player will see.
 
-export const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐙', '🦄', '🐵', '🐯', '🐧', '🐨', '🦉', '🐢'];
+export const DEFAULT_AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐙', '🦄', '🐵', '🐯', '🐧', '🐨', '🦉', '🐢'];
+/** Avatars players can pick. Editable from the admin panel (replaced in place by setContent). */
+export const AVATARS: string[] = [...DEFAULT_AVATARS];
 export const REACTIONS = ['😂', '😮', '👏', '🔥', '🤔', '😅'];
 export const NAME_MAX = 20;
 

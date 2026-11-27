@@ -1,5 +1,5 @@
 // Pure game logic: every function takes a state and returns a new state (or throws GameError).
-import { ITEMS, ITEMS_BY_ID, QUESTIONS, QUESTIONS_BY_ID, answerFor } from './content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, enabledItems, enabledQuestions } from './content';
 import { cleanAvatar, cleanName, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
 import type { GameMode, GameState, Item, Player, PublicState } from './types';
@@ -19,6 +19,20 @@ export const GUESS_MS = 25_000;
 /** An offline player's turn is skipped after this long instead of the full timer. */
 export const OFFLINE_TURN_MS = 8_000;
 
+/** Timers and turn limits in use. Defaults above; the admin panel can change them (setTimings). */
+export const TIMINGS = {
+  hideMs: HIDE_MS,
+  askMs: ASK_MS,
+  guessMs: GUESS_MS,
+  offlineMs: OFFLINE_TURN_MS,
+  minTurns: MIN_TURNS,
+  turnsPerPlayer: TURNS_PER_PLAYER,
+};
+
+export function setTimings(t: Partial<typeof TIMINGS>) {
+  Object.assign(TIMINGS, t);
+}
+
 export class GameError extends Error {}
 
 const fail = (msg: string): never => {
@@ -37,7 +51,7 @@ export function createGame(code: string, host: NewPlayer): GameState {
     players: [{ ...newPlayer(host, []), ready: true }],
     turnIndex: 0,
     turnNumber: 0,
-    maxTurns: MIN_TURNS,
+    maxTurns: TIMINGS.minTurns,
     asked: [],
     guesses: [],
     deadline: null,
@@ -146,7 +160,7 @@ export function setConnected(s: GameState, id: string, connected: boolean, now =
   if (!s.players.some((p) => p.id === id)) return s;
   let next: GameState = { ...s, players: updatePlayer(s, id, { connected }) };
   if (!connected && inPlay(s) && currentPlayer(s).id === id && s.deadline) {
-    next = { ...next, deadline: Math.min(s.deadline, now + OFFLINE_TURN_MS) };
+    next = { ...next, deadline: Math.min(s.deadline, now + TIMINGS.offlineMs) };
   }
   return next;
 }
@@ -178,17 +192,17 @@ export function startGame(s: GameState, byId: string, now: number, opts: StartOp
   // The host may start before everyone is ready: they choose to start now or wait.
   if (s.mode === 'challenge') {
     // No hiding: the game puts one random item in the shared box and play starts at once.
-    const pool: Item[] = ITEMS.filter((i) => opts.allowHard || !i.hard);
+    const pool: Item[] = enabledItems().filter((i) => opts.allowHard || !i.hard);
     const forced = opts.forceItemId ? ITEMS_BY_ID.get(opts.forceItemId) : undefined;
     const item = forced ?? pool[Math.floor((opts.rng ?? Math.random)() * pool.length)];
     return beginPlay({ ...s, players, mysteryItemId: item.id }, now);
   }
-  return { ...s, players, phase: 'hiding', deadline: now + HIDE_MS };
+  return { ...s, players, phase: 'hiding', deadline: now + TIMINGS.hideMs };
 }
 
 export function hideItem(s: GameState, playerId: string, itemId: string, now: number): GameState {
   if (s.phase !== 'hiding') fail('ليس وقت الإخفاء');
-  if (!ITEMS_BY_ID.has(itemId)) fail('صنف غير معروف');
+  if (!ITEMS_BY_ID.has(itemId) || ITEMS_BY_ID.get(itemId)!.disabled) fail('صنف غير معروف');
   getPlayer(s, playerId);
   const next = { ...s, players: updatePlayer(s, playerId, { itemId }) };
   return next.players.every((p) => p.itemId) ? beginPlay(next, now) : next;
@@ -197,15 +211,16 @@ export function hideItem(s: GameState, playerId: string, itemId: string, now: nu
 /** End of the hiding timer: anyone who did not choose gets a random item. */
 export function finishHiding(s: GameState, now: number, rng: () => number = Math.random): GameState {
   if (s.phase !== 'hiding') return s;
+  const pool = enabledItems();
   const players = s.players.map((p) =>
-    p.itemId ? p : { ...p, itemId: ITEMS[Math.floor(rng() * ITEMS.length)].id },
+    p.itemId ? p : { ...p, itemId: pool[Math.floor(rng() * pool.length)].id },
   );
   return beginPlay({ ...s, players }, now);
 }
 
 function beginPlay(s: GameState, now: number): GameState {
-  const maxTurns = Math.min(QUESTIONS.length, Math.max(MIN_TURNS, s.players.length * TURNS_PER_PLAYER));
-  const turnMs = s.players[0].connected ? ASK_MS : OFFLINE_TURN_MS;
+  const maxTurns = Math.min(enabledQuestions().length, Math.max(TIMINGS.minTurns, s.players.length * TIMINGS.turnsPerPlayer));
+  const turnMs = s.players[0].connected ? TIMINGS.askMs : TIMINGS.offlineMs;
   return { ...s, phase: 'asking', turnIndex: 0, turnNumber: 1, maxTurns, deadline: now + turnMs };
 }
 
@@ -217,13 +232,14 @@ const assertTurn = (s: GameState, playerId: string, phase: GameState['phase']) =
 export function askQuestion(s: GameState, playerId: string, questionId: string, now: number): GameState {
   assertTurn(s, playerId, 'asking');
   const q = QUESTIONS_BY_ID.get(questionId) ?? fail('سؤال غير معروف');
+  if (q.disabled) fail('سؤال غير معروف');
   if (askedAttrs(s).includes(q.attr)) fail('هذا السؤال سُئل من قبل');
   const answers =
     s.mode === 'challenge'
       ? { [MYSTERY_ID]: answerFor(ITEMS_BY_ID.get(s.mysteryItemId!)!, q.attr) }
       : Object.fromEntries(s.players.map((p) => [p.id, answerFor(ITEMS_BY_ID.get(p.itemId!)!, q.attr)]));
   const asked = [...s.asked, { turn: s.turnNumber, askerId: playerId, questionId, text: q.text, answers }];
-  return { ...s, asked, phase: 'guessing', deadline: now + GUESS_MS };
+  return { ...s, asked, phase: 'guessing', deadline: now + TIMINGS.guessMs };
 }
 
 export function guess(s: GameState, guesserId: string, targetId: string, itemId: string, now: number): GameState {
@@ -268,7 +284,7 @@ function finish(s: GameState, winners: Player[]): GameState {
 function nextTurn(s: GameState, now: number): GameState {
   const active = activePlayers(s);
   // Challenge: nobody guessed in time, so the box wins (no winner).
-  const outOfTurns = s.turnNumber >= s.maxTurns || askedAttrs(s).length >= QUESTIONS.length;
+  const outOfTurns = s.turnNumber >= s.maxTurns || askedAttrs(s).length >= enabledQuestions().length;
   if (s.mode === 'challenge') {
     if (active.length === 0 || outOfTurns) return finish(s, []);
   } else {
@@ -289,7 +305,7 @@ function nextTurn(s: GameState, now: number): GameState {
     }
     break;
   }
-  const turnMs = players[idx].connected ? ASK_MS : OFFLINE_TURN_MS;
+  const turnMs = players[idx].connected ? TIMINGS.askMs : TIMINGS.offlineMs;
   return { ...s, players, turnIndex: idx, turnNumber: s.turnNumber + 1, phase: 'asking', deadline: now + turnMs };
 }
 

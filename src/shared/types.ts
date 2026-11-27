@@ -16,6 +16,8 @@ export interface Item {
   sometimes: string[];
   /** Unusual or tricky item, suggested as a challenge when hiding. */
   hard?: boolean;
+  /** Archived from the admin panel: not offered to players, kept so games in progress still work. */
+  disabled?: boolean;
 }
 
 export interface Question {
@@ -23,6 +25,8 @@ export interface Question {
   text: string;
   attr: string;
   variants: string[];
+  /** Archived from the admin panel: no longer offered or matched. */
+  disabled?: boolean;
 }
 
 export type Phase = 'lobby' | 'hiding' | 'asking' | 'guessing' | 'finished';
@@ -127,4 +131,6 @@ export interface Perks {
   presenterLocked: boolean;
   /** TV/presenter screens currently showing this room. */
   screens: number;
+  /** Content version the server uses; the client reloads its content when this changes. */
+  contentVersion?: number;
 }
