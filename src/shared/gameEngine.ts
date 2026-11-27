@@ -40,6 +40,9 @@ const updatePlayer = (s: GameState, id: string, patch: Partial<Player>): Player[
 const getPlayer = (s: GameState, id: string): Player =>
   s.players.find((p) => p.id === id) ?? fail('اللاعب غير موجود');
 
+/** Properties already asked about this game (each can be asked once, in any wording). */
+export const askedAttrs = (s: GameState): string[] => s.asked.map((a) => QUESTIONS_BY_ID.get(a.questionId)!.attr);
+
 export const currentPlayer = (s: GameState): Player => s.players[s.turnIndex];
 export const activePlayers = (s: GameState): Player[] => s.players.filter((p) => !p.eliminated);
 
@@ -96,7 +99,7 @@ const assertTurn = (s: GameState, playerId: string, phase: GameState['phase']) =
 export function askQuestion(s: GameState, playerId: string, questionId: string, now: number): GameState {
   assertTurn(s, playerId, 'asking');
   const q = QUESTIONS_BY_ID.get(questionId) ?? fail('سؤال غير معروف');
-  if (s.asked.some((a) => a.questionId === questionId)) fail('هذا السؤال سُئل من قبل');
+  if (askedAttrs(s).includes(q.attr)) fail('هذا السؤال سُئل من قبل');
   const answers = Object.fromEntries(
     s.players.map((p) => [p.id, answerFor(ITEMS_BY_ID.get(p.itemId!)!, q.attr)]),
   );

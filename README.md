@@ -23,15 +23,19 @@ npm run build && npm start   # خادم واحد يقدّم الواجهة وا�
 | `npm test` | اختبارات منطق اللعبة ودقة التعرّف على الأصناف والأسئلة |
 | `npm run validate-content` | فحص ملفات المحتوى |
 | `npm run typecheck` | فحص الأنواع |
+| `node scripts/screenshots.cjs docs/screenshots` | صور لكل شاشات اللعبة (يتطلب تشغيل الخادم على المنفذ 3101) |
+| `node scripts/screenshots.cjs docs/screenshots` | صور لكل شاشات اللعبة (يتطلب تشغيل الخادم على المنفذ 3101) |
 | `node tests/e2e.cjs` | مباراة كاملة بثلاثة متصفحات (يتطلب تشغيل الخادم على المنفذ 3101) |
 
 ## المحتوى
+
+قائمة الأسئلة والأصناف كاملة في `docs/content.md`، وصور اللعبة في `docs/screenshots`. مصدر المحتوى هو `scripts/content_source.py`، ويُولّد ملفات JSON بالأمر `python3 scripts/content_source.py`.
 
 - `content/attributes.json`: الصفات (معدن، يؤكل، حيوان…).
 - `content/questions.json`: كل سؤال يشير لصفة، ومعه صياغات بديلة تحسّن التعرّف.
 - `content/items.json`: كل صنف له اسم ومرادفات وقائمة صفات `yes` و`sometimes`. كل صفة غير مذكورة تُعتبر "لا".
 
-لإضافة صنف أو سؤال: عدّل ملف JSON ثم شغّل `npm run validate-content` و`npm test`.
+لإضافة صنف أو سؤال: عدّل `scripts/content_source.py` وشغّله، ثم شغّل `npm run validate-content` و`npm test`.
 
 الأسئلة التي يكتبها اللاعبون والسؤال الذي اختاروه تُحفظ في `data/question-log.jsonl`. هذا السجل مفيد لإضافة صياغات بديلة جديدة.
 

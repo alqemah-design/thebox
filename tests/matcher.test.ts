@@ -24,7 +24,12 @@ const ITEM_CASES: [string, string][] = [
   ['سمكه', 'fish'], ['عصفور', 'bird'], ['نخله', 'palm'], ['ورده', 'rose'], ['الخبز', 'bread'],
   ['حليب', 'milk'], ['سكينه', 'knife'], ['كاسه', 'cup'], ['ثلاجه', 'fridge_item'], ['كرسي', 'chair'],
   ['سرير', 'bed'], ['ساعه', 'clock'], ['قلم', 'pen'], ['كتاب', 'book'], ['جمل', 'camel'], ['كلب', 'dog'],
-  ['سيارت', 'car'], ['تلفزيوون', 'tv'], ['كمبيوتر جوال', 'phone'],
+  ['سيارت', 'car'], ['تلفزيوون', 'tv'], ['ايفون', 'phone'],
+  ['بطيخه', 'watermelon'], ['طماطه', 'tomato'], ['شاهي', 'tea'], ['دله', 'dallah'], ['بلستيشن', 'console'],
+  ['شماغ', 'shemagh'], ['عبايه', 'abaya'], ['شنطه', 'bag'], ['شنطة مدرسة', 'backpack'], ['دراجه ناريه', 'motorcycle'],
+  ['طياره', 'plane'], ['باص', 'bus'], ['مسبحه', 'misbaha'], ['مبخره', 'mabkhara'], ['زرافه', 'giraffe'],
+  ['ثعبان', 'snake'], ['فراشه', 'butterfly'], ['ليمونه', 'lemon'], ['شوكولاته', 'chocolate'], ['ايسكريم', 'icecream'],
+  ['ممحاه', 'eraser'], ['مكنسه كهربائيه', 'vacuum'], ['مكنسه', 'broom'], ['مخده', 'pillow'], ['دولاب', 'wardrobe'],
 ];
 
 // Typed questions → expected attribute.
@@ -44,6 +49,20 @@ const QUESTION_CASES: [string, string][] = [
   ['هل ينكسر', 'breakable'], ['هل نحطه في الثلاجه', 'fridge'], ['هل هو بلاستيك', 'plastic'], ['خشب؟', 'wood'],
   ['هل فيه زجاج', 'glass'], ['هل هو من القماش', 'fabric'], ['هل هو ورق', 'paper'], ['هل يشرب', 'drinkable'],
   ['هل هو مشروب', 'drinkable'],
+  // Examples from the game design
+  ['يحمل باليد', 'handheld'], ['خفيف', 'light'], ['استخدام شخصي', 'personal'], ['في المنزل فقط', 'home_only'],
+  ['موجود في كل منزل', 'every_home'], ['له عده الوان مختلفه', 'many_colors'], ['غالي الثمن', 'expensive'],
+  ['يحتوي اكثر من قطعه', 'multi_part'], ['يؤكل', 'edible'], ['في المطبخ', 'kitchen'], ['نراه يوميا', 'daily'],
+  ['يزرع', 'grown'],
+  // Newer properties, typed casually
+  ['هل هو فاكهه', 'fruit'], ['هل هو من الخضار', 'vegetable'], ['هل هو حيوان اليف', 'pet'], ['هل يبيض', 'eggs'],
+  ['هل نركبه', 'vehicle'], ['هل يطبخ', 'cooked'], ['هل له ريحه', 'smell'], ['هل هو حار', 'hot'],
+  ['هل يضوي', 'light_source'], ['فيه ازرار؟', 'buttons'], ['هل هو ثقيل', 'heavy'], ['هل هو طويل', 'long'],
+  ['هل يفتح ويسكر', 'opens'], ['هل نحط فيه اغراض', 'container'], ['هل يوجد في الحمام', 'bathroom'],
+  ['هل هو في غرفة النوم', 'bedroom'], ['هل نستخدمه في المدرسه', 'school'], ['هل ينظف', 'cleaning'],
+  ['هل هو للاطفال', 'kids'], ['هل نأخذه في السفر', 'travel'], ['هل ينفع هديه', 'gift'], ['هل هو شفاف', 'transparent'],
+  ['هل صنعه الانسان', 'man_made'], ['هل هو خطير', 'dangerous'], ['هل له ريش', 'fur'], ['هل له علاقه بالرياضه', 'sport'],
+  ['هل نلقاه في البر', 'desert'], ['هل هو في المزرعة', 'farm'], ['هل هو سائل', 'liquid'],
 ];
 
 describe('item recognition accuracy', () => {
@@ -76,7 +95,7 @@ describe('question recognition accuracy', () => {
     expect(matchQuestion('كيف حالك يا صديقي', QUESTIONS).understood).toBe(false);
   });
   it('does not offer questions already asked', () => {
-    const m = matchQuestion('هل هو معدن', QUESTIONS, ['q_metal']);
-    expect(m.candidates.every((c) => c.value.id !== 'q_metal')).toBe(true);
+    const m = matchQuestion('هل هو معدن', QUESTIONS, ['metal']);
+    expect(m.candidates.every((c) => c.value.attr !== 'metal')).toBe(true);
   });
 });

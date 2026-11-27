@@ -144,7 +144,7 @@ io.on('connection', (socket) => {
   socket.on('question:match', handle<{ text: string }>((p, ack) => {
     const { room } = myRoom();
     const text = clean(p.text, 120);
-    const result = matchQuestion(text, QUESTIONS, room.state.asked.map((a) => a.questionId));
+    const result = matchQuestion(text, QUESTIONS, engine.askedAttrs(room.state));
     ack({
       ok: true,
       understood: result.understood,

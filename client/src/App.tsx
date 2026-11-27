@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ATTRIBUTES, ITEMS, ITEMS_BY_ID, QUESTIONS_BY_ID } from '../../src/shared/content';
-import { MIN_PLAYERS } from '../../src/shared/gameEngine';
+import { ATTRIBUTES, ITEMS, ITEMS_BY_ID, QUESTIONS, QUESTIONS_BY_ID } from '../../src/shared/content';
+import { MIN_PLAYERS, askedAttrs } from '../../src/shared/gameEngine';
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import type { Answer, Item, PublicPlayer, PublicState } from '../../src/shared/types';
 import { call, loadSession, saveSession, socket } from './socket';
@@ -371,7 +371,7 @@ function Game({ s, offset, notify }: { s: PublicState; offset: number; notify: N
         ))}
       </div>
 
-      {myTurn && s.phase === 'asking' && <AskPanel notify={notify} />}
+      {myTurn && s.phase === 'asking' && <AskPanel s={s} notify={notify} />}
       {guessable && <GuessPanel s={s} target={target} notify={notify} />}
       {!myTurn && (
         <div className="react-bar">
@@ -383,8 +383,13 @@ function Game({ s, offset, notify }: { s: PublicState; offset: number; notify: N
   );
 }
 
-function AskPanel({ notify }: { notify: Notify }) {
+function AskPanel({ s, notify }: { s: PublicState; notify: Notify }) {
   const [text, setText] = useState('');
+  // A few random questions not asked yet, as ideas for players who are stuck.
+  const ideas = useMemo(() => {
+    const asked = new Set(askedAttrs(s as never));
+    return QUESTIONS.filter((q) => !asked.has(q.attr)).sort(() => Math.random() - 0.5).slice(0, 4);
+  }, [s.turnNumber]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ understood: boolean; candidates: { id: string; text: string }[] } | null>(null);
 
@@ -416,6 +421,14 @@ function AskPanel({ notify }: { notify: Notify }) {
         />
         <button className="btn primary" disabled={busy || !text.trim()}>اسأل</button>
       </form>
+      {!result && (
+        <div className="ideas">
+          <span className="muted small">أفكار:</span>
+          {ideas.map((q) => (
+            <button key={q.id} className="idea" disabled={busy} onClick={() => confirm(q.id)}>{q.text}</button>
+          ))}
+        </div>
+      )}
       {result && !result.understood && (
         <p className="hint">لم أفهم السؤال 🤔 جرّب صياغة أخرى{result.candidates.length ? '، أو اختر:' : '.'}</p>
       )}

@@ -1,33 +1,282 @@
 [
-  { "id": "living", "label": "كائن حي" },
-  { "id": "animal", "label": "حيوان" },
-  { "id": "plant", "label": "نبات" },
-  { "id": "edible", "label": "يؤكل" },
-  { "id": "drinkable", "label": "يُشرب" },
-  { "id": "metal", "label": "من المعدن" },
-  { "id": "wood", "label": "من الخشب" },
-  { "id": "plastic", "label": "من البلاستيك" },
-  { "id": "glass", "label": "فيه زجاج" },
-  { "id": "fabric", "label": "من القماش" },
-  { "id": "paper", "label": "من الورق" },
-  { "id": "electric", "label": "يعمل بالكهرباء" },
-  { "id": "screen", "label": "له شاشة" },
-  { "id": "wheels", "label": "له عجلات" },
-  { "id": "big", "label": "أكبر من الكرسي" },
-  { "id": "small", "label": "أصغر من كف اليد" },
-  { "id": "kitchen", "label": "في المطبخ" },
-  { "id": "home", "label": "داخل البيت" },
-  { "id": "outdoor", "label": "خارج البيت" },
-  { "id": "sound", "label": "يصدر صوتاً" },
-  { "id": "sharp", "label": "حاد" },
-  { "id": "soft", "label": "ناعم أو طري" },
-  { "id": "wearable", "label": "يُلبس" },
-  { "id": "play", "label": "للعب والتسلية" },
-  { "id": "sea", "label": "يعيش في الماء" },
-  { "id": "flies", "label": "يطير" },
-  { "id": "legs", "label": "له أرجل" },
-  { "id": "sweet", "label": "طعمه حلو" },
-  { "id": "round", "label": "دائري" },
-  { "id": "breakable", "label": "ينكسر بسهولة" },
-  { "id": "fridge", "label": "يُحفظ في الثلاجة" }
+ {
+  "id": "living",
+  "label": "كائن حي"
+ },
+ {
+  "id": "animal",
+  "label": "حيوان"
+ },
+ {
+  "id": "pet",
+  "label": "حيوان أليف"
+ },
+ {
+  "id": "dangerous",
+  "label": "خطير"
+ },
+ {
+  "id": "fur",
+  "label": "له فرو أو ريش"
+ },
+ {
+  "id": "eggs",
+  "label": "يبيض"
+ },
+ {
+  "id": "legs",
+  "label": "له أرجل"
+ },
+ {
+  "id": "flies",
+  "label": "يطير"
+ },
+ {
+  "id": "sea",
+  "label": "يعيش في الماء"
+ },
+ {
+  "id": "desert",
+  "label": "في الصحراء"
+ },
+ {
+  "id": "farm",
+  "label": "في المزرعة"
+ },
+ {
+  "id": "plant",
+  "label": "نبات"
+ },
+ {
+  "id": "grown",
+  "label": "يُزرع"
+ },
+ {
+  "id": "fruit",
+  "label": "فاكهة"
+ },
+ {
+  "id": "vegetable",
+  "label": "خضار"
+ },
+ {
+  "id": "edible",
+  "label": "يؤكل"
+ },
+ {
+  "id": "drinkable",
+  "label": "يُشرب"
+ },
+ {
+  "id": "cooked",
+  "label": "يُطبخ"
+ },
+ {
+  "id": "sweet",
+  "label": "حلو"
+ },
+ {
+  "id": "smell",
+  "label": "له رائحة"
+ },
+ {
+  "id": "hot",
+  "label": "ساخن"
+ },
+ {
+  "id": "fridge",
+  "label": "في الثلاجة"
+ },
+ {
+  "id": "liquid",
+  "label": "سائل"
+ },
+ {
+  "id": "man_made",
+  "label": "صنعه الإنسان"
+ },
+ {
+  "id": "metal",
+  "label": "معدن"
+ },
+ {
+  "id": "wood",
+  "label": "خشب"
+ },
+ {
+  "id": "plastic",
+  "label": "بلاستيك"
+ },
+ {
+  "id": "glass",
+  "label": "زجاج"
+ },
+ {
+  "id": "fabric",
+  "label": "قماش"
+ },
+ {
+  "id": "paper",
+  "label": "ورق"
+ },
+ {
+  "id": "transparent",
+  "label": "شفاف"
+ },
+ {
+  "id": "electric",
+  "label": "كهرباء"
+ },
+ {
+  "id": "screen",
+  "label": "شاشة"
+ },
+ {
+  "id": "buttons",
+  "label": "له أزرار"
+ },
+ {
+  "id": "light_source",
+  "label": "يضيء"
+ },
+ {
+  "id": "wheels",
+  "label": "عجلات"
+ },
+ {
+  "id": "vehicle",
+  "label": "مواصلات"
+ },
+ {
+  "id": "big",
+  "label": "أكبر من الكرسي"
+ },
+ {
+  "id": "small",
+  "label": "أصغر من الكف"
+ },
+ {
+  "id": "handheld",
+  "label": "يُحمل باليد"
+ },
+ {
+  "id": "light",
+  "label": "خفيف"
+ },
+ {
+  "id": "heavy",
+  "label": "ثقيل"
+ },
+ {
+  "id": "long",
+  "label": "طويل"
+ },
+ {
+  "id": "round",
+  "label": "دائري"
+ },
+ {
+  "id": "multi_part",
+  "label": "أكثر من قطعة"
+ },
+ {
+  "id": "many_colors",
+  "label": "ألوان متعددة"
+ },
+ {
+  "id": "expensive",
+  "label": "غالي"
+ },
+ {
+  "id": "opens",
+  "label": "يُفتح ويُغلق"
+ },
+ {
+  "id": "container",
+  "label": "نضع فيه أشياء"
+ },
+ {
+  "id": "kitchen",
+  "label": "في المطبخ"
+ },
+ {
+  "id": "bathroom",
+  "label": "في الحمام"
+ },
+ {
+  "id": "bedroom",
+  "label": "غرفة النوم"
+ },
+ {
+  "id": "home",
+  "label": "داخل البيت"
+ },
+ {
+  "id": "home_only",
+  "label": "في المنزل فقط"
+ },
+ {
+  "id": "every_home",
+  "label": "في كل منزل"
+ },
+ {
+  "id": "outdoor",
+  "label": "خارج البيت"
+ },
+ {
+  "id": "school",
+  "label": "للدراسة"
+ },
+ {
+  "id": "cleaning",
+  "label": "للتنظيف"
+ },
+ {
+  "id": "personal",
+  "label": "استخدام شخصي"
+ },
+ {
+  "id": "daily",
+  "label": "نراه يومياً"
+ },
+ {
+  "id": "wearable",
+  "label": "يُلبس"
+ },
+ {
+  "id": "play",
+  "label": "للعب"
+ },
+ {
+  "id": "sport",
+  "label": "رياضة"
+ },
+ {
+  "id": "kids",
+  "label": "للأطفال"
+ },
+ {
+  "id": "sound",
+  "label": "يصدر صوتاً"
+ },
+ {
+  "id": "sharp",
+  "label": "حاد"
+ },
+ {
+  "id": "soft",
+  "label": "ناعم"
+ },
+ {
+  "id": "breakable",
+  "label": "ينكسر"
+ },
+ {
+  "id": "travel",
+  "label": "للسفر"
+ },
+ {
+  "id": "gift",
+  "label": "هدية"
+ }
 ]

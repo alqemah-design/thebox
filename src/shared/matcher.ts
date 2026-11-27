@@ -30,11 +30,14 @@ export interface QuestionMatch {
   candidates: Candidate<Question>[];
 }
 
-/** Closest stored questions to a typed question. Only questions not yet asked are offered. */
-export function matchQuestion(input: string, questions: Question[], askedIds: string[] = [], limit = 3): QuestionMatch {
-  const asked = new Set(askedIds);
+/**
+ * Closest stored questions to a typed question. Questions about a property already asked
+ * (in any wording) are not offered, since every box's answer to them is already shown.
+ */
+export function matchQuestion(input: string, questions: Question[], askedAttrs: string[] = [], limit = 3): QuestionMatch {
+  const asked = new Set(askedAttrs);
   const scored = questions
-    .filter((q) => !asked.has(q.id))
+    .filter((q) => !asked.has(q.attr))
     .map((q) => ({ value: q, score: Math.max(...[q.text, ...q.variants].map((p) => phraseScore(input, p))) }))
     .sort((a, b) => b.score - a.score);
 
