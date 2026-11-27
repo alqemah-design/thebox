@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { moyasar, stripe, tap, toMinor } from '../src/server/payments/providers';
-import { OrderStore, Payments, type PaymentSettings } from '../src/server/payments/service';
+import { OrderStore } from '../src/server/payments/fileStore';
+import { Payments, type PaymentSettings } from '../src/server/payments/service';
 
 type Call = { url: string; init: RequestInit };
 const fakeFetch = (reply: (c: Call) => { status?: number; body: unknown }) => {

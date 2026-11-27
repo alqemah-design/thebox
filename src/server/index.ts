@@ -15,7 +15,8 @@ import { config } from './config';
 import { EVENT_LIMITS, MAX_MESSAGE_BYTES, MAX_ROOMS, RateLimiter, ROOMS_PER_IP, ROOMS_PER_IP_WINDOW_MS } from './limits';
 import { createMailer } from './mailer';
 import { PaymentError } from './payments/providers';
-import { OrderStore, Payments } from './payments/service';
+import { OrderStore } from './payments/fileStore';
+import { Payments } from './payments/service';
 import { SettingsStore } from './settings';
 import { getRoom, newCode, newId, newToken, rooms, sweepRooms, type Room } from './rooms';
 

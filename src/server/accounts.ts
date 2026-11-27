@@ -3,24 +3,9 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-export const CODE_TTL_MS = 10 * 60 * 1000;
-export const CODE_RESEND_MS = 30 * 1000;
-export const MAX_CODE_ATTEMPTS = 5;
+import { AccountError, normalizeEmail, CODE_RESEND_MS, CODE_TTL_MS, MAX_CODE_ATTEMPTS, type Account, type AccountView } from './accountsCore';
 
-export interface Account {
-  email: string;
-  createdAt: number;
-  gamesStarted: number;
-  /** Paid access until this time (epoch ms), or null. Set by the payment integration or an admin. */
-  paidUntil: number | null;
-}
-
-export interface AccountView {
-  email: string;
-  gamesStarted: number;
-  freeLeft: number;
-  paid: boolean;
-}
+export * from './accountsCore';
 
 interface PendingCode {
   hash: string;
@@ -35,20 +20,7 @@ interface StoreFile {
   sessions: Record<string, string>;
 }
 
-export class AccountError extends Error {
-  constructor(message: string, public code: 'invalid' | 'payment_required' | 'unauthorized' = 'invalid') {
-    super(message);
-  }
-}
-
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-export function normalizeEmail(raw: string): string {
-  const email = String(raw ?? '').trim().toLowerCase();
-  if (email.length > 254 || !EMAIL_RE.test(email)) throw new AccountError('البريد الإلكتروني غير صحيح');
-  return email;
-}
 
 /**
  * Accounts are kept in one JSON file. That is enough for a start; swap this class for a

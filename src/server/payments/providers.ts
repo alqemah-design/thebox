@@ -86,7 +86,8 @@ async function testWith(provider: string, doFetch: () => Promise<Response>) {
 
 export function moyasar(cfg: ProviderConfig, f: Fetch = fetch): PaymentProvider {
   const base = cfg.apiBase ?? 'https://api.moyasar.com/v1';
-  const auth = { Authorization: `Basic ${Buffer.from(`${cfg.secretKey}:`).toString('base64')}` };
+  // btoa instead of Buffer so this runs on Cloudflare Workers too (keys are plain ASCII).
+  const auth = { Authorization: `Basic ${btoa(`${cfg.secretKey}:`)}` };
   return {
     id: 'moyasar',
     name: 'Moyasar',

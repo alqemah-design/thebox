@@ -4,7 +4,8 @@ import express, { type Express, type Request, type Response, type NextFunction }
 import { AccountError, type AccountStore } from './accounts';
 import { RateLimiter } from './limits';
 import { PaymentError } from './payments/providers';
-import type { OrderStore, Payments } from './payments/service';
+import type { OrderStore } from './payments/fileStore';
+import type { Payments } from './payments/service';
 import { SettingsError, masked, type SettingsStore } from './settings';
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
