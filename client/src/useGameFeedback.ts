@@ -36,6 +36,9 @@ export function useGameFeedback(s: PublicState | null) {
     const newGuesses = s.guesses.slice(p.guesses.length);
     if (newGuesses.some((g) => !g.correct)) sounds.wrong();
 
+    // Challenge mode: the shared box opens when the round ends.
+    if (s.phase === 'finished' && p.phase !== 'finished' && s.mode === 'challenge') sounds.reveal();
+
     if (s.phase === 'finished' && p.phase !== 'finished') {
       setTimeout(sounds.win, opened.length ? 700 : 0);
       if (s.winnerIds.includes(s.you)) vibrate([100, 60, 100, 60, 300]);

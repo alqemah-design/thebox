@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ATTRIBUTES, ITEMS, ITEMS_BY_ID, QUESTIONS, QUESTIONS_BY_ID } from '../../src/shared/content';
-import { MAX_PLAYERS, MIN_PLAYERS, askedAttrs } from '../../src/shared/gameEngine';
+import { MAX_PLAYERS, MIN_PLAYERS, MYSTERY_ID, askedAttrs } from '../../src/shared/gameEngine';
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
-import type { Answer, Item, PublicPlayer, PublicState } from '../../src/shared/types';
+import type { Answer, GameMode, Item, PublicPlayer, PublicState } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
 import { sounds, useMuted, useWakeLock } from './feedback';
@@ -89,6 +89,7 @@ export function App() {
   else if (state.phase === 'lobby') screen = <Lobby s={state} notify={notify} onLeave={leave} />;
   else if (state.phase === 'hiding') screen = <Hide s={state} offset={clockOffset} notify={notify} />;
   else if (state.phase === 'finished') screen = <Results s={state} notify={notify} onLeave={leave} />;
+  else if (state.mode === 'challenge') screen = <ChallengeGame s={state} offset={clockOffset} notify={notify} onLeave={leave} />;
   else screen = <Game s={state} offset={clockOffset} notify={notify} onLeave={leave} />;
 
   return (
@@ -148,7 +149,23 @@ function Home({ notify }: { notify: Notify }) {
   const { config, account, signedIn, logout, refresh } = useAccount();
   const [showSignIn, setShowSignIn] = useState(false);
   const [paywall, setPaywall] = useState(false);
+  const [subscribeOnly, setSubscribeOnly] = useState(false);
   const needsAccount = !!config?.requireAccount;
+
+  // Back from the payment page: tell the player how it went.
+  useEffect(() => {
+    const pay = new URLSearchParams(location.search).get('pay');
+    if (!pay) return;
+    const messages: Record<string, string> = {
+      success: '✅ تم الدفع وتفعيل اشتراكك. شكراً لك!',
+      pending: '⏳ الدفع قيد التأكيد، سيتفعّل اشتراكك خلال دقائق',
+      failed: '❌ لم يكتمل الدفع. إذا خُصم المبلغ من حسابك تواصل معنا، وإلا حاول مرة أخرى',
+      cancelled: 'ألغيت الدفع',
+    };
+    if (messages[pay]) notify(messages[pay]);
+    history.replaceState(null, '', '/');
+    refresh();
+  }, []);
 
   const go = async (event: 'room:create' | 'room:join') => {
     if (!name.trim()) return notify('اكتب اسمك أولاً');
@@ -183,7 +200,17 @@ function Home({ notify }: { notify: Notify }) {
 
       <label className="field">
         <span>اسمك</span>
-        <input value={name} maxLength={NAME_MAX} autoComplete="nickname" onChange={(e) => setName(e.target.value)} placeholder="مثلاً: أبو فهد" />
+        <input
+          value={name}
+          maxLength={NAME_MAX}
+          autoComplete="nickname"
+          onChange={(e) => {
+            setName(e.target.value);
+            // Remembered as typed, so it survives a trip to the payment page or a reload.
+            try { localStorage.setItem('alsundooq:name', e.target.value.trim()); } catch { /* ignore */ }
+          }}
+          placeholder="مثلاً: أبو فهد"
+        />
       </label>
       <div className="avatars">
         {AVATARS.map((a) => (
@@ -193,9 +220,11 @@ function Home({ notify }: { notify: Notify }) {
 
       {!initialCode && (
         <>
-          {needsAccount && account && config && <AccountBar account={account} config={config} onLogout={logout} />}
+          {needsAccount && account && config && (
+            <AccountBar account={account} config={config} onLogout={logout} onSubscribe={() => { setPaywall(true); setSubscribeOnly(true); }} />
+          )}
           {paywall ? (
-            <Paywall config={config} onClose={() => setPaywall(false)} />
+            <Paywall config={config} exhausted={!subscribeOnly} onClose={() => { setPaywall(false); setSubscribeOnly(false); }} />
           ) : showSignIn ? (
             <SignIn
               notify={notify}
@@ -323,6 +352,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       </ul>
 
       {paywall && <Paywall config={config} onClose={() => setPaywall(false)} />}
+      <ModePicker s={s} notify={notify} />
       <div className="tv-tip">
         {s.perks?.presenterLocked ? (
           <span>📺 شاشة العرض على التلفزيون 🔒 للمشتركين</span>
@@ -809,13 +839,22 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
 
   return (
     <main className="screen">
-      <div className="logo">🏆</div>
+      <div className="logo">{winners.length ? '🏆' : '📦'}</div>
       <h2 className="center" data-testid="winner">
-        {winners.length === 1 ? `الفائز: ${winners[0].avatar} ${winners[0].name}` : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
+        {s.mode === 'challenge'
+          ? winners.length ? `🎯 ${winners[0].avatar} ${winners[0].name} خمّن الصندوق وفاز!` : 'الصندوق انتصر! لم يخمّنه أحد'
+          : winners.length === 1 ? `الفائز: ${winners[0].avatar} ${winners[0].name}` : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
       </h2>
-      <p className="muted center small">الجولة رقم {s.series.gamesPlayed} في هذا الروم</p>
+      <p className="muted center small">الجولة رقم {s.series.gamesPlayed} في هذا الروم · {s.mode === 'challenge' ? 'تحدي الصندوق الواحد' : 'الكلاسيكي'}</p>
 
-      <div className="boxes reveal-all">
+      {s.mode === 'challenge' && s.mysteryItemId && (
+        <div className="mystery-reveal" data-testid="mystery-reveal">
+          <GiftBox theme={7} open icon={ITEMS_BY_ID.get(s.mysteryItemId)?.icon} size={150} />
+          <strong>كان في الصندوق: {ITEMS_BY_ID.get(s.mysteryItemId)?.icon} {ITEMS_BY_ID.get(s.mysteryItemId)?.name}</strong>
+        </div>
+      )}
+
+      {s.mode !== 'challenge' && <div className="boxes reveal-all">
         {s.players.map((p, i) => {
           const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
           return (
@@ -826,7 +865,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
             </div>
           );
         })}
-      </div>
+      </div>}
 
       {multi && (
         <div className="tabs" role="tablist">
@@ -848,7 +887,9 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
                 <span className="who">
                   <strong>{r.avatar} {r.name}</strong>
                   <small>
-                    {r.won ? 'صندوقه لم يُكشف 🛡️' : r.left ? 'غادر الجولة 🚪' : `كشفه ${name(r.revealedBy)} في الدور ${r.revealedOnTurn}`}
+                    {s.mode === 'challenge'
+                      ? r.won ? 'خمّن الصندوق 🎯' : r.left ? 'غادر الجولة 🚪' : `${r.wrongGuesses ? `${r.wrongGuesses} تخمين خاطئ` : 'لم يخمّن'}`
+                      : r.won ? 'صندوقه لم يُكشف 🛡️' : r.left ? 'غادر الجولة 🚪' : `كشفه ${name(r.revealedBy)} في الدور ${r.revealedOnTurn}`}
                   </small>
                 </span>
                 <span className="nums">
@@ -891,6 +932,145 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
         <p className="muted center">بانتظار المضيف لبدء جولة جديدة…</p>
       )}
       <button className="btn ghost" onClick={onLeave}>خروج</button>
+    </main>
+  );
+}
+
+/* ---------------- Game mode picker (lobby) ---------------- */
+
+const MODES: { id: GameMode; icon: string; title: string; text: string }[] = [
+  { id: 'classic', icon: '🎁', title: 'الكلاسيكي', text: 'كل لاعب يخبّي شيئاً في صندوقه، وآخر صندوق ما انكشف يفوز' },
+  { id: 'challenge', icon: '📦', title: 'تحدي الصندوق الواحد', text: 'اللعبة تخبّي شيئاً عشوائياً في صندوق واحد، الكل يسأل بالدور، وأول من يخمّن صح يفوز. التخمين الخاطئ يخسّرك دورك القادم' },
+];
+
+function ModePicker({ s, notify }: { s: PublicState; notify: Notify }) {
+  const isHost = s.hostId === s.you;
+  const pick = async (mode: GameMode) => {
+    if (!isHost || mode === s.mode) return;
+    const res = await call('room:mode', { mode });
+    if (!res.ok) notify(res.error);
+  };
+  return (
+    <div className="modes" role="radiogroup" aria-label="نوع اللعب">
+      {MODES.map((m) => (
+        <button
+          key={m.id}
+          role="radio"
+          aria-checked={s.mode === m.id}
+          className={`mode ${s.mode === m.id ? 'on' : ''}`}
+          disabled={!isHost}
+          onClick={() => pick(m.id)}
+        >
+          <span className="mode-icon">{m.icon}</span>
+          <strong>{m.title}</strong>
+          <small>{m.text}</small>
+        </button>
+      ))}
+      {!isHost && <p className="muted small center">المضيف يختار نوع اللعب</p>}
+    </div>
+  );
+}
+
+/* ---------------- Challenge mode: one shared box ---------------- */
+
+function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset: number; notify: Notify; onLeave: () => void }) {
+  const current = s.players[s.turnIndex];
+  const myTurn = current.id === s.you;
+  const last = s.asked[s.asked.length - 1];
+  const mine = me(s);
+  const order = [...s.players.slice(s.turnIndex), ...s.players.slice(0, s.turnIndex)].filter((p) => !p.eliminated);
+  const wrong = s.guesses.filter((g) => !g.correct).slice().reverse();
+  const name = (id: string) => s.players.find((p) => p.id === id);
+
+  const submit = async (item: Item) => {
+    const res = await call<{ correct: boolean }>('guess:submit', { targetId: MYSTERY_ID, itemId: item.id });
+    if (!res.ok) return notify(res.error);
+    if (!res.correct) notify('❌ تخمين خاطئ… ستخسر دورك في اللفة القادمة');
+  };
+  const skip = async () => {
+    const res = await call('guess:skip');
+    if (!res.ok) notify(res.error);
+  };
+  const react = async (emoji: string) => {
+    const res = await call('reaction', { emoji });
+    if (!res.ok && res.code !== 'rate_limited') notify(res.error);
+  };
+
+  return (
+    <main className="screen game challenge">
+      <div className="top">
+        <div>
+          <div className="muted small">تحدي الصندوق الواحد · الدور {s.turnNumber} من {s.maxTurns}</div>
+          <h2>{myTurn ? 'دورك!' : `دور ${current.avatar} ${current.name}`}</h2>
+        </div>
+        <Timer deadline={s.deadline} offset={offset} tick={myTurn} />
+      </div>
+
+      <div className="mystery" data-testid="mystery-box">
+        {s.phase === 'guessing' && last && (
+          <div className={`answer-bubble ${last.answers[MYSTERY_ID]}`} key={last.questionId}>
+            {ANSWER_ICON[last.answers[MYSTERY_ID]]} {ANSWER_TEXT[last.answers[MYSTERY_ID]]}
+          </div>
+        )}
+        <GiftBox theme={7} size={150} shake={s.phase === 'guessing'} key={s.asked.length} />
+        {s.phase === 'guessing' && last && <div className="question-banner" data-testid="last-question">❓ {last.text}</div>}
+      </div>
+
+      <ol className="turn-order" aria-label="ترتيب الأدوار">
+        {order.map((p, i) => (
+          <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
+            <span className="avatar-sm">{p.avatar}</span>
+            <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
+            {p.skipNext && <small>يخسر دوره</small>}
+          </li>
+        ))}
+      </ol>
+
+      {myTurn && s.phase === 'asking' && <AskPanel s={s} notify={notify} />}
+      {myTurn && s.phase === 'guessing' && (
+        <div className="panel">
+          <p className="hint">عرفت وش في الصندوق؟ خمّن الآن، أو مرّر الدور. التخمين الخاطئ يخسّرك دورك القادم.</p>
+          <ItemPicker onPick={submit} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
+          <button className="btn ghost" onClick={skip}>تمرير الدور بدون تخمين</button>
+        </div>
+      )}
+      {mine.skipNext && <p className="hint center">⏭️ خمّنت خطأ، فستخسر دورك القادم</p>}
+
+      <section className="clues">
+        <h3>ما نعرفه عن الصندوق ({s.asked.length})</h3>
+        {s.asked.length === 0 ? (
+          <p className="muted">لم يُسأل أي سؤال بعد</p>
+        ) : (
+          <ol className="answer-list">
+            {[...s.asked].reverse().map((a) => {
+              const asker = name(a.askerId);
+              return (
+                <li key={a.questionId} className={a.answers[MYSTERY_ID]}>
+                  <span className="q">{a.text}<small>سأله {asker?.avatar} {asker?.name}</small></span>
+                  <span className={`pill ${a.answers[MYSTERY_ID]}`}>{ANSWER_ICON[a.answers[MYSTERY_ID]]} {ANSWER_TEXT[a.answers[MYSTERY_ID]]}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        {wrong.length > 0 && (
+          <>
+            <h3>تخمينات خاطئة</h3>
+            <div className="chips wrong-guesses">
+              {wrong.map((g, i) => (
+                <span key={i} className="chip no">❌ {ITEMS_BY_ID.get(g.itemId)?.name} · {name(g.guesserId)?.name}</span>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+
+      {!myTurn && (
+        <div className="react-bar">
+          {REACTIONS.map((r) => <button key={r} onClick={() => react(r)} aria-label={`تفاعل ${r}`}>{r}</button>)}
+        </div>
+      )}
+      <button className="btn ghost" onClick={() => confirm('تبي تطلع من الجولة؟') && onLeave()}>خروج من الجولة</button>
     </main>
   );
 }

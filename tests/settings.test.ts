@@ -29,6 +29,21 @@ describe('admin settings', () => {
     expect(() => validate({ announcement: 'x'.repeat(201) }, DEFAULTS)).toThrow(SettingsError);
     expect(validate({ requireAccount: 'yes' }, DEFAULTS).requireAccount).toBe(false); // only real booleans
   });
+  it('payment key: kept when blank or masked, removed with null', () => {
+    let s = validate({ paymentSecretKey: 'sk_live_REALKEY1234' }, DEFAULTS);
+    expect(s.paymentSecretKey).toBe('sk_live_REALKEY1234');
+    s = validate({ paymentSecretKey: 'sk_live_••••1234' }, s);
+    expect(s.paymentSecretKey).toBe('sk_live_REALKEY1234');
+    s = validate({ paymentSecretKey: '' }, s);
+    expect(s.paymentSecretKey).toBe('sk_live_REALKEY1234');
+    expect(validate({ paymentSecretKey: null }, s).paymentSecretKey).toBe('');
+  });
+  it('price follows the currency\'s decimals and site url must be https', () => {
+    expect(validate({ price: 19.5 }, DEFAULTS).priceMinor).toBe(1950);
+    expect(validate({ currency: 'KWD', price: 2 }, DEFAULTS).priceMinor).toBe(2000);
+    expect(() => validate({ siteUrl: 'http://x.com' }, DEFAULTS)).toThrow(SettingsError);
+    expect(validate({ siteUrl: 'https://x.com/path' }, DEFAULTS).siteUrl).toBe('https://x.com');
+  });
   it('saves and survives a restart', () => {
     const file = path.join(tmp(), 'settings.json');
     new SettingsStore(file, DEFAULTS).update({ freeGames: 7, maintenance: true });

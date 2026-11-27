@@ -3,6 +3,7 @@
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { ATTRIBUTES, ITEMS_BY_ID, QUESTIONS_BY_ID } from '../../src/shared/content';
+import { MYSTERY_ID } from '../../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../../src/shared/stats';
 import type { Answer, Perks, PublicPlayer, PublicState } from '../../src/shared/types';
 import { sounds, useMuted, useWakeLock } from './feedback';
@@ -122,7 +123,7 @@ export function PresenterScreen() {
 
       {s.phase === 'lobby' && <TvLobby s={s} />}
       {s.phase === 'hiding' && <TvHiding s={s} />}
-      {(s.phase === 'asking' || s.phase === 'guessing') && <TvPlay s={s} />}
+      {(s.phase === 'asking' || s.phase === 'guessing') && (s.mode === 'challenge' ? <TvChallenge s={s} /> : <TvPlay s={s} />)}
       {s.phase === 'finished' && <TvResults s={s} />}
 
       <div className="reactions" aria-hidden>
@@ -262,8 +263,18 @@ function TvResults({ s }: { s: ScreenState }) {
   return (
     <section className="tv-results">
       <div className="tv-winner">
-        <div className="logo">🏆</div>
-        <h2 className="tv-title">{winners.length === 1 ? `${winners[0].avatar} ${winners[0].name} فاز!` : `تعادل: ${winners.map((w) => w.name).join('، ')}`}</h2>
+        <div className="logo">{winners.length ? '🏆' : '📦'}</div>
+        <h2 className="tv-title">
+          {s.mode === 'challenge'
+            ? winners.length ? `🎯 ${winners[0].avatar} ${winners[0].name} خمّن الصندوق وفاز!` : 'الصندوق انتصر! لم يخمّنه أحد'
+            : winners.length === 1 ? `${winners[0].avatar} ${winners[0].name} فاز!` : `تعادل: ${winners.map((w) => w.name).join('، ')}`}
+        </h2>
+        {s.mode === 'challenge' && s.mysteryItemId ? (
+          <div className="mystery-reveal">
+            <GiftBox theme={7} open icon={ITEMS_BY_ID.get(s.mysteryItemId)?.icon} size={200} />
+            <strong>{ITEMS_BY_ID.get(s.mysteryItemId)?.name}</strong>
+          </div>
+        ) : (
         <div className="tv-reveal">
           {s.players.map((p, i) => (
             <div key={p.id} className={s.winnerIds.includes(p.id) ? 'win' : ''}>
@@ -273,6 +284,7 @@ function TvResults({ s }: { s: ScreenState }) {
             </div>
           ))}
         </div>
+        )}
       </div>
       <div className="tv-tables">
         <div className="stats-card">
@@ -303,6 +315,56 @@ function TvResults({ s }: { s: ScreenState }) {
             </ol>
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+function TvChallenge({ s }: { s: ScreenState }) {
+  const current = s.players[s.turnIndex];
+  const last = s.asked[s.asked.length - 1];
+  const lastGuess = s.guesses[s.guesses.length - 1];
+  const order = [...s.players.slice(s.turnIndex), ...s.players.slice(0, s.turnIndex)].filter((p) => !p.eliminated);
+  const who = (id: string) => s.players.find((p) => p.id === id)?.name ?? '';
+  return (
+    <section className="tv-challenge">
+      <div className="tv-challenge-box">
+        <div className="tv-turn">
+          <span className="muted">تحدي الصندوق الواحد · الدور {s.turnNumber} من {s.maxTurns}</span>
+          <h2>دور {current.avatar} {current.name}</h2>
+        </div>
+        <div className="mystery">
+          {s.phase === 'guessing' && last && (
+            <div className={`answer-bubble ${last.answers[MYSTERY_ID]}`} key={last.questionId}>
+              {ANSWER_ICON[last.answers[MYSTERY_ID]]} {ANSWER_TEXT[last.answers[MYSTERY_ID]]}
+            </div>
+          )}
+          <GiftBox theme={7} size={240} shake={s.phase === 'guessing'} key={s.asked.length} />
+        </div>
+        {s.phase === 'guessing' && last ? (
+          <div className="question-banner tv-question">❓ {last.text}</div>
+        ) : lastGuess && !lastGuess.correct && lastGuess.turn === s.turnNumber - 1 ? (
+          <div className="tv-guess no">💨 {who(lastGuess.guesserId)} خمّن «{ITEMS_BY_ID.get(lastGuess.itemId)?.name}»… خطأ، ويخسر دوره القادم</div>
+        ) : null}
+        <ol className="turn-order tv-order">
+          {order.map((p, i) => (
+            <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
+              <span>{p.avatar}</span> <span>{p.name}</span> {p.skipNext && <small>يخسر دوره</small>}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="tv-clues">
+        <h3 className="tv-sub">ما نعرفه عن الصندوق</h3>
+        <ol className="answer-list">
+          {[...s.asked].reverse().slice(0, 10).map((a) => (
+            <li key={a.questionId} className={a.answers[MYSTERY_ID]}>
+              <span className="q">{a.text}</span>
+              <span className={`pill ${a.answers[MYSTERY_ID]}`}>{ANSWER_ICON[a.answers[MYSTERY_ID]]} {ANSWER_TEXT[a.answers[MYSTERY_ID]]}</span>
+            </li>
+          ))}
+        </ol>
+        {s.asked.length === 0 && <p className="muted">أول سؤال قادم…</p>}
       </div>
     </section>
   );

@@ -14,6 +14,8 @@ import { mountAdmin } from './admin';
 import { config } from './config';
 import { EVENT_LIMITS, MAX_MESSAGE_BYTES, MAX_ROOMS, RateLimiter, ROOMS_PER_IP, ROOMS_PER_IP_WINDOW_MS } from './limits';
 import { createMailer } from './mailer';
+import { PaymentError } from './payments/providers';
+import { OrderStore, Payments } from './payments/service';
 import { SettingsStore } from './settings';
 import { getRoom, newCode, newId, newToken, rooms, sweepRooms, type Room } from './rooms';
 
@@ -31,6 +33,14 @@ const LOBBY_GRACE_MS = 60_000;
 
 const settings = new SettingsStore(path.resolve(ROOT, config.settingsFile));
 const accounts = new AccountStore(path.resolve(ROOT, config.accountsFile), () => settings.get().freeGames);
+const orders = new OrderStore(path.resolve(ROOT, config.ordersFile));
+const payments = new Payments({
+  orders,
+  settings: () => settings.get(),
+  grant: (email, days) => accounts.grantPaid(email, days),
+  // Tests only: send provider API calls to a local stand-in.
+  apiBase: process.env.PAYMENT_API_BASE || undefined,
+});
 /** Screens per room, and counters since the server started (for the admin panel). */
 const MAX_SCREENS_PER_ROOM = 3;
 const counters = { roomsCreated: 0, gamesStarted: 0, startedAt: Date.now() };
@@ -45,6 +55,8 @@ const publicConfig = () => {
     priceLabel: s.priceLabel,
     announcement: s.announcement,
     maintenance: s.maintenance,
+    /** Online checkout is ready (provider, key and price set). */
+    checkout: payments.enabled(),
   };
 };
 const mailer = createMailer(config.mailer);
@@ -76,10 +88,34 @@ app.use((_req, res, next) => {
   next();
 });
 app.get('/health', (_req, res) => res.json({ ok: true, rooms: rooms.size }));
+// ----- Online payments: return page and provider notifications -----
+
+/** The player comes back from the payment page: confirm with the provider, then show the result. */
+app.get('/pay/return', async (req, res) => {
+  const orderId = String(req.query.order ?? '').slice(0, 64);
+  // Stripe adds session_id, Tap adds tap_id, Moyasar adds id: only used if we have not stored it yet.
+  const hint = String(req.query.session_id ?? req.query.tap_id ?? req.query.id ?? '').slice(0, 128) || undefined;
+  let status = 'failed';
+  try {
+    status = await payments.confirm(orderId, hint);
+  } catch (err) {
+    if (!(err instanceof PaymentError)) console.error('payment return failed', err);
+  }
+  res.redirect(303, `/?pay=${status === 'paid' ? 'success' : status === 'pending' ? 'pending' : 'failed'}`);
+});
+
+/** Provider notification. Its content is not trusted: it only says which order to re-check. */
+app.post('/api/pay/webhook/:provider', express.json({ limit: '64kb' }), express.urlencoded({ extended: false, limit: '64kb' }), (req, res) => {
+  res.json({ received: true });
+  payments.onWebhook(req.params.provider, req.body).catch((err) => console.error('webhook check failed', err instanceof Error ? err.message : err));
+});
+
 mountAdmin(app, {
   password: config.adminPassword,
   settings,
   accounts,
+  payments,
+  orders,
   ip: (req) => req.ip ?? req.socket.remoteAddress ?? '',
   live: () => {
     let roomsPlaying = 0;
@@ -143,6 +179,18 @@ setInterval(() => {
   limiters.forEach((l) => l.sweep());
   roomsPerIp.sweep();
 }, 60_000).unref();
+
+/** This site's address as the player reached it (used when no site URL is set in the panel). */
+function siteOrigin(socket: Socket): string | undefined {
+  const h = socket.handshake.headers;
+  // Same-site requests often carry no Origin header, so fall back to Host (+ the proxy's protocol).
+  if (typeof h.origin === 'string' && /^https?:\/\/[^/]+$/.test(h.origin)) return h.origin;
+  const host = String(h.host ?? '');
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return undefined;
+  const fwd = TRUST_PROXY ? String(h['x-forwarded-proto'] ?? '').split(',')[0].trim() : '';
+  const proto = fwd === 'https' || fwd === 'http' ? fwd : socket.handshake.secure ? 'https' : 'http';
+  return `${proto}://${host}`;
+}
 
 function clientIp(socket: Socket): string {
   if (TRUST_PROXY) {
@@ -282,6 +330,19 @@ io.on('connection', (socket) => {
     ack({ ok: true, token, account });
   });
 
+  on<{ accountToken?: string }>('pay:checkout', (p, ack) => {
+    // Checked before any await so the error reaches the player through the normal handler.
+    const account = accounts.fromToken(clean(p.accountToken, 100));
+    if (!account) throw new AccountError('سجّل دخولك بالبريد أولاً', 'unauthorized');
+    payments
+      .checkout(account.email, siteOrigin(socket))
+      .then(({ url }) => ack({ ok: true, url }))
+      .catch((err) => {
+        ack({ ok: false, error: err instanceof PaymentError ? err.message : 'تعذّر بدء الدفع، حاول لاحقاً' });
+        if (!(err instanceof PaymentError)) console.error('checkout failed', err);
+      });
+  });
+
   on<{ accountToken: string }>('auth:logout', (p, ack) => {
     accounts.logout(clean(p.accountToken, 100));
     ack({ ok: true });
@@ -382,6 +443,12 @@ io.on('connection', (socket) => {
     ack({ ok: true });
   });
 
+  on<{ mode: string }>('room:mode', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.setMode(room.state, me, clean(p.mode, 20) as 'classic' | 'challenge'));
+    ack({ ok: true });
+  });
+
   on<{ ready: boolean }>('player:ready', (p, ack) => {
     const { room, me } = myRoom();
     commit(room, engine.setReady(room.state, me, p.ready === true));
@@ -390,7 +457,11 @@ io.on('connection', (socket) => {
 
   on('game:start', (_p, ack) => {
     const { room, me } = myRoom();
-    const next = engine.startGame(room.state, me, Date.now());
+    const next = engine.startGame(room.state, me, Date.now(), {
+      allowHard: !perks(room).hardItemsLocked,
+      // Automated tests only (needs both variables): a known item in the challenge box.
+      forceItemId: process.env.ALLOW_TEST_HOOKS === '1' ? process.env.TEST_MYSTERY_ITEM : undefined,
+    });
     // Each started game counts against the room creator's free games.
     if (settings.get().requireAccount && room.ownerEmail) accounts.recordGame(room.ownerEmail);
     counters.gamesStarted++;

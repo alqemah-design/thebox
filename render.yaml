@@ -18,6 +18,4 @@ services:
         value: "false"
       - key: FREE_GAMES
         value: "3"
-      # Payment page shown when free games run out (fill in when a payment provider is chosen).
-      - key: PAYMENT_URL
-        value: ""
+      # Payments are configured from the admin panel (/admin → بوابة الدفع), not here.

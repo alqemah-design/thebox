@@ -9,6 +9,8 @@ export interface AppConfig {
   priceLabel: string;
   announcement: string;
   maintenance: boolean;
+  /** Online checkout is ready on the server. */
+  checkout: boolean;
 }
 export interface AccountView {
   email: string;
@@ -101,32 +103,52 @@ export function SignIn({ onDone, onCancel, notify }: {
   );
 }
 
-export function AccountBar({ account, config, onLogout }: { account: AccountView; config: AppConfig; onLogout: () => void }) {
+export function AccountBar({ account, config, onLogout, onSubscribe }: { account: AccountView; config: AppConfig; onLogout: () => void; onSubscribe?: () => void }) {
   return (
     <div className="account-bar" data-testid="account-bar">
       <span dir="ltr" className="email">{account.email}</span>
       <span className={`quota ${account.paid ? 'paid' : account.freeLeft === 0 ? 'empty' : ''}`}>
         {account.paid ? '⭐ مشترك' : `متبقي ${account.freeLeft} من ${config.freeGames} ألعاب مجانية`}
       </span>
+      {!account.paid && onSubscribe && (config.checkout || config.paymentUrl) && (
+        <button className="btn small primary" onClick={onSubscribe}>⭐ اشترك</button>
+      )}
       <button className="link" onClick={onLogout}>خروج</button>
     </div>
   );
 }
 
-export function Paywall({ config, onClose }: { config: AppConfig | null; onClose?: () => void }) {
+export function Paywall({ config, onClose, exhausted = true }: { config: AppConfig | null; onClose?: () => void; exhausted?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const pay = async () => {
+    setBusy(true);
+    setError('');
+    const res = await call<{ url: string }>('pay:checkout', { accountToken: loadAccountToken() });
+    if (!res.ok) {
+      setBusy(false);
+      return setError(res.error);
+    }
+    // Off to the provider's secure payment page; it sends the player back to /pay/return.
+    location.href = res.url;
+  };
   return (
     <div className="panel paywall" data-testid="paywall">
       <div className="logo small">⭐</div>
-      <h3>{config?.freeGames ? 'انتهت ألعابك المجانية' : 'اشترك لتبدأ اللعب'}</h3>
+      <h3>{exhausted ? (config?.freeGames ? 'انتهت ألعابك المجانية' : 'اشترك لتبدأ اللعب') : 'اشترك في الصندوق'}</h3>
       <p className="muted">
-        {config?.freeGames ? `استمتعت بـ ${config.freeGames} ألعاب مجانية. ` : ''}اشترك لتنشئ رومات بلا حدود، بـ ٨ لاعبين، مع الأشياء الصعبة وشاشة العرض.
+        {exhausted && config?.freeGames ? `استمتعت بـ ${config.freeGames} ألعاب مجانية. ` : ''}اشترك لتنشئ رومات بلا حدود، بـ ٨ لاعبين، مع الأشياء الصعبة وشاشة العرض.
       </p>
       {config?.priceLabel && <p className="price">{config.priceLabel}</p>}
-      {config?.paymentUrl ? (
+      {config?.checkout ? (
+        <button className="btn primary" disabled={busy} onClick={pay}>{busy ? 'جارٍ فتح صفحة الدفع…' : 'اشترك الآن 💳'}</button>
+      ) : config?.paymentUrl ? (
         <a className="btn primary" href={config.paymentUrl} target="_blank" rel="noreferrer">اشترك الآن</a>
       ) : (
         <p className="hint">الاشتراك سيتوفر قريباً.</p>
       )}
+      {config?.checkout && <p className="muted small">الدفع يتم في صفحة آمنة لمزوّد الدفع، ويتفعّل اشتراكك تلقائياً بعده.</p>}
+      {error && <p className="error-text" role="alert">{error}</p>}
       {onClose && <button className="btn ghost" onClick={onClose}>رجوع</button>}
     </div>
   );

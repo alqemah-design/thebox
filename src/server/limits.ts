@@ -35,6 +35,7 @@ export const EVENT_LIMITS: Record<string, [max: number, windowMs: number]> = {
   reaction: [5, 5_000],
   'auth:request-code': [3, 60_000],
   'auth:verify': [10, 60_000],
+  'pay:checkout': [5, 60_000],
 };
 
 /** Rooms one IP address may create in ten minutes, and rooms the server holds at most. */

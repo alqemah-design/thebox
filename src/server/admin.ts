@@ -3,7 +3,9 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import { AccountError, type AccountStore } from './accounts';
 import { RateLimiter } from './limits';
-import { SettingsError, type SettingsStore } from './settings';
+import { PaymentError } from './payments/providers';
+import type { OrderStore, Payments } from './payments/service';
+import { SettingsError, masked, type SettingsStore } from './settings';
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
@@ -26,7 +28,15 @@ function passwordMatches(given: string, expected: string): boolean {
 
 export function mountAdmin(
   app: Express,
-  deps: { password: string; settings: SettingsStore; accounts: AccountStore; live: () => LiveStats; ip: (req: Request) => string },
+  deps: {
+    password: string;
+    settings: SettingsStore;
+    accounts: AccountStore;
+    payments: Payments;
+    orders: OrderStore;
+    live: () => LiveStats;
+    ip: (req: Request) => string;
+  },
 ) {
   const router = express.Router();
   router.use(express.json({ limit: '8kb' }));
@@ -70,12 +80,12 @@ export function mountAdmin(
   });
 
   router.get('/overview', auth, (_req, res) => {
-    res.json({ ok: true, settings: deps.settings.get(), live: deps.live(), accounts: deps.accounts.summary() });
+    res.json({ ok: true, settings: masked(deps.settings.get()), live: deps.live(), accounts: deps.accounts.summary(), payments: deps.orders.summary() });
   });
 
   router.put('/settings', auth, (req, res) => {
     try {
-      res.json({ ok: true, settings: deps.settings.update(req.body ?? {}) });
+      res.json({ ok: true, settings: masked(deps.settings.update(req.body ?? {})) });
     } catch (err) {
       if (err instanceof SettingsError) return res.status(400).json({ ok: false, error: err.message });
       throw err;
@@ -102,6 +112,35 @@ export function mountAdmin(
       res.json({ ok: true, account: deps.accounts.revokePaid(String(req.body?.email ?? '')) });
     } catch (err) {
       if (err instanceof AccountError) return res.status(400).json({ ok: false, error: err.message });
+      throw err;
+    }
+  });
+
+  // ----- Online payments -----
+
+  router.get('/payments', auth, (_req, res) => {
+    res.json({
+      ok: true,
+      enabled: deps.payments.enabled(),
+      webhookUrl: deps.settings.get().paymentProvider === 'none' ? '' : deps.payments.webhookUrl(),
+      summary: deps.orders.summary(),
+      orders: deps.orders.recent(100),
+    });
+  });
+
+  router.post('/payments/test', auth, async (_req, res) => {
+    const provider = deps.payments.provider();
+    if (!provider) return res.json({ ok: false, error: 'اختر مزوّد الدفع واحفظ المفتاح السري أولاً' });
+    const r = await provider.testConnection();
+    res.json(r.ok ? { ok: true, message: r.message } : { ok: false, error: r.message });
+  });
+
+  router.post('/payments/confirm', auth, async (req, res) => {
+    try {
+      const status = await deps.payments.confirm(String(req.body?.orderId ?? ''));
+      res.json({ ok: true, status });
+    } catch (err) {
+      if (err instanceof PaymentError) return res.status(400).json({ ok: false, error: err.message });
       throw err;
     }
   });

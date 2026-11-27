@@ -49,8 +49,9 @@ export function gameStats(s: Pick<GameState, 'players' | 'asked' | 'guesses' | '
     };
   });
   // Winners first, then whoever stayed hidden longest, then by points. Players who left come last.
-  const survival = (r: PlayerGameStats) => (r.won ? Infinity : r.left ? -1 : r.revealedOnTurn ?? Infinity);
-  rows.sort((a, b) => survival(b) - survival(a) || b.points - a.points);
+  // Finite numbers so comparisons never produce NaN.
+  const survival = (r: PlayerGameStats) => (r.won ? 1e9 : r.left ? -1 : r.revealedOnTurn ?? 1e8);
+  rows.sort((a, b) => survival(b) - survival(a) || b.points - a.points || a.wrongGuesses - b.wrongGuesses);
   let rank = 0;
   rows.forEach((r, i) => {
     const prev = rows[i - 1];

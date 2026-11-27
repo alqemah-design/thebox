@@ -2,7 +2,10 @@
 import { ITEMS, ITEMS_BY_ID, QUESTIONS, QUESTIONS_BY_ID, answerFor } from './content';
 import { cleanAvatar, cleanName, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
-import type { GameState, Player, PublicState } from './types';
+import type { GameMode, GameState, Item, Player, PublicState } from './types';
+
+/** Key used for the shared box in challenge mode (in answers and guesses). */
+export const MYSTERY_ID = '__box';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 8;
@@ -29,6 +32,8 @@ export function createGame(code: string, host: NewPlayer): GameState {
     code,
     hostId: host.id,
     phase: 'lobby',
+    mode: 'classic',
+    mysteryItemId: null,
     players: [{ ...newPlayer(host, []), ready: true }],
     turnIndex: 0,
     turnNumber: 0,
@@ -110,10 +115,21 @@ export function leave(s: GameState, id: string, now: number): GameState {
   if (inPlay(s)) {
     const wasTurn = currentPlayer(s).id === id;
     next = ensureHost({ ...next, players: updatePlayer(next, id, { eliminated: true, skipNext: false }) });
-    if (activePlayers(next).length <= 1) return finish(next, activePlayers(next));
+    const remaining = activePlayers(next);
+    if (next.mode === 'challenge' ? remaining.length === 0 : remaining.length <= 1) {
+      return finish(next, next.mode === 'challenge' ? [] : remaining);
+    }
     return wasTurn ? nextTurn(next, now) : next;
   }
   return ensureHost(next);
+}
+
+/** Lobby: the host picks the game mode. */
+export function setMode(s: GameState, byId: string, mode: GameMode): GameState {
+  if (byId !== s.hostId) fail('فقط المضيف يختار نوع اللعب');
+  if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
+  if (mode !== 'classic' && mode !== 'challenge') fail('نوع لعب غير معروف');
+  return { ...s, mode };
 }
 
 /** Remove a player from the lobby (host only). */
@@ -145,13 +161,28 @@ export function setReady(s: GameState, id: string, ready: boolean): GameState {
 /** Lobby: true when every connected player has said they are ready. */
 export const everyoneReady = (s: GameState): boolean => s.players.every((p) => p.ready || !p.connected);
 
-export function startGame(s: GameState, byId: string, now: number): GameState {
+export interface StartOptions {
+  rng?: () => number;
+  /** Challenge mode: may the random item be one of the hard items? */
+  allowHard?: boolean;
+  /** Tests only: put this item in the challenge box instead of a random one. */
+  forceItemId?: string;
+}
+
+export function startGame(s: GameState, byId: string, now: number, opts: StartOptions = {}): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ اللعبة');
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
   // Players who went offline in the lobby are not dealt in.
   const players = s.players.filter((p) => p.connected);
   if (players.length < MIN_PLAYERS) fail(`تحتاج ${MIN_PLAYERS} لاعبين متصلين على الأقل`);
   // The host may start before everyone is ready: they choose to start now or wait.
+  if (s.mode === 'challenge') {
+    // No hiding: the game puts one random item in the shared box and play starts at once.
+    const pool: Item[] = ITEMS.filter((i) => opts.allowHard || !i.hard);
+    const forced = opts.forceItemId ? ITEMS_BY_ID.get(opts.forceItemId) : undefined;
+    const item = forced ?? pool[Math.floor((opts.rng ?? Math.random)() * pool.length)];
+    return beginPlay({ ...s, players, mysteryItemId: item.id }, now);
+  }
   return { ...s, players, phase: 'hiding', deadline: now + HIDE_MS };
 }
 
@@ -187,15 +218,24 @@ export function askQuestion(s: GameState, playerId: string, questionId: string, 
   assertTurn(s, playerId, 'asking');
   const q = QUESTIONS_BY_ID.get(questionId) ?? fail('سؤال غير معروف');
   if (askedAttrs(s).includes(q.attr)) fail('هذا السؤال سُئل من قبل');
-  const answers = Object.fromEntries(
-    s.players.map((p) => [p.id, answerFor(ITEMS_BY_ID.get(p.itemId!)!, q.attr)]),
-  );
+  const answers =
+    s.mode === 'challenge'
+      ? { [MYSTERY_ID]: answerFor(ITEMS_BY_ID.get(s.mysteryItemId!)!, q.attr) }
+      : Object.fromEntries(s.players.map((p) => [p.id, answerFor(ITEMS_BY_ID.get(p.itemId!)!, q.attr)]));
   const asked = [...s.asked, { turn: s.turnNumber, askerId: playerId, questionId, text: q.text, answers }];
   return { ...s, asked, phase: 'guessing', deadline: now + GUESS_MS };
 }
 
 export function guess(s: GameState, guesserId: string, targetId: string, itemId: string, now: number): GameState {
   assertTurn(s, guesserId, 'guessing');
+  if (s.mode === 'challenge') {
+    // One shared box: the first correct guess wins; a wrong guess skips the guesser's next turn.
+    if (!ITEMS_BY_ID.has(itemId)) fail('صنف غير معروف');
+    const correct = s.mysteryItemId === itemId;
+    const guesses = [...s.guesses, { turn: s.turnNumber, guesserId, targetId: MYSTERY_ID, itemId, correct }];
+    if (correct) return finish({ ...s, guesses }, [getPlayer(s, guesserId)]);
+    return nextTurn({ ...s, guesses, players: updatePlayer(s, guesserId, { skipNext: true }) }, now);
+  }
   if (targetId === guesserId) fail('لا يمكنك تخمين صندوقك');
   const target = getPlayer(s, targetId);
   if (target.eliminated) fail('هذا الصندوق مكشوف');
@@ -227,8 +267,14 @@ function finish(s: GameState, winners: Player[]): GameState {
 
 function nextTurn(s: GameState, now: number): GameState {
   const active = activePlayers(s);
-  if (active.length <= 1) return finish(s, active);
-  if (s.turnNumber >= s.maxTurns || askedAttrs(s).length >= QUESTIONS.length) return finish(s, active);
+  // Challenge: nobody guessed in time, so the box wins (no winner).
+  const outOfTurns = s.turnNumber >= s.maxTurns || askedAttrs(s).length >= QUESTIONS.length;
+  if (s.mode === 'challenge') {
+    if (active.length === 0 || outOfTurns) return finish(s, []);
+  } else {
+    if (active.length <= 1) return finish(s, active);
+    if (outOfTurns) return finish(s, active);
+  }
 
   let players = s.players;
   let idx = s.turnIndex;
@@ -258,6 +304,7 @@ export function resetToLobby(s: GameState, byId: string): GameState {
     hostId,
     players: players.map((p) => (p.id === hostId ? { ...p, ready: true } : p)),
     series: s.series,
+    mode: s.mode,
   };
 }
 
@@ -265,6 +312,7 @@ export function resetToLobby(s: GameState, byId: string): GameState {
 export function spectatorView(s: GameState): PublicState {
   return {
     ...s,
+    mysteryItemId: s.phase === 'finished' ? s.mysteryItemId : null,
     you: '',
     players: s.players.map((p) => ({
       ...p,
@@ -278,6 +326,7 @@ export function spectatorView(s: GameState): PublicState {
 export function viewFor(s: GameState, playerId: string): PublicState {
   return {
     ...s,
+    mysteryItemId: s.phase === 'finished' ? s.mysteryItemId : null,
     you: playerId,
     players: s.players.map((p) => ({
       ...p,

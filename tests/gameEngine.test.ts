@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   GameError, addPlayer, kick, leave, setConnected, OFFLINE_TURN_MS, askQuestion, createGame, currentPlayer, finishHiding, guess, hideItem,
-  everyoneReady, resetToLobby, setReady, skipGuess, startGame, timeout, viewFor,
+  everyoneReady, resetToLobby, setReady, skipGuess, setMode, MYSTERY_ID, viewFor as view, startGame, timeout, viewFor,
 } from '../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../src/shared/stats';
+import { ITEMS_BY_ID } from '../src/shared/content';
 import type { GameState } from '../src/shared/types';
 
 const P = (id: string) => ({ id, name: id, avatar: '🙂' });
@@ -188,5 +189,69 @@ describe('leaving, hosts and offline players', () => {
     s = startGame(s, 'a', 0);
     s.players.forEach((p) => (s = hideItem(s, p.id, 'cat', 0)));
     expect(s.maxTurns).toBe(48);
+  });
+});
+
+describe('challenge mode: one shared box', () => {
+  const challenge = () => {
+    let s = addPlayer(addPlayer(createGame('X', P('a')), P('b')), P('c'));
+    s = setMode(s, 'a', 'challenge');
+    // rng 0 → first item in the pool (cat)
+    return startGame(s, 'a', 0, { rng: () => 0 });
+  };
+  it('only the host picks the mode, in the lobby', () => {
+    const s = addPlayer(createGame('X', P('a')), P('b'));
+    expect(() => setMode(s, 'b', 'challenge')).toThrow(GameError);
+    expect(setMode(s, 'a', 'challenge').mode).toBe('challenge');
+  });
+  it('skips hiding: a random item goes in the box and play starts', () => {
+    const s = challenge();
+    expect(s.phase).toBe('asking');
+    expect(s.mysteryItemId).toBe('cat');
+    expect(s.players.every((p) => p.itemId === null)).toBe(true);
+  });
+  it('hard items are only used when allowed', () => {
+    let s = addPlayer(createGame('X', P('a')), P('b'));
+    s = setMode(s, 'a', 'challenge');
+    for (let i = 0; i < 50; i++) {
+      const g = startGame(s, 'a', 0, { rng: () => i / 50 });
+      expect(ITEMS_BY_ID.get(g.mysteryItemId!)!.hard).toBeFalsy();
+    }
+  });
+  it('the box answers each question; players never see the item until the end', () => {
+    const s = askQuestion(challenge(), 'a', 'q_animal', 0);
+    expect(s.asked[0].answers).toEqual({ [MYSTERY_ID]: 'yes' });
+    expect(view(s, 'b').mysteryItemId).toBeNull();
+    expect(JSON.stringify(view(s, 'b'))).not.toContain('"cat"');
+  });
+  it('turns go in order; a wrong guess loses the next turn', () => {
+    let s = askQuestion(challenge(), 'a', 'q_animal', 0);
+    s = guess(s, 'a', MYSTERY_ID, 'dog', 0); // wrong
+    expect(s.phase).toBe('asking');
+    expect(currentPlayer(s).id).toBe('b');
+    s = skipGuess(askQuestion(s, 'b', 'q_pet', 0), 'b', 0);
+    s = skipGuess(askQuestion(s, 'c', 'q_fur', 0), 'c', 0);
+    expect(currentPlayer(s).id).toBe('b'); // a skipped
+  });
+  it('the first correct guess wins and reveals the box', () => {
+    let s = askQuestion(challenge(), 'a', 'q_animal', 0);
+    s = skipGuess(s, 'a', 0);
+    s = guess(askQuestion(s, 'b', 'q_pet', 0), 'b', MYSTERY_ID, 'cat', 0);
+    expect(s.phase).toBe('finished');
+    expect(s.winnerIds).toEqual(['b']);
+    expect(view(s, 'a').mysteryItemId).toBe('cat');
+    const rows = gameStats(s);
+    expect(rows[0]).toMatchObject({ id: 'b', won: true, rank: 1, points: 11 });
+  });
+  it('if nobody guesses in time, the box wins (no winner)', () => {
+    let s = challenge();
+    for (let i = 0; i < s.maxTurns; i++) s = timeout(s, 0);
+    expect(s.phase).toBe('finished');
+    expect(s.winnerIds).toEqual([]);
+  });
+  it('a new round keeps the mode', () => {
+    let s = askQuestion(challenge(), 'a', 'q_animal', 0);
+    s = guess(s, 'a', MYSTERY_ID, 'cat', 0);
+    expect(resetToLobby(s, 'a').mode).toBe('challenge');
   });
 });

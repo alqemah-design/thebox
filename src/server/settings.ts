@@ -2,6 +2,7 @@
 // Saved in a JSON file; environment variables only give the starting values.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
 
 export interface Settings {
   /** Creating a room needs an email account. When off, everything is free and unlimited. */
@@ -24,6 +25,17 @@ export interface Settings {
   announcement: string;
   /** Stop new rooms from being created (rooms in progress continue). */
   maintenance: boolean;
+  /** Online payment provider. "none" = use the plain payment link above (or no payment). */
+  paymentProvider: 'none' | 'moyasar' | 'tap' | 'stripe';
+  /** Provider secret key. Kept on the server only; never sent to browsers, shown masked in the panel. */
+  paymentSecretKey: string;
+  /** Subscription price in the currency's smallest unit (halalas, fils, cents). */
+  priceMinor: number;
+  currency: string;
+  /** Text on the provider's payment page and receipt. */
+  paymentDescription: string;
+  /** Public address of the game (https://…), used for return and webhook links. */
+  siteUrl: string;
 }
 
 export const DEFAULTS: Settings = {
@@ -37,6 +49,12 @@ export const DEFAULTS: Settings = {
   presenterPaidOnly: false,
   announcement: '',
   maintenance: false,
+  paymentProvider: 'none',
+  paymentSecretKey: '',
+  priceMinor: 0,
+  currency: 'SAR',
+  paymentDescription: 'اشتراك لعبة الصندوق',
+  siteUrl: '',
 };
 
 const flag = (v: string | undefined) => ['1', 'true', 'yes', 'on'].includes(String(v ?? '').toLowerCase());
@@ -88,7 +106,62 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('presenterPaidOnly' in patch) next.presenterPaidOnly = patch.presenterPaidOnly === true;
   if ('announcement' in patch) next.announcement = text(patch.announcement, 200, 'الإعلان');
   if ('maintenance' in patch) next.maintenance = patch.maintenance === true;
+  if ('paymentProvider' in patch) {
+    const p = String(patch.paymentProvider);
+    if (!['none', 'moyasar', 'tap', 'stripe'].includes(p)) throw new SettingsError('مزوّد الدفع غير معروف');
+    next.paymentProvider = p as Settings['paymentProvider'];
+  }
+  // Secret key: empty or missing = keep the saved one; null = remove it.
+  if ('paymentSecretKey' in patch) {
+    if (patch.paymentSecretKey === null) next.paymentSecretKey = '';
+    else {
+      const key = String(patch.paymentSecretKey ?? '').trim();
+      // A masked key ("sk_live_••••abcd") coming back from the panel means "unchanged".
+      if (key && !key.includes('•')) {
+        if (key.length > 300 || /\s/.test(key)) throw new SettingsError('المفتاح السري غير صالح');
+        next.paymentSecretKey = key;
+      }
+    }
+  }
+  if ('currency' in patch) {
+    const c = String(patch.currency).toUpperCase();
+    if (!SUPPORTED_CURRENCIES.includes(c)) throw new SettingsError('عملة غير مدعومة');
+    // Keep the same price value when the currency changes (e.g. 19 SAR → 19 AED).
+    const major = toMajor(next.priceMinor, next.currency);
+    next.currency = c;
+    next.priceMinor = toMinor(major, c);
+  }
+  if ('price' in patch) {
+    const major = Number(patch.price);
+    if (!Number.isFinite(major) || major < 0 || major > 100000) throw new SettingsError('السعر: رقم من 0 إلى 100000');
+    next.priceMinor = toMinor(major, next.currency);
+  }
+  if ('paymentDescription' in patch) next.paymentDescription = text(patch.paymentDescription, 80, 'وصف الدفع') || DEFAULTS.paymentDescription;
+  if ('siteUrl' in patch) {
+    const raw = String(patch.siteUrl ?? '').trim();
+    if (!raw) next.siteUrl = '';
+    else {
+      try {
+        const u = new URL(raw);
+        if (u.protocol !== 'https:') throw new Error();
+        next.siteUrl = u.origin;
+      } catch {
+        throw new SettingsError('رابط الموقع: يجب أن يكون رابطاً كاملاً يبدأ بـ https://');
+      }
+    }
+  }
   return next;
+}
+
+/** Settings as the admin panel sees them: the secret key is masked. */
+export function masked(s: Settings) {
+  const k = s.paymentSecretKey;
+  return {
+    ...s,
+    paymentSecretKey: k ? `${k.slice(0, Math.min(8, Math.floor(k.length / 3)))}••••${k.slice(-4)}` : '',
+    hasSecretKey: !!k,
+    price: toMajor(s.priceMinor, s.currency),
+  };
 }
 
 export class SettingsStore {
@@ -113,7 +186,8 @@ export class SettingsStore {
     this.current = validate(patch, this.current);
     if (this.file) {
       mkdirSync(path.dirname(this.file), { recursive: true });
-      writeFileSync(`${this.file}.tmp`, JSON.stringify(this.current, null, 1));
+      // Holds the payment secret key: readable by the server's user only.
+      writeFileSync(`${this.file}.tmp`, JSON.stringify(this.current, null, 1), { mode: 0o600 });
       renameSync(`${this.file}.tmp`, this.file);
     }
     return this.current;

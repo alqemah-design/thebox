@@ -27,6 +27,13 @@ export interface Question {
 
 export type Phase = 'lobby' | 'hiding' | 'asking' | 'guessing' | 'finished';
 
+/**
+ * classic: every player hides an item, last closed box wins.
+ * challenge: the game picks one random item for a single shared box; players take turns asking,
+ * the first correct guess wins, a wrong guess loses the guesser's next turn.
+ */
+export type GameMode = 'classic' | 'challenge';
+
 export interface Player {
   id: string;
   name: string;
@@ -63,6 +70,9 @@ export interface GameState {
   code: string;
   hostId: string;
   phase: Phase;
+  mode: GameMode;
+  /** Challenge mode: the item in the shared box. Never sent to players before the round ends. */
+  mysteryItemId: string | null;
   players: Player[];
   /** Index into players of whose turn it is. */
   turnIndex: number;
