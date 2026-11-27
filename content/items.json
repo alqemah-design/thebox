@@ -2386,7 +2386,8 @@
   ],
   "sometimes": [
    "many_colors",
-   "electric"
+   "electric",
+   "health"
   ]
  },
  {
@@ -3629,5 +3630,787 @@
    "home",
    "outdoor"
   ]
+ },
+ {
+  "id": "watermelon_seeds",
+  "name": "بذور البطيخ",
+  "aliases": [
+   "بذور بطيخ",
+   "حب البطيخ",
+   "بزر بطيخ",
+   "بذور"
+  ],
+  "icon": "🌱",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "grown",
+   "small",
+   "light",
+   "handheld",
+   "multi_part"
+  ],
+  "sometimes": [
+   "edible",
+   "kitchen",
+   "home",
+   "living"
+  ],
+  "hard": true
+ },
+ {
+  "id": "bottle_cap",
+  "name": "غطاء علبة ماء",
+  "aliases": [
+   "غطا قارورة",
+   "غطاء قارورة",
+   "غطاء علبة",
+   "غطا علبه موية",
+   "غطاء"
+  ],
+  "icon": "🔵",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "plastic",
+   "small",
+   "light",
+   "handheld",
+   "round",
+   "every_home",
+   "daily"
+  ],
+  "sometimes": [
+   "kitchen",
+   "many_colors"
+  ],
+  "hard": true
+ },
+ {
+  "id": "bandage",
+  "name": "ضماد جروح",
+  "aliases": [
+   "لزقة جروح",
+   "لزقه",
+   "بلاستر",
+   "ضمادة",
+   "جرح"
+  ],
+  "icon": "🩹",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "small",
+   "light",
+   "handheld",
+   "personal",
+   "health",
+   "every_home"
+  ],
+  "sometimes": [
+   "soft",
+   "fabric",
+   "plastic",
+   "kids",
+   "travel",
+   "bathroom"
+  ],
+  "hard": true
+ },
+ {
+  "id": "panadol",
+  "name": "بنادول",
+  "aliases": [
+   "حبوب",
+   "حبة بنادول",
+   "مسكن",
+   "برسيتامول",
+   "حبوب صداع"
+  ],
+  "icon": "💊",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "small",
+   "light",
+   "handheld",
+   "health",
+   "multi_part",
+   "every_home"
+  ],
+  "sometimes": [
+   "edible",
+   "bathroom",
+   "kitchen",
+   "personal"
+  ],
+  "hard": true
+ },
+ {
+  "id": "tennis_ball",
+  "name": "كرة تنس",
+  "aliases": [
+   "كوره تنس",
+   "طابة تنس"
+  ],
+  "icon": "🎾",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "round",
+   "play",
+   "sport",
+   "light",
+   "handheld",
+   "outdoor"
+  ],
+  "sometimes": [
+   "soft",
+   "small",
+   "kids"
+  ],
+  "hard": true
+ },
+ {
+  "id": "nose_plug",
+  "name": "سدادة أنف",
+  "aliases": [
+   "سداده انف",
+   "سدادة انف",
+   "مشبك انف"
+  ],
+  "icon": "👃",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "small",
+   "light",
+   "handheld",
+   "personal"
+  ],
+  "sometimes": [
+   "plastic",
+   "sport",
+   "sea",
+   "health"
+  ],
+  "hard": true
+ },
+ {
+  "id": "anklet",
+  "name": "خلخال",
+  "aliases": [
+   "خلاخيل",
+   "حجل"
+  ],
+  "icon": "🦶",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "metal",
+   "wearable",
+   "small",
+   "light",
+   "personal",
+   "handheld",
+   "round"
+  ],
+  "sometimes": [
+   "expensive",
+   "gift",
+   "sound"
+  ],
+  "hard": true
+ },
+ {
+  "id": "gift_wrap",
+  "name": "ورق تغليف هدايا",
+  "aliases": [
+   "ورق تغليف",
+   "ورق هدايا",
+   "تغليف"
+  ],
+  "icon": "🎁",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "paper",
+   "light",
+   "many_colors",
+   "gift"
+  ],
+  "sometimes": [
+   "handheld",
+   "home"
+  ],
+  "hard": true
+ },
+ {
+  "id": "charger_cable",
+  "name": "سلك شاحن",
+  "aliases": [
+   "شاحن",
+   "كيبل",
+   "سلك",
+   "وصلة شاحن"
+  ],
+  "icon": "🔌",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "electric",
+   "long",
+   "light",
+   "handheld",
+   "plastic",
+   "every_home",
+   "daily"
+  ],
+  "sometimes": [
+   "travel",
+   "personal"
+  ],
+  "hard": true
+ },
+ {
+  "id": "banana_peel",
+  "name": "قشر موز",
+  "aliases": [
+   "قشرة موز",
+   "قشر الموز",
+   "قشره"
+  ],
+  "icon": "🍂",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "soft",
+   "light",
+   "handheld",
+   "kitchen"
+  ],
+  "sometimes": [
+   "home",
+   "smell",
+   "grown"
+  ],
+  "hard": true
+ },
+ {
+  "id": "nail_clipper",
+  "name": "مقص أظافر",
+  "aliases": [
+   "مقص اظافر",
+   "قراضة",
+   "قراضه",
+   "مقص ضفر"
+  ],
+  "icon": "💅",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "metal",
+   "small",
+   "light",
+   "handheld",
+   "sharp",
+   "personal",
+   "bathroom",
+   "every_home"
+  ],
+  "sometimes": [
+   "travel",
+   "health"
+  ],
+  "hard": true
+ },
+ {
+  "id": "shirt_buttons",
+  "name": "أزرار قميص",
+  "aliases": [
+   "زر قميص",
+   "ازرار",
+   "ازارير قميص"
+  ],
+  "icon": "🔘",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "small",
+   "light",
+   "round",
+   "multi_part",
+   "buttons",
+   "handheld"
+  ],
+  "sometimes": [
+   "wearable",
+   "plastic",
+   "metal",
+   "many_colors"
+  ],
+  "hard": true
+ },
+ {
+  "id": "zipper",
+  "name": "سحاب بنطلون",
+  "aliases": [
+   "سحاب",
+   "سوستة",
+   "سوسته",
+   "زمام"
+  ],
+  "icon": "🤐",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "metal",
+   "long",
+   "wearable",
+   "light"
+  ],
+  "sometimes": [
+   "plastic",
+   "small"
+  ],
+  "hard": true
+ },
+ {
+  "id": "steam_iron",
+  "name": "مكواة بخارية",
+  "aliases": [
+   "مكواه",
+   "مكواة",
+   "كاوية",
+   "كاويه",
+   "كاويه بخاريه"
+  ],
+  "icon": "♨️",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "electric",
+   "hot",
+   "handheld",
+   "home",
+   "every_home",
+   "buttons"
+  ],
+  "sometimes": [
+   "heavy",
+   "plastic",
+   "metal",
+   "sound"
+  ],
+  "hard": true
+ },
+ {
+  "id": "clothes_peg",
+  "name": "مشبك غسيل",
+  "aliases": [
+   "ملقط غسيل",
+   "مشبك ملابس",
+   "ماسك غسيل"
+  ],
+  "icon": "📎",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "small",
+   "light",
+   "handheld",
+   "plastic",
+   "every_home",
+   "multi_part"
+  ],
+  "sometimes": [
+   "wood",
+   "many_colors",
+   "outdoor"
+  ],
+  "hard": true
+ },
+ {
+  "id": "toothpick",
+  "name": "عود أسنان",
+  "aliases": [
+   "خلة",
+   "خله",
+   "خلال",
+   "عود اسنان"
+  ],
+  "icon": "🥢",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "wood",
+   "small",
+   "light",
+   "handheld",
+   "sharp",
+   "long",
+   "personal"
+  ],
+  "sometimes": [
+   "kitchen"
+  ],
+  "hard": true
+ },
+ {
+  "id": "fridge_magnet",
+  "name": "مغناطيس ثلاجة",
+  "aliases": [
+   "مغناطيس",
+   "مغناطيس ثلاجه"
+  ],
+  "icon": "🧲",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "small",
+   "light",
+   "handheld",
+   "kitchen",
+   "home"
+  ],
+  "sometimes": [
+   "many_colors",
+   "metal",
+   "gift",
+   "travel"
+  ],
+  "hard": true
+ },
+ {
+  "id": "bank_card",
+  "name": "بطاقة بنك",
+  "aliases": [
+   "بطاقة صراف",
+   "بطاقة مدى",
+   "فيزا",
+   "كرت بنك",
+   "بطاقه"
+  ],
+  "icon": "💳",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "plastic",
+   "small",
+   "light",
+   "handheld",
+   "personal",
+   "daily"
+  ],
+  "sometimes": [
+   "metal",
+   "travel"
+  ],
+  "hard": true
+ },
+ {
+  "id": "needle",
+  "name": "إبرة خياطة",
+  "aliases": [
+   "ابره",
+   "ابرة",
+   "ابره خياطه"
+  ],
+  "icon": "🪡",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "metal",
+   "sharp",
+   "small",
+   "light",
+   "long",
+   "handheld"
+  ],
+  "sometimes": [
+   "every_home",
+   "dangerous",
+   "health"
+  ],
+  "hard": true
+ },
+ {
+  "id": "tape",
+  "name": "شريط لاصق",
+  "aliases": [
+   "لزق",
+   "سلوتيب",
+   "شريط لزق",
+   "سيلوتيب"
+  ],
+  "icon": "🧻",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "round",
+   "light",
+   "handheld",
+   "school"
+  ],
+  "sometimes": [
+   "transparent",
+   "plastic",
+   "many_colors",
+   "every_home"
+  ],
+  "hard": true
+ },
+ {
+  "id": "envelope",
+  "name": "ظرف",
+  "aliases": [
+   "ظرف رسالة",
+   "ظروف",
+   "مظروف"
+  ],
+  "icon": "✉️",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "paper",
+   "light",
+   "handheld",
+   "opens",
+   "container"
+  ],
+  "sometimes": [
+   "gift",
+   "school"
+  ],
+  "hard": true
+ },
+ {
+  "id": "tea_bag",
+  "name": "كيس شاي",
+  "aliases": [
+   "اكياس شاي",
+   "ليبتون",
+   "فتلة شاي"
+  ],
+  "icon": "🫖",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "small",
+   "light",
+   "handheld",
+   "kitchen",
+   "home",
+   "every_home",
+   "smell"
+  ],
+  "sometimes": [
+   "drinkable",
+   "paper"
+  ],
+  "hard": true
+ },
+ {
+  "id": "tweezers",
+  "name": "ملقط حواجب",
+  "aliases": [
+   "ملقط",
+   "منتاش",
+   "منقاش"
+  ],
+  "icon": "🥢",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "metal",
+   "small",
+   "light",
+   "handheld",
+   "personal"
+  ],
+  "sometimes": [
+   "bathroom",
+   "sharp",
+   "health"
+  ],
+  "hard": true
+ },
+ {
+  "id": "eye_drops",
+  "name": "قطرة عين",
+  "aliases": [
+   "قطره",
+   "قطرة",
+   "قطرة عيون"
+  ],
+  "icon": "💧",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "liquid",
+   "small",
+   "light",
+   "handheld",
+   "plastic",
+   "personal",
+   "health"
+  ],
+  "sometimes": [
+   "bathroom",
+   "container"
+  ],
+  "hard": true
+ },
+ {
+  "id": "gum",
+  "name": "علكة",
+  "aliases": [
+   "علك",
+   "لبان",
+   "علكه",
+   "مستكة"
+  ],
+  "icon": "🍬",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "edible",
+   "sweet",
+   "small",
+   "light",
+   "handheld",
+   "soft"
+  ],
+  "sometimes": [
+   "kids",
+   "many_colors",
+   "smell"
+  ],
+  "hard": true
+ },
+ {
+  "id": "salt",
+  "name": "ملح",
+  "aliases": [
+   "ملح طعام"
+  ],
+  "icon": "🧂",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "edible",
+   "kitchen",
+   "home",
+   "every_home",
+   "daily",
+   "light"
+  ],
+  "sometimes": [
+   "small",
+   "cooked"
+  ],
+  "hard": true
+ },
+ {
+  "id": "ice_cube",
+  "name": "مكعب ثلج",
+  "aliases": [
+   "ثلج",
+   "ثلجة",
+   "قطعة ثلج"
+  ],
+  "icon": "🧊",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "fridge",
+   "transparent",
+   "small",
+   "light",
+   "handheld"
+  ],
+  "sometimes": [
+   "drinkable",
+   "kitchen",
+   "home",
+   "breakable",
+   "liquid"
+  ],
+  "hard": true
+ },
+ {
+  "id": "hair_clip",
+  "name": "مشبك شعر",
+  "aliases": [
+   "بنسة",
+   "بنسه",
+   "توكة",
+   "توكه",
+   "كليب شعر"
+  ],
+  "icon": "🎀",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "small",
+   "light",
+   "handheld",
+   "personal",
+   "wearable"
+  ],
+  "sometimes": [
+   "metal",
+   "plastic",
+   "many_colors"
+  ],
+  "hard": true
+ },
+ {
+  "id": "pacifier",
+  "name": "لهاية",
+  "aliases": [
+   "مصاصة",
+   "مصاصه",
+   "سكاتة",
+   "سكاته"
+  ],
+  "icon": "🍼",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "man_made",
+   "plastic",
+   "small",
+   "light",
+   "handheld",
+   "kids",
+   "personal"
+  ],
+  "sometimes": [
+   "many_colors"
+  ],
+  "hard": true
+ },
+ {
+  "id": "cardamom",
+  "name": "هيل",
+  "aliases": [
+   "حب الهيل",
+   "هيلة",
+   "حبة هيل"
+  ],
+  "icon": "🌰",
+  "category": "أشياء صعبة 🔥",
+  "yes": [
+   "grown",
+   "edible",
+   "small",
+   "light",
+   "handheld",
+   "kitchen",
+   "home",
+   "smell",
+   "every_home"
+  ],
+  "sometimes": [
+   "drinkable",
+   "multi_part"
+  ],
+  "hard": true
  }
 ]

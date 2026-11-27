@@ -1,0 +1,258 @@
+// Cloudflare Worker entry: static site, room creation, the room WebSocket, account sign-in,
+// payments and the admin API. Each room lives in its own GameRoom Durable Object.
+import { AccountError } from '../server/accountsCore';
+import { PaymentError } from '../server/payments/providers';
+import { Payments } from '../server/payments/service';
+import { handleAdmin } from './admin';
+import type { Env } from './env';
+import { clientIp, json, SECURITY_HEADERS } from './http';
+import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, randomInt } from './stores';
+import { appVersion } from './version';
+
+export { GameRoom } from './room';
+
+// Letters that are hard to confuse when read aloud or typed (no I or O). Same as the Node server.
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const NOT_FOUND = 'الروم غير موجود، تأكد من الكود';
+const ROOMS_WINDOW_MS = 10 * 60_000;
+
+/** Global (not room) events the client sends over HTTP: same names and replies as the old socket events. */
+const RPC_LIMITS: Record<string, [number, number]> = {
+  'app:config': [60, 10_000],
+  'auth:request-code': [3, 60_000],
+  'auth:verify': [10, 60_000],
+  'auth:logout': [20, 60_000],
+  'pay:checkout': [5, 60_000],
+};
+
+const normalizeCode = (raw: string | null) => String(raw ?? '').trim().toUpperCase().slice(0, 8);
+const newCode = () => Array.from({ length: 4 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
+
+function services(env: Env) {
+  const vars = env as unknown as Record<string, string | undefined>;
+  const settings = new D1Settings(env.DB, vars);
+  const accounts = new D1Accounts(env.DB, async () => (await settings.get()).freeGames);
+  const orders = new D1Orders(env.DB);
+  const payments = async () => {
+    const s = await settings.get();
+    return new Payments({
+      orders,
+      settings: () => s,
+      grant: (email, days) => accounts.grantPaid(email, days),
+      apiBase: env.PAYMENT_API_BASE || undefined,
+    });
+  };
+  return { settings, accounts, orders, payments, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB), content: new D1Content(env.DB) };
+}
+
+/** Only our own page (or listed origins) may open game sockets, so other sites cannot drive the game. */
+function originAllowed(req: Request, env: Env): boolean {
+  const origin = req.headers.get('Origin');
+  if (!origin) return true; // non-browser clients
+  try {
+    if (new URL(origin).host === new URL(req.url).host) return true;
+  } catch {
+    return false;
+  }
+  const allowed = (env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  return allowed.includes(origin);
+}
+
+async function readBody(req: Request): Promise<Record<string, unknown>> {
+  if (Number(req.headers.get('content-length') ?? 0) > 16_000) return {};
+  try {
+    const b = await req.json();
+    return b && typeof b === 'object' ? (b as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+const str = (v: unknown, max: number) => Array.from(String(v ?? '').trim()).slice(0, max).join('');
+
+export default {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(req.url);
+    const path = url.pathname;
+    const ip = clientIp(req);
+
+    if (path === '/health') return json({ ok: true });
+
+    // ---- Game socket: hand the connection to the room's Durable Object ----
+    if (path === '/ws') {
+      if (req.headers.get('Upgrade') !== 'websocket') return json({ ok: false, error: 'WebSocket فقط' }, 426);
+      if (!originAllowed(req, env)) return json({ ok: false, error: 'origin not allowed' }, 403);
+      const code = normalizeCode(url.searchParams.get('code'));
+      if (!/^[A-Z]{4}$/.test(code)) return json({ ok: false, error: NOT_FOUND }, 404);
+      return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
+    }
+
+    const s = services(env);
+
+    // ---- Game content (items, questions, avatars) as edited in the admin panel ----
+    if (path === '/api/content' && req.method === 'GET') {
+      const pack = await s.content.get();
+      const etag = `"c${pack.version}"`;
+      if (req.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, ...SECURITY_HEADERS } });
+      return json(pack, 200, { ETag: etag, 'Cache-Control': 'no-cache' });
+    }
+
+    // ---- Create a room: checks, then reserve a fresh code in its Durable Object ----
+    if (path === '/api/rooms' && req.method === 'POST') {
+      try {
+        const settings = await s.settings.get();
+        if (settings.maintenance) return json({ ok: false, error: 'اللعبة في صيانة قصيرة، جرّب بعد قليل' });
+        const perIp = Number(env.ROOMS_PER_IP ?? 20);
+        if (!(await s.limits.take(`rooms:${ip}`, perIp, ROOMS_WINDOW_MS))) return json({ ok: false, error: 'أنشأت رومات كثيرة، انتظر قليلاً' });
+        let ownerEmail: string | undefined;
+        if (settings.requireAccount) {
+          const b = await readBody(req);
+          const account = await s.accounts.fromToken(str(b.accountToken, 100));
+          if (!account) throw new AccountError('سجّل دخولك بالبريد لإنشاء روم', 'unauthorized');
+          await s.accounts.assertCanPlay(account.email);
+          ownerEmail = account.email;
+        }
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const code = newCode();
+          const res = await env.ROOMS.get(env.ROOMS.idFromName(code)).fetch('https://room/init', {
+            method: 'POST',
+            body: JSON.stringify({ code, ownerEmail }),
+          });
+          if (res.ok) return json({ ok: true, code });
+          if (res.status !== 409) break;
+        }
+        return json({ ok: false, error: 'الخادم مشغول الآن، حاول بعد قليل' });
+      } catch (err) {
+        if (err instanceof AccountError) return json({ ok: false, error: err.message, code: err.code });
+        console.error('create room failed', err);
+        return json({ ok: false, error: 'حدث خطأ غير متوقع' });
+      }
+    }
+
+    // ---- Account / payment events that do not belong to a room ----
+    const rpc = path.match(/^\/api\/rpc\/([a-z:-]+)$/);
+    if (rpc && req.method === 'POST') {
+      const event = rpc[1];
+      const limit = RPC_LIMITS[event];
+      if (!limit) return json({ ok: false, error: 'طلب غير معروف' }, 404);
+      if (!(await s.limits.take(`rpc:${event}:${ip}`, limit[0], limit[1]))) {
+        return json({ ok: false, error: 'طلبات كثيرة، انتظر قليلاً', code: 'rate_limited' });
+      }
+      const p = await readBody(req);
+      try {
+        switch (event) {
+          case 'app:config': {
+            const st = await s.settings.get();
+            const pay = await s.payments();
+            return json({
+              ok: true,
+              config: {
+                requireAccount: st.requireAccount,
+                freeGames: st.freeGames,
+                paymentUrl: st.paymentUrl,
+                priceLabel: st.priceLabel,
+                announcement: st.announcement,
+                maintenance: st.maintenance,
+                checkout: pay.enabled(),
+              },
+              /** The app version deployed now, the one every device must run, and the content version. */
+              version: (await appVersion(env)).version,
+              forceUpdateVersion: st.forceUpdateVersion,
+              contentVersion: await s.content.version(),
+              account: await s.accounts.fromToken(str(p.accountToken, 100)),
+            });
+          }
+          case 'auth:request-code': {
+            const { email, code } = await s.accounts.requestCode(str(p.email, 254));
+            // Only the "console" mailer exists for now: the code appears in `wrangler tail` / the dev log.
+            console.log(`[login code] ${email}: ${code}`);
+            return json({ ok: true, email });
+          }
+          case 'auth:verify': {
+            const { token, account } = await s.accounts.verifyCode(str(p.email, 254), str(p.code, 10));
+            return json({ ok: true, token, account });
+          }
+          case 'auth:logout': {
+            await s.accounts.logout(str(p.accountToken, 100));
+            return json({ ok: true });
+          }
+          case 'pay:checkout': {
+            const account = await s.accounts.fromToken(str(p.accountToken, 100));
+            if (!account) throw new AccountError('سجّل دخولك بالبريد أولاً', 'unauthorized');
+            const { url: payUrl } = await (await s.payments()).checkout(account.email, url.origin);
+            return json({ ok: true, url: payUrl });
+          }
+        }
+      } catch (err) {
+        if (err instanceof AccountError) return json({ ok: false, error: err.message, code: err.code });
+        if (err instanceof PaymentError) return json({ ok: false, error: err.message });
+        console.error(`${event} failed`, err);
+        return json({ ok: false, error: event === 'pay:checkout' ? 'تعذّر بدء الدفع، حاول لاحقاً' : 'حدث خطأ غير متوقع' });
+      }
+    }
+
+    // ---- Back from the payment page: confirm with the provider, then show the result ----
+    if (path === '/pay/return' && req.method === 'GET') {
+      const orderId = url.searchParams.get('order')?.slice(0, 64) ?? '';
+      const q = url.searchParams;
+      const hint = (q.get('session_id') ?? q.get('tap_id') ?? q.get('id') ?? '').slice(0, 128) || undefined;
+      let status = 'failed';
+      try {
+        status = await (await s.payments()).confirm(orderId, hint);
+      } catch (err) {
+        if (!(err instanceof PaymentError)) console.error('payment return failed', err);
+      }
+      const to = status === 'paid' ? 'success' : status === 'pending' ? 'pending' : 'failed';
+      return new Response(null, { status: 303, headers: { Location: `/?pay=${to}`, ...SECURITY_HEADERS } });
+    }
+
+    // ---- Provider notification: content not trusted, only says which order to re-check ----
+    const hook = path.match(/^\/api\/pay\/webhook\/([a-z]+)$/);
+    if (hook && req.method === 'POST') {
+      const type = req.headers.get('content-type') ?? '';
+      let payload: unknown = {};
+      try {
+        payload = type.includes('application/x-www-form-urlencoded')
+          ? Object.fromEntries(new URLSearchParams(await req.text()))
+          : await req.json();
+      } catch {
+        /* ignore bad bodies */
+      }
+      ctx.waitUntil(
+        s.payments().then((p) => p.onWebhook(hook[1], payload)).catch((err) => console.error('webhook check failed', err instanceof Error ? err.message : err)),
+      );
+      return json({ received: true });
+    }
+
+    // ---- Admin panel API ----
+    if (path.startsWith('/api/admin/')) {
+      return handleAdmin(req, path.slice('/api/admin'.length), {
+        db: env.DB,
+        password: env.ADMIN_PASSWORD ?? '',
+        settings: s.settings,
+        accounts: s.accounts,
+        orders: s.orders,
+        live: s.live,
+        limits: s.limits,
+        payments: s.payments,
+        content: s.content,
+        rooms: env.ROOMS,
+        appVersion: () => appVersion(env),
+        ip,
+      });
+    }
+
+    if (path.startsWith('/api/')) return json({ ok: false, error: 'غير موجود' }, 404);
+
+    // Anything else is the game's static files (SPA fallback is configured in wrangler.jsonc).
+    return env.ASSETS.fetch(req);
+  },
+
+  /** Daily tidy-up: expired rate-limit windows and admin sessions. */
+  async scheduled(_event: ScheduledController, env: Env) {
+    await new D1RateLimit(env.DB).sweep();
+    await env.DB.prepare('DELETE FROM admin_sessions WHERE expires < ?').bind(Date.now()).run();
+    await env.DB.prepare('DELETE FROM login_codes WHERE expires < ?').bind(Date.now()).run();
+    await env.DB.prepare('DELETE FROM rooms WHERE updated_at < ?').bind(Date.now() - 4 * 60 * 60 * 1000).run();
+  },
+} satisfies ExportedHandler<Env>;

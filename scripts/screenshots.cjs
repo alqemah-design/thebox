@@ -1,9 +1,10 @@
-// Takes screenshots of every screen during a 4-player game.
+// Takes screenshots of every screen during two 4-player rounds.
 // Usage: server running on E2E_URL, then  node scripts/screenshots.cjs <out-dir>
 const { chromium, devices } = require('playwright');
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3101';
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const OUT = process.argv[2] ?? 'screenshots';
+const AVATARS = { سارة: '🦊', فهد: '🐯', نورة: '🦄', خالد: '🐼' };
 
 (async () => {
   const browser = await chromium.launch();
@@ -11,78 +12,118 @@ const OUT = process.argv[2] ?? 'screenshots';
   const players = await Promise.all([page(), page(), page(), page()]);
   const [a, b, c, d] = players;
   const shot = async (p, name) => {
-    await p.waitForTimeout(700); // let animations settle
+    await p.waitForTimeout(900); // let animations settle
     await p.screenshot({ path: `${OUT}/${name}.png` });
     console.log('saved', name);
   };
-
-  await a.goto(URL);
-  await a.getByLabel('اسمك').fill('سارة');
-  await shot(a, '01-home');
-  await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();
-  const code = (await a.getByTestId('room-code').textContent()).trim();
-  for (const [p, name] of [[b, 'فهد'], [c, 'نورة'], [d, 'خالد']]) {
-    await p.goto(`${URL}/?room=${code}`);
+  const join = async (p, name, url) => {
+    await p.goto(url);
     await p.getByLabel('اسمك').fill(name);
-    await p.getByRole('button', { name: 'دخول' }).click();
-    await p.getByTestId('room-code').waitFor();
-  }
-  await a.getByText('خالد').waitFor();
-  await shot(a, '02-lobby');
-  await a.getByRole('button', { name: 'ابدأ اللعبة' }).click();
-
-  // Hiding: one player types a word that is not in the list to show suggestions
-  await b.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill('كاسة شاي');
-  await shot(b, '03-hide-suggestions');
-  for (const [p, typed] of [[a, 'جوال'], [b, 'ملعقه'], [c, 'بطيخ'], [d, 'سياره']]) {
+    await p.getByRole('button', { name: AVATARS[name] }).click();
+  };
+  const hide = async (p, typed) => {
     await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill(typed);
-    if (p === a) await shot(a, '04-hide-found');
     await p.getByRole('button', { name: /خبّئه/ }).click();
-  }
-
-  // Turn 1: سارة types a question, sees the match
-  await a.getByText('دورك!').waitFor();
-  await shot(a, '05-my-turn');
-  await a.getByLabel('سؤالك').fill('يحمل باليد؟');
-  await a.getByRole('button', { name: 'اسأل' }).click();
-  await a.getByText('هل تقصد:').waitFor();
-  await shot(a, '06-question-match');
-  await a.getByRole('button', { name: /يُحمل باليد.*نعم/ }).click();
-  await c.getByTestId('last-question').waitFor();
-  await shot(c, '07-answers-on-boxes');
-  await a.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
-
-  // A few more turns to build up the answer history under each box
+  };
   const ask = async (p, q) => {
     await p.getByText('دورك!').waitFor();
     await p.getByLabel('سؤالك').fill(q);
     await p.getByRole('button', { name: 'اسأل' }).click();
     await p.getByRole('button', { name: /نعم$/ }).click();
   };
-  await ask(b, 'هل يؤكل');
-  await b.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
-  await ask(c, 'هل له شاشة');
+  const pass = (p) => p.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+  const guess = async (p, who, typed) => {
+    await p.getByTestId(`box-${who}`).click();
+    await p.getByRole('region', { name: `صندوق ${who}` }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
+    await p.getByLabel('اكتب تخمينك…').fill(typed);
+    await p.getByRole('button', { name: /خمّن/ }).click();
+  };
 
-  // نورة guesses سارة's box
-  await c.getByTestId('box-سارة').click();
-  await c.getByLabel('اكتب تخمينك…').fill('موبايل');
-  await shot(c, '08-guess');
-  await c.getByRole('button', { name: /خمّن/ }).click();
-  await d.locator('.box-card.opened').getByText('جوال').waitFor();
-  await shot(d, '09-box-opened');
+  // Lobby
+  await join(a, 'سارة', URL);
+  await shot(a, '01-home');
+  await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  const code = (await a.getByTestId('room-code').textContent()).trim();
+  for (const [p, name] of [[b, 'فهد'], [c, 'نورة'], [d, 'خالد']]) {
+    await join(p, name, `${URL}/?room=${code}`);
+    await p.getByRole('button', { name: 'دخول' }).click();
+    await p.getByTestId('room-code').waitFor();
+  }
+  await b.getByRole('button', { name: /أنا جاهز/ }).click();
+  await c.getByRole('button', { name: /أنا جاهز/ }).click();
+  await a.getByTestId('ready-count').getByText('جاهز 3 من 4').waitFor();
+  await shot(a, '02-lobby-host');
+  await d.getByRole('button', { name: /أنا جاهز/ }).click();
+  await a.getByRole('button', { name: 'ابدأ اللعبة 🚀' }).click();
 
-  // Finish: خالد and فهد get guessed
-  await ask(d, 'هل هو فاكهة');
-  await d.getByTestId('box-نورة').click();
-  await d.getByLabel('اكتب تخمينك…').fill('بطيخ');
-  await d.getByRole('button', { name: /خمّن/ }).click();
-  await ask(b, 'هل هو كبير');
-  await b.getByTestId('box-خالد').click();
-  await b.getByLabel('اكتب تخمينك…').fill('سيارة');
-  await b.getByRole('button', { name: /خمّن/ }).click();
+  // Hiding (with hard ideas)
+  await b.getByText('🔥 تبي تصعّبها؟').waitFor();
+  await shot(b, '03-hide-hard-ideas');
+  await hide(b, 'خلخال');
+  await shot(b, '04-hide-done');
+  await hide(a, 'قشر موز');
+  await hide(c, 'بنادول');
+  await hide(d, 'سلك شاحن');
+
+  // Turn 1
+  await a.getByText('دورك!').waitFor();
+  await a.getByLabel('سؤالك').fill('يحمل باليد؟');
+  await a.getByRole('button', { name: 'اسأل' }).click();
+  await a.getByText('هل تقصد:').waitFor();
+  await shot(a, '05-question-match');
+  await a.getByRole('button', { name: /يُحمل باليد.*نعم/ }).click();
+  await c.getByTestId('last-question').waitFor();
+  await shot(c, '06-answers-on-boxes');
+  await pass(a);
+  await ask(b, 'هل هو من صنع الانسان');
+  await pass(b);
+  await ask(c, 'هل يلبس');
+  await pass(c);
+  await ask(d, 'هل يعمل بالكهرباء');
+
+  // Full-screen viewer, then swipe to the next box
+  await a.getByTestId('box-فهد').click();
+  await a.getByTestId('viewer-count').waitFor();
+  await shot(a, '07-viewer');
+  await a.locator('.viewer-track').evaluate((el) => el.scrollBy({ left: -el.clientWidth, behavior: 'instant' }));
+  await shot(a, '08-viewer-swiped');
+  await a.getByRole('button', { name: /كل الصناديق/ }).click();
+  await pass(d);
+
+  // سارة guesses فهد from the viewer
+  await ask(a, 'هل هو معدن');
+  await a.getByTestId('box-فهد').click();
+  await a.getByRole('region', { name: 'صندوق فهد' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
+  await a.getByLabel('اكتب تخمينك…').fill('خلخال');
+  await shot(a, '09-guess');
+  await a.getByRole('button', { name: /خمّن/ }).click();
+  await c.locator('.box-card.opened').getByText('خلخال').waitFor();
+  await shot(c, '10-box-opened');
+
+  // Finish round 1
+  await ask(c, 'هل هو دواء');
+  await guess(c, 'خالد', 'شاحن');
+  await ask(a, 'هل يؤكل');
+  await guess(a, 'نورة', 'بنادول');
   await a.getByTestId('winner').waitFor();
   await a.waitForTimeout(3200); // let the toast disappear
-  await shot(a, '10-results');
+  await shot(a, '11-results-round');
+
+  // Round 2 for the overall leaderboard
+  await a.getByRole('button', { name: /جولة جديدة/ }).click();
+  for (const p of [b, c, d]) await p.getByRole('button', { name: /أنا جاهز/ }).click();
+  await a.getByRole('button', { name: 'ابدأ اللعبة 🚀' }).click();
+  for (const [p, typed] of [[a, 'كرة تنس'], [b, 'مقص اظافر'], [c, 'ازرار قميص'], [d, 'بذور البطيخ']]) await hide(p, typed);
+  await ask(a, 'هل هو للرياضة');
+  await guess(a, 'خالد', 'بذور البطيخ');
+  await ask(b, 'هل يزرع');
+  await guess(b, 'سارة', 'كرة تنس');
+  await ask(c, 'هل هو حاد');
+  await guess(c, 'فهد', 'مقص اظافر');
+  await c.getByTestId('winner').waitFor();
+  await c.getByRole('tab', { name: /كل الجولات/ }).click();
+  await c.waitForTimeout(3200);
+  await shot(c, '12-results-all-rounds');
 
   await browser.close();
 })().catch((err) => {

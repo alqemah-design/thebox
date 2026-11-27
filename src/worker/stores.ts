@@ -1,0 +1,428 @@
+// D1-backed stores for the Cloudflare Worker. Same behaviour as the Node file stores
+// (src/server/accounts.ts, settings.ts, payments/fileStore.ts), but shared by every instance.
+import {
+  AccountError,
+  CODE_RESEND_MS,
+  CODE_TTL_MS,
+  MAX_CODE_ATTEMPTS,
+  normalizeEmail,
+  type AccountView,
+} from '../server/accountsCore';
+import { DEFAULT_CONTENT, contentVersion, setContent, type ContentPack } from '../shared/content';
+import type { Order, OrderRepo } from '../server/payments/service';
+import { envDefaults, validate, type Settings } from '../server/settingsCore';
+
+/** sha256 as hex, from the Web Crypto API. */
+export async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** URL-safe random token (base64url, `bytes` random bytes). */
+export function randomToken(bytes: number): string {
+  const a = new Uint8Array(bytes);
+  crypto.getRandomValues(a);
+  return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Uniform random integer in [0, max) without modulo bias. */
+export function randomInt(max: number): number {
+  const limit = Math.floor(0x100000000 / max) * max;
+  const a = new Uint32Array(1);
+  do crypto.getRandomValues(a);
+  while (a[0] >= limit);
+  return a[0] % max;
+}
+
+/* ---------------- Settings ---------------- */
+
+const SETTINGS_CACHE_MS = 3_000;
+
+export class D1Settings {
+  private cache: { value: Settings; at: number } | null = null;
+
+  constructor(private db: D1Database, private env: Record<string, string | undefined>) {}
+
+  async get(): Promise<Settings> {
+    if (this.cache && Date.now() - this.cache.at < SETTINGS_CACHE_MS) return this.cache.value;
+    const row = await this.db.prepare('SELECT json FROM settings WHERE id = 1').first<{ json: string }>();
+    const defaults = envDefaults(this.env);
+    let value = defaults;
+    if (row) {
+      try {
+        value = validate(JSON.parse(row.json), defaults);
+      } catch {
+        /* corrupt row: fall back to defaults */
+      }
+    }
+    this.cache = { value, at: Date.now() };
+    return value;
+  }
+
+  async update(patch: Record<string, unknown>): Promise<Settings> {
+    const next = validate(patch, await this.get());
+    await this.db
+      .prepare('INSERT INTO settings (id, json, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at')
+      .bind(JSON.stringify(next), Date.now())
+      .run();
+    this.cache = { value: next, at: Date.now() };
+    return next;
+  }
+}
+
+/* ---------------- Rate limits ---------------- */
+
+export class D1RateLimit {
+  constructor(private db: D1Database) {}
+
+  /** Fixed window: true while `key` has been hit at most `max` times in the current window. */
+  async take(key: string, max: number, windowMs: number): Promise<boolean> {
+    const now = Date.now();
+    const row = await this.db
+      .prepare(
+        `INSERT INTO rate_limits (key, count, reset) VALUES (?1, 1, ?2 + ?3)
+         ON CONFLICT(key) DO UPDATE SET
+           count = CASE WHEN reset <= ?2 THEN 1 ELSE count + 1 END,
+           reset = CASE WHEN reset <= ?2 THEN ?2 + ?3 ELSE reset END
+         RETURNING count`,
+      )
+      .bind(key, now, windowMs)
+      .first<{ count: number }>();
+    return (row?.count ?? 1) <= max;
+  }
+
+  /** Forget expired windows. */
+  async sweep() {
+    await this.db.prepare('DELETE FROM rate_limits WHERE reset <= ?').bind(Date.now()).run();
+  }
+}
+
+/* ---------------- Accounts ---------------- */
+
+interface AccountRow {
+  email: string;
+  created_at: number;
+  games_started: number;
+  paid_until: number | null;
+}
+
+export class D1Accounts {
+  constructor(private db: D1Database, private freeGames: () => Promise<number>, private now: () => number = Date.now) {}
+
+  private async row(email: string): Promise<AccountRow | null> {
+    return this.db.prepare('SELECT * FROM accounts WHERE email = ?').bind(email).first<AccountRow>();
+  }
+
+  private async toView(a: AccountRow): Promise<AccountView> {
+    const paid = !!a.paid_until && a.paid_until > this.now();
+    return { email: a.email, gamesStarted: a.games_started, freeLeft: Math.max(0, (await this.freeGames()) - a.games_started), paid };
+  }
+
+  async view(email: string): Promise<AccountView> {
+    const a = await this.row(email);
+    if (!a) throw new AccountError('لا يوجد حساب بهذا البريد');
+    return this.toView(a);
+  }
+
+  /** Make a 6-digit code for this email. Returns the code so the caller can send it. */
+  async requestCode(rawEmail: string): Promise<{ email: string; code: string }> {
+    const email = normalizeEmail(rawEmail);
+    const prev = await this.db.prepare('SELECT sent_at FROM login_codes WHERE email = ?').bind(email).first<{ sent_at: number }>();
+    if (prev && this.now() - prev.sent_at < CODE_RESEND_MS) throw new AccountError('انتظر قليلاً قبل طلب رمز جديد');
+    const code = String(randomInt(1_000_000)).padStart(6, '0');
+    await this.db
+      .prepare(
+        `INSERT INTO login_codes (email, code_hash, expires, sent_at, attempts) VALUES (?, ?, ?, ?, 0)
+         ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, expires = excluded.expires, sent_at = excluded.sent_at, attempts = 0`,
+      )
+      .bind(email, await sha256Hex(code), this.now() + CODE_TTL_MS, this.now())
+      .run();
+    return { email, code };
+  }
+
+  /** Check the code; on success returns a session token for the browser to keep. */
+  async verifyCode(rawEmail: string, code: string): Promise<{ token: string; account: AccountView }> {
+    const email = normalizeEmail(rawEmail);
+    const pending = await this.db.prepare('SELECT * FROM login_codes WHERE email = ?').bind(email).first<{ code_hash: string; expires: number; attempts: number }>();
+    if (!pending || pending.expires < this.now()) throw new AccountError('انتهت صلاحية الرمز، اطلب رمزاً جديداً');
+    if (pending.attempts >= MAX_CODE_ATTEMPTS) throw new AccountError('محاولات كثيرة، اطلب رمزاً جديداً');
+    await this.db.prepare('UPDATE login_codes SET attempts = attempts + 1 WHERE email = ?').bind(email).run();
+    if ((await sha256Hex(String(code ?? '').trim())) !== pending.code_hash) throw new AccountError('الرمز غير صحيح');
+
+    const token = randomToken(32);
+    await this.db.batch([
+      this.db.prepare('DELETE FROM login_codes WHERE email = ?').bind(email),
+      this.db.prepare('INSERT OR IGNORE INTO accounts (email, created_at, games_started, paid_until) VALUES (?, ?, 0, NULL)').bind(email, this.now()),
+      this.db.prepare('INSERT INTO sessions (token_hash, email, created_at) VALUES (?, ?, ?)').bind(await sha256Hex(token), email, this.now()),
+    ]);
+    return { token, account: await this.view(email) };
+  }
+
+  /** The account for a session token, or null. */
+  async fromToken(token: string | undefined | null): Promise<AccountView | null> {
+    if (!token) return null;
+    const row = await this.db
+      .prepare('SELECT a.* FROM sessions s JOIN accounts a ON a.email = s.email WHERE s.token_hash = ?')
+      .bind(await sha256Hex(String(token)))
+      .first<AccountRow>();
+    return row ? this.toView(row) : null;
+  }
+
+  async logout(token: string) {
+    await this.db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256Hex(String(token))).run();
+  }
+
+  async isPaid(email: string | undefined): Promise<boolean> {
+    if (!email) return false;
+    const a = await this.row(email);
+    return !!a?.paid_until && a.paid_until > this.now();
+  }
+
+  /** Throws payment_required if this account has no free games left and has not paid. */
+  async assertCanPlay(email: string) {
+    const v = await this.view(email);
+    if (!v.paid && v.freeLeft <= 0) {
+      throw new AccountError(`انتهت ألعابك المجانية (${await this.freeGames()}). اشترك لتكمل اللعب`, 'payment_required');
+    }
+  }
+
+  /** Count one started game against the account (atomic: two rooms cannot both use the last free game). */
+  async recordGame(email: string) {
+    const free = await this.freeGames();
+    const res = await this.db
+      .prepare('UPDATE accounts SET games_started = games_started + 1 WHERE email = ? AND ((paid_until IS NOT NULL AND paid_until > ?) OR games_started < ?)')
+      .bind(email, this.now(), free)
+      .run();
+    if (!res.meta.changes) throw new AccountError(`انتهت ألعابك المجانية (${free}). اشترك لتكمل اللعب`, 'payment_required');
+  }
+
+  async grantPaid(rawEmail: string, days: number): Promise<AccountView> {
+    const email = normalizeEmail(rawEmail);
+    await this.db.prepare('INSERT OR IGNORE INTO accounts (email, created_at, games_started, paid_until) VALUES (?, ?, 0, NULL)').bind(email, this.now()).run();
+    const a = (await this.row(email))!;
+    const from = Math.max(this.now(), a.paid_until ?? 0);
+    await this.db.prepare('UPDATE accounts SET paid_until = ? WHERE email = ?').bind(from + days * 24 * 60 * 60 * 1000, email).run();
+    return this.view(email);
+  }
+
+  async revokePaid(rawEmail: string): Promise<AccountView> {
+    const email = normalizeEmail(rawEmail);
+    if (!(await this.row(email))) throw new AccountError('لا يوجد حساب بهذا البريد');
+    await this.db.prepare('UPDATE accounts SET paid_until = NULL WHERE email = ?').bind(email).run();
+    return this.view(email);
+  }
+
+  async list(query = '', limit = 200) {
+    const q = `%${query.trim().toLowerCase().replace(/[%_]/g, '')}%`;
+    const { results } = await this.db
+      .prepare('SELECT * FROM accounts WHERE email LIKE ? ORDER BY created_at DESC LIMIT ?')
+      .bind(q, limit)
+      .all<AccountRow>();
+    return Promise.all(results.map(async (a) => ({ ...(await this.toView(a)), createdAt: a.created_at, paidUntil: a.paid_until })));
+  }
+
+  async summary() {
+    const free = await this.freeGames();
+    const now = this.now();
+    const r = await this.db
+      .prepare(
+        `SELECT COUNT(*) AS accounts,
+                SUM(CASE WHEN paid_until > ?1 THEN 1 ELSE 0 END) AS paid,
+                SUM(CASE WHEN (paid_until IS NULL OR paid_until <= ?1) AND games_started >= ?2 THEN 1 ELSE 0 END) AS exhausted,
+                COALESCE(SUM(games_started), 0) AS gamesStarted
+         FROM accounts`,
+      )
+      .bind(now, free)
+      .first<{ accounts: number; paid: number | null; exhausted: number | null; gamesStarted: number }>();
+    return { accounts: r?.accounts ?? 0, paid: r?.paid ?? 0, exhausted: r?.exhausted ?? 0, gamesStarted: r?.gamesStarted ?? 0 };
+  }
+}
+
+/* ---------------- Orders ---------------- */
+
+interface OrderRow {
+  order_id: string;
+  email: string;
+  provider: string;
+  provider_ref: string | null;
+  amount_minor: number;
+  currency: string;
+  days: number;
+  status: string;
+  created_at: number;
+  paid_at: number | null;
+  note: string | null;
+}
+
+const toOrder = (r: OrderRow): Order => ({
+  orderId: r.order_id,
+  email: r.email,
+  provider: r.provider as Order['provider'],
+  providerRef: r.provider_ref,
+  amountMinor: r.amount_minor,
+  currency: r.currency,
+  days: r.days,
+  status: r.status as Order['status'],
+  createdAt: r.created_at,
+  paidAt: r.paid_at,
+  ...(r.note ? { note: r.note } : {}),
+});
+
+export class D1Orders implements OrderRepo {
+  constructor(private db: D1Database) {}
+
+  async get(id: string): Promise<Order | undefined> {
+    const r = await this.db.prepare('SELECT * FROM orders WHERE order_id = ?').bind(id).first<OrderRow>();
+    return r ? toOrder(r) : undefined;
+  }
+
+  async byProviderRef(ref: string): Promise<Order | undefined> {
+    const r = await this.db.prepare('SELECT * FROM orders WHERE provider_ref = ?').bind(ref).first<OrderRow>();
+    return r ? toOrder(r) : undefined;
+  }
+
+  async put(o: Order): Promise<void> {
+    await this.db
+      .prepare(
+        `INSERT INTO orders (order_id, email, provider, provider_ref, amount_minor, currency, days, status, created_at, paid_at, note)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(order_id) DO UPDATE SET provider_ref = excluded.provider_ref, status = excluded.status,
+           paid_at = excluded.paid_at, note = excluded.note`,
+      )
+      .bind(o.orderId, o.email, o.provider, o.providerRef, o.amountMinor, o.currency, o.days, o.status, o.createdAt, o.paidAt, o.note ?? null)
+      .run();
+  }
+
+  /**
+   * Mark paid only if it is not paid yet. Returns false when another request already did it,
+   * so the subscription is granted once even when the return page and the webhook race.
+   */
+  async markPaidOnce(orderId: string, providerRef: string, paidAt: number): Promise<boolean> {
+    const res = await this.db
+      .prepare("UPDATE orders SET status = 'paid', provider_ref = ?, paid_at = ?, note = NULL WHERE order_id = ? AND status != 'paid'")
+      .bind(providerRef, paidAt, orderId)
+      .run();
+    return res.meta.changes > 0;
+  }
+
+  async recent(limit = 100): Promise<Order[]> {
+    const { results } = await this.db.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT ?').bind(limit).all<OrderRow>();
+    return results.map(toOrder);
+  }
+
+  async summary() {
+    const { results } = await this.db
+      .prepare("SELECT currency, SUM(amount_minor) AS total, COUNT(*) AS n FROM orders WHERE status = 'paid' GROUP BY currency")
+      .all<{ currency: string; total: number; n: number }>();
+    const pending = await this.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE status = 'pending'").first<{ n: number }>();
+    const revenueMinor: Record<string, number> = {};
+    let paidCount = 0;
+    for (const r of results) {
+      revenueMinor[r.currency] = r.total;
+      paidCount += r.n;
+    }
+    return { paidCount, pendingCount: pending?.n ?? 0, revenueMinor };
+  }
+}
+
+/* ---------------- Live room registry and counters ---------------- */
+
+export class D1Live {
+  constructor(private db: D1Database) {}
+
+  async upsertRoom(code: string, phase: string, playersOnline: number, screens: number) {
+    await this.db
+      .prepare(
+        `INSERT INTO rooms (code, phase, players_online, screens, updated_at) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(code) DO UPDATE SET phase = excluded.phase, players_online = excluded.players_online,
+           screens = excluded.screens, updated_at = excluded.updated_at`,
+      )
+      .bind(code, phase, playersOnline, screens, Date.now())
+      .run();
+  }
+
+  async removeRoom(code: string) {
+    await this.db.prepare('DELETE FROM rooms WHERE code = ?').bind(code).run();
+  }
+
+  async bump(name: 'roomsCreated' | 'gamesStarted') {
+    await this.db.prepare('INSERT INTO counters (name, value) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET value = value + 1').bind(name).run();
+  }
+
+  async stats() {
+    const since = Date.now() - 3 * 60 * 60 * 1000;
+    const r = await this.db
+      .prepare(
+        `SELECT COUNT(*) AS rooms,
+                SUM(CASE WHEN phase IN ('hiding','asking','guessing') THEN 1 ELSE 0 END) AS roomsPlaying,
+                COALESCE(SUM(players_online), 0) AS playersOnline,
+                COALESCE(SUM(screens), 0) AS screens
+         FROM rooms WHERE updated_at > ?`,
+      )
+      .bind(since)
+      .first<{ rooms: number; roomsPlaying: number | null; playersOnline: number; screens: number }>();
+    const { results } = await this.db.prepare('SELECT name, value FROM counters').all<{ name: string; value: number }>();
+    const c = Object.fromEntries(results.map((x) => [x.name, x.value]));
+    return {
+      rooms: r?.rooms ?? 0,
+      roomsPlaying: r?.roomsPlaying ?? 0,
+      playersOnline: r?.playersOnline ?? 0,
+      screens: r?.screens ?? 0,
+      roomsCreated: c.roomsCreated ?? 0,
+      gamesStarted: c.gamesStarted ?? 0,
+      startedAt: c.startedAt ?? Date.now(),
+    };
+  }
+
+  /** Question log: fire-and-forget, never blocks or fails the game. */
+  async logQuestion(typed: string, questionId: string) {
+    await this.db.prepare('INSERT INTO question_log (at, typed, question_id) VALUES (?, ?, ?)').bind(new Date().toISOString(), typed, questionId).run();
+  }
+}
+
+/* ---------------- Game content (admin-editable) ---------------- */
+
+
+export class D1Content {
+  constructor(private db: D1Database) {}
+
+  async version(): Promise<number> {
+    const r = await this.db.prepare('SELECT version FROM content WHERE id = 1').first<{ version: number }>();
+    return r?.version ?? 0;
+  }
+
+  /** The saved pack, or the built-in content (version 0) when nothing was saved. */
+  async get(): Promise<ContentPack> {
+    const r = await this.db.prepare('SELECT json, version FROM content WHERE id = 1').first<{ json: string; version: number }>();
+    if (!r) return DEFAULT_CONTENT;
+    return { ...(JSON.parse(r.json) as ContentPack), version: r.version };
+  }
+
+  /** Save a new pack; returns its version (always one more than the previous). */
+  async put(pack: ContentPack): Promise<number> {
+    const next = (await this.version()) + 1;
+    await this.db
+      .prepare('INSERT INTO content (id, json, version, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, version = excluded.version, updated_at = excluded.updated_at')
+      .bind(JSON.stringify({ ...pack, version: next }), next, Date.now())
+      .run();
+    return next;
+  }
+}
+
+/** How often each Worker/room instance checks whether the content changed. */
+const CONTENT_CHECK_MS = 5_000;
+let contentCheckedAt = 0;
+
+/** Make sure this instance uses the latest saved content (cheap version check, full load only on change). */
+export async function ensureContent(db: D1Database) {
+  if (Date.now() - contentCheckedAt < CONTENT_CHECK_MS) return;
+  contentCheckedAt = Date.now();
+  const store = new D1Content(db);
+  const v = await store.version();
+  if (v !== contentVersion()) setContent(v === 0 ? DEFAULT_CONTENT : await store.get());
+}
+
+/** Force the next ensureContent() to check again (after the admin saved new content). */
+export function invalidateContent() {
+  contentCheckedAt = 0;
+}

@@ -1,0 +1,526 @@
+// Owner's control panel at /admin: live numbers, monetisation settings, and subscriptions.
+import { useEffect, useState } from 'react';
+import { ContentTab } from './AdminContent';
+import { LogTab, RoomsTab, TimersTab, UpdatesTab } from './AdminOps';
+
+export interface Settings {
+  requireAccount: boolean;
+  freeGames: number;
+  subscriptionDays: number;
+  priceLabel: string;
+  paymentUrl: string;
+  freeMaxPlayers: number;
+  hardItemsPaidOnly: boolean;
+  presenterPaidOnly: boolean;
+  announcement: string;
+  maintenance: boolean;
+  paymentProvider: 'none' | 'moyasar' | 'tap' | 'stripe';
+  /** Masked by the server, e.g. "sk_live_••••abcd". */
+  paymentSecretKey: string;
+  hasSecretKey: boolean;
+  price: number;
+  priceMinor: number;
+  currency: string;
+  paymentDescription: string;
+  siteUrl: string;
+  hideSeconds: number;
+  askSeconds: number;
+  guessSeconds: number;
+  offlineSeconds: number;
+  turnsPerPlayer: number;
+  minTurns: number;
+  forceUpdateVersion: string;
+  /** Shortened by the server (it may contain a secret token). */
+  deployHookUrl: string;
+  hasDeployHook: boolean;
+}
+interface Overview {
+  settings: Settings;
+  live: { rooms: number; roomsPlaying: number; playersOnline: number; screens: number; roomsCreated: number; gamesStarted: number; startedAt: number };
+  accounts: { accounts: number; paid: number; exhausted: number; gamesStarted: number };
+  payments: { paidCount: number; pendingCount: number; revenueMinor: Record<string, number> };
+}
+interface Order {
+  orderId: string; email: string; provider: string; amountMinor: number; currency: string; days: number;
+  status: 'pending' | 'paid' | 'failed'; createdAt: number; paidAt: number | null; note?: string;
+}
+interface AccountRow { email: string; gamesStarted: number; freeLeft: number; paid: boolean; createdAt: number; paidUntil: number | null }
+
+const TOKEN_KEY = 'alsundooq:admin';
+export const fmtDate = (t: number) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' });
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T & { ok: boolean; error?: string }> {
+  let token = '';
+  try { token = sessionStorage.getItem(TOKEN_KEY) ?? ''; } catch { /* ignore */ }
+  try {
+    const res = await fetch(`/api/admin${path}`, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers },
+    });
+    const body = await res.json().catch(() => ({ ok: false, error: 'استجابة غير متوقعة من الخادم' }));
+    if (res.status === 401 && path !== '/login') {
+      try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+    }
+    return body;
+  } catch {
+    return { ok: false, error: 'تعذّر الاتصال بالخادم' } as T & { ok: boolean; error?: string };
+  }
+}
+
+type Tab = 'overview' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'accounts' | 'updates';
+const TABS: [Tab, string][] = [
+  ['overview', 'نظرة عامة'],
+  ['content', 'المحتوى'],
+  ['timers', 'المؤقتات'],
+  ['rooms', 'الرومات'],
+  ['log', 'سجل الأسئلة'],
+  ['money', 'الربح والاشتراك'],
+  ['pay', 'بوابة الدفع'],
+  ['accounts', 'الحسابات'],
+  ['updates', 'التحديثات'],
+];
+
+export function AdminPanel() {
+  const [authed, setAuthed] = useState(() => {
+    try { return !!sessionStorage.getItem(TOKEN_KEY); } catch { return false; }
+  });
+  const [data, setData] = useState<Overview | null>(null);
+  const [error, setError] = useState('');
+  const [tab, setTab] = useState<Tab>('overview');
+
+  const load = async () => {
+    const res = await api<Overview>('/overview');
+    if (!res.ok) {
+      setError(res.error ?? '');
+      if (!sessionStorage.getItem(TOKEN_KEY)) setAuthed(false);
+      return;
+    }
+    setError('');
+    setData(res);
+  };
+  useEffect(() => {
+    if (!authed) return;
+    load();
+    const t = setInterval(load, 10_000);
+    return () => clearInterval(t);
+  }, [authed]);
+
+  if (!authed) return <AdminLogin onDone={() => setAuthed(true)} />;
+
+  return (
+    <main className="admin">
+      <header className="admin-head">
+        <h1>لوحة التحكم</h1>
+        <button
+          className="btn ghost"
+          onClick={async () => {
+            await api('/logout', { method: 'POST' });
+            try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+            setAuthed(false);
+          }}
+        >خروج</button>
+      </header>
+      <nav className="tabs admin-tabs" role="tablist">
+        {TABS.map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
+        ))}
+      </nav>
+      {error && <p className="error-text" role="alert">{error}</p>}
+      {!data ? <p className="muted">جارٍ التحميل…</p> : (
+        <>
+          {tab === 'overview' && <OverviewTab d={data} />}
+          {tab === 'content' && <ContentTab />}
+          {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
+          {tab === 'rooms' && <RoomsTab />}
+          {tab === 'log' && <LogTab />}
+          {tab === 'updates' && <UpdatesTab settings={data.settings} onSaved={load} />}
+          {tab === 'money' && <MoneyTab settings={data.settings} onSaved={load} />}
+          {tab === 'pay' && <PaymentsTab settings={data.settings} onSaved={load} />}
+          {tab === 'accounts' && <AccountsTab defaultDays={data.settings.subscriptionDays} onChange={load} />}
+        </>
+      )}
+    </main>
+  );
+}
+
+function AdminLogin({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <main className="admin admin-login">
+      <h1>لوحة التحكم</h1>
+      <form
+        className="panel stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          const res = await api<{ token: string }>('/login', { method: 'POST', body: JSON.stringify({ password }) });
+          setBusy(false);
+          if (!res.ok) return setError(res.error ?? 'تعذّر الدخول');
+          try { sessionStorage.setItem(TOKEN_KEY, res.token); } catch { /* ignore */ }
+          onDone();
+        }}
+      >
+        <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="كلمة المرور" aria-label="كلمة المرور" autoFocus />
+        <button className="btn primary" disabled={busy || !password}>دخول</button>
+        {error && <p className="error-text" role="alert">{error}</p>}
+      </form>
+      <a className="link" href="/">← الرجوع للعبة</a>
+    </main>
+  );
+}
+
+function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
+  return (
+    <div className="stat-tile">
+      <span className="stat-value">{value}</span>
+      <span className="stat-label">{label}</span>
+      {hint && <span className="stat-hint">{hint}</span>}
+    </div>
+  );
+}
+
+function OverviewTab({ d }: { d: Overview }) {
+  const conv = d.accounts.accounts ? Math.round((d.accounts.paid / d.accounts.accounts) * 100) : 0;
+  return (
+    <section className="admin-section">
+      <h2>الآن</h2>
+      <div className="stat-grid">
+        <Stat label="رومات مفتوحة" value={d.live.rooms} />
+        <Stat label="جولات جارية" value={d.live.roomsPlaying} />
+        <Stat label="لاعبون متصلون" value={d.live.playersOnline} />
+        <Stat label="شاشات عرض" value={d.live.screens} />
+      </div>
+      <h2>منذ تشغيل الخادم <small className="muted">({fmtDate(d.live.startedAt)})</small></h2>
+      <div className="stat-grid">
+        <Stat label="رومات أُنشئت" value={d.live.roomsCreated} />
+        <Stat label="جولات بدأت" value={d.live.gamesStarted} />
+      </div>
+      <h2>الحسابات</h2>
+      {!d.settings.requireAccount && <p className="hint">الحسابات مُعطّلة حالياً: اللعبة مجانية للجميع. فعّلها من «الربح والاشتراك».</p>}
+      <div className="stat-grid">
+        <Stat label="حسابات" value={d.accounts.accounts} />
+        <Stat label="مشتركون" value={d.accounts.paid} hint={`${conv}% من الحسابات`} />
+        <Stat label="أنهوا المجاني ولم يشتركوا" value={d.accounts.exhausted} hint="فرصة تحويل" />
+        <Stat label="جولات من الحسابات" value={d.accounts.gamesStarted} />
+      </div>
+      <h2>المدفوعات الإلكترونية</h2>
+      <div className="stat-grid">
+        <Stat label="دفعات مكتملة" value={d.payments.paidCount} />
+        <Stat label="بانتظار التأكيد" value={d.payments.pendingCount} />
+        {Object.entries(d.payments.revenueMinor).map(([cur, minor]) => (
+          <Stat key={cur} label={`الإيراد (${cur})`} value={(minor / 10 ** (['KWD', 'BHD', 'OMR', 'JOD'].includes(cur) ? 3 : 2)).toLocaleString('en')} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Toggle({ label, help, checked, onChange }: { label: string; help: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="setting toggle">
+      <span className="setting-text"><strong>{label}</strong><small>{help}</small></span>
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
+export function Field({ label, help, children }: { label: string; help: string; children: React.ReactNode }) {
+  return (
+    <label className="setting">
+      <span className="setting-text"><strong>{label}</strong><small>{help}</small></span>
+      {children}
+    </label>
+  );
+}
+
+function MoneyTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+  const [form, setForm] = useState(settings);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const dirty = JSON.stringify(form) !== JSON.stringify(settings);
+  const warnings = [
+    form.requireAccount && !form.paymentUrl && form.paymentProvider === 'none' && 'لا توجد بوابة دفع ولا رابط دفع: اللاعب يرى «الاشتراك سيتوفر قريباً» بعد انتهاء المجاني.',
+    form.requireAccount && 'تأكد أن مزوّد البريد مربوط على الخادم (MAILER)، وإلا لن تصل رموز الدخول للاعبين.',
+    !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.freeMaxPlayers < 8) &&
+      'قيود المشتركين لا تعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً».',
+  ].filter(Boolean) as string[];
+
+  const save = async () => {
+    setBusy(true);
+    // Only this tab's fields: payment gateway fields (and the masked key) are saved from their own tab.
+    const { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, announcement, maintenance } = form;
+    const patch = { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, announcement, maintenance };
+    const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
+    setBusy(false);
+    if (!res.ok) return setMsg(`❌ ${res.error}`);
+    setForm(res.settings);
+    setMsg('✅ تم الحفظ، والتغيير يعمل فوراً');
+    onSaved();
+  };
+
+  return (
+    <section className="admin-section">
+      <h2>الحساب والألعاب المجانية</h2>
+      <Toggle label="إنشاء الروم يحتاج حساباً بالبريد" help="عند الإيقاف: اللعبة مجانية وبلا حدود للجميع. المدعوون لا يحتاجون حساباً أبداً." checked={form.requireAccount} onChange={(v) => set('requireAccount', v)} />
+      <Field label="عدد الألعاب المجانية قبل الاشتراك" help="كل جولة يبدأها صاحب الروم تُحسب. 0 = الاشتراك مطلوب من البداية.">
+        <input type="number" inputMode="numeric" min={0} max={1000} value={form.freeGames} onChange={(e) => set('freeGames', Number(e.target.value))} />
+      </Field>
+
+      <h2>الاشتراك والدفع</h2>
+      <Field label="نص السعر" help="يظهر في شاشة الاشتراك، مثل: ١٩ ريال شهرياً">
+        <input value={form.priceLabel} maxLength={60} onChange={(e) => set('priceLabel', e.target.value)} placeholder="١٩ ريال شهرياً" />
+      </Field>
+      <Field label="رابط دفع ثابت (اختياري)" help="يُستخدم فقط إذا لم تربط بوابة دفع من تبويب «بوابة الدفع». بعد الدفع تمنح الاشتراك يدوياً من «الحسابات».">
+        <input dir="ltr" type="url" value={form.paymentUrl} onChange={(e) => set('paymentUrl', e.target.value)} placeholder="https://" />
+      </Field>
+      <Field label="مدة الاشتراك (أيام)" help="المدة الافتراضية عند منح اشتراك من تبويب الحسابات">
+        <input type="number" inputMode="numeric" min={1} max={3650} value={form.subscriptionDays} onChange={(e) => set('subscriptionDays', Number(e.target.value))} />
+      </Field>
+
+      <h2>مزايا للمشتركين فقط</h2>
+      <Field label="أقصى عدد لاعبين في الروم المجاني" help="المشترك يحصل دائماً على ٨ لاعبين">
+        <select value={form.freeMaxPlayers} onChange={(e) => set('freeMaxPlayers', Number(e.target.value))}>
+          {[2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n === 8 ? '8 (بدون حد)' : n}</option>)}
+        </select>
+      </Field>
+      <Toggle label="الأشياء الصعبة 🔥 للمشتركين" help="٣٠ شيئاً صعباً مثل بذور البطيخ والخلخال" checked={form.hardItemsPaidOnly} onChange={(v) => set('hardItemsPaidOnly', v)} />
+      <Toggle label="شاشة العرض 📺 للمشتركين" help="عرض اللعبة على التلفزيون أو اللابتوب" checked={form.presenterPaidOnly} onChange={(v) => set('presenterPaidOnly', v)} />
+
+      <h2>التواصل والتشغيل</h2>
+      <Field label="إعلان في الصفحة الرئيسية" help="عرض أو خبر يراه كل اللاعبين. اتركه فارغاً لإخفائه.">
+        <textarea rows={2} maxLength={200} value={form.announcement} onChange={(e) => set('announcement', e.target.value)} placeholder="مثلاً: خصم ٥٠٪ على الاشتراك بمناسبة العيد 🎉" />
+      </Field>
+      <Toggle label="وضع الصيانة" help="يمنع إنشاء رومات جديدة، والجولات الجارية تكمل عادي" checked={form.maintenance} onChange={(v) => set('maintenance', v)} />
+
+      {warnings.map((w) => <p key={w} className="hint warn-text">⚠️ {w}</p>)}
+      <div className="save-bar">
+        <button className="btn primary" disabled={!dirty || busy} onClick={save}>{busy ? 'جارٍ الحفظ…' : 'حفظ التغييرات'}</button>
+        {dirty && <button className="btn ghost" onClick={() => setForm(settings)}>تراجع</button>}
+        {msg && !dirty && <span role="status">{msg}</span>}
+      </div>
+    </section>
+  );
+}
+
+function AccountsTab({ defaultDays, onChange }: { defaultDays: number; onChange: () => void }) {
+  const [q, setQ] = useState('');
+  const [rows, setRows] = useState<AccountRow[] | null>(null);
+  const [msg, setMsg] = useState('');
+  const [email, setEmail] = useState('');
+  const [days, setDays] = useState(defaultDays);
+
+  const load = async (query = q) => {
+    const res = await api<{ accounts: AccountRow[] }>(`/accounts?q=${encodeURIComponent(query)}`);
+    if (res.ok) setRows(res.accounts);
+  };
+  useEffect(() => { load(''); }, []);
+
+  const act = async (path: 'grant' | 'revoke', target: string) => {
+    const res = await api(`/accounts/${path}`, { method: 'POST', body: JSON.stringify({ email: target, days }) });
+    setMsg(res.ok ? `✅ ${path === 'grant' ? `تم منح ${target} اشتراكاً لمدة ${days} يوماً` : `تم إلغاء اشتراك ${target}`}` : `❌ ${res.error}`);
+    load();
+    onChange();
+  };
+
+  return (
+    <section className="admin-section">
+      <h2>منح اشتراك يدوياً</h2>
+      <p className="hint">استخدمه بعد استلام دفعة يدوية (تحويل بنكي مثلاً)، أو لإهداء اشتراك. إذا لم يكن للبريد حساب يُنشأ له حساب.</p>
+      <form className="grant-form" onSubmit={(e) => { e.preventDefault(); act('grant', email); }}>
+        <input dir="ltr" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" aria-label="البريد" />
+        <input type="number" min={1} max={3650} value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="عدد الأيام" />
+        <button className="btn primary">منح</button>
+      </form>
+      {msg && <p role="status">{msg}</p>}
+
+      <h2>الحسابات</h2>
+      <input type="search" value={q} onChange={(e) => { setQ(e.target.value); load(e.target.value); }} placeholder="ابحث بالبريد" aria-label="بحث" />
+      {!rows ? <p className="muted">جارٍ التحميل…</p> : rows.length === 0 ? <p className="muted">لا توجد حسابات بعد</p> : (
+        <div className="table-wrap">
+          <table className="admin-table">
+            <thead><tr><th>البريد</th><th>جولات</th><th>الحالة</th><th>منذ</th><th /></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.email}>
+                  <td dir="ltr">{r.email}</td>
+                  <td>{r.gamesStarted}</td>
+                  <td>{r.paid ? `⭐ مشترك حتى ${fmtDate(r.paidUntil!)}` : r.freeLeft > 0 ? `مجاني (متبقي ${r.freeLeft})` : 'انتهى المجاني'}</td>
+                  <td>{fmtDate(r.createdAt)}</td>
+                  <td>
+                    {r.paid
+                      ? <button className="btn small ghost" onClick={() => confirm(`إلغاء اشتراك ${r.email}؟`) && act('revoke', r.email)}>إلغاء</button>
+                      : <button className="btn small" onClick={() => act('grant', r.email)}>منح {days} يوم</button>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------------- Payment gateway ---------------- */
+
+const PROVIDERS_INFO = {
+  none: { name: 'بدون بوابة', where: '', key: '' },
+  moyasar: { name: 'ميسّر Moyasar', where: 'السعودية: مدى، فيزا، ماستركارد، Apple Pay', key: 'لوحة ميسّر ← Settings ← API Keys ← Secret Key (يبدأ بـ sk_test_ للتجربة أو sk_live_)' },
+  tap: { name: 'تاب Tap', where: 'الخليج: مدى، KNET، بنفت، فيزا، Apple Pay', key: 'لوحة تاب ← goSell ← API Credentials ← Secret Key (يبدأ بـ sk_test_ أو sk_live_)' },
+  stripe: { name: 'سترايب Stripe', where: 'دولي: بطاقات وApple Pay وGoogle Pay', key: 'لوحة Stripe ← Developers ← API keys ← Secret key (يبدأ بـ sk_test_ أو sk_live_)' },
+} as const;
+const CURRENCIES = ['SAR', 'AED', 'KWD', 'BHD', 'QAR', 'OMR', 'JOD', 'EGP', 'USD', 'EUR'];
+const STATUS_TEXT = { paid: '✅ مدفوع', pending: '⏳ بانتظار التأكيد', failed: '❌ لم يكتمل' } as const;
+
+const paymentForm = (s: Settings) => ({
+  paymentProvider: s.paymentProvider,
+  paymentSecretKey: '',
+  price: s.price,
+  currency: s.currency,
+  paymentDescription: s.paymentDescription,
+  siteUrl: s.siteUrl,
+});
+
+function PaymentsTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+  const initial = paymentForm(settings);
+  const [form, setForm] = useState(initial);
+  // The panel refreshes every few seconds: only reset the form when the saved settings actually change.
+  const savedKey = JSON.stringify(initial);
+  useEffect(() => setForm(paymentForm(settings)), [savedKey]);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState<{ enabled: boolean; webhookUrl: string; orders: Order[] } | null>(null);
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+
+  const loadInfo = async () => {
+    const res = await api<{ enabled: boolean; webhookUrl: string; orders: Order[] }>('/payments');
+    if (res.ok) setInfo(res);
+  };
+  useEffect(() => { loadInfo(); }, [settings]);
+
+  const save = async () => {
+    setBusy(true);
+    const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(form) });
+    setBusy(false);
+    if (!res.ok) return setMsg(`❌ ${res.error}`);
+    setMsg('✅ تم الحفظ');
+    setForm(paymentForm(res.settings));
+    onSaved();
+  };
+  const test = async () => {
+    setMsg('جارٍ اختبار الاتصال…');
+    const res = await api<{ message: string }>('/payments/test', { method: 'POST' });
+    setMsg(res.ok ? `✅ ${res.message}` : `❌ ${res.error}`);
+  };
+  const removeKey = async () => {
+    if (!confirm('حذف المفتاح السري؟ سيتوقف الدفع الإلكتروني.')) return;
+    const res = await api('/settings', { method: 'PUT', body: JSON.stringify({ paymentSecretKey: null }) });
+    setMsg(res.ok ? '✅ حُذف المفتاح' : `❌ ${res.error}`);
+    onSaved();
+  };
+  const recheck = async (orderId: string) => {
+    const res = await api<{ status: string }>('/payments/confirm', { method: 'POST', body: JSON.stringify({ orderId }) });
+    setMsg(res.ok ? `الحالة الآن: ${STATUS_TEXT[res.status as keyof typeof STATUS_TEXT] ?? res.status}` : `❌ ${res.error}`);
+    loadInfo();
+    onSaved();
+  };
+  const p = PROVIDERS_INFO[form.paymentProvider];
+
+  return (
+    <section className="admin-section">
+      <p className={`hint ${info?.enabled ? '' : 'warn-text'}`} data-testid="pay-status">
+        {info?.enabled ? '✅ الدفع الإلكتروني مفعّل: زر «اشترك الآن» يفتح صفحة الدفع، والاشتراك يتفعّل تلقائياً بعد الدفع.' : '⚠️ الدفع الإلكتروني غير مفعّل بعد. اختر المزوّد، والصق المفتاح السري، وحدد السعر، ثم احفظ.'}
+      </p>
+
+      <h2>١. مزوّد الدفع</h2>
+      <div className="provider-grid" role="radiogroup" aria-label="مزوّد الدفع">
+        {(Object.keys(PROVIDERS_INFO) as (keyof typeof PROVIDERS_INFO)[]).map((k) => (
+          <button key={k} role="radio" aria-checked={form.paymentProvider === k} className={`mode ${form.paymentProvider === k ? 'on' : ''}`} onClick={() => set('paymentProvider', k)}>
+            <strong>{PROVIDERS_INFO[k].name}</strong>
+            <small>{PROVIDERS_INFO[k].where || 'الاشتراك برابط ثابت أو يدوياً'}</small>
+          </button>
+        ))}
+      </div>
+
+      {form.paymentProvider !== 'none' && (
+        <>
+          <h2>٢. المفتاح السري</h2>
+          <Field label="المفتاح السري (Secret Key)" help={`${p.key}. يُحفظ على الخادم فقط ولا يظهر للاعبين. اتركه فارغاً للإبقاء على المحفوظ.`}>
+            <input
+              dir="ltr"
+              type="password"
+              autoComplete="off"
+              value={form.paymentSecretKey}
+              onChange={(e) => set('paymentSecretKey', e.target.value.trim())}
+              placeholder={settings.hasSecretKey ? `محفوظ: ${settings.paymentSecretKey}` : 'sk_test_…'}
+            />
+          </Field>
+          {settings.hasSecretKey && <button className="link" onClick={removeKey}>حذف المفتاح المحفوظ</button>}
+          {form.paymentSecretKey.startsWith('sk_test') || settings.paymentSecretKey.startsWith('sk_test')
+            ? <p className="hint">🧪 مفتاح تجريبي: الدفعات تجريبية ولا يُخصم أي مبلغ حقيقي. استبدله بمفتاح sk_live عند الإطلاق.</p> : null}
+        </>
+      )}
+
+      <h2>٣. السعر</h2>
+      <div className="price-row">
+        <Field label="سعر الاشتراك" help={`مدة الاشتراك ${settings.subscriptionDays} يوماً (تغييرها من «الربح والاشتراك»)`}>
+          <input type="number" inputMode="decimal" min={0} step="0.01" value={form.price} onChange={(e) => set('price', Number(e.target.value))} />
+        </Field>
+        <Field label="العملة" help="عملة الدفع عند المزوّد">
+          <select value={form.currency} onChange={(e) => set('currency', e.target.value)}>
+            {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </Field>
+      </div>
+      <Field label="وصف الدفع" help="يظهر في صفحة الدفع والإيصال">
+        <input value={form.paymentDescription} maxLength={80} onChange={(e) => set('paymentDescription', e.target.value)} />
+      </Field>
+
+      <h2>٤. رابط الموقع</h2>
+      <Field label="رابط اللعبة العام" help="يرجع إليه اللاعب بعد الدفع، ويستقبل عليه الخادم إشعارات الدفع. يجب أن يبدأ بـ https://">
+        <input dir="ltr" type="url" value={form.siteUrl} onChange={(e) => set('siteUrl', e.target.value)} placeholder="https://play.example.com" />
+      </Field>
+      {!form.siteUrl && location.protocol === 'https:' && (
+        <button className="link" onClick={() => set('siteUrl', location.origin)}>استخدم الرابط الحالي ({location.host})</button>
+      )}
+      {info?.webhookUrl && (
+        <div className="setting">
+          <span className="setting-text">
+            <strong>رابط الإشعارات (Webhook)</strong>
+            <small>اختياري لكن يُنصح به: أضفه في لوحة المزوّد ليتفعّل الاشتراك حتى لو أغلق اللاعب الصفحة قبل الرجوع. (ميسّر يستقبله تلقائياً مع كل فاتورة.)</small>
+          </span>
+          <code className="copy" dir="ltr" onClick={() => navigator.clipboard?.writeText(info.webhookUrl)} title="اضغط للنسخ">{info.webhookUrl}</code>
+        </div>
+      )}
+
+      <div className="save-bar">
+        <button className="btn primary" disabled={!dirty || busy} onClick={save}>{busy ? 'جارٍ الحفظ…' : 'حفظ'}</button>
+        {form.paymentProvider !== 'none' && <button className="btn" disabled={dirty} onClick={test} title={dirty ? 'احفظ أولاً' : ''}>اختبار الاتصال</button>}
+        {msg && <span role="status">{msg}</span>}
+      </div>
+
+      <h2>آخر الدفعات</h2>
+      {!info ? <p className="muted">جارٍ التحميل…</p> : info.orders.length === 0 ? <p className="muted">لا توجد دفعات بعد</p> : (
+        <div className="table-wrap">
+          <table className="admin-table">
+            <thead><tr><th>التاريخ</th><th>البريد</th><th>المبلغ</th><th>الحالة</th><th /></tr></thead>
+            <tbody>
+              {info.orders.map((o) => (
+                <tr key={o.orderId} title={o.note ?? o.orderId}>
+                  <td>{fmtDate(o.createdAt)}</td>
+                  <td dir="ltr">{o.email}</td>
+                  <td dir="ltr">{(o.amountMinor / 10 ** (['KWD', 'BHD', 'OMR', 'JOD'].includes(o.currency) ? 3 : 2)).toFixed(2)} {o.currency}</td>
+                  <td>{STATUS_TEXT[o.status]}{o.note ? ` · ${o.note}` : ''}</td>
+                  <td>{o.status !== 'paid' && <button className="btn small" onClick={() => recheck(o.orderId)}>إعادة التحقق</button>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

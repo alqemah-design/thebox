@@ -1,0 +1,23 @@
+// Bindings and variables available to the Worker and the GameRoom Durable Object (see wrangler.jsonc).
+export interface Env {
+  ROOMS: DurableObjectNamespace;
+  DB: D1Database;
+  ASSETS: Fetcher;
+  /** Admin panel password (set with `wrangler secret put ADMIN_PASSWORD`). Empty = panel off. */
+  ADMIN_PASSWORD?: string;
+  /** Starting values for the admin settings (only until the panel saves settings). */
+  REQUIRE_ACCOUNT?: string;
+  FREE_GAMES?: string;
+  PAYMENT_URL?: string;
+  /** Rooms one IP may create per 10 minutes (default 20). */
+  ROOMS_PER_IP?: string;
+  /** Extra origins allowed to open game sockets, comma separated. */
+  ALLOWED_ORIGINS?: string;
+  /** How login codes are sent; only "console" (logs) exists for now. */
+  MAILER?: string;
+  /** Tests only: send payment API calls to a local stand-in. */
+  PAYMENT_API_BASE?: string;
+  /** Tests only: both needed to put a known item in the challenge box. */
+  ALLOW_TEST_HOOKS?: string;
+  TEST_MYSTERY_ITEM?: string;
+}

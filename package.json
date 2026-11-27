@@ -4,30 +4,41 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev:server": "tsx watch src/server/index.ts",
+    "dev": "npm run build && (vite build --watch --logLevel warn & wrangler dev --port 8787)",
     "dev:client": "vite",
-    "build": "vite build",
-    "start": "NODE_ENV=production tsx src/server/index.ts",
+    "build": "node scripts/gen-version.mjs && vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "export-questions": "node scripts/export-question-log.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "validate-content": "tsx scripts/validate-content.ts"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
+    "validate-content": "tsx scripts/validate-content.ts",
+    "dev:node": "tsx watch src/server/index.ts",
+    "start:node": "NODE_ENV=production tsx src/server/index.ts"
   },
   "dependencies": {
-    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "socket.io": "^4.8.1",
-    "socket.io-client": "^4.8.1"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261110.1",
     "@types/express": "^4.17.21",
     "@types/node": "^22.10.1",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "wrangler": "^4.160.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

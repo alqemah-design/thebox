@@ -1,0 +1,81 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { AccountStore } from '../src/server/accounts';
+import { DEFAULTS, SettingsError, SettingsStore, envDefaults, validate } from '../src/server/settings';
+
+const dirs: string[] = [];
+const tmp = () => {
+  const d = mkdtempSync(path.join(tmpdir(), 'set-'));
+  dirs.push(d);
+  return d;
+};
+afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+describe('admin settings', () => {
+  it('starts from environment variables', () => {
+    expect(envDefaults({ REQUIRE_ACCOUNT: 'true', FREE_GAMES: '5' })).toMatchObject({ requireAccount: true, freeGames: 5 });
+  });
+  it('validates every field and ignores unknown keys', () => {
+    const next = validate({ freeGames: 10, freeMaxPlayers: 4, priceLabel: ' ١٩ ريال ', paymentUrl: 'https://pay.example.com/x', hacker: 1 }, DEFAULTS);
+    expect(next).toMatchObject({ freeGames: 10, freeMaxPlayers: 4, priceLabel: '١٩ ريال', paymentUrl: 'https://pay.example.com/x' });
+    expect(next).not.toHaveProperty('hacker');
+    expect(() => validate({ freeGames: -1 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ freeGames: 2.5 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ freeMaxPlayers: 9 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ paymentUrl: 'javascript:alert(1)' }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ paymentUrl: 'http://insecure.example.com' }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ announcement: 'x'.repeat(201) }, DEFAULTS)).toThrow(SettingsError);
+    expect(validate({ requireAccount: 'yes' }, DEFAULTS).requireAccount).toBe(false); // only real booleans
+  });
+  it('payment key: kept when blank or masked, removed with null', () => {
+    let s = validate({ paymentSecretKey: 'sk_live_REALKEY1234' }, DEFAULTS);
+    expect(s.paymentSecretKey).toBe('sk_live_REALKEY1234');
+    s = validate({ paymentSecretKey: 'sk_live_••••1234' }, s);
+    expect(s.paymentSecretKey).toBe('sk_live_REALKEY1234');
+    s = validate({ paymentSecretKey: '' }, s);
+    expect(s.paymentSecretKey).toBe('sk_live_REALKEY1234');
+    expect(validate({ paymentSecretKey: null }, s).paymentSecretKey).toBe('');
+  });
+  it('price follows the currency\'s decimals and site url must be https', () => {
+    expect(validate({ price: 19.5 }, DEFAULTS).priceMinor).toBe(1950);
+    expect(validate({ currency: 'KWD', price: 2 }, DEFAULTS).priceMinor).toBe(2000);
+    expect(() => validate({ siteUrl: 'http://x.com' }, DEFAULTS)).toThrow(SettingsError);
+    expect(validate({ siteUrl: 'https://x.com/path' }, DEFAULTS).siteUrl).toBe('https://x.com');
+  });
+  it('payment settings survive a restart (price, currency, key)', () => {
+    const file = path.join(tmp(), 'settings.json');
+    new SettingsStore(file, DEFAULTS).update({ paymentProvider: 'moyasar', paymentSecretKey: 'sk_test_abc1234', currency: 'KWD', price: 4.5 });
+    expect(new SettingsStore(file, DEFAULTS).get()).toMatchObject({ paymentProvider: 'moyasar', paymentSecretKey: 'sk_test_abc1234', currency: 'KWD', priceMinor: 4500 });
+  });
+  it('saves and survives a restart', () => {
+    const file = path.join(tmp(), 'settings.json');
+    new SettingsStore(file, DEFAULTS).update({ freeGames: 7, maintenance: true });
+    expect(new SettingsStore(file, DEFAULTS).get()).toMatchObject({ freeGames: 7, maintenance: true });
+  });
+});
+
+describe('accounts follow the live settings', () => {
+  it('free games change immediately for everyone', () => {
+    let free = 3;
+    const s = new AccountStore(null, () => free);
+    const { code } = s.requestCode('a@b.co');
+    s.verifyCode('a@b.co', code);
+    s.recordGame('a@b.co');
+    expect(s.view('a@b.co').freeLeft).toBe(2);
+    free = 1;
+    expect(s.view('a@b.co').freeLeft).toBe(0);
+    expect(() => s.recordGame('a@b.co')).toThrow();
+    expect(s.summary()).toMatchObject({ accounts: 1, paid: 0, exhausted: 1, gamesStarted: 1 });
+  });
+  it('grant, list and revoke', () => {
+    const s = new AccountStore(null, 3);
+    s.grantPaid('new@b.co', 30);
+    expect(s.isPaid('new@b.co')).toBe(true);
+    expect(s.list('new')[0]).toMatchObject({ email: 'new@b.co', paid: true });
+    s.revokePaid('new@b.co');
+    expect(s.isPaid('new@b.co')).toBe(false);
+    expect(() => s.revokePaid('nobody@b.co')).toThrow();
+  });
+});

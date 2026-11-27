@@ -2,7 +2,7 @@
 // Run with the production server up:  npm run build && PORT=3101 npm start  then  node tests/e2e.cjs
 const { chromium, devices } = require('playwright');
 
-const URL = process.env.E2E_URL ?? 'http://localhost:3101';
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const SHOTS = process.env.E2E_SHOTS;
 
 (async () => {
@@ -24,8 +24,10 @@ const SHOTS = process.env.E2E_SHOTS;
     await p.getByRole('button', { name: 'دخول' }).click();
     await p.getByTestId('room-code').waitFor();
   }
-  await a.getByRole('button', { name: 'ابدأ اللعبة' }).click();
-  step('3 players joined, game started');
+  await b.getByRole('button', { name: /أنا جاهز/ }).click();
+  await a.getByTestId('ready-count').getByText('جاهز 2 من 3').waitFor();
+  await a.getByRole('button', { name: /ابدأ الآن/ }).click(); // host chooses not to wait for نورة
+  step('3 players joined, host started before everyone was ready');
 
   // Hiding: typed with spelling variants, matched to the item list
   for (const [p, typed] of [[a, 'ملعقه'], [b, 'سياره'], [c, 'بسه']]) {
@@ -47,6 +49,7 @@ const SHOTS = process.env.E2E_SHOTS;
   if (SHOTS) await b.screenshot({ path: `${SHOTS}/2-answers.png` });
 
   await a.getByTestId('box-فهد').click();
+  await a.getByRole('region', { name: 'صندوق فهد' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
   await a.getByLabel('اكتب تخمينك…').fill('سيارة');
   await a.getByRole('button', { name: /خمّن/ }).click();
   await c.locator('.box-card.opened').getByText('سيارة').waitFor();
@@ -58,11 +61,54 @@ const SHOTS = process.env.E2E_SHOTS;
   await c.getByRole('button', { name: 'اسأل' }).click();
   await c.getByRole('button', { name: /نعم$/ }).click();
   await c.getByTestId('box-سارة').click();
+  await c.getByRole('region', { name: 'صندوق سارة' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
   await c.getByLabel('اكتب تخمينك…').fill('معلقة');
   await c.getByRole('button', { name: /خمّن/ }).click();
 
   for (const p of all) await p.getByTestId('winner').getByText(/نورة/).waitFor();
-  step('نورة wins: last closed box');
+  await a.getByTestId('game-stats').getByText('كشفه سارة في الدور 1').waitFor();
+  step('نورة wins: last closed box; per-game stats shown');
+
+  // Full-screen box viewer: open, swipe, back
+  await a.getByRole('button', { name: /جولة جديدة/ }).click();
+  for (const p of [b, c]) await p.getByRole('button', { name: /أنا جاهز/ }).click();
+  await a.getByRole('button', { name: 'ابدأ اللعبة 🚀' }).click();
+  for (const [p, typed] of [[a, 'قلم'], [b, 'خلخال'], [c, 'بنادول']]) {
+    await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill(typed);
+    await p.getByRole('button', { name: /خبّئه/ }).click();
+  }
+  await a.getByLabel('سؤالك').fill('هل له علاقة بالعلاج');
+  await a.getByRole('button', { name: 'اسأل' }).click();
+  await a.getByRole('button', { name: /نعم$/ }).click();
+  await b.getByTestId('box-نورة').click();
+  await b.getByTestId('viewer-count').getByText('3 / 3').waitFor();
+  const track = b.locator('.viewer-track');
+  await track.evaluate((el) => el.scrollBy({ left: el.clientWidth, behavior: 'instant' })); // swipe
+  await b.getByTestId('viewer-count').getByText('2 / 3').waitFor();
+  await b.getByRole('button', { name: /كل الصناديق/ }).click();
+  await b.locator('.viewer').waitFor({ state: 'detached' });
+  step('box viewer opens full screen, swipes between boxes, back returns to grid');
+
+  await a.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+  await b.getByLabel('سؤالك').fill('هل يلبس');
+  await b.getByRole('button', { name: 'اسأل' }).click();
+  await b.getByRole('button', { name: /نعم$/ }).click();
+  await b.getByTestId('box-نورة').click();
+  await b.getByRole('region', { name: 'صندوق نورة' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
+  await b.getByLabel('اكتب تخمينك…').fill('بنادول');
+  await b.getByRole('button', { name: /خمّن/ }).click();
+  await c.getByText('دورك!').waitFor({ state: 'detached' }).catch(() => {});
+  await a.getByText('دورك!').waitFor();
+  await a.getByLabel('سؤالك').fill('هل هو معدن');
+  await a.getByRole('button', { name: 'اسأل' }).click();
+  await a.getByRole('button', { name: /نعم$/ }).click();
+  await a.getByTestId('box-فهد').click();
+  await a.getByRole('region', { name: 'صندوق فهد' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
+  await a.getByLabel('اكتب تخمينك…').fill('خلخال');
+  await a.getByRole('button', { name: /خمّن/ }).click();
+  await a.getByRole('tab', { name: /كل الجولات \(2\)/ }).click();
+  await a.getByTestId('series-stats').waitFor();
+  step('second round finished; all-rounds leaderboard shown');
   if (SHOTS) await a.screenshot({ path: `${SHOTS}/3-results.png` });
 
   await browser.close();

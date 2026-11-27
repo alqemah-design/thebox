@@ -1,13 +1,25 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { existsSync, readFileSync } from 'node:fs';
+
+// The version written by scripts/gen-version.mjs (falls back to "dev" when it was not generated).
+const versionFile = new URL('./client/public/version.json', import.meta.url);
+const APP_VERSION = existsSync(versionFile) ? JSON.parse(readFileSync(versionFile, 'utf8')).version : 'dev';
 
 export default defineConfig({
   root: 'client',
   plugins: [react()],
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   build: { outDir: '../dist', emptyOutDir: true },
   server: {
     port: 5173,
     host: true,
-    proxy: { '/socket.io': { target: 'http://localhost:3001', ws: true } },
+    // `npm run dev:client` (hot reload) talks to `wrangler dev` on port 8787.
+    proxy: {
+      '/ws': { target: 'ws://localhost:8787', ws: true },
+      '/api': 'http://localhost:8787',
+      '/pay': 'http://localhost:8787',
+      '/health': 'http://localhost:8787',
+    },
   },
 });

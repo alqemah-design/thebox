@@ -1,0 +1,516 @@
+// GameRoom Durable Object: one object per room code. Holds the room's state, its players'
+// WebSockets (Hibernation API) and its timers (one storage alarm). This is the Cloudflare
+// counterpart of the room handling in src/server/index.ts and keeps the same event contract.
+import { DurableObject } from 'cloudflare:workers';
+import { ITEMS_BY_ID, contentVersion, enabledQuestions } from '../shared/content';
+import * as engine from '../shared/gameEngine';
+import { matchQuestion } from '../shared/matcher';
+import { REACTIONS, truncate } from '../shared/sanitize';
+import type { GameState, Perks } from '../shared/types';
+import { AccountError } from '../server/accountsCore';
+import { EVENT_LIMITS, MAX_MESSAGE_BYTES, RateLimiter } from '../server/limits';
+import type { Env } from './env';
+import { timingsFrom } from '../server/settingsCore';
+import { D1Accounts, D1Live, D1Settings, ensureContent, randomToken } from './stores';
+
+/** Rooms with no activity for this long are deleted (same as the Node server). */
+export const IDLE_MS = 3 * 60 * 60 * 1000;
+/** A reserved code that never got its host is freed after this long. */
+const RESERVATION_MS = 10 * 60 * 1000;
+/** How long a disconnected host keeps the role, and an offline player keeps a lobby seat. */
+const HOST_GRACE_MS = 20_000;
+const LOBBY_GRACE_MS = 60_000;
+const MAX_SCREENS_PER_ROOM = 3;
+const NOT_FOUND = 'الروم غير موجود، تأكد من الكود';
+
+/** What survives hibernation and redeploys. */
+interface Stored {
+  code: string;
+  state: GameState | null;
+  /** [secret token, player id] pairs used to rejoin. */
+  tokens: [string, string][];
+  lastActivity: number;
+  ownerEmail?: string;
+  reservedAt: number;
+  /** Pending "still offline?" checks for disconnected players. */
+  graces: { playerId: string; kind: 'host' | 'lobby'; due: number }[];
+}
+
+/** Kept on each socket (survives hibernation). */
+interface Attachment {
+  sid: string;
+  playerId?: string;
+  screen?: boolean;
+}
+
+type Reply = { ok: true; [k: string]: unknown } | { ok: false; error: string; code?: string };
+
+/** Trim, cap length (without splitting emoji) and stringify anything a client sends. */
+const clean = (s: unknown, max: number) => truncate(String(s ?? '').trim(), max);
+
+export class GameRoom extends DurableObject<Env> {
+  private data: Stored | null = null;
+  private limiters = new Map(Object.entries(EVENT_LIMITS).map(([k, [max, ms]]) => [k, new RateLimiter(max, ms)]));
+  private settings: D1Settings;
+  private accounts: D1Accounts;
+  private live: D1Live;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.settings = new D1Settings(env.DB, env as unknown as Record<string, string | undefined>);
+    this.accounts = new D1Accounts(env.DB, async () => (await this.settings.get()).freeGames);
+    this.live = new D1Live(env.DB);
+    // Keep-alive pings are answered by the runtime without waking a hibernating room.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    // Reload the room before any event is handled (after hibernation or a redeploy).
+    ctx.blockConcurrencyWhile(async () => {
+      this.data = (await ctx.storage.get<Stored>('room')) ?? null;
+    });
+  }
+
+  /* ---------------- HTTP entry points (from the Worker) ---------------- */
+
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === '/init' && request.method === 'POST') return this.init(request);
+    if (url.pathname === '/admin-close' && request.method === 'POST') {
+      // Closed by the owner from the admin panel: tell everyone, then delete the room.
+      if (!this.data) return new Response('not found', { status: 404 });
+      for (const ws of this.ctx.getWebSockets()) this.send(ws, { event: 'room:closed' });
+      await this.destroy();
+      return new Response('closed');
+    }
+    if (request.headers.get('Upgrade') === 'websocket') {
+      const pair = new WebSocketPair();
+      const [client, server] = Object.values(pair);
+      this.ctx.acceptWebSocket(server);
+      server.serializeAttachment({ sid: randomToken(9) } satisfies Attachment);
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    return new Response('Not found', { status: 404 });
+  }
+
+  /** Reserve this code for a new room. 409 if the code is already taken. */
+  private async init(request: Request): Promise<Response> {
+    if (this.data) return new Response('taken', { status: 409 });
+    const body = await request.json<{ code: string; ownerEmail?: string }>();
+    const now = Date.now();
+    this.data = { code: body.code, state: null, tokens: [], lastActivity: now, ownerEmail: body.ownerEmail, reservedAt: now, graces: [] };
+    await this.save();
+    return new Response('ok');
+  }
+
+  /* ---------------- WebSocket events ---------------- */
+
+  async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
+    const size = typeof message === 'string' ? message.length : message.byteLength;
+    if (size > MAX_MESSAGE_BYTES) {
+      ws.close(1009, 'message too big');
+      return;
+    }
+    let msg: { id?: unknown; event?: unknown; payload?: unknown };
+    try {
+      msg = JSON.parse(typeof message === 'string' ? message : new TextDecoder().decode(message));
+    } catch {
+      return;
+    }
+    const id = msg.id;
+    const event = String(msg.event ?? '');
+    const payload = msg.payload && typeof msg.payload === 'object' ? (msg.payload as Record<string, unknown>) : {};
+    const reply = (r: Reply) => {
+      if (id !== undefined) this.send(ws, { id, reply: r });
+    };
+
+    const att = ws.deserializeAttachment() as Attachment;
+    const limiter = this.limiters.get(event) ?? this.limiters.get('default')!;
+    if (!limiter.take(`${att.sid}:${event}`)) return reply({ ok: false, error: 'طلبات كثيرة، انتظر قليلاً', code: 'rate_limited' });
+
+    // A code nobody created: answer every request with the usual message, then hang up.
+    if (!this.data) {
+      reply({ ok: false, error: NOT_FOUND });
+      ws.close(4004, 'room not found');
+      return;
+    }
+    try {
+      await this.prepare();
+      await this.handle(ws, att, event, payload, reply);
+    } catch (err) {
+      if (err instanceof engine.GameError) reply({ ok: false, error: err.message });
+      else if (err instanceof AccountError) reply({ ok: false, error: err.message, code: err.code });
+      else {
+        console.error(err);
+        reply({ ok: false, error: 'حدث خطأ غير متوقع' });
+      }
+    }
+  }
+
+  async webSocketClose(ws: WebSocket) {
+    await this.onSocketGone(ws);
+  }
+
+  async webSocketError(ws: WebSocket) {
+    await this.onSocketGone(ws);
+  }
+
+  /* ---------------- Event handlers (same contract as the Node server) ---------------- */
+
+  private async handle(ws: WebSocket, att: Attachment, event: string, p: Record<string, unknown>, reply: (r: Reply) => void) {
+    const d = this.data!;
+    const state = () => d.state ?? fail(NOT_FOUND);
+    const me = () => {
+      const s = state();
+      if (!att.playerId) throw new engine.GameError('لست داخل روم');
+      if (!s.players.some((x) => x.id === att.playerId)) throw new engine.GameError('لست داخل هذا الروم');
+      return att.playerId;
+    };
+
+    switch (event) {
+      case 'room:create': {
+        // The Worker reserved this code (and checked maintenance, limits and the account).
+        if (d.state) throw new engine.GameError(NOT_FOUND);
+        const id = crypto.randomUUID();
+        const token = randomToken(18);
+        const next = engine.createGame(d.code, { id, name: clean(p.name, 40), avatar: clean(p.avatar, 8) });
+        d.tokens.push([token, id]);
+        this.attach(ws, att, { playerId: id });
+        reply({ ok: true, code: d.code, token });
+        this.background(this.live.bump('roomsCreated'));
+        await this.commit(next);
+        return;
+      }
+      case 'room:join': {
+        const s = state();
+        const limit = (await this.perks()).maxPlayers;
+        if (s.phase === 'lobby' && s.players.length >= limit) {
+          throw new engine.GameError(`الروم المجاني يتسع لـ ${limit} لاعبين. صاحب الروم يستطيع الاشتراك لزيادة العدد`);
+        }
+        const id = crypto.randomUUID();
+        const token = randomToken(18);
+        const next = engine.addPlayer(s, { id, name: clean(p.name, 40), avatar: clean(p.avatar, 8) });
+        d.tokens.push([token, id]);
+        this.attach(ws, att, { playerId: id });
+        reply({ ok: true, code: d.code, token });
+        await this.commit(next);
+        return;
+      }
+      case 'room:rejoin': {
+        const s = state();
+        const id = d.tokens.find(([t]) => t === clean(p.token, 64))?.[1];
+        const player = id ? s.players.find((x) => x.id === id) : undefined;
+        if (!id || !player || player.left) throw new engine.GameError('انتهت جلستك في هذا الروم');
+        this.attach(ws, att, { playerId: id });
+        d.graces = d.graces.filter((g) => g.playerId !== id);
+        reply({ ok: true, code: d.code });
+        await this.commit(engine.ensureHost(engine.setConnected(s, id, true, Date.now())));
+        return;
+      }
+      case 'room:leave': {
+        const id = me();
+        this.attach(ws, att, {});
+        await this.leaveRoom(id);
+        reply({ ok: true });
+        return;
+      }
+      case 'player:kick': {
+        const target = clean(p.playerId, 64);
+        const next = engine.kick(state(), me(), target);
+        for (const s of this.socketsOf(target)) this.send(s, { event: 'kicked' });
+        this.dropPlayer(target);
+        await this.commit(next);
+        reply({ ok: true });
+        return;
+      }
+      case 'room:mode': {
+        await this.commit(engine.setMode(state(), me(), clean(p.mode, 20) as 'classic' | 'challenge'));
+        reply({ ok: true });
+        return;
+      }
+      case 'player:ready': {
+        await this.commit(engine.setReady(state(), me(), p.ready === true));
+        reply({ ok: true });
+        return;
+      }
+      case 'game:start': {
+        const s = state();
+        const perks = await this.perks();
+        const next = engine.startGame(s, me(), Date.now(), {
+          allowHard: !perks.hardItemsLocked,
+          // Automated tests only (needs both variables): a known item in the challenge box.
+          forceItemId: this.env.ALLOW_TEST_HOOKS === '1' ? this.env.TEST_MYSTERY_ITEM : undefined,
+        });
+        // Each started game counts against the room creator's free games.
+        if ((await this.settings.get()).requireAccount && d.ownerEmail) await this.accounts.recordGame(d.ownerEmail);
+        this.background(this.live.bump('gamesStarted'));
+        // Players dropped for being offline lose their seat.
+        for (const x of s.players) if (!next.players.some((y) => y.id === x.id)) this.dropPlayer(x.id);
+        await this.commit(next);
+        reply({ ok: true, account: d.ownerEmail ? await this.accounts.view(d.ownerEmail).catch(() => null) : null });
+        return;
+      }
+      case 'item:hide': {
+        const itemId = clean(p.itemId, 40);
+        if (ITEMS_BY_ID.get(itemId)?.hard && (await this.perks()).hardItemsLocked) {
+          throw new AccountError('الأشياء الصعبة 🔥 متاحة للمشتركين', 'payment_required');
+        }
+        await this.commit(engine.hideItem(state(), me(), itemId, Date.now()));
+        reply({ ok: true });
+        return;
+      }
+      case 'question:match': {
+        me();
+        const result = matchQuestion(clean(p.text, 120), enabledQuestions(), engine.askedAttrs(state()));
+        reply({
+          ok: true,
+          understood: result.understood,
+          candidates: result.candidates.map((c) => ({ id: c.value.id, text: c.value.text, score: c.score })),
+        });
+        return;
+      }
+      case 'question:confirm': {
+        const questionId = clean(p.questionId, 40);
+        await this.commit(engine.askQuestion(state(), me(), questionId, Date.now()));
+        reply({ ok: true });
+        // Typed text + the question the player confirmed: used later to add new variants.
+        const typed = clean(p.typed, 120);
+        if (typed) this.background(this.live.logQuestion(typed, questionId));
+        return;
+      }
+      case 'guess:submit': {
+        const next = engine.guess(state(), me(), clean(p.targetId, 64), clean(p.itemId, 40), Date.now());
+        const correct = next.guesses[next.guesses.length - 1].correct;
+        await this.commit(next);
+        reply({ ok: true, correct });
+        return;
+      }
+      case 'guess:skip': {
+        await this.commit(engine.skipGuess(state(), me(), Date.now()));
+        reply({ ok: true });
+        return;
+      }
+      case 'room:reset': {
+        const s = state();
+        const next = engine.resetToLobby(s, me());
+        for (const x of s.players) if (!next.players.some((y) => y.id === x.id)) this.dropPlayer(x.id);
+        await this.commit(next);
+        reply({ ok: true });
+        return;
+      }
+      case 'reaction': {
+        const id = me();
+        const emoji = clean(p.emoji, 4);
+        if (!REACTIONS.includes(emoji)) throw new engine.GameError('رد غير مدعوم');
+        for (const s of this.ctx.getWebSockets()) {
+          const a = s.deserializeAttachment() as Attachment;
+          if (a.playerId || a.screen) this.send(s, { event: 'reaction', data: { from: id, emoji } });
+        }
+        reply({ ok: true });
+        return;
+      }
+      case 'screen:watch': {
+        state();
+        if ((await this.perks()).presenterLocked) throw new AccountError('شاشة العرض متاحة للمشتركين', 'payment_required');
+        if (!att.screen && this.screenSockets().length >= MAX_SCREENS_PER_ROOM) throw new engine.GameError('هذا الروم معروض على شاشات كثيرة');
+        this.attach(ws, att, { screen: true });
+        reply({ ok: true, code: d.code });
+        await this.broadcast();
+        return;
+      }
+      case 'screen:stop': {
+        this.attach(ws, att, {});
+        reply({ ok: true });
+        await this.broadcast();
+        return;
+      }
+      default:
+        reply({ ok: false, error: 'طلب غير معروف' });
+    }
+  }
+
+  /* ---------------- Room helpers ---------------- */
+
+  /** Latest content and timers from the admin panel (both cached briefly). */
+  private async prepare() {
+    await ensureContent(this.env.DB);
+    engine.setTimings(timingsFrom(await this.settings.get()));
+  }
+
+  private send(ws: WebSocket, msg: unknown) {
+    try {
+      ws.send(JSON.stringify(msg));
+    } catch {
+      /* socket already closing */
+    }
+  }
+
+  /** Change what this socket is (a player's seat, a TV screen, or nothing). */
+  private attach(ws: WebSocket, att: Attachment, role: { playerId?: string; screen?: boolean }) {
+    const next: Attachment = { sid: att.sid, ...role };
+    ws.serializeAttachment(next);
+    Object.assign(att, { playerId: undefined, screen: undefined }, role);
+  }
+
+  /** Open sockets of one player (several tabs), optionally ignoring one that is closing. */
+  private socketsOf(playerId: string, except?: WebSocket): WebSocket[] {
+    return this.ctx.getWebSockets().filter((s) => {
+      if (s === except || s.readyState !== WebSocket.OPEN) return false;
+      return (s.deserializeAttachment() as Attachment).playerId === playerId;
+    });
+  }
+
+  private screenSockets(except?: WebSocket): WebSocket[] {
+    return this.ctx.getWebSockets().filter((s) => s !== except && s.readyState === WebSocket.OPEN && (s.deserializeAttachment() as Attachment).screen);
+  }
+
+  /** Forget a player's reconnect tokens and stop sending them updates. */
+  private dropPlayer(playerId: string) {
+    const d = this.data!;
+    d.tokens = d.tokens.filter(([, id]) => id !== playerId);
+    d.graces = d.graces.filter((g) => g.playerId !== playerId);
+    for (const s of this.socketsOf(playerId)) {
+      const a = s.deserializeAttachment() as Attachment;
+      s.serializeAttachment({ sid: a.sid } satisfies Attachment);
+    }
+  }
+
+  /** A player leaves for good (explicitly, or their lobby seat expired). */
+  private async leaveRoom(playerId: string) {
+    const next = engine.leave(this.data!.state!, playerId, Date.now());
+    this.dropPlayer(playerId);
+    await this.commit(next);
+    if (!next.players.some((x) => x.connected && !x.left)) await this.destroy();
+  }
+
+  /** What the room's owner has unlocked. With accounts off, everything is free and unlimited. */
+  private async perks(): Promise<Perks> {
+    const s = await this.settings.get();
+    const paid = !s.requireAccount || (await this.accounts.isPaid(this.data?.ownerEmail));
+    return {
+      paid,
+      maxPlayers: paid ? engine.MAX_PLAYERS : s.freeMaxPlayers,
+      hardItemsLocked: !paid && s.hardItemsPaidOnly,
+      presenterLocked: !paid && s.presenterPaidOnly,
+      screens: this.screenSockets().length,
+      contentVersion: contentVersion(),
+    };
+  }
+
+  /** Each player gets their own redacted view; screens get the spectator view. */
+  private async broadcast() {
+    const s = this.data?.state;
+    if (!s) return;
+    const extra = { perks: await this.perks(), serverNow: Date.now() };
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws.readyState !== WebSocket.OPEN) continue;
+      const a = ws.deserializeAttachment() as Attachment;
+      if (a.playerId && s.players.some((x) => x.id === a.playerId)) {
+        this.send(ws, { event: 'state:update', data: { ...engine.viewFor(s, a.playerId), ...extra } });
+      } else if (a.screen) {
+        this.send(ws, { event: 'screen:update', data: { ...engine.spectatorView(s), ...extra } });
+      }
+    }
+    this.background(this.live.upsertRoom(this.data!.code, s.phase, s.players.filter((x) => x.connected).length, extra.perks.screens));
+  }
+
+  /** Replace the state, save it, reschedule the alarm, and broadcast (as commit() in the Node server). */
+  private async commit(next: GameState) {
+    const d = this.data!;
+    d.state = next;
+    d.lastActivity = Date.now();
+    await this.save();
+    await this.broadcast();
+  }
+
+  private async save() {
+    await this.ctx.storage.put('room', this.data);
+    await this.scheduleAlarm();
+  }
+
+  /** One alarm covers: the phase deadline, offline-player checks, an unused reservation, and idle cleanup. */
+  private async scheduleAlarm() {
+    const d = this.data;
+    if (!d) return;
+    const times = [d.lastActivity + IDLE_MS, ...d.graces.map((g) => g.due)];
+    if (d.state?.deadline) times.push(d.state.deadline);
+    if (!d.state) times.push(d.reservedAt + RESERVATION_MS);
+    await this.ctx.storage.setAlarm(Math.min(...times));
+  }
+
+  async alarm() {
+    const d = this.data;
+    if (!d) return;
+    await this.prepare().catch((err) => console.error('prepare failed', err));
+    const now = Date.now();
+    if (!d.state && now >= d.reservedAt + RESERVATION_MS) return this.destroy();
+    if (now >= d.lastActivity + IDLE_MS) return this.destroy();
+
+    // Offline checks that are due.
+    const due = d.graces.filter((g) => g.due <= now);
+    d.graces = d.graces.filter((g) => g.due > now);
+    for (const g of due) {
+      const s = d.state;
+      const player = s?.players.find((x) => x.id === g.playerId);
+      if (!s || !player || player.connected) continue;
+      if (g.kind === 'lobby' && s.phase === 'lobby') {
+        await this.leaveRoom(g.playerId);
+        if (!this.data) return;
+      }
+      if (g.kind === 'host' && this.data!.state!.hostId === g.playerId) await this.commit(engine.ensureHost(this.data!.state!));
+      // Nobody left online: let the room expire after one more hour instead of three.
+      if (this.data && !this.data.state!.players.some((x) => x.connected)) {
+        this.data.lastActivity = Math.min(this.data.lastActivity, now - 2 * 60 * 60 * 1000);
+      }
+    }
+
+    if (this.data?.state?.deadline && this.data.state.deadline <= now) {
+      await this.commit(engine.timeout(this.data.state, now));
+    } else {
+      await this.save();
+    }
+  }
+
+  /** A socket closed: mark the player offline unless another tab of theirs is still open. */
+  private async onSocketGone(ws: WebSocket) {
+    const d = this.data;
+    if (!d?.state) return;
+    const a = ws.deserializeAttachment() as Attachment | null;
+    if (a?.screen) {
+      await this.broadcast();
+      return;
+    }
+    const id = a?.playerId;
+    if (!id || !d.state.players.some((x) => x.id === id)) return;
+    if (this.socketsOf(id, ws).length) return;
+    const now = Date.now();
+    d.graces = d.graces.filter((g) => g.playerId !== id);
+    d.graces.push({ playerId: id, kind: 'host', due: now + HOST_GRACE_MS });
+    if (d.state.phase === 'lobby') d.graces.push({ playerId: id, kind: 'lobby', due: now + LOBBY_GRACE_MS });
+    await this.commit(engine.setConnected(d.state, id, false, now));
+  }
+
+  /** Delete the room: close every socket and wipe storage. */
+  private async destroy() {
+    const code = this.data?.code;
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() as Attachment;
+      if (a.screen) this.send(ws, { event: 'screen:closed' });
+      try {
+        ws.close(1001, 'room closed');
+      } catch {
+        /* already closed */
+      }
+    }
+    this.data = null;
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+    if (code) this.background(this.live.removeRoom(code));
+  }
+
+  /** D1 bookkeeping that must never slow down or break the game. */
+  private background(p: Promise<unknown>) {
+    this.ctx.waitUntil(p.catch((err) => console.error('background task failed', err instanceof Error ? err.message : err)));
+  }
+}
+
+function fail(msg: string): never {
+  throw new engine.GameError(msg);
+}

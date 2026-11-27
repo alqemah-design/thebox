@@ -29,7 +29,12 @@ const ITEM_CASES: [string, string][] = [
   ['شماغ', 'shemagh'], ['عبايه', 'abaya'], ['شنطه', 'bag'], ['شنطة مدرسة', 'backpack'], ['دراجه ناريه', 'motorcycle'],
   ['طياره', 'plane'], ['باص', 'bus'], ['مسبحه', 'misbaha'], ['مبخره', 'mabkhara'], ['زرافه', 'giraffe'],
   ['ثعبان', 'snake'], ['فراشه', 'butterfly'], ['ليمونه', 'lemon'], ['شوكولاته', 'chocolate'], ['ايسكريم', 'icecream'],
-  ['ممحاه', 'eraser'], ['مكنسه كهربائيه', 'vacuum'], ['مكنسه', 'broom'], ['مخده', 'pillow'], ['دولاب', 'wardrobe'],
+  ['ممحاه', 'eraser'],
+  // Hard items
+  ['بذور البطيخ', 'watermelon_seeds'], ['غطاء علبه ماء', 'bottle_cap'], ['ضماد جروح', 'bandage'], ['بنادول', 'panadol'],
+  ['كره تنس', 'tennis_ball'], ['سداده انف', 'nose_plug'], ['خلخال', 'anklet'], ['ورق تغليف هدايا', 'gift_wrap'],
+  ['سلك شاحن', 'charger_cable'], ['قشر موز', 'banana_peel'], ['مقص اظافر', 'nail_clipper'], ['ازرار قميص', 'shirt_buttons'],
+  ['سحاب بنطلون', 'zipper'], ['كاويه بخاريه', 'steam_iron'], ['لزقة جروح', 'bandage'], ['سوسته', 'zipper'], ['مكنسه كهربائيه', 'vacuum'], ['مكنسه', 'broom'], ['مخده', 'pillow'], ['دولاب', 'wardrobe'],
 ];
 
 // Typed questions → expected attribute.

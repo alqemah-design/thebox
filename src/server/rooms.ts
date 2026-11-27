@@ -11,6 +11,8 @@ export interface Room {
   tokens: Map<string, string>;
   timer?: NodeJS.Timeout;
   lastActivity: number;
+  /** Account that created the room (only when accounts are required). Games are counted against it. */
+  ownerEmail?: string;
 }
 
 export const rooms = new Map<string, Room>();
