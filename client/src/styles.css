@@ -246,3 +246,14 @@ input:focus { border-color: var(--accent); }
 .stat-rows .points { font-weight: 800; color: var(--accent); min-width: 34px; text-align: center; font-size: 1.1rem; }
 .legend { margin: 0; font-size: 0.75rem; color: var(--muted); }
 @media (max-width: 380px) { .stat-rows .nums { flex-direction: column; gap: 0; } }
+
+/* ---------- Accounts ---------- */
+.signin, .paywall { text-align: center; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.signin .link { align-self: center; }
+.account-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 8px 12px; font-size: 0.9rem; }
+.account-bar .email { color: var(--muted); }
+.account-bar .quota { background: var(--bg2); padding: 2px 10px; border-radius: 99px; font-weight: 700; }
+.account-bar .quota.paid { background: var(--accent); color: #2a1600; }
+.account-bar .quota.empty { background: var(--no); }
+.logo.small { font-size: 2.6rem; animation: none; }

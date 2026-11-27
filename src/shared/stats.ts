@@ -1,8 +1,8 @@
 // Per-game statistics and running totals across all games played in one room.
 import type { GameState, Series, SeriesTotals } from './types';
 
-/** Points: a win is worth 3, each box you open is worth 1. */
-export const WIN_POINTS = 3;
+/** Points: winning the round is worth 10, each box you open is worth 1. */
+export const WIN_POINTS = 10;
 export const GUESS_POINTS = 1;
 
 export interface PlayerGameStats {

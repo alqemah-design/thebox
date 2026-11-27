@@ -4,6 +4,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, askedAttrs } from '../../src/shared/gameEngin
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import type { Answer, Item, PublicPlayer, PublicState } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
+import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
 import { GiftBox } from './GiftBox';
 import { call, loadSession, saveSession, socket } from './socket';
 
@@ -112,15 +113,27 @@ function Home({ notify }: { notify: Notify }) {
   const [avatar, setAvatar] = useState(AVATARS[Math.floor(Math.random() * AVATARS.length)]);
   const [code, setCode] = useState(initialCode);
   const [busy, setBusy] = useState(false);
+  const { config, account, signedIn, logout, refresh } = useAccount();
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [paywall, setPaywall] = useState(false);
+  const needsAccount = !!config?.requireAccount;
 
   const go = async (event: 'room:create' | 'room:join') => {
     if (!name.trim()) return notify('اكتب اسمك أولاً');
     if (event === 'room:join' && code.trim().length < 4) return notify('اكتب كود الروم');
+    if (event === 'room:create' && needsAccount) {
+      if (!account) return setShowSignIn(true);
+      if (!account.paid && account.freeLeft <= 0) return setPaywall(true);
+    }
     setBusy(true);
     try { localStorage.setItem('alsundooq:name', name.trim()); } catch { /* ignore */ }
-    const res = await call<{ code: string; token: string }>(event, { name, avatar, code });
+    const res = await call<{ code: string; token: string }>(event, { name, avatar, code, accountToken: loadAccountToken() });
     setBusy(false);
-    if (!res.ok) return notify(res.error);
+    if (!res.ok) {
+      if (res.code === 'payment_required') return setPaywall(true);
+      if (res.code === 'unauthorized') { await refresh(); return setShowSignIn(true); }
+      return notify(res.error);
+    }
     saveSession({ code: res.code, token: res.token });
     history.replaceState(null, '', `?room=${res.code}`);
   };
@@ -143,7 +156,18 @@ function Home({ notify }: { notify: Notify }) {
 
       {!initialCode && (
         <>
-          <button className="btn primary" disabled={busy} onClick={() => go('room:create')}>إنشاء روم جديد</button>
+          {needsAccount && account && config && <AccountBar account={account} config={config} onLogout={logout} />}
+          {paywall ? (
+            <Paywall config={config} onClose={() => setPaywall(false)} />
+          ) : showSignIn ? (
+            <SignIn
+              notify={notify}
+              onCancel={() => setShowSignIn(false)}
+              onDone={(token, a) => { signedIn(token, a); setShowSignIn(false); notify('تم تسجيل الدخول ✅'); }}
+            />
+          ) : (
+            <button className="btn primary" disabled={busy} onClick={() => go('room:create')}>إنشاء روم جديد</button>
+          )}
           <div className="divider">أو</div>
         </>
       )}
@@ -190,9 +214,14 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
     }
     try { await navigator.clipboard.writeText(link); notify('تم نسخ الرابط'); } catch { notify(link); }
   };
+  const [paywall, setPaywall] = useState(false);
+  const { config } = useAccount();
   const start = async () => {
     const res = await call('game:start');
-    if (!res.ok) notify(res.error);
+    if (!res.ok) {
+      if (res.code === 'payment_required') return setPaywall(true);
+      notify(res.error);
+    }
   };
   const toggleReady = async () => {
     const res = await call('player:ready', { ready: !mine.ready });
@@ -232,6 +261,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
         )}
       </ul>
 
+      {paywall && <Paywall config={config} onClose={() => setPaywall(false)} />}
       {isHost ? (
         <div className="host-panel">
           {!enough ? (

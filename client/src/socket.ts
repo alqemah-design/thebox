@@ -2,7 +2,7 @@ import { io } from 'socket.io-client';
 
 export const socket = io({ autoConnect: true });
 
-export type AckResult<T = {}> = ({ ok: true } & T) | { ok: false; error: string };
+export type AckResult<T = {}> = ({ ok: true } & T) | { ok: false; error: string; code?: string };
 
 /** Emit an event and wait for the server's reply. */
 export function call<T = {}>(event: string, payload: unknown = {}): Promise<AckResult<T>> {

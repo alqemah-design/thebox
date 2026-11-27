@@ -8,11 +8,17 @@ import { QUESTIONS } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { matchQuestion } from '../shared/matcher';
 import type { GameState } from '../shared/types';
+import { AccountError, AccountStore } from './accounts';
+import { config, publicConfig } from './config';
+import { createMailer } from './mailer';
 import { getRoom, newCode, newId, newToken, rooms, sweepRooms, type Room } from './rooms';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LOG_FILE = path.join(ROOT, 'data', 'question-log.jsonl');
+const accounts = new AccountStore(path.resolve(ROOT, config.accountsFile), config.freeGames);
+const mailer = createMailer(config.mailer);
+const MAX_CODE_REQUESTS_PER_CONNECTION = 5;
 
 const app = express();
 const httpServer = createServer(app);
@@ -28,8 +34,9 @@ if (process.env.NODE_ENV === 'production') {
 interface SocketData {
   code?: string;
   playerId?: string;
+  codeRequests?: number;
 }
-type Ack = (res: { ok: true; [k: string]: unknown } | { ok: false; error: string }) => void;
+type Ack = (res: { ok: true; [k: string]: unknown } | { ok: false; error: string; code?: string }) => void;
 
 const clean = (s: unknown, max: number) => String(s ?? '').trim().slice(0, max);
 
@@ -66,6 +73,7 @@ function handle<T>(fn: (payload: T, ack: Ack) => void) {
       fn(payload ?? ({} as T), reply);
     } catch (err) {
       if (err instanceof engine.GameError) reply({ ok: false, error: err.message });
+      else if (err instanceof AccountError) reply({ ok: false, error: err.message, code: err.code });
       else {
         console.error(err);
         reply({ ok: false, error: 'حدث خطأ غير متوقع' });
@@ -81,7 +89,40 @@ io.on('connection', (socket) => {
     return { room: getRoom(data.code), me: data.playerId };
   };
 
-  socket.on('room:create', handle<{ name: string; avatar: string }>((p, ack) => {
+  // ----- Accounts (only used when REQUIRE_ACCOUNT is on) -----
+
+  socket.on('app:config', handle<{ accountToken?: string }>((p, ack) => {
+    ack({ ok: true, config: publicConfig(), account: accounts.fromToken(p.accountToken) });
+  }));
+
+  socket.on('auth:request-code', handle<{ email: string }>((p, ack) => {
+    data.codeRequests = (data.codeRequests ?? 0) + 1;
+    if (data.codeRequests > MAX_CODE_REQUESTS_PER_CONNECTION) throw new AccountError('طلبات كثيرة، حاول لاحقاً');
+    const { email, code } = accounts.requestCode(clean(p.email, 254));
+    mailer.sendLoginCode(email, code).catch((err) => console.error('mail failed', err));
+    ack({ ok: true, email });
+  }));
+
+  socket.on('auth:verify', handle<{ email: string; code: string }>((p, ack) => {
+    const { token, account } = accounts.verifyCode(clean(p.email, 254), clean(p.code, 10));
+    ack({ ok: true, token, account });
+  }));
+
+  socket.on('auth:logout', handle<{ accountToken: string }>((p, ack) => {
+    accounts.logout(clean(p.accountToken, 100));
+    ack({ ok: true });
+  }));
+
+  // ----- Rooms -----
+
+  socket.on('room:create', handle<{ name: string; avatar: string; accountToken?: string }>((p, ack) => {
+    let ownerEmail: string | undefined;
+    if (config.requireAccount) {
+      const account = accounts.fromToken(clean(p.accountToken, 100));
+      if (!account) throw new AccountError('سجّل دخولك بالبريد لإنشاء روم', 'unauthorized');
+      accounts.assertCanPlay(account.email);
+      ownerEmail = account.email;
+    }
     const id = newId();
     const token = newToken();
     const code = newCode();
@@ -89,6 +130,7 @@ io.on('connection', (socket) => {
       state: engine.createGame(code, { id, name: clean(p.name, 20) || 'لاعب', avatar: clean(p.avatar, 8) }),
       tokens: new Map([[token, id]]),
       lastActivity: Date.now(),
+      ownerEmail,
     };
     rooms.set(code, room);
     joinSocket(socket, room, id);
@@ -137,8 +179,11 @@ io.on('connection', (socket) => {
 
   socket.on('game:start', handle((_p, ack) => {
     const { room, me } = myRoom();
-    commit(room, engine.startGame(room.state, me, Date.now()));
-    ack({ ok: true });
+    const next = engine.startGame(room.state, me, Date.now());
+    // Each started game counts against the room creator's free games.
+    if (config.requireAccount && room.ownerEmail) accounts.recordGame(room.ownerEmail);
+    commit(room, next);
+    ack({ ok: true, account: room.ownerEmail ? accounts.view(room.ownerEmail) : null });
   }));
 
   socket.on('item:hide', handle<{ itemId: string }>((p, ack) => {
@@ -208,4 +253,7 @@ io.on('connection', (socket) => {
 
 setInterval(() => sweepRooms(), 10 * 60 * 1000).unref();
 
-httpServer.listen(PORT, () => console.log(`الصندوق server on http://localhost:${PORT}`));
+httpServer.listen(PORT, () => {
+  console.log(`الصندوق server on http://localhost:${PORT}`);
+  console.log(config.requireAccount ? `accounts required: ${config.freeGames} free games, mailer=${config.mailer}` : 'accounts off: anyone can create rooms');
+});

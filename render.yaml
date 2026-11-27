@@ -1,0 +1,20 @@
+# One-click deploy on Render (https://render.com): New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: thebox
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Accounts and paid access are off. Set to "true" to require an email account to create rooms.
+      - key: REQUIRE_ACCOUNT
+        value: "false"
+      - key: FREE_GAMES
+        value: "3"
+      # Payment page shown when free games run out (fill in when a payment provider is chosen).
+      - key: PAYMENT_URL
+        value: ""

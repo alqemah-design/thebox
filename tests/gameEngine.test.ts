@@ -119,7 +119,7 @@ describe('statistics', () => {
   it('ranks players by how long their box stayed closed', () => {
     const rows = gameStats(finished());
     expect(rows.map((r) => [r.id, r.rank])).toEqual([['c', 1], ['a', 2], ['b', 3]]);
-    expect(rows[0]).toMatchObject({ won: true, correctGuesses: 1, questionsAsked: 1, points: 4 });
+    expect(rows[0]).toMatchObject({ won: true, correctGuesses: 1, questionsAsked: 1, points: 11 });
     expect(rows[2].revealedBy).toBe('a');
   });
   it('keeps running totals across games in the same room', () => {
@@ -135,6 +135,6 @@ describe('statistics', () => {
     s = guess(s, 'c', 'a', 'cat', 0);
     expect(s.series.gamesPlayed).toBe(2);
     const board = leaderboard(s.series);
-    expect(board[0]).toMatchObject({ id: 'c', wins: 2, games: 2, points: 8 });
+    expect(board[0]).toMatchObject({ id: 'c', wins: 2, games: 2, points: 22 });
   });
 });
