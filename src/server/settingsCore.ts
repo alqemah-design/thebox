@@ -34,6 +34,17 @@ export interface Settings {
   paymentDescription: string;
   /** Public address of the game (https://…), used for return and webhook links. */
   siteUrl: string;
+  /** Timers (seconds) and turn limits. */
+  hideSeconds: number;
+  askSeconds: number;
+  guessSeconds: number;
+  offlineSeconds: number;
+  turnsPerPlayer: number;
+  minTurns: number;
+  /** App version every device must run; older apps reload themselves (set from the admin panel). */
+  forceUpdateVersion: string;
+  /** Optional build trigger URL (POST) that redeploys the app from the latest code. */
+  deployHookUrl: string;
 }
 
 export const DEFAULTS: Settings = {
@@ -53,6 +64,14 @@ export const DEFAULTS: Settings = {
   currency: 'SAR',
   paymentDescription: 'اشتراك لعبة الصندوق',
   siteUrl: '',
+  hideSeconds: 60,
+  askSeconds: 45,
+  guessSeconds: 25,
+  offlineSeconds: 8,
+  turnsPerPlayer: 6,
+  minTurns: 20,
+  forceUpdateVersion: '',
+  deployHookUrl: '',
 };
 
 const flag = (v: string | undefined) => ['1', 'true', 'yes', 'on'].includes(String(v ?? '').toLowerCase());
@@ -150,7 +169,41 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
       }
     }
   }
+  if ('hideSeconds' in patch) next.hideSeconds = int(patch.hideSeconds, 20, 300, 'وقت الإخفاء');
+  if ('askSeconds' in patch) next.askSeconds = int(patch.askSeconds, 15, 300, 'وقت السؤال');
+  if ('guessSeconds' in patch) next.guessSeconds = int(patch.guessSeconds, 10, 180, 'وقت التخمين');
+  if ('offlineSeconds' in patch) next.offlineSeconds = int(patch.offlineSeconds, 5, 60, 'مهلة اللاعب المنقطع');
+  if ('turnsPerPlayer' in patch) next.turnsPerPlayer = int(patch.turnsPerPlayer, 2, 20, 'الأدوار لكل لاعب');
+  if ('minTurns' in patch) next.minTurns = int(patch.minTurns, 5, 100, 'أقل عدد أدوار');
+  if ('forceUpdateVersion' in patch) next.forceUpdateVersion = text(patch.forceUpdateVersion, 80, 'رقم النسخة');
+  if ('deployHookUrl' in patch) {
+    const raw = String(patch.deployHookUrl ?? '').trim();
+    // The panel shows the link shortened with "…": sent back unchanged, it means "keep".
+    if (raw.includes('…')) {
+      /* keep the saved link */
+    } else if (!raw) next.deployHookUrl = '';
+    else {
+      try {
+        if (new URL(raw).protocol !== 'https:') throw new Error();
+        next.deployHookUrl = raw;
+      } catch {
+        throw new SettingsError('رابط النشر: يجب أن يكون رابطاً كاملاً يبدأ بـ https://');
+      }
+    }
+  }
   return next;
+}
+
+/** Engine timers from the settings. */
+export function timingsFrom(s: Settings) {
+  return {
+    hideMs: s.hideSeconds * 1000,
+    askMs: s.askSeconds * 1000,
+    guessMs: s.guessSeconds * 1000,
+    offlineMs: s.offlineSeconds * 1000,
+    turnsPerPlayer: s.turnsPerPlayer,
+    minTurns: s.minTurns,
+  };
 }
 
 /** Settings as the admin panel sees them: the secret key is masked. */
@@ -160,6 +213,8 @@ export function masked(s: Settings) {
     ...s,
     paymentSecretKey: k ? `${k.slice(0, Math.min(8, Math.floor(k.length / 3)))}••••${k.slice(-4)}` : '',
     hasSecretKey: !!k,
+    deployHookUrl: s.deployHookUrl ? `${s.deployHookUrl.slice(0, 40)}…` : '',
+    hasDeployHook: !!s.deployHookUrl,
     price: toMajor(s.priceMinor, s.currency),
   };
 }

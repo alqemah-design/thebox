@@ -4,8 +4,12 @@ import { AccountError } from '../server/accountsCore';
 import { PaymentError } from '../server/payments/providers';
 import type { Payments } from '../server/payments/service';
 import { SettingsError, masked } from '../server/settingsCore';
+import { DEFAULT_CONTENT, type ContentPack } from '../shared/content';
+import { checkContent, tidyContent } from '../shared/contentCheck';
+import { normalizeArabic } from '../shared/arabicNormalize';
 import { json } from './http';
-import { D1Accounts, D1Live, D1Orders, D1RateLimit, D1Settings, randomToken, sha256Hex } from './stores';
+import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, invalidateContent, randomToken, sha256Hex } from './stores';
+import type { AppVersion } from './version';
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
@@ -18,6 +22,9 @@ export interface AdminDeps {
   live: D1Live;
   limits: D1RateLimit;
   payments: () => Promise<Payments>;
+  content: D1Content;
+  rooms: DurableObjectNamespace;
+  appVersion: () => Promise<AppVersion>;
   ip: string;
 }
 
@@ -108,6 +115,98 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       const r = await provider.testConnection();
       return reply(r.ok ? { ok: true, message: r.message } : { ok: false, error: r.message });
     }
+    // ----- Content: items, questions, avatars -----
+    if (path === '/content' && req.method === 'GET') {
+      const pack = await d.content.get();
+      return reply({ ok: true, content: pack, report: checkContent(pack), builtIn: pack.version === 0 });
+    }
+    if (path === '/content' && req.method === 'PUT') {
+      if (Number(req.headers.get('content-length') ?? 0) > 1_500_000) return reply({ ok: false, error: 'المحتوى كبير جداً' }, 413);
+      let raw: { content?: ContentPack };
+      try {
+        raw = await req.json();
+      } catch {
+        return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      }
+      if (!raw?.content) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      const pack = tidyContent(raw.content);
+      const report = checkContent(pack);
+      if (report.errors.length) return reply({ ok: false, error: 'لم يُحفظ: صحّح الأخطاء أولاً', ...report }, 400);
+      const version = await d.content.put(pack);
+      invalidateContent();
+      return reply({ ok: true, version, warnings: report.warnings });
+    }
+    if (path === '/content/reset' && req.method === 'POST') {
+      const version = await d.content.put(DEFAULT_CONTENT);
+      invalidateContent();
+      return reply({ ok: true, version });
+    }
+    if (path === '/content/variant' && req.method === 'POST') {
+      // Add something players typed as another wording of a question.
+      const b = (await body(req)) ?? {};
+      const text = String(b.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      const pack = await d.content.get();
+      const q = pack.questions.find((x) => x.id === String(b.questionId ?? ''));
+      if (!q || !text) return reply({ ok: false, error: 'سؤال غير معروف' }, 400);
+      const n = normalizeArabic(text);
+      if ([q.text, ...q.variants].some((v) => normalizeArabic(v) === n)) return reply({ ok: true, version: pack.version, already: true });
+      const next = { ...pack, questions: pack.questions.map((x) => (x.id === q.id ? { ...x, variants: [...x.variants, text] } : x)) };
+      const version = await d.content.put(tidyContent(next));
+      invalidateContent();
+      return reply({ ok: true, version });
+    }
+    if (path === '/question-log' && req.method === 'GET') {
+      const limit = Math.min(500, Number(new URL(req.url).searchParams.get('limit') ?? 200) || 200);
+      const { results } = await d.db
+        .prepare('SELECT at, typed, question_id AS questionId FROM question_log ORDER BY id DESC LIMIT ?')
+        .bind(limit)
+        .all<{ at: string; typed: string; questionId: string }>();
+      return reply({ ok: true, log: results });
+    }
+
+    // ----- Live rooms -----
+    if (path === '/rooms' && req.method === 'GET') {
+      const { results } = await d.db
+        .prepare('SELECT code, phase, players_online AS playersOnline, screens, updated_at AS updatedAt FROM rooms WHERE updated_at > ? ORDER BY updated_at DESC LIMIT 200')
+        .bind(Date.now() - 3 * 60 * 60 * 1000)
+        .all();
+      return reply({ ok: true, rooms: results });
+    }
+    if (path === '/rooms/close' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      const code = String(b.code ?? '').trim().toUpperCase();
+      if (!/^[A-Z]{4}$/.test(code)) return reply({ ok: false, error: 'كود غير صحيح' }, 400);
+      await d.rooms.get(d.rooms.idFromName(code)).fetch('https://room/admin-close', { method: 'POST' });
+      await d.live.removeRoom(code);
+      return reply({ ok: true });
+    }
+
+    // ----- App version and updates -----
+    if (path === '/system' && req.method === 'GET') {
+      const [v, s, contentV] = await Promise.all([d.appVersion(), d.settings.get(), d.content.version()]);
+      return reply({ ok: true, app: v, contentVersion: contentV, forceUpdateVersion: s.forceUpdateVersion, hasDeployHook: !!s.deployHookUrl });
+    }
+    if (path === '/system/force-update' && req.method === 'POST') {
+      const v = await d.appVersion();
+      await d.settings.update({ forceUpdateVersion: v.version });
+      return reply({ ok: true, forceUpdateVersion: v.version });
+    }
+    if (path === '/system/force-update' && req.method === 'DELETE') {
+      await d.settings.update({ forceUpdateVersion: '' });
+      return reply({ ok: true });
+    }
+    if (path === '/system/deploy' && req.method === 'POST') {
+      const hook = (await d.settings.get()).deployHookUrl;
+      if (!hook) return reply({ ok: false, error: 'أضف رابط النشر أولاً' }, 400);
+      try {
+        const res = await fetch(hook, { method: 'POST' });
+        if (!res.ok) return reply({ ok: false, error: `رفضت خدمة البناء الطلب (${res.status})` });
+        return reply({ ok: true, message: 'بدأ بناء ونشر آخر نسخة. يستغرق عادة دقيقتين إلى خمس.' });
+      } catch {
+        return reply({ ok: false, error: 'تعذّر الوصول لرابط النشر' });
+      }
+    }
+
     if (path === '/payments/confirm' && req.method === 'POST') {
       const b = (await body(req)) ?? {};
       return reply({ ok: true, status: await (await d.payments()).confirm(String(b.orderId ?? '')) });

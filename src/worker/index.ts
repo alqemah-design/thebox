@@ -6,7 +6,8 @@ import { Payments } from '../server/payments/service';
 import { handleAdmin } from './admin';
 import type { Env } from './env';
 import { clientIp, json, SECURITY_HEADERS } from './http';
-import { D1Accounts, D1Live, D1Orders, D1RateLimit, D1Settings, randomInt } from './stores';
+import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, randomInt } from './stores';
+import { appVersion } from './version';
 
 export { GameRoom } from './room';
 
@@ -41,7 +42,7 @@ function services(env: Env) {
       apiBase: env.PAYMENT_API_BASE || undefined,
     });
   };
-  return { settings, accounts, orders, payments, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB) };
+  return { settings, accounts, orders, payments, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB), content: new D1Content(env.DB) };
 }
 
 /** Only our own page (or listed origins) may open game sockets, so other sites cannot drive the game. */
@@ -87,6 +88,14 @@ export default {
     }
 
     const s = services(env);
+
+    // ---- Game content (items, questions, avatars) as edited in the admin panel ----
+    if (path === '/api/content' && req.method === 'GET') {
+      const pack = await s.content.get();
+      const etag = `"c${pack.version}"`;
+      if (req.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, ...SECURITY_HEADERS } });
+      return json(pack, 200, { ETag: etag, 'Cache-Control': 'no-cache' });
+    }
 
     // ---- Create a room: checks, then reserve a fresh code in its Durable Object ----
     if (path === '/api/rooms' && req.method === 'POST') {
@@ -146,6 +155,10 @@ export default {
                 maintenance: st.maintenance,
                 checkout: pay.enabled(),
               },
+              /** The app version deployed now, the one every device must run, and the content version. */
+              version: (await appVersion(env)).version,
+              forceUpdateVersion: st.forceUpdateVersion,
+              contentVersion: await s.content.version(),
               account: await s.accounts.fromToken(str(p.accountToken, 100)),
             });
           }
@@ -222,6 +235,9 @@ export default {
         live: s.live,
         limits: s.limits,
         payments: s.payments,
+        content: s.content,
+        rooms: env.ROOMS,
+        appVersion: () => appVersion(env),
         ip,
       });
     }

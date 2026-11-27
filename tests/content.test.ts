@@ -63,6 +63,11 @@ describe('editable content', () => {
     expect(r.errors.join('\n')).toMatch(/يشير لصفة غير موجودة/);
     expect(r.errors.join('\n')).toMatch(/أيقونات لاعبين/);
   });
+  it('two items with exactly the same name are refused', () => {
+    const p = pack();
+    p.items.push({ ...p.items[0], id: 'copy', aliases: [] });
+    expect(checkContent(p).errors.join()).toMatch(/مستخدم في/);
+  });
   it('warns (without blocking) when two items cannot be told apart', () => {
     const p = pack();
     const twin = { ...p.items[0], id: 'twin', name: 'توأم', aliases: [] };

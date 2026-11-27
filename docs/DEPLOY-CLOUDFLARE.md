@@ -30,6 +30,9 @@ npx wrangler d1 create thebox
 
 ### ٣. إنشاء الجداول
 
+> إذا أنشأت الجداول من **Console** في لوحة Cloudflare بدل الأمر التالي، شغّل **كل** ملفات مجلد `migrations/` بالترتيب (`0001_init.sql` ثم `0002_content.sql`). وعند إضافة ملف جديد للمجلد في المستقبل شغّله بنفس الطريقة.
+
+
 ```bash
 npm run db:migrate:remote
 ```
@@ -83,7 +86,9 @@ Cloudflare يضيف سجلات DNS وشهادة HTTPS تلقائياً.
 | المهمة | الأمر |
 |---|---|
 | نشر تحديث | `npm run deploy` (الجولات الجارية لا تنقطع: حالتها محفوظة، واللاعبون يعيدون الاتصال تلقائياً) |
-| تحديث الجداول (عند وجود ملف جديد في `migrations/`) | `npm run db:migrate:remote` ثم `npm run deploy` |
+| تحديث الجداول (عند وجود ملف جديد في `migrations/`) | `npm run db:migrate:remote` ثم `npm run deploy`، أو شغّل الملف الجديد من Console |
+| تعديل الأسئلة والأشياء والمؤقتات | من لوحة التحكم `/admin`، بدون نشر |
+| إجبار أجهزة اللاعبين على تحميل آخر نسخة | لوحة التحكم ← التحديثات |
 | متابعة السجل المباشر (ومنه رموز الدخول ما دام `MAILER=console`) | `npx wrangler tail` |
 | الرجوع للنسخة السابقة | `npx wrangler rollback` |
 | نسخة احتياطية للقاعدة | `npx wrangler d1 export thebox --remote --output backup.sql` |

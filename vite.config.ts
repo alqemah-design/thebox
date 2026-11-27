@@ -1,9 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { existsSync, readFileSync } from 'node:fs';
+
+// The version written by scripts/gen-version.mjs (falls back to "dev" when it was not generated).
+const versionFile = new URL('./client/public/version.json', import.meta.url);
+const APP_VERSION = existsSync(versionFile) ? JSON.parse(readFileSync(versionFile, 'utf8')).version : 'dev';
 
 export default defineConfig({
   root: 'client',
   plugins: [react()],
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   build: { outDir: '../dist', emptyOutDir: true },
   server: {
     port: 5173,

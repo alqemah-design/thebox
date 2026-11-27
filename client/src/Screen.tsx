@@ -2,7 +2,7 @@
 // It is not a player: it never sees hidden items, and phones stay the controllers.
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
-import { ATTRIBUTES, ITEMS_BY_ID, QUESTIONS_BY_ID } from '../../src/shared/content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel } from '../../src/shared/content';
 import { MYSTERY_ID } from '../../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../../src/shared/stats';
 import type { Answer, Perks, PublicPlayer, PublicState } from '../../src/shared/types';
@@ -10,12 +10,12 @@ import { sounds, useMuted, useWakeLock } from './feedback';
 import { GiftBox } from './GiftBox';
 import { call, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
+import { syncContent, useContentVersion } from './contentSync';
 
 type ScreenState = PublicState & { perks: Perks; serverNow: number };
 
 const ANSWER_ICON: Record<Answer, string> = { yes: '✅', no: '❌', sometimes: '🤷' };
 const ANSWER_TEXT: Record<Answer, string> = { yes: 'نعم', no: 'لا', sometimes: 'أحياناً' };
-const ATTR_LABEL = new Map(ATTRIBUTES.map((a) => [a.id, a.label]));
 const MEDALS = ['🥇', '🥈', '🥉'];
 const WATCH_KEY = 'alsundooq:screen';
 
@@ -29,6 +29,10 @@ export function PresenterScreen() {
 
   useWakeLock(true);
   useGameFeedback(s);
+  useContentVersion();
+  useEffect(() => {
+    if (s?.perks?.contentVersion !== undefined) syncContent(s.perks.contentVersion);
+  }, [s?.perks?.contentVersion]);
 
   const watch = async (c: string) => {
     setError('');
@@ -219,7 +223,7 @@ function TvBox({ p, i, s }: { p: PublicPlayer; i: number; s: ScreenState }) {
       {p.eliminated && item && <span className="revealed">{p.left ? 'غادر · ' : ''}{item.name}</span>}
       <div className="chips">
         {history.map((a) => (
-          <span key={a.questionId} className={`chip ${a.answers[p.id]}`}>{ANSWER_ICON[a.answers[p.id]]} {ATTR_LABEL.get(QUESTIONS_BY_ID.get(a.questionId)!.attr)}</span>
+          <span key={a.questionId} className={`chip ${a.answers[p.id]}`}>{ANSWER_ICON[a.answers[p.id]]} {attrLabel(QUESTIONS_BY_ID.get(a.questionId)?.attr ?? '')}</span>
         ))}
       </div>
     </div>

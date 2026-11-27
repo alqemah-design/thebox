@@ -57,7 +57,8 @@ export function checkContent(pack: ContentPack): ContentReport {
   }
 
   const itemIds = new Set<string>();
-  const nameOwner = new Map<string, string>();
+  /** normalized name → the active item (id and name) that uses it */
+  const nameOwner = new Map<string, { id: string; name: string }>();
   for (const i of pack.items) {
     if (!ID_RE.test(i.id)) errors.push(`معرّف شيء غير صالح: «${i.id}»`);
     if (itemIds.has(i.id)) errors.push(`شيء مكرر: ${i.id}`);
@@ -71,8 +72,8 @@ export function checkContent(pack: ContentPack): ContentReport {
     // Every name and alias must point to one active item, or typing it would be ambiguous.
     for (const n of new Set([i.name, ...i.aliases].map(normalizeArabic).filter(Boolean))) {
       const owner = nameOwner.get(n);
-      if (owner && owner !== i.name) errors.push(`الاسم «${n}» مستخدم في «${owner}» و«${i.name}»`);
-      nameOwner.set(n, i.name);
+      if (owner && owner.id !== i.id) errors.push(`الاسم «${n}» مستخدم في «${owner.name}» و«${i.name}»`);
+      nameOwner.set(n, { id: i.id, name: i.name });
     }
   }
 

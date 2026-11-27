@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ATTRIBUTES, ITEMS, ITEMS_BY_ID, QUESTIONS, QUESTIONS_BY_ID } from '../../src/shared/content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel, enabledItems, enabledQuestions } from '../../src/shared/content';
 import { MAX_PLAYERS, MIN_PLAYERS, MYSTERY_ID, askedAttrs } from '../../src/shared/gameEngine';
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
@@ -12,12 +12,13 @@ import { InstallButton } from './install';
 import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
 import { call, loadSession, saveSession, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
+import { syncContent, useContentVersion } from './contentSync';
+import { UpdateBanner } from './update';
 
 type State = PublicState & { serverNow: number };
 
 const ANSWER_ICON: Record<Answer, string> = { yes: '✅', no: '❌', sometimes: '🤷' };
 const ANSWER_TEXT: Record<Answer, string> = { yes: 'نعم', no: 'لا', sometimes: 'أحياناً' };
-const ATTR_LABEL = new Map(ATTRIBUTES.map((a) => [a.id, a.label]));
 
 export function App() {
   const [state, setState] = useState<State | null>(null);
@@ -26,6 +27,11 @@ export function App() {
   const [reactions, setReactions] = useState<{ key: number; emoji: string; from: string }[]>([]);
   const [clockOffset, setClockOffset] = useState(0);
   const [muted, setMuted] = useMuted();
+  useContentVersion();
+  // The room tells us which content version it plays with: fetch it if ours is older.
+  useEffect(() => {
+    if (state?.perks?.contentVersion !== undefined) syncContent(state.perks.contentVersion);
+  }, [state?.perks?.contentVersion]);
   // Keep the phone's screen on while the game is open (power saving would otherwise dim and lock it).
   useWakeLock(true);
   useGameFeedback(state);
@@ -69,9 +75,17 @@ export function App() {
       notify('أخرجك المضيف من الروم');
     };
     socket.on('kicked', onKicked);
+    const onClosed = () => {
+      saveSession(null);
+      setState(null);
+      history.replaceState(null, '', '/');
+      notify('أغلق المشرف هذا الروم');
+    };
+    socket.on('room:closed', onClosed);
     if (socket.connected) onConnect();
     return () => {
       socket.off('kicked', onKicked);
+      socket.off('room:closed', onClosed);
       socket.off('state:update', onState);
       socket.off('connect', onConnect);
       socket.off('reaction', onReaction);
@@ -96,6 +110,7 @@ export function App() {
   return (
     <div className="app">
       {!connected && <div className="banner">جارٍ إعادة الاتصال…</div>}
+      <UpdateBanner inGame={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
       <button className="mute-btn" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'} title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
         {muted ? '🔇' : '🔊'}
       </button>
@@ -419,9 +434,10 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 function ItemPicker({ onPick, placeholder, actionLabel }: { onPick: (item: Item) => void; placeholder: string; actionLabel: string }) {
   const [text, setText] = useState('');
   const [browse, setBrowse] = useState(false);
-  const results = useMemo(() => matchItems(text, ITEMS), [text]);
+  const cv = useContentVersion();
+  const results = useMemo(() => matchItems(text, enabledItems()), [text, cv]);
   const exact = results[0] && results[0].score >= ITEM_EXACT_SCORE ? results[0].value : null;
-  const categories = useMemo(() => [...new Set(ITEMS.map((i) => i.category))], []);
+  const categories = useMemo(() => [...new Set(enabledItems().map((i) => i.category))], [cv]);
 
   return (
     <div className="picker">
@@ -448,7 +464,7 @@ function ItemPicker({ onPick, placeholder, actionLabel }: { onPick: (item: Item)
         <div key={c}>
           <h4>{c}</h4>
           <div className="choices">
-            {ITEMS.filter((i) => i.category === c).map((item) => (
+            {enabledItems().filter((i) => i.category === c).map((item) => (
               <button key={item.id} className="choice" onClick={() => onPick(item)}>
                 <span className="icon">{item.icon}</span> {item.name}
               </button>
@@ -462,13 +478,13 @@ function ItemPicker({ onPick, placeholder, actionLabel }: { onPick: (item: Item)
 
 /* ---------------- Hiding ---------------- */
 
-const HARD_ITEMS = ITEMS.filter((i) => i.hard);
+const hardItems = () => enabledItems().filter((i) => i.hard);
 
 function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: Notify }) {
   const mine = me(s);
   const hidden = mine.itemId ? ITEMS_BY_ID.get(mine.itemId) : null;
   const myIndex = s.players.findIndex((p) => p.id === s.you);
-  const [ideas, setIdeas] = useState(() => shuffle(HARD_ITEMS).slice(0, 4));
+  const [ideas, setIdeas] = useState(() => shuffle(hardItems()).slice(0, 4));
   const pick = async (item: Item) => {
     const res = await call('item:hide', { itemId: item.id });
     if (!res.ok) notify(res.error);
@@ -500,7 +516,7 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
           {ideas.map((item) => (
             <button key={item.id} className="idea" onClick={() => pick(item)}>{item.icon} {item.name}</button>
           ))}
-          <button className="idea more" onClick={() => setIdeas(shuffle(HARD_ITEMS).slice(0, 4))} aria-label="أفكار أخرى">🔄</button>
+          <button className="idea more" onClick={() => setIdeas(shuffle(hardItems()).slice(0, 4))} aria-label="أفكار أخرى">🔄</button>
         </div>
       )}
       <div className="mini-players">
@@ -552,7 +568,7 @@ function BoxCard({ p, index, s, selected, onOpen }: {
         <div className="chips">
           {recent.map((a) => (
             <span key={a.questionId} className={`chip ${a.answers[p.id]}`}>
-              {ANSWER_ICON[a.answers[p.id]]} {ATTR_LABEL.get(QUESTIONS_BY_ID.get(a.questionId)!.attr)}
+              {ANSWER_ICON[a.answers[p.id]]} {attrLabel(QUESTIONS_BY_ID.get(a.questionId)?.attr ?? '')}
             </span>
           ))}
           {history.length > CHIP_LIMIT && <span className="chip more">+{history.length - CHIP_LIMIT}</span>}
@@ -759,7 +775,7 @@ function AskPanel({ s, notify }: { s: PublicState; notify: Notify }) {
   // A few random questions not asked yet, as ideas for players who are stuck.
   const ideas = useMemo(() => {
     const asked = new Set(askedAttrs(s as never));
-    return QUESTIONS.filter((q) => !asked.has(q.attr)).sort(() => Math.random() - 0.5).slice(0, 4);
+    return enabledQuestions().filter((q) => !asked.has(q.attr)).sort(() => Math.random() - 0.5).slice(0, 4);
   }, [s.turnNumber]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ understood: boolean; candidates: { id: string; text: string }[] } | null>(null);

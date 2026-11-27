@@ -1,7 +1,9 @@
 // Owner's control panel at /admin: live numbers, monetisation settings, and subscriptions.
 import { useEffect, useState } from 'react';
+import { ContentTab } from './AdminContent';
+import { LogTab, RoomsTab, TimersTab, UpdatesTab } from './AdminOps';
 
-interface Settings {
+export interface Settings {
   requireAccount: boolean;
   freeGames: number;
   subscriptionDays: number;
@@ -21,6 +23,16 @@ interface Settings {
   currency: string;
   paymentDescription: string;
   siteUrl: string;
+  hideSeconds: number;
+  askSeconds: number;
+  guessSeconds: number;
+  offlineSeconds: number;
+  turnsPerPlayer: number;
+  minTurns: number;
+  forceUpdateVersion: string;
+  /** Shortened by the server (it may contain a secret token). */
+  deployHookUrl: string;
+  hasDeployHook: boolean;
 }
 interface Overview {
   settings: Settings;
@@ -35,9 +47,9 @@ interface Order {
 interface AccountRow { email: string; gamesStarted: number; freeLeft: number; paid: boolean; createdAt: number; paidUntil: number | null }
 
 const TOKEN_KEY = 'alsundooq:admin';
-const fmtDate = (t: number) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' });
+export const fmtDate = (t: number) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' });
 
-async function api<T>(path: string, init: RequestInit = {}): Promise<T & { ok: boolean; error?: string }> {
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T & { ok: boolean; error?: string }> {
   let token = '';
   try { token = sessionStorage.getItem(TOKEN_KEY) ?? ''; } catch { /* ignore */ }
   try {
@@ -55,13 +67,26 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T & { ok: b
   }
 }
 
+type Tab = 'overview' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'accounts' | 'updates';
+const TABS: [Tab, string][] = [
+  ['overview', 'نظرة عامة'],
+  ['content', 'المحتوى'],
+  ['timers', 'المؤقتات'],
+  ['rooms', 'الرومات'],
+  ['log', 'سجل الأسئلة'],
+  ['money', 'الربح والاشتراك'],
+  ['pay', 'بوابة الدفع'],
+  ['accounts', 'الحسابات'],
+  ['updates', 'التحديثات'],
+];
+
 export function AdminPanel() {
   const [authed, setAuthed] = useState(() => {
     try { return !!sessionStorage.getItem(TOKEN_KEY); } catch { return false; }
   });
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'overview' | 'money' | 'pay' | 'accounts'>('overview');
+  const [tab, setTab] = useState<Tab>('overview');
 
   const load = async () => {
     const res = await api<Overview>('/overview');
@@ -95,8 +120,8 @@ export function AdminPanel() {
           }}
         >خروج</button>
       </header>
-      <nav className="tabs" role="tablist">
-        {([['overview', 'نظرة عامة'], ['money', 'الربح والاشتراك'], ['pay', 'بوابة الدفع'], ['accounts', 'الحسابات']] as const).map(([k, label]) => (
+      <nav className="tabs admin-tabs" role="tablist">
+        {TABS.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
         ))}
       </nav>
@@ -104,6 +129,11 @@ export function AdminPanel() {
       {!data ? <p className="muted">جارٍ التحميل…</p> : (
         <>
           {tab === 'overview' && <OverviewTab d={data} />}
+          {tab === 'content' && <ContentTab />}
+          {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
+          {tab === 'rooms' && <RoomsTab />}
+          {tab === 'log' && <LogTab />}
+          {tab === 'updates' && <UpdatesTab settings={data.settings} onSaved={load} />}
           {tab === 'money' && <MoneyTab settings={data.settings} onSaved={load} />}
           {tab === 'pay' && <PaymentsTab settings={data.settings} onSaved={load} />}
           {tab === 'accounts' && <AccountsTab defaultDays={data.settings.subscriptionDays} onChange={load} />}
@@ -187,7 +217,7 @@ function OverviewTab({ d }: { d: Overview }) {
   );
 }
 
-function Toggle({ label, help, checked, onChange }: { label: string; help: string; checked: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ label, help, checked, onChange }: { label: string; help: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="setting toggle">
       <span className="setting-text"><strong>{label}</strong><small>{help}</small></span>
@@ -195,7 +225,7 @@ function Toggle({ label, help, checked, onChange }: { label: string; help: strin
     </label>
   );
 }
-function Field({ label, help, children }: { label: string; help: string; children: React.ReactNode }) {
+export function Field({ label, help, children }: { label: string; help: string; children: React.ReactNode }) {
   return (
     <label className="setting">
       <span className="setting-text"><strong>{label}</strong><small>{help}</small></span>

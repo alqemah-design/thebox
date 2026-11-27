@@ -8,6 +8,7 @@ import {
   normalizeEmail,
   type AccountView,
 } from '../server/accountsCore';
+import { DEFAULT_CONTENT, contentVersion, setContent, type ContentPack } from '../shared/content';
 import type { Order, OrderRepo } from '../server/payments/service';
 import { envDefaults, validate, type Settings } from '../server/settingsCore';
 
@@ -377,4 +378,51 @@ export class D1Live {
   async logQuestion(typed: string, questionId: string) {
     await this.db.prepare('INSERT INTO question_log (at, typed, question_id) VALUES (?, ?, ?)').bind(new Date().toISOString(), typed, questionId).run();
   }
+}
+
+/* ---------------- Game content (admin-editable) ---------------- */
+
+
+export class D1Content {
+  constructor(private db: D1Database) {}
+
+  async version(): Promise<number> {
+    const r = await this.db.prepare('SELECT version FROM content WHERE id = 1').first<{ version: number }>();
+    return r?.version ?? 0;
+  }
+
+  /** The saved pack, or the built-in content (version 0) when nothing was saved. */
+  async get(): Promise<ContentPack> {
+    const r = await this.db.prepare('SELECT json, version FROM content WHERE id = 1').first<{ json: string; version: number }>();
+    if (!r) return DEFAULT_CONTENT;
+    return { ...(JSON.parse(r.json) as ContentPack), version: r.version };
+  }
+
+  /** Save a new pack; returns its version (always one more than the previous). */
+  async put(pack: ContentPack): Promise<number> {
+    const next = (await this.version()) + 1;
+    await this.db
+      .prepare('INSERT INTO content (id, json, version, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, version = excluded.version, updated_at = excluded.updated_at')
+      .bind(JSON.stringify({ ...pack, version: next }), next, Date.now())
+      .run();
+    return next;
+  }
+}
+
+/** How often each Worker/room instance checks whether the content changed. */
+const CONTENT_CHECK_MS = 5_000;
+let contentCheckedAt = 0;
+
+/** Make sure this instance uses the latest saved content (cheap version check, full load only on change). */
+export async function ensureContent(db: D1Database) {
+  if (Date.now() - contentCheckedAt < CONTENT_CHECK_MS) return;
+  contentCheckedAt = Date.now();
+  const store = new D1Content(db);
+  const v = await store.version();
+  if (v !== contentVersion()) setContent(v === 0 ? DEFAULT_CONTENT : await store.get());
+}
+
+/** Force the next ensureContent() to check again (after the admin saved new content). */
+export function invalidateContent() {
+  contentCheckedAt = 0;
 }

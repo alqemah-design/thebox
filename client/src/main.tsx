@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { AdminPanel } from './Admin';
 import { App } from './App';
+import { syncContent } from './contentSync';
 import { PresenterScreen } from './Screen';
 import './styles.css';
 
@@ -8,6 +9,8 @@ import './styles.css';
 const path = location.pathname.replace(/\/+$/, '');
 const Page = path === '/admin' ? AdminPanel : path === '/tv' ? PresenterScreen : App;
 createRoot(document.getElementById('root')!).render(<Page />);
+// Load the owner's latest content (the built-in content shows until it arrives).
+syncContent();
 
 // Installable app (PWA): register the service worker in production builds only.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

@@ -2,7 +2,7 @@
 // WebSockets (Hibernation API) and its timers (one storage alarm). This is the Cloudflare
 // counterpart of the room handling in src/server/index.ts and keeps the same event contract.
 import { DurableObject } from 'cloudflare:workers';
-import { ITEMS_BY_ID, QUESTIONS } from '../shared/content';
+import { ITEMS_BY_ID, contentVersion, enabledQuestions } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
@@ -10,7 +10,8 @@ import type { GameState, Perks } from '../shared/types';
 import { AccountError } from '../server/accountsCore';
 import { EVENT_LIMITS, MAX_MESSAGE_BYTES, RateLimiter } from '../server/limits';
 import type { Env } from './env';
-import { D1Accounts, D1Live, D1Settings, randomToken } from './stores';
+import { timingsFrom } from '../server/settingsCore';
+import { D1Accounts, D1Live, D1Settings, ensureContent, randomToken } from './stores';
 
 /** Rooms with no activity for this long are deleted (same as the Node server). */
 export const IDLE_MS = 3 * 60 * 60 * 1000;
@@ -72,6 +73,13 @@ export class GameRoom extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/init' && request.method === 'POST') return this.init(request);
+    if (url.pathname === '/admin-close' && request.method === 'POST') {
+      // Closed by the owner from the admin panel: tell everyone, then delete the room.
+      if (!this.data) return new Response('not found', { status: 404 });
+      for (const ws of this.ctx.getWebSockets()) this.send(ws, { event: 'room:closed' });
+      await this.destroy();
+      return new Response('closed');
+    }
     if (request.headers.get('Upgrade') === 'websocket') {
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
@@ -124,6 +132,7 @@ export class GameRoom extends DurableObject<Env> {
       return;
     }
     try {
+      await this.prepare();
       await this.handle(ws, att, event, payload, reply);
     } catch (err) {
       if (err instanceof engine.GameError) reply({ ok: false, error: err.message });
@@ -249,7 +258,7 @@ export class GameRoom extends DurableObject<Env> {
       }
       case 'question:match': {
         me();
-        const result = matchQuestion(clean(p.text, 120), QUESTIONS, engine.askedAttrs(state()));
+        const result = matchQuestion(clean(p.text, 120), enabledQuestions(), engine.askedAttrs(state()));
         reply({
           ok: true,
           understood: result.understood,
@@ -319,6 +328,12 @@ export class GameRoom extends DurableObject<Env> {
 
   /* ---------------- Room helpers ---------------- */
 
+  /** Latest content and timers from the admin panel (both cached briefly). */
+  private async prepare() {
+    await ensureContent(this.env.DB);
+    engine.setTimings(timingsFrom(await this.settings.get()));
+  }
+
   private send(ws: WebSocket, msg: unknown) {
     try {
       ws.send(JSON.stringify(msg));
@@ -375,6 +390,7 @@ export class GameRoom extends DurableObject<Env> {
       hardItemsLocked: !paid && s.hardItemsPaidOnly,
       presenterLocked: !paid && s.presenterPaidOnly,
       screens: this.screenSockets().length,
+      contentVersion: contentVersion(),
     };
   }
 
@@ -422,6 +438,7 @@ export class GameRoom extends DurableObject<Env> {
   async alarm() {
     const d = this.data;
     if (!d) return;
+    await this.prepare().catch((err) => console.error('prepare failed', err));
     const now = Date.now();
     if (!d.state && now >= d.reservedAt + RESERVATION_MS) return this.destroy();
     if (now >= d.lastActivity + IDLE_MS) return this.destroy();
