@@ -59,6 +59,8 @@ export class GameRoom extends DurableObject<Env> {
     this.settings = new D1Settings(env.DB, env as unknown as Record<string, string | undefined>);
     this.accounts = new D1Accounts(env.DB, async () => (await this.settings.get()).freeGames);
     this.live = new D1Live(env.DB);
+    // Keep-alive pings are answered by the runtime without waking a hibernating room.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     // Reload the room before any event is handled (after hibernation or a redeploy).
     ctx.blockConcurrencyWhile(async () => {
       this.data = (await ctx.storage.get<Stored>('room')) ?? null;

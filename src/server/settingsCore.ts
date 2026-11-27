@@ -134,6 +134,8 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
     if (!Number.isFinite(major) || major < 0 || major > 100000) throw new SettingsError('السعر: رقم من 0 إلى 100000');
     next.priceMinor = toMinor(major, next.currency);
   }
+  // Saved settings store the price in minor units; accept it back when loading (after currency/price).
+  if ('priceMinor' in patch && !('price' in patch)) next.priceMinor = int(patch.priceMinor, 0, 1_000_000_000, 'السعر');
   if ('paymentDescription' in patch) next.paymentDescription = text(patch.paymentDescription, 80, 'وصف الدفع') || DEFAULTS.paymentDescription;
   if ('siteUrl' in patch) {
     const raw = String(patch.siteUrl ?? '').trim();

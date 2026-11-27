@@ -8,6 +8,12 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
-    proxy: { '/socket.io': { target: 'http://localhost:3001', ws: true } },
+    // `npm run dev:client` (hot reload) talks to `wrangler dev` on port 8787.
+    proxy: {
+      '/ws': { target: 'ws://localhost:8787', ws: true },
+      '/api': 'http://localhost:8787',
+      '/pay': 'http://localhost:8787',
+      '/health': 'http://localhost:8787',
+    },
   },
 });

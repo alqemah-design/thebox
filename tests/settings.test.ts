@@ -44,6 +44,11 @@ describe('admin settings', () => {
     expect(() => validate({ siteUrl: 'http://x.com' }, DEFAULTS)).toThrow(SettingsError);
     expect(validate({ siteUrl: 'https://x.com/path' }, DEFAULTS).siteUrl).toBe('https://x.com');
   });
+  it('payment settings survive a restart (price, currency, key)', () => {
+    const file = path.join(tmp(), 'settings.json');
+    new SettingsStore(file, DEFAULTS).update({ paymentProvider: 'moyasar', paymentSecretKey: 'sk_test_abc1234', currency: 'KWD', price: 4.5 });
+    expect(new SettingsStore(file, DEFAULTS).get()).toMatchObject({ paymentProvider: 'moyasar', paymentSecretKey: 'sk_test_abc1234', currency: 'KWD', priceMinor: 4500 });
+  });
   it('saves and survives a restart', () => {
     const file = path.join(tmp(), 'settings.json');
     new SettingsStore(file, DEFAULTS).update({ freeGames: 7, maintenance: true });
