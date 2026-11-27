@@ -8,7 +8,7 @@ import { DEFAULT_CONTENT, type ContentPack } from '../shared/content';
 import { checkContent, tidyContent } from '../shared/contentCheck';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { json } from './http';
-import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, invalidateContent, randomToken, sha256Hex } from './stores';
+import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
 import type { AppVersion } from './version';
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
@@ -212,7 +212,9 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       return reply({ ok: true, status: await (await d.payments()).confirm(String(b.orderId ?? '')) });
     }
   } catch (err) {
-    if (err instanceof SettingsError || err instanceof AccountError || err instanceof PaymentError) return reply({ ok: false, error: err.message }, 400);
+    if (err instanceof SettingsError || err instanceof AccountError || err instanceof PaymentError || err instanceof MissingTableError) {
+      return reply({ ok: false, error: err.message }, 400);
+    }
     console.error('admin error', err);
     return reply({ ok: false, error: 'خطأ في الخادم' }, 500);
   }

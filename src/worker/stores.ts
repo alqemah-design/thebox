@@ -387,19 +387,35 @@ export class D1Content {
   constructor(private db: D1Database) {}
 
   async version(): Promise<number> {
-    const r = await this.db.prepare('SELECT version FROM content WHERE id = 1').first<{ version: number }>();
-    return r?.version ?? 0;
+    try {
+      const r = await this.db.prepare('SELECT version FROM content WHERE id = 1').first<{ version: number }>();
+      return r?.version ?? 0;
+    } catch (err) {
+      // Table not created yet (migration 0002 not applied): play with the built-in content.
+      if (isMissingTable(err)) return 0;
+      throw err;
+    }
   }
 
   /** The saved pack, or the built-in content (version 0) when nothing was saved. */
   async get(): Promise<ContentPack> {
-    const r = await this.db.prepare('SELECT json, version FROM content WHERE id = 1').first<{ json: string; version: number }>();
+    let r: { json: string; version: number } | null;
+    try {
+      r = await this.db.prepare('SELECT json, version FROM content WHERE id = 1').first<{ json: string; version: number }>();
+    } catch (err) {
+      if (isMissingTable(err)) return DEFAULT_CONTENT;
+      throw err;
+    }
     if (!r) return DEFAULT_CONTENT;
     return { ...(JSON.parse(r.json) as ContentPack), version: r.version };
   }
 
   /** Save a new pack; returns its version (always one more than the previous). */
   async put(pack: ContentPack): Promise<number> {
+    const exists = await this.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'content'").first();
+    if (!exists) {
+      throw new MissingTableError('جدول المحتوى غير موجود بعد: شغّل ملف migrations/0002_content.sql على قاعدة D1 (أو npm run db:migrate:remote) ثم أعد المحاولة');
+    }
     const next = (await this.version()) + 1;
     await this.db
       .prepare('INSERT INTO content (id, json, version, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, version = excluded.version, updated_at = excluded.updated_at')
@@ -408,6 +424,11 @@ export class D1Content {
     return next;
   }
 }
+
+/** Saving content before migration 0002 was applied. */
+export class MissingTableError extends Error {}
+
+const isMissingTable = (err: unknown) => /no such table/i.test(String((err as Error)?.message ?? err));
 
 /** How often each Worker/room instance checks whether the content changed. */
 const CONTENT_CHECK_MS = 5_000;
