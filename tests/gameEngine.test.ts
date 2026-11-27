@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  GameError, MAX_TURNS, addPlayer, askQuestion, createGame, currentPlayer, finishHiding, guess, hideItem,
+  GameError, addPlayer, kick, leave, setConnected, OFFLINE_TURN_MS, askQuestion, createGame, currentPlayer, finishHiding, guess, hideItem,
   everyoneReady, resetToLobby, setReady, skipGuess, startGame, timeout, viewFor,
 } from '../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../src/shared/stats';
@@ -80,9 +80,10 @@ describe('turns', () => {
     expect(s.phase).toBe('finished');
     expect(s.winnerIds).toEqual(['c']);
   });
-  it('timeouts move the turn on, and the game ends in a draw after MAX_TURNS', () => {
+  it('timeouts move the turn on, and the game ends in a draw after maxTurns', () => {
     let s = playing();
-    for (let i = 0; i < MAX_TURNS; i++) s = timeout(s, 0);
+    expect(s.maxTurns).toBe(20);
+    for (let i = 0; i < s.maxTurns; i++) s = timeout(s, 0);
     expect(s.phase).toBe('finished');
     expect(s.winnerIds).toHaveLength(3);
   });
@@ -136,5 +137,56 @@ describe('statistics', () => {
     expect(s.series.gamesPlayed).toBe(2);
     const board = leaderboard(s.series);
     expect(board[0]).toMatchObject({ id: 'c', wins: 2, games: 2, points: 22 });
+  });
+});
+
+describe('leaving, hosts and offline players', () => {
+  it('a player who leaves mid-game is out, and the turn moves on', () => {
+    const s = leave(playing(), 'a', 0);
+    expect(s.players.find((p) => p.id === 'a')).toMatchObject({ eliminated: true, left: true });
+    expect(currentPlayer(s).id).toBe('b');
+    expect(s.hostId).toBe('b');
+  });
+  it('the last player left wins; the leaver is ranked last', () => {
+    let s = leave(playing(), 'b', 0);
+    s = leave(s, 'c', 0);
+    expect(s.phase).toBe('finished');
+    expect(s.winnerIds).toEqual(['a']);
+    expect(gameStats(s).at(-1)!.left).toBe(true);
+  });
+  it('leaving while hiding drops the player; too few players goes back to the lobby', () => {
+    let s = addPlayer(createGame('X', P('a')), P('b'));
+    s = startGame(s, 'a', 0);
+    s = leave(s, 'b', 0);
+    expect(s.phase).toBe('lobby');
+    expect(s.players.map((p) => p.id)).toEqual(['a']);
+  });
+  it('offline players are not dealt in, and an offline turn is cut short', () => {
+    let s = addPlayer(addPlayer(addPlayer(createGame('X', P('a')), P('b')), P('c')), P('d'));
+    s = setConnected(s, 'd', false);
+    s = startGame(s, 'a', 0);
+    expect(s.players.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    s.players.forEach((p, i) => (s = hideItem(s, p.id, ['cat', 'car', 'spoon'][i], 0)));
+    s = setConnected(s, 'a', false, 1000);
+    expect(s.deadline).toBe(1000 + OFFLINE_TURN_MS);
+  });
+  it('the host can remove players in the lobby only', () => {
+    const s = addPlayer(createGame('X', P('a')), P('b'));
+    expect(kick(s, 'a', 'b').players).toHaveLength(1);
+    expect(() => kick(s, 'b', 'a')).toThrow(GameError);
+  });
+  it('names are cleaned and made unique; unknown avatars are replaced', () => {
+    let s = createGame('X', { id: 'a', name: 'فهد', avatar: '🦁' });
+    s = addPlayer(s, { id: 'b', name: ' فهد ', avatar: '<b>' });
+    s = addPlayer(s, { id: 'c', name: '\u202Eفهد\u0000', avatar: '🐼' });
+    expect(s.players.map((p) => p.name)).toEqual(['فهد', 'فهد 2', 'فهد 3']);
+    expect(s.players[1].avatar).toBe('🦁');
+  });
+  it('turn limit grows with the number of players', () => {
+    let s = createGame('X', P('a'));
+    for (const id of ['b', 'c', 'd', 'e', 'f', 'g', 'h']) s = addPlayer(s, P(id));
+    s = startGame(s, 'a', 0);
+    s.players.forEach((p) => (s = hideItem(s, p.id, 'cat', 0)));
+    expect(s.maxTurns).toBe(48);
   });
 });

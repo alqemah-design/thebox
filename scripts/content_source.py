@@ -252,7 +252,7 @@ banana_peel|قشر موز|قشرة موز,قشر الموز,قشره|🍂|soft l
 nail_clipper|مقص أظافر|مقص اظافر,قراضة,قراضه,مقص ضفر|💅|man_made metal small light handheld sharp personal bathroom every_home|travel health
 shirt_buttons|أزرار قميص|زر قميص,ازرار,ازارير قميص|🔘|man_made small light round multi_part buttons handheld|wearable plastic metal many_colors
 zipper|سحاب بنطلون|سحاب,سوستة,سوسته,زمام|🤐|man_made metal long wearable light|plastic small
-steam_iron|مكواة بخارية|مكواه,مكواة,كاوية,كاويه,كاويه بخاريه|🧺|man_made electric hot handheld home every_home buttons|heavy plastic metal sound
+steam_iron|مكواة بخارية|مكواه,مكواة,كاوية,كاويه,كاويه بخاريه|♨️|man_made electric hot handheld home every_home buttons|heavy plastic metal sound
 clothes_peg|مشبك غسيل|ملقط غسيل,مشبك ملابس,ماسك غسيل|📎|man_made small light handheld plastic every_home multi_part|wood many_colors outdoor
 toothpick|عود أسنان|خلة,خله,خلال,عود اسنان|🥢|man_made wood small light handheld sharp long personal|kitchen
 fridge_magnet|مغناطيس ثلاجة|مغناطيس,مغناطيس ثلاجه|🧲|man_made small light handheld kitchen home|many_colors metal gift travel

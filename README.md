@@ -26,6 +26,8 @@ npm run build && npm start   # خادم واحد يقدّم الواجهة وا�
 
 ## النشر على الإنترنت
 
+دليل النشر الكامل (ومنه SiteGround وخادمك الخاص) في `docs/DEPLOY.md`. تقرير الفحص الشامل في `docs/AUDIT.md`.
+
 GitHub يحفظ الكود فقط ولا يشغّل اللعبة. اللعبة تحتاج خادماً يعمل باستمرار (Node.js مع WebSocket).
 أسهل طريقة: حساب مجاني على [Render](https://render.com)، ثم **New → Blueprint** واختيار هذا المستودع. الملف `render.yaml` فيه كل الإعدادات.
 الرابط يكون مثل `https://thebox.onrender.com`، والدومين الخاص اختياري ويُضاف لاحقاً من إعدادات Render.
@@ -57,6 +59,8 @@ GitHub يحفظ الكود فقط ولا يشغّل اللعبة. اللعبة �
 | `node scripts/screenshots.cjs docs/screenshots` | صور لكل شاشات اللعبة (يتطلب تشغيل الخادم على المنفذ 3101) |
 | `node scripts/screenshots.cjs docs/screenshots` | صور لكل شاشات اللعبة (يتطلب تشغيل الخادم على المنفذ 3101) |
 | `node tests/e2e-accounts.cjs` | تجربة الحسابات والاشتراك (خادم على المنفذ 3102 مع `REQUIRE_ACCOUNT=true FREE_GAMES=1` و`SERVER_LOG`) |
+| `node tests/e2e-edge.cjs` | حالات حدّية: إعادة التحميل، الخروج، الإخراج، لوحة المفاتيح، المقاسات، ترويسات الأمان |
+| `node tests/probes/audit-probe.mjs` | فحص الحماية من الإساءة على خادم يعمل (شغّله مع `ROOMS_PER_IP=10000`) |
 | `node tests/e2e.cjs` | مباراة كاملة بثلاثة متصفحات (يتطلب تشغيل الخادم على المنفذ 3101) |
 
 ## المحتوى

@@ -1,14 +1,20 @@
 // Pure game logic: every function takes a state and returns a new state (or throws GameError).
-import { ITEMS, ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor } from './content';
+import { ITEMS, ITEMS_BY_ID, QUESTIONS, QUESTIONS_BY_ID, answerFor } from './content';
+import { cleanAvatar, cleanName, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
 import type { GameState, Player, PublicState } from './types';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 8;
-export const MAX_TURNS = 20;
+/** Turns before a forced draw: at least this many… */
+export const MIN_TURNS = 20;
+/** …or this many turns per player, whichever is more (capped by the number of questions). */
+export const TURNS_PER_PLAYER = 6;
 export const HIDE_MS = 60_000;
 export const ASK_MS = 45_000;
 export const GUESS_MS = 25_000;
+/** An offline player's turn is skipped after this long instead of the full timer. */
+export const OFFLINE_TURN_MS = 8_000;
 
 export class GameError extends Error {}
 
@@ -16,14 +22,17 @@ const fail = (msg: string): never => {
   throw new GameError(msg);
 };
 
-export function createGame(code: string, host: { id: string; name: string; avatar: string }): GameState {
+type NewPlayer = { id: string; name: string; avatar: string };
+
+export function createGame(code: string, host: NewPlayer): GameState {
   return {
     code,
     hostId: host.id,
     phase: 'lobby',
-    players: [{ ...newPlayer(host), ready: true }],
+    players: [{ ...newPlayer(host, []), ready: true }],
     turnIndex: 0,
     turnNumber: 0,
+    maxTurns: MIN_TURNS,
     asked: [],
     guesses: [],
     deadline: null,
@@ -32,8 +41,17 @@ export function createGame(code: string, host: { id: string; name: string; avata
   };
 }
 
-function newPlayer(p: { id: string; name: string; avatar: string }): Player {
-  return { ...p, itemId: null, eliminated: false, skipNext: false, connected: true, ready: false };
+function newPlayer(p: NewPlayer, others: Player[]): Player {
+  return {
+    id: p.id,
+    name: uniqueName(cleanName(p.name), others.map((o) => o.name)),
+    avatar: cleanAvatar(p.avatar),
+    itemId: null,
+    eliminated: false,
+    skipNext: false,
+    connected: true,
+    ready: false,
+  };
 }
 
 const updatePlayer = (s: GameState, id: string, patch: Partial<Player>): Player[] =>
@@ -43,23 +61,78 @@ const getPlayer = (s: GameState, id: string): Player =>
   s.players.find((p) => p.id === id) ?? fail('اللاعب غير موجود');
 
 /** Properties already asked about this game (each can be asked once, in any wording). */
-export const askedAttrs = (s: GameState): string[] => s.asked.map((a) => QUESTIONS_BY_ID.get(a.questionId)!.attr);
+export const askedAttrs = (s: Pick<GameState, 'asked'>): string[] =>
+  s.asked.map((a) => QUESTIONS_BY_ID.get(a.questionId)!.attr);
 
 export const currentPlayer = (s: GameState): Player => s.players[s.turnIndex];
 export const activePlayers = (s: GameState): Player[] => s.players.filter((p) => !p.eliminated);
+const inPlay = (s: GameState) => s.phase === 'asking' || s.phase === 'guessing';
 
-export function addPlayer(s: GameState, p: { id: string; name: string; avatar: string }): GameState {
+export function addPlayer(s: GameState, p: NewPlayer): GameState {
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
   if (s.players.length >= MAX_PLAYERS) fail('الروم ممتلئ');
   if (s.players.some((x) => x.id === p.id)) return s;
-  return { ...s, players: [...s.players, newPlayer(p)] };
+  return { ...s, players: [...s.players, newPlayer(p, s.players)] };
 }
 
-export function removePlayer(s: GameState, id: string): GameState {
-  if (s.phase !== 'lobby') return { ...s, players: updatePlayer(s, id, { connected: false }) };
-  const players = s.players.filter((p) => p.id !== id);
-  const hostId = s.hostId === id && players.length ? players[0].id : s.hostId;
-  return { ...s, players: players.map((p) => (p.id === hostId ? { ...p, ready: true } : p)), hostId };
+/** If the host is gone, hand the role to the first connected player who is still in the room. */
+export function ensureHost(s: GameState): GameState {
+  const host = s.players.find((p) => p.id === s.hostId);
+  if (host && host.connected && !host.left) return s;
+  const next = s.players.find((p) => p.connected && !p.left);
+  if (!next) return s;
+  return {
+    ...s,
+    hostId: next.id,
+    players: s.players.map((p) => (p.id === next.id && s.phase === 'lobby' ? { ...p, ready: true } : p)),
+  };
+}
+
+/**
+ * A player leaves on purpose. In the lobby they are removed. While hiding they are dropped.
+ * During play they are out of the round (their box is shown) and play moves on without them.
+ * The host role passes to someone still here.
+ */
+export function leave(s: GameState, id: string, now: number): GameState {
+  getPlayer(s, id);
+  if (s.phase === 'lobby') {
+    return ensureHost({ ...s, players: s.players.filter((p) => p.id !== id) });
+  }
+  if (s.phase === 'hiding') {
+    const next = ensureHost({ ...s, players: s.players.filter((p) => p.id !== id) });
+    if (next.players.length < MIN_PLAYERS) {
+      // Not enough players left to play: back to the lobby.
+      return { ...next, phase: 'lobby', deadline: null, players: next.players.map((p) => ({ ...p, itemId: null })) };
+    }
+    return next.players.every((p) => p.itemId) ? beginPlay(next, now) : next;
+  }
+  let next: GameState = { ...s, players: updatePlayer(s, id, { connected: false, left: true }) };
+  if (inPlay(s)) {
+    const wasTurn = currentPlayer(s).id === id;
+    next = ensureHost({ ...next, players: updatePlayer(next, id, { eliminated: true, skipNext: false }) });
+    if (activePlayers(next).length <= 1) return finish(next, activePlayers(next));
+    return wasTurn ? nextTurn(next, now) : next;
+  }
+  return ensureHost(next);
+}
+
+/** Remove a player from the lobby (host only). */
+export function kick(s: GameState, byId: string, targetId: string): GameState {
+  if (byId !== s.hostId) fail('فقط المضيف يستطيع إخراج لاعب');
+  if (s.phase !== 'lobby') fail('لا يمكن إخراج لاعب أثناء اللعب');
+  if (targetId === byId) fail('لا يمكنك إخراج نفسك');
+  getPlayer(s, targetId);
+  return { ...s, players: s.players.filter((p) => p.id !== targetId) };
+}
+
+/** Mark a player online/offline. An offline player's turn is cut short. */
+export function setConnected(s: GameState, id: string, connected: boolean, now = Date.now()): GameState {
+  if (!s.players.some((p) => p.id === id)) return s;
+  let next: GameState = { ...s, players: updatePlayer(s, id, { connected }) };
+  if (!connected && inPlay(s) && currentPlayer(s).id === id && s.deadline) {
+    next = { ...next, deadline: Math.min(s.deadline, now + OFFLINE_TURN_MS) };
+  }
+  return next;
 }
 
 /** Lobby: a player marks themselves ready (or not). The host is always ready. */
@@ -72,21 +145,20 @@ export function setReady(s: GameState, id: string, ready: boolean): GameState {
 /** Lobby: true when every connected player has said they are ready. */
 export const everyoneReady = (s: GameState): boolean => s.players.every((p) => p.ready || !p.connected);
 
-export function setConnected(s: GameState, id: string, connected: boolean): GameState {
-  return { ...s, players: updatePlayer(s, id, { connected }) };
-}
-
 export function startGame(s: GameState, byId: string, now: number): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ اللعبة');
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
-  if (s.players.length < MIN_PLAYERS) fail(`تحتاج ${MIN_PLAYERS} لاعبين على الأقل`);
+  // Players who went offline in the lobby are not dealt in.
+  const players = s.players.filter((p) => p.connected);
+  if (players.length < MIN_PLAYERS) fail(`تحتاج ${MIN_PLAYERS} لاعبين متصلين على الأقل`);
   // The host may start before everyone is ready: they choose to start now or wait.
-  return { ...s, phase: 'hiding', deadline: now + HIDE_MS };
+  return { ...s, players, phase: 'hiding', deadline: now + HIDE_MS };
 }
 
 export function hideItem(s: GameState, playerId: string, itemId: string, now: number): GameState {
   if (s.phase !== 'hiding') fail('ليس وقت الإخفاء');
   if (!ITEMS_BY_ID.has(itemId)) fail('صنف غير معروف');
+  getPlayer(s, playerId);
   const next = { ...s, players: updatePlayer(s, playerId, { itemId }) };
   return next.players.every((p) => p.itemId) ? beginPlay(next, now) : next;
 }
@@ -101,7 +173,9 @@ export function finishHiding(s: GameState, now: number, rng: () => number = Math
 }
 
 function beginPlay(s: GameState, now: number): GameState {
-  return { ...s, phase: 'asking', turnIndex: 0, turnNumber: 1, deadline: now + ASK_MS };
+  const maxTurns = Math.min(QUESTIONS.length, Math.max(MIN_TURNS, s.players.length * TURNS_PER_PLAYER));
+  const turnMs = s.players[0].connected ? ASK_MS : OFFLINE_TURN_MS;
+  return { ...s, phase: 'asking', turnIndex: 0, turnNumber: 1, maxTurns, deadline: now + turnMs };
 }
 
 const assertTurn = (s: GameState, playerId: string, phase: GameState['phase']) => {
@@ -142,7 +216,7 @@ export function skipGuess(s: GameState, playerId: string, now: number): GameStat
 /** Called when the current phase's timer runs out. */
 export function timeout(s: GameState, now: number): GameState {
   if (s.phase === 'hiding') return finishHiding(s, now);
-  if (s.phase === 'asking' || s.phase === 'guessing') return nextTurn(s, now);
+  if (inPlay(s)) return nextTurn(s, now);
   return s;
 }
 
@@ -154,7 +228,7 @@ function finish(s: GameState, winners: Player[]): GameState {
 function nextTurn(s: GameState, now: number): GameState {
   const active = activePlayers(s);
   if (active.length <= 1) return finish(s, active);
-  if (s.turnNumber >= MAX_TURNS) return finish(s, active);
+  if (s.turnNumber >= s.maxTurns || askedAttrs(s).length >= QUESTIONS.length) return finish(s, active);
 
   let players = s.players;
   let idx = s.turnIndex;
@@ -169,13 +243,14 @@ function nextTurn(s: GameState, now: number): GameState {
     }
     break;
   }
-  return { ...s, players, turnIndex: idx, turnNumber: s.turnNumber + 1, phase: 'asking', deadline: now + ASK_MS };
+  const turnMs = players[idx].connected ? ASK_MS : OFFLINE_TURN_MS;
+  return { ...s, players, turnIndex: idx, turnNumber: s.turnNumber + 1, phase: 'asking', deadline: now + turnMs };
 }
 
 export function resetToLobby(s: GameState, byId: string): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ جولة جديدة');
   const players = s.players
-    .filter((p) => p.connected)
+    .filter((p) => p.connected && !p.left)
     .map((p) => ({ ...p, itemId: null, eliminated: false, skipNext: false, eliminatedBy: undefined, ready: false }));
   const hostId = players.some((p) => p.id === s.hostId) ? s.hostId : players[0]?.id ?? s.hostId;
   return {

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ATTRIBUTES, ITEMS, ITEMS_BY_ID, QUESTIONS, QUESTIONS_BY_ID } from '../../src/shared/content';
 import { MAX_PLAYERS, MIN_PLAYERS, askedAttrs } from '../../src/shared/gameEngine';
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
+import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
 import type { Answer, Item, PublicPlayer, PublicState } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
@@ -10,8 +11,6 @@ import { call, loadSession, saveSession, socket } from './socket';
 
 type State = PublicState & { serverNow: number };
 
-const AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐙', '🦄', '🐵', '🐯', '🐧', '🐨', '🦉', '🐢'];
-const REACTIONS = ['😂', '😮', '👏', '🔥', '🤔', '😅'];
 const ANSWER_ICON: Record<Answer, string> = { yes: '✅', no: '❌', sometimes: '🤷' };
 const ANSWER_TEXT: Record<Answer, string> = { yes: 'نعم', no: 'لا', sometimes: 'أحياناً' };
 const ATTR_LABEL = new Map(ATTRIBUTES.map((a) => [a.id, a.label]));
@@ -38,7 +37,11 @@ export function App() {
       const session = loadSession();
       if (session) {
         const res = await call('room:rejoin', session);
-        if (!res.ok) saveSession(null);
+        if (!res.ok && res.code !== 'rate_limited' && res.error !== 'انقطع الاتصال، حاول مرة أخرى') {
+          saveSession(null);
+          setState(null);
+          notify(`${res.error}. ابدأ من جديد أو ادخل بكود الروم`);
+        }
       }
     };
     const onReaction = (r: { from: string; emoji: string }) => {
@@ -50,8 +53,16 @@ export function App() {
     socket.on('connect', onConnect);
     socket.on('disconnect', () => setConnected(false));
     socket.on('reaction', onReaction);
+    const onKicked = () => {
+      saveSession(null);
+      setState(null);
+      history.replaceState(null, '', '/');
+      notify('أخرجك المضيف من الروم');
+    };
+    socket.on('kicked', onKicked);
     if (socket.connected) onConnect();
     return () => {
+      socket.off('kicked', onKicked);
       socket.off('state:update', onState);
       socket.off('connect', onConnect);
       socket.off('reaction', onReaction);
@@ -62,6 +73,7 @@ export function App() {
     await call('room:leave');
     saveSession(null);
     setState(null);
+    history.replaceState(null, '', '/');
   };
 
   let screen;
@@ -69,7 +81,7 @@ export function App() {
   else if (state.phase === 'lobby') screen = <Lobby s={state} notify={notify} onLeave={leave} />;
   else if (state.phase === 'hiding') screen = <Hide s={state} offset={clockOffset} notify={notify} />;
   else if (state.phase === 'finished') screen = <Results s={state} notify={notify} onLeave={leave} />;
-  else screen = <Game s={state} offset={clockOffset} notify={notify} />;
+  else screen = <Game s={state} offset={clockOffset} notify={notify} onLeave={leave} />;
 
   return (
     <div className="app">
@@ -106,11 +118,17 @@ const me = (s: PublicState) => s.players.find((p) => p.id === s.you)!;
 /* ---------------- Home ---------------- */
 
 function Home({ notify }: { notify: Notify }) {
-  const initialCode = new URLSearchParams(location.search).get('room')?.toUpperCase() ?? '';
+  const [initialCode, setInitialCode] = useState(() => new URLSearchParams(location.search).get('room')?.toUpperCase().slice(0, 4) ?? '');
   const [name, setName] = useState(() => {
     try { return localStorage.getItem('alsundooq:name') ?? ''; } catch { return ''; }
   });
-  const [avatar, setAvatar] = useState(AVATARS[Math.floor(Math.random() * AVATARS.length)]);
+  const [avatar, setAvatar] = useState(() => {
+    try {
+      const saved = localStorage.getItem('alsundooq:avatar');
+      if (saved && AVATARS.includes(saved)) return saved;
+    } catch { /* ignore */ }
+    return AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  });
   const [code, setCode] = useState(initialCode);
   const [busy, setBusy] = useState(false);
   const { config, account, signedIn, logout, refresh } = useAccount();
@@ -126,7 +144,10 @@ function Home({ notify }: { notify: Notify }) {
       if (!account.paid && account.freeLeft <= 0) return setPaywall(true);
     }
     setBusy(true);
-    try { localStorage.setItem('alsundooq:name', name.trim()); } catch { /* ignore */ }
+    try {
+      localStorage.setItem('alsundooq:name', name.trim());
+      localStorage.setItem('alsundooq:avatar', avatar);
+    } catch { /* ignore */ }
     const res = await call<{ code: string; token: string }>(event, { name, avatar, code, accountToken: loadAccountToken() });
     setBusy(false);
     if (!res.ok) {
@@ -146,11 +167,11 @@ function Home({ notify }: { notify: Notify }) {
 
       <label className="field">
         <span>اسمك</span>
-        <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="مثلاً: أبو فهد" />
+        <input value={name} maxLength={NAME_MAX} autoComplete="nickname" onChange={(e) => setName(e.target.value)} placeholder="مثلاً: أبو فهد" />
       </label>
       <div className="avatars">
         {AVATARS.map((a) => (
-          <button key={a} className={`avatar ${a === avatar ? 'selected' : ''}`} onClick={() => setAvatar(a)} aria-label={a}>{a}</button>
+          <button key={a} className={`avatar ${a === avatar ? 'selected' : ''}`} onClick={() => setAvatar(a)} aria-label={a} aria-pressed={a === avatar}>{a}</button>
         ))}
       </div>
 
@@ -177,12 +198,23 @@ function Home({ notify }: { notify: Notify }) {
           maxLength={4}
           dir="ltr"
           className="code-input"
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
+          onKeyDown={(e) => e.key === 'Enter' && go('room:join')}
           placeholder="ABCD"
           aria-label="كود الروم"
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
         />
         <button className={`btn ${initialCode ? 'primary' : ''}`} disabled={busy} onClick={() => go('room:join')}>دخول</button>
       </div>
+      <p className="muted small center">الكود ٤ أحرف إنجليزية، تجده عند صاحب الروم</p>
+      {initialCode && (
+        <button className="link center-link" onClick={() => { setInitialCode(''); setCode(''); history.replaceState(null, '', '/'); }}>
+          أو أنشئ روماً خاصاً بك
+        </button>
+      )}
     </main>
   );
 }
@@ -193,9 +225,15 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
   const isHost = s.hostId === s.you;
   const mine = me(s);
   const link = `${location.origin}/?room=${s.code}`;
-  const readyCount = s.players.filter((p) => p.ready).length;
-  const allReady = readyCount === s.players.length;
-  const enough = s.players.length >= MIN_PLAYERS;
+  const online = s.players.filter((p) => p.connected);
+  const readyCount = online.filter((p) => p.ready).length;
+  const allReady = readyCount === online.length;
+  const enough = online.length >= MIN_PLAYERS;
+  const kick = async (id: string, name: string) => {
+    if (!confirm(`إخراج ${name} من الروم؟`)) return;
+    const res = await call('player:kick', { playerId: id });
+    if (!res.ok) notify(res.error);
+  };
 
   // Tell everyone when someone new joins.
   const [known, setKnown] = useState(() => new Set(s.players.map((p) => p.id)));
@@ -242,7 +280,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
       <div className="lobby-head">
         <span>اللاعبون ({s.players.length}/{MAX_PLAYERS})</span>
-        <span className={`ready-count ${allReady ? 'all' : ''}`} data-testid="ready-count">جاهز {readyCount} من {s.players.length}</span>
+        <span className={`ready-count ${allReady ? 'all' : ''}`} data-testid="ready-count">جاهز {readyCount} من {online.length}</span>
       </div>
       <ul className="player-list">
         {s.players.map((p, i) => (
@@ -251,7 +289,12 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
             <span className="avatar-sm">{p.avatar}</span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.id === s.hostId && <span className="tag">المضيف</span>}
-            <span className={`status ${p.ready ? 'ready' : ''}`}>{p.ready ? '✅ جاهز' : '⏳ ينتظر'}</span>
+            <span className={`status ${p.ready && p.connected ? 'ready' : ''}`}>
+              {!p.connected ? '📴 غير متصل' : p.ready ? '✅ جاهز' : '⏳ ينتظر'}
+            </span>
+            {isHost && p.id !== s.you && (
+              <button className="kick" onClick={() => kick(p.id, p.name)} aria-label={`إخراج ${p.name}`}>✕</button>
+            )}
           </li>
         ))}
         {s.players.length < MAX_PLAYERS && (
@@ -265,14 +308,14 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       {isHost ? (
         <div className="host-panel">
           {!enough ? (
-            <p className="muted center">تحتاج {MIN_PLAYERS} لاعبين على الأقل للبدء</p>
+            <p className="muted center">تحتاج {MIN_PLAYERS} لاعبين متصلين على الأقل للبدء</p>
           ) : allReady ? (
             <p className="muted center">الجميع جاهز! 🎉</p>
           ) : (
             <p className="muted center">بعض اللاعبين لم يجهزوا بعد. تقدر تبدأ الآن أو تنتظرهم.</p>
           )}
           <button className="btn primary" onClick={start} disabled={!enough}>
-            {allReady || !enough ? 'ابدأ اللعبة 🚀' : `ابدأ الآن (${readyCount} من ${s.players.length} جاهزين)`}
+            {allReady || !enough ? 'ابدأ اللعبة 🚀' : `ابدأ الآن (${readyCount} من ${online.length} جاهزين)`}
           </button>
         </div>
       ) : (
@@ -452,8 +495,14 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
   // Phone back gesture / browser back closes the viewer.
   useEffect(() => {
     history.pushState({ viewer: true }, '');
-    const onPop = () => onClose();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && history.back();
+    let closed = false;
+    const onPop = () => { closed = true; onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') history.back();
+      // Right-to-left: the right arrow goes to the previous box, the left arrow to the next.
+      if (e.key === 'ArrowLeft') goRef.current(indexRef.current + 1);
+      if (e.key === 'ArrowRight') goRef.current(indexRef.current - 1);
+    };
     window.addEventListener('popstate', onPop);
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -461,6 +510,8 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      // Closed for another reason (round ended): drop the history entry we added.
+      if (!closed && history.state?.viewer) history.back();
     };
   }, []);
 
@@ -474,6 +525,10 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
     const target = (i + s.players.length) % s.players.length;
     track.current?.children[target]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
   };
+  const goRef = useRef(go);
+  goRef.current = go;
+  const indexRef = useRef(index);
+  indexRef.current = index;
 
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-label="عرض الصندوق">
@@ -541,7 +596,18 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
   );
 }
 
-function Game({ s, offset, notify }: { s: PublicState; offset: number; notify: Notify }) {
+function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; notify: Notify; onLeave: () => void }) {
+  const [reactBusy, setReactBusy] = useState(false);
+  const react = async (emoji: string) => {
+    if (reactBusy) return;
+    setReactBusy(true);
+    setTimeout(() => setReactBusy(false), 1200);
+    const res = await call('reaction', { emoji });
+    if (!res.ok && res.code !== 'rate_limited') notify(res.error);
+  };
+  const quit = () => {
+    if (confirm('تبي تطلع من الجولة؟ صندوقك بينكشف وتخرج من اللعب.')) onLeave();
+  };
   const current = s.players[s.turnIndex];
   const myTurn = current.id === s.you;
   const [target, setTarget] = useState<string | null>(null);
@@ -582,10 +648,11 @@ function Game({ s, offset, notify }: { s: PublicState; offset: number; notify: N
       {guessable && <GuessPanel s={s} target={target} notify={notify} />}
       {!myTurn && (
         <div className="react-bar">
-          {REACTIONS.map((r) => <button key={r} onClick={() => call('reaction', { emoji: r })}>{r}</button>)}
+          {REACTIONS.map((r) => <button key={r} disabled={reactBusy} onClick={() => react(r)} aria-label={`تفاعل ${r}`}>{r}</button>)}
         </div>
       )}
       {me(s).eliminated && <p className="muted center">صندوقك انكشف 😅 تقدر تتابع اللعب وتتفاعل.</p>}
+      <button className="btn ghost" onClick={quit}>خروج من الجولة</button>
 
       {viewing !== null && (
         <BoxViewer
@@ -750,7 +817,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
                 <span className="who">
                   <strong>{r.avatar} {r.name}</strong>
                   <small>
-                    {r.won ? 'صندوقه لم يُكشف 🛡️' : `كشفه ${name(r.revealedBy)} في الدور ${r.revealedOnTurn}`}
+                    {r.won ? 'صندوقه لم يُكشف 🛡️' : r.left ? 'غادر الجولة 🚪' : `كشفه ${name(r.revealedBy)} في الدور ${r.revealedOnTurn}`}
                   </small>
                 </span>
                 <span className="nums">

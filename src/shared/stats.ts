@@ -18,6 +18,8 @@ export interface PlayerGameStats {
   revealedBy?: string;
   /** Turn on which this player's box was opened. */
   revealedOnTurn?: number;
+  /** Left the round before it ended. */
+  left: boolean;
 }
 
 export function emptySeries(): Series {
@@ -25,7 +27,7 @@ export function emptySeries(): Series {
 }
 
 /** Stats for one finished game, best player first. */
-export function gameStats(s: Pick<GameState, 'players' | 'asked' | 'guesses' | 'winnerIds'>): PlayerGameStats[] {
+export function gameStats(s: Pick<GameState, 'players' | 'asked' | 'guesses' | 'winnerIds'> & { players: { left?: boolean }[] }): PlayerGameStats[] {
   const rows = s.players.map((p) => {
     const mine = s.guesses.filter((g) => g.guesserId === p.id);
     const correctGuesses = mine.filter((g) => g.correct).length;
@@ -43,10 +45,11 @@ export function gameStats(s: Pick<GameState, 'players' | 'asked' | 'guesses' | '
       wrongGuesses: mine.length - correctGuesses,
       revealedBy: revealed?.guesserId,
       revealedOnTurn: revealed?.turn,
+      left: !!p.left && !won,
     };
   });
-  // Winners first, then whoever stayed hidden longest, then by points.
-  const survival = (r: PlayerGameStats) => (r.won ? Infinity : r.revealedOnTurn ?? Infinity);
+  // Winners first, then whoever stayed hidden longest, then by points. Players who left come last.
+  const survival = (r: PlayerGameStats) => (r.won ? Infinity : r.left ? -1 : r.revealedOnTurn ?? Infinity);
   rows.sort((a, b) => survival(b) - survival(a) || b.points - a.points);
   let rank = 0;
   rows.forEach((r, i) => {

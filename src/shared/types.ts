@@ -39,6 +39,8 @@ export interface Player {
   /** Lobby: the player says they are ready to start. */
   ready: boolean;
   eliminatedBy?: string;
+  /** Left the game on purpose: out of the round, box shown, no more turns. */
+  left?: boolean;
 }
 
 export interface AskedQuestion {
@@ -65,6 +67,8 @@ export interface GameState {
   /** Index into players of whose turn it is. */
   turnIndex: number;
   turnNumber: number;
+  /** The round ends in a draw after this many turns (set when play begins, scales with players). */
+  maxTurns: number;
   asked: AskedQuestion[];
   guesses: GuessRecord[];
   /** Epoch ms when the current phase times out, or null. */
