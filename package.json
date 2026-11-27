@@ -9,7 +9,7 @@
     "build": "vite build",
     "start": "NODE_ENV=production tsx src/server/index.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "validate-content": "tsx scripts/validate-content.ts"
   },
   "dependencies": {

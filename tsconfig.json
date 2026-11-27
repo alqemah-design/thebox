@@ -9,8 +9,23 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["node"]
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src", "client/src", "tests", "scripts", "vite.config.ts"]
+  "include": [
+    "src",
+    "client/src",
+    "tests",
+    "scripts",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "src/worker"
+  ]
 }

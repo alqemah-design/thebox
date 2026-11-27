@@ -32,6 +32,11 @@ export interface OrderRepo {
   get(id: string): Order | undefined | Promise<Order | undefined>;
   byProviderRef(ref: string): Order | undefined | Promise<Order | undefined>;
   put(o: Order): void | Promise<void>;
+  /**
+   * Optional atomic "mark paid if not paid yet" (D1). Returns false if another request got there
+   * first. Without it the service relies on the single-process check below (Node server).
+   */
+  markPaidOnce?(orderId: string, providerRef: string, paidAt: number): Promise<boolean>;
 }
 
 /** Random hex id from the Web Crypto API (Node 20+ and Workers). */
@@ -124,7 +129,11 @@ export class Payments {
       return failed ? 'failed' : 'pending';
     }
     // Mark paid before granting so a parallel confirmation cannot grant twice.
-    await this.d.orders.put({ ...order, providerRef: ref, status: 'paid', paidAt: this.now(), note: undefined });
+    if (this.d.orders.markPaidOnce) {
+      if (!(await this.d.orders.markPaidOnce(order.orderId, ref, this.now()))) return 'paid';
+    } else {
+      await this.d.orders.put({ ...order, providerRef: ref, status: 'paid', paidAt: this.now(), note: undefined });
+    }
     await this.d.grant(order.email, order.days);
     return 'paid';
   }
