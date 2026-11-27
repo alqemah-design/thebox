@@ -31,7 +31,7 @@ npm prune --omit=dev
 
 ```bash
 npm install -g pm2
-PORT=3001 TRUST_PROXY=true pm2 start npm --name thebox -- start
+PORT=3001 TRUST_PROXY=true ADMIN_PASSWORD='كلمة-مرور-طويلة-وعشوائية' pm2 start npm --name thebox -- start
 pm2 save
 pm2 startup
 ```
@@ -53,7 +53,7 @@ server {
 }
 ```
 
-وفعّل HTTPS (شهادة Let's Encrypt المجانية). بدون HTTPS لا تعمل المشاركة من الجوال بشكل صحيح.
+وفعّل HTTPS (شهادة Let's Encrypt المجانية). **HTTPS ضروري**: بدونه لا يعمل تثبيت اللعبة على الشاشة الرئيسية، ولا منع انطفاء الشاشة، ولا المشاركة من الجوال.
 
 للتحديث لاحقاً:
 
@@ -77,7 +77,9 @@ git pull && npm ci && npm run build && npm prune --omit=dev && pm2 restart thebo
 | `TRUST_PROXY` | مُعطّل | فعّله (`true`) عندما يكون خلف Nginx أو خدمة استضافة، ليُحسب حد الطلبات لكل لاعب بعنوانه الحقيقي |
 | `ALLOWED_ORIGINS` | فارغ | إذا كانت الصفحة تُفتح من نطاق غير نطاق الخادم، اكتبه هنا (مثل `https://yourdomain.com`) |
 | `ROOMS_PER_IP` | `20` | عدد الرومات التي يستطيع عنوان واحد إنشاءها كل ١٠ دقائق |
-| `REQUIRE_ACCOUNT`، `FREE_GAMES`، `PAYMENT_URL`، `ACCOUNTS_FILE`، `MAILER` | | الحسابات والاشتراك، انظر README |
+| `ADMIN_PASSWORD` | فارغ | كلمة مرور لوحة التحكم `/admin`. بدونها اللوحة مُعطّلة |
+| `SETTINGS_FILE`، `ACCOUNTS_FILE` | داخل `data/` | مكان حفظ إعدادات اللوحة والحسابات. اجعلهما على قرص دائم وخذ نسخة احتياطية |
+| `REQUIRE_ACCOUNT`، `FREE_GAMES`، `PAYMENT_URL`، `MAILER` | | قيم البداية للحسابات، والتحكم بعدها من اللوحة. انظر README |
 
 ## ملاحظات
 

@@ -261,6 +261,19 @@ export function resetToLobby(s: GameState, byId: string): GameState {
   };
 }
 
+/** What a TV/presenter screen may see: nobody's hidden item until it is revealed. */
+export function spectatorView(s: GameState): PublicState {
+  return {
+    ...s,
+    you: '',
+    players: s.players.map((p) => ({
+      ...p,
+      hasHidden: !!p.itemId,
+      itemId: p.eliminated || s.phase === 'finished' ? p.itemId : null,
+    })),
+  };
+}
+
 /** What one player is allowed to see. Other players' items stay hidden until revealed. */
 export function viewFor(s: GameState, playerId: string): PublicState {
   return {

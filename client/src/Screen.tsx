@@ -1,0 +1,309 @@
+// TV / presenter screen: shows the whole room on a big screen (TV, laptop, projector).
+// It is not a player: it never sees hidden items, and phones stay the controllers.
+import QRCode from 'qrcode';
+import { useEffect, useState } from 'react';
+import { ATTRIBUTES, ITEMS_BY_ID, QUESTIONS_BY_ID } from '../../src/shared/content';
+import { gameStats, leaderboard } from '../../src/shared/stats';
+import type { Answer, Perks, PublicPlayer, PublicState } from '../../src/shared/types';
+import { sounds, useMuted, useWakeLock } from './feedback';
+import { GiftBox } from './GiftBox';
+import { call, socket } from './socket';
+import { useGameFeedback } from './useGameFeedback';
+
+type ScreenState = PublicState & { perks: Perks; serverNow: number };
+
+const ANSWER_ICON: Record<Answer, string> = { yes: '✅', no: '❌', sometimes: '🤷' };
+const ANSWER_TEXT: Record<Answer, string> = { yes: 'نعم', no: 'لا', sometimes: 'أحياناً' };
+const ATTR_LABEL = new Map(ATTRIBUTES.map((a) => [a.id, a.label]));
+const MEDALS = ['🥇', '🥈', '🥉'];
+const WATCH_KEY = 'alsundooq:screen';
+
+export function PresenterScreen() {
+  const [s, setS] = useState<ScreenState | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [code, setCode] = useState(() => new URLSearchParams(location.search).get('room')?.toUpperCase().slice(0, 4) ?? '');
+  const [error, setError] = useState('');
+  const [reactions, setReactions] = useState<{ key: number; emoji: string }[]>([]);
+  const [muted, setMuted] = useMuted();
+
+  useWakeLock(true);
+  useGameFeedback(s);
+
+  const watch = async (c: string) => {
+    setError('');
+    const res = await call<{ code: string }>('screen:watch', { code: c });
+    if (!res.ok) {
+      setError(res.error);
+      try { sessionStorage.removeItem(WATCH_KEY); } catch { /* ignore */ }
+      return;
+    }
+    try { sessionStorage.setItem(WATCH_KEY, res.code); } catch { /* ignore */ }
+    history.replaceState(null, '', `/tv?room=${res.code}`);
+  };
+
+  useEffect(() => {
+    const onUpdate = (st: ScreenState) => {
+      setS(st);
+      setOffset(st.serverNow - Date.now());
+    };
+    const onClosed = () => {
+      setS(null);
+      setError('انتهى الروم');
+      try { sessionStorage.removeItem(WATCH_KEY); } catch { /* ignore */ }
+    };
+    const onReaction = (r: { emoji: string }) => {
+      const key = Math.random();
+      sounds.pop();
+      setReactions((l) => [...l, { key, emoji: r.emoji }]);
+      setTimeout(() => setReactions((l) => l.filter((x) => x.key !== key)), 2500);
+    };
+    // Resume watching after a reconnect or reload.
+    const onConnect = () => {
+      let saved = '';
+      try { saved = sessionStorage.getItem(WATCH_KEY) ?? ''; } catch { /* ignore */ }
+      if (saved) watch(saved);
+    };
+    socket.on('screen:update', onUpdate);
+    socket.on('screen:closed', onClosed);
+    socket.on('reaction', onReaction);
+    socket.on('connect', onConnect);
+    if (socket.connected) onConnect();
+    return () => {
+      socket.off('screen:update', onUpdate);
+      socket.off('screen:closed', onClosed);
+      socket.off('reaction', onReaction);
+      socket.off('connect', onConnect);
+    };
+  }, []);
+
+  if (!s) {
+    return (
+      <main className="tv tv-start">
+        <div className="logo">📺</div>
+        <h1>شاشة العرض</h1>
+        <p className="muted">اعرض اللعبة على التلفزيون أو اللابتوب ليتابعها الجميع، واللاعبون يلعبون من جوالاتهم.</p>
+        <form className="join" onSubmit={(e) => { e.preventDefault(); if (code.length === 4) watch(code); }}>
+          <input
+            value={code}
+            maxLength={4}
+            dir="ltr"
+            className="code-input"
+            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
+            placeholder="ABCD"
+            aria-label="كود الروم"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <button className="btn primary" disabled={code.length !== 4}>اعرض</button>
+        </form>
+        {error && <p className="error-text" role="alert">{error}</p>}
+        <p className="muted small">أنشئ الروم من الجوال أولاً، ثم اكتب كوده هنا.</p>
+        <a className="link" href="/">← الرجوع للعبة</a>
+      </main>
+    );
+  }
+
+  return (
+    <main className={`tv tv-phase-${s.phase}`}>
+      <header className="tv-bar">
+        <div className="tv-brand"><GiftBox theme={0} size={44} /> <strong>الصندوق</strong></div>
+        <div className="tv-code">الكود <strong dir="ltr">{s.code}</strong></div>
+        <div className="tv-tools">
+          {s.deadline && <TvTimer deadline={s.deadline} offset={offset} />}
+          <button className="tv-icon" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>{muted ? '🔇' : '🔊'}</button>
+          <button
+            className="tv-icon"
+            onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}
+            aria-label="ملء الشاشة"
+          >⛶</button>
+        </div>
+      </header>
+
+      {s.phase === 'lobby' && <TvLobby s={s} />}
+      {s.phase === 'hiding' && <TvHiding s={s} />}
+      {(s.phase === 'asking' || s.phase === 'guessing') && <TvPlay s={s} />}
+      {s.phase === 'finished' && <TvResults s={s} />}
+
+      <div className="reactions" aria-hidden>
+        {reactions.map((r) => (
+          <span key={r.key} className="float tv-float" style={{ insetInlineStart: `${(r.key * 80 + 10).toFixed(0)}%` }}>{r.emoji}</span>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+function TvTimer({ deadline, offset }: { deadline: number; offset: number }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, []);
+  const secs = Math.max(0, Math.ceil((deadline - (now + offset)) / 1000));
+  return <div className={`timer tv-timer ${secs <= 10 ? 'urgent' : ''}`}>⏱ {secs}</div>;
+}
+
+function JoinQr({ code }: { code: string }) {
+  const [src, setSrc] = useState('');
+  const link = `${location.origin}/?room=${code}`;
+  useEffect(() => {
+    QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: '#1d1438', light: '#fff8ec' } }).then(setSrc).catch(() => {});
+  }, [link]);
+  return (
+    <div className="qr-card">
+      {src && <img src={src} alt={`رمز QR للانضمام إلى الروم ${code}`} width={260} height={260} />}
+      <div className="qr-text">
+        <span>امسح الرمز بكاميرا الجوال</span>
+        <span className="muted">أو افتح <strong dir="ltr">{location.host}</strong> واكتب الكود</span>
+        <strong className="big-code" dir="ltr">{code}</strong>
+      </div>
+    </div>
+  );
+}
+
+function TvLobby({ s }: { s: ScreenState }) {
+  const online = s.players.filter((p) => p.connected);
+  return (
+    <section className="tv-lobby">
+      <div>
+        <h2 className="tv-title">انضموا للعبة! 🎉</h2>
+        <JoinQr code={s.code} />
+      </div>
+      <div>
+        <h3 className="tv-sub">اللاعبون ({s.players.length}/{s.perks.maxPlayers}) · جاهز {online.filter((p) => p.ready).length} من {online.length}</h3>
+        <ul className="tv-players">
+          {s.players.map((p, i) => (
+            <li key={p.id} className={`${p.ready ? 'ready' : ''} ${p.connected ? '' : 'offline'}`}>
+              <GiftBox theme={i} size={70} tag={p.avatar} />
+              <span>{p.name}</span>
+              <small>{!p.connected ? '📴' : p.ready ? '✅ جاهز' : '⏳'}{p.id === s.hostId && ' · المضيف'}</small>
+            </li>
+          ))}
+        </ul>
+        <p className="muted">المضيف يبدأ اللعبة من جواله</p>
+      </div>
+    </section>
+  );
+}
+
+function TvHiding({ s }: { s: ScreenState }) {
+  return (
+    <section className="tv-center">
+      <h2 className="tv-title">كل لاعب يخبّئ شيئاً في صندوقه 🤫</h2>
+      <ul className="tv-players">
+        {s.players.map((p, i) => (
+          <li key={p.id} className={p.hasHidden ? 'ready' : ''}>
+            <GiftBox theme={i} size={90} tag={p.avatar} shake={p.hasHidden} />
+            <span>{p.name}</span>
+            <small>{p.hasHidden ? '✅ خبّأ' : '… يفكّر'}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function TvBox({ p, i, s }: { p: PublicPlayer; i: number; s: ScreenState }) {
+  const last = s.asked[s.asked.length - 1];
+  const showLatest = last && s.phase === 'guessing';
+  const isTurn = s.players[s.turnIndex]?.id === p.id;
+  const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
+  const history = s.asked.filter((a) => a.answers[p.id]).slice(-6).reverse();
+  return (
+    <div className={`tv-box ${p.eliminated ? 'opened' : ''} ${isTurn ? 'turn' : ''}`}>
+      {showLatest && <div className={`answer-bubble ${last.answers[p.id]}`} key={last.questionId}>{ANSWER_ICON[last.answers[p.id]]} {ANSWER_TEXT[last.answers[p.id]]}</div>}
+      <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} shake={!!showLatest} size={120} key={`${p.id}-${s.asked.length}`} />
+      <strong className="tv-name">{p.name}{!p.connected && ' 📴'}</strong>
+      {p.eliminated && item && <span className="revealed">{p.left ? 'غادر · ' : ''}{item.name}</span>}
+      <div className="chips">
+        {history.map((a) => (
+          <span key={a.questionId} className={`chip ${a.answers[p.id]}`}>{ANSWER_ICON[a.answers[p.id]]} {ATTR_LABEL.get(QUESTIONS_BY_ID.get(a.questionId)!.attr)}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TvPlay({ s }: { s: ScreenState }) {
+  const current = s.players[s.turnIndex];
+  const last = s.asked[s.asked.length - 1];
+  const lastGuess = s.guesses[s.guesses.length - 1];
+  const name = (id: string) => s.players.find((p) => p.id === id)?.name ?? '';
+  return (
+    <section className="tv-play">
+      <div className="tv-turn">
+        <span className="muted">الدور {s.turnNumber}</span>
+        <h2>دور {current.avatar} {current.name}</h2>
+        {s.phase === 'asking' && <span className="muted">يكتب سؤاله…</span>}
+        {s.phase === 'guessing' && <span className="muted">يقرر هل يخمّن صندوقاً…</span>}
+      </div>
+      {s.phase === 'guessing' && last ? (
+        <div className="question-banner tv-question">❓ {last.text}</div>
+      ) : lastGuess && lastGuess.turn === s.turnNumber - 1 ? (
+        <div className={`tv-guess ${lastGuess.correct ? 'yes' : 'no'}`}>
+          {lastGuess.correct
+            ? `🎯 ${name(lastGuess.guesserId)} كشف صندوق ${name(lastGuess.targetId)}!`
+            : `💨 ${name(lastGuess.guesserId)} خمّن «${ITEMS_BY_ID.get(lastGuess.itemId)?.name}» لـ ${name(lastGuess.targetId)}… خطأ`}
+        </div>
+      ) : null}
+      <div className="tv-grid" style={{ ['--cols' as string]: Math.min(4, s.players.length) }}>
+        {s.players.map((p, i) => <TvBox key={p.id} p={p} i={i} s={s} />)}
+      </div>
+    </section>
+  );
+}
+
+function TvResults({ s }: { s: ScreenState }) {
+  const winners = s.players.filter((p) => s.winnerIds.includes(p.id));
+  const rows = gameStats(s);
+  const board = leaderboard(s.series);
+  const index = (id: string) => s.players.findIndex((p) => p.id === id);
+  return (
+    <section className="tv-results">
+      <div className="tv-winner">
+        <div className="logo">🏆</div>
+        <h2 className="tv-title">{winners.length === 1 ? `${winners[0].avatar} ${winners[0].name} فاز!` : `تعادل: ${winners.map((w) => w.name).join('، ')}`}</h2>
+        <div className="tv-reveal">
+          {s.players.map((p, i) => (
+            <div key={p.id} className={s.winnerIds.includes(p.id) ? 'win' : ''}>
+              <GiftBox theme={i} open icon={p.itemId ? ITEMS_BY_ID.get(p.itemId)?.icon : ''} size={80} />
+              <span>{p.name}</span>
+              <small>{p.itemId ? ITEMS_BY_ID.get(p.itemId)?.name : ''}</small>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="tv-tables">
+        <div className="stats-card">
+          <h3>هذه الجولة</h3>
+          <ol className="stat-rows">
+            {rows.map((r) => (
+              <li key={r.id} className={r.won ? 'win' : ''}>
+                <span className="rank">{MEDALS[r.rank - 1] ?? r.rank}</span>
+                <GiftBox theme={index(r.id)} size={30} />
+                <span className="who"><strong>{r.avatar} {r.name}</strong></span>
+                <span className="nums"><span>❓ {r.questionsAsked}</span><span>🎯 {r.correctGuesses}</span></span>
+                <span className="points" dir="ltr">+{r.points}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {s.series.gamesPlayed > 1 && (
+          <div className="stats-card">
+            <h3>كل الجولات ({s.series.gamesPlayed})</h3>
+            <ol className="stat-rows">
+              {board.map((t, i) => (
+                <li key={t.id} className={i === 0 ? 'win' : ''}>
+                  <span className="rank">{MEDALS[i] ?? i + 1}</span>
+                  <span className="who"><strong>{t.avatar} {t.name}</strong><small>فاز {t.wins} من {t.games}</small></span>
+                  <span className="points">{t.points}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

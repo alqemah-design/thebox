@@ -60,7 +60,8 @@ export class AccountStore {
 
   constructor(
     private file: string | null,
-    private freeGames: number,
+    /** Free games per account: a number, or a function so the admin panel can change it live. */
+    private freeGames: number | (() => number),
     private now: () => number = Date.now,
   ) {
     if (file) {
@@ -120,17 +121,26 @@ export class AccountStore {
     this.save();
   }
 
+  private free(): number {
+    return typeof this.freeGames === 'function' ? this.freeGames() : this.freeGames;
+  }
+
   view(email: string): AccountView {
     const a = this.data.accounts[email];
     const paid = !!a.paidUntil && a.paidUntil > this.now();
-    return { email, gamesStarted: a.gamesStarted, freeLeft: Math.max(0, this.freeGames - a.gamesStarted), paid };
+    return { email, gamesStarted: a.gamesStarted, freeLeft: Math.max(0, this.free() - a.gamesStarted), paid };
+  }
+
+  /** True when this email belongs to an account with active paid access. */
+  isPaid(email: string | undefined): boolean {
+    return !!email && !!this.data.accounts[email] && this.view(email).paid;
   }
 
   /** Throws payment_required if this account has no free games left and has not paid. */
   assertCanPlay(email: string) {
     const v = this.view(email);
     if (!v.paid && v.freeLeft <= 0) {
-      throw new AccountError(`انتهت ألعابك المجانية (${this.freeGames}). اشترك لتكمل اللعب`, 'payment_required');
+      throw new AccountError(`انتهت ألعابك المجانية (${this.free()}). اشترك لتكمل اللعب`, 'payment_required');
     }
   }
 
@@ -141,7 +151,34 @@ export class AccountStore {
     this.save();
   }
 
-  /** Give paid access (called by the payment webhook later, or by an admin script now). */
+  /** End paid access now. */
+  revokePaid(rawEmail: string) {
+    const email = normalizeEmail(rawEmail);
+    if (!this.data.accounts[email]) throw new AccountError('لا يوجد حساب بهذا البريد');
+    this.data.accounts[email].paidUntil = null;
+    this.save();
+    return this.view(email);
+  }
+
+  /** Accounts for the admin panel, newest first, optionally filtered by email text. */
+  list(query = '', limit = 200) {
+    const q = query.trim().toLowerCase();
+    return Object.values(this.data.accounts)
+      .filter((a) => !q || a.email.includes(q))
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, limit)
+      .map((a) => ({ ...this.view(a.email), createdAt: a.createdAt, paidUntil: a.paidUntil }));
+  }
+
+  /** Totals for the admin panel. */
+  summary() {
+    const all = Object.values(this.data.accounts);
+    const paid = all.filter((a) => a.paidUntil && a.paidUntil > this.now()).length;
+    const exhausted = all.filter((a) => !(a.paidUntil && a.paidUntil > this.now()) && a.gamesStarted >= this.free()).length;
+    return { accounts: all.length, paid, exhausted, gamesStarted: all.reduce((n, a) => n + a.gamesStarted, 0) };
+  }
+
+  /** Give paid access (called by the payment webhook later, or from the admin panel). */
   grantPaid(rawEmail: string, days: number) {
     const email = normalizeEmail(rawEmail);
     this.data.accounts[email] ??= { email, createdAt: this.now(), gamesStarted: 0, paidUntil: null };

@@ -10,6 +10,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Admin panel at /admin: set this secret in the Render dashboard (not in this file).
+      - key: ADMIN_PASSWORD
+        sync: false
       # Accounts and paid access are off. Set to "true" to require an email account to create rooms.
       - key: REQUIRE_ACCOUNT
         value: "false"

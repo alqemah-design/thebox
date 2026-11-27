@@ -100,9 +100,21 @@ export type PublicPlayer = Omit<Player, 'itemId'> & { itemId: string | null; has
 export interface PublicState extends Omit<GameState, 'players'> {
   players: PublicPlayer[];
   you: string;
+  /** Added by the server: what the room's owner has unlocked. */
+  perks?: Perks;
 }
 
 export interface Candidate<T> {
   value: T;
   score: number;
+}
+
+/** What the room's owner has unlocked (sent with every state update). */
+export interface Perks {
+  paid: boolean;
+  maxPlayers: number;
+  hardItemsLocked: boolean;
+  presenterLocked: boolean;
+  /** TV/presenter screens currently showing this room. */
+  screens: number;
 }

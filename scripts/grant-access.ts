@@ -9,6 +9,6 @@ if (!email) {
   console.error('Usage: npx tsx scripts/grant-access.ts <email> [days]');
   process.exit(1);
 }
-const store = new AccountStore(path.resolve(config.accountsFile), config.freeGames);
+const store = new AccountStore(path.resolve(config.accountsFile), 0);
 const view = store.grantPaid(email, Number(days));
 console.log(`${view.email}: paid access for ${days} days`, view);

@@ -4,15 +4,17 @@ import { createServer, type IncomingMessage } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server, type Socket } from 'socket.io';
-import { QUESTIONS } from '../shared/content';
+import { ITEMS_BY_ID, QUESTIONS } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
-import type { GameState } from '../shared/types';
+import type { GameState, Perks } from '../shared/types';
 import { AccountError, AccountStore } from './accounts';
-import { config, publicConfig } from './config';
+import { mountAdmin } from './admin';
+import { config } from './config';
 import { EVENT_LIMITS, MAX_MESSAGE_BYTES, MAX_ROOMS, RateLimiter, ROOMS_PER_IP, ROOMS_PER_IP_WINDOW_MS } from './limits';
 import { createMailer } from './mailer';
+import { SettingsStore } from './settings';
 import { getRoom, newCode, newId, newToken, rooms, sweepRooms, type Room } from './rooms';
 
 const PORT = Number(process.env.PORT ?? 3001);
@@ -27,7 +29,24 @@ const TRUST_PROXY = ['1', 'true'].includes(String(process.env.TRUST_PROXY ?? '')
 const HOST_GRACE_MS = 20_000;
 const LOBBY_GRACE_MS = 60_000;
 
-const accounts = new AccountStore(path.resolve(ROOT, config.accountsFile), config.freeGames);
+const settings = new SettingsStore(path.resolve(ROOT, config.settingsFile));
+const accounts = new AccountStore(path.resolve(ROOT, config.accountsFile), () => settings.get().freeGames);
+/** Screens per room, and counters since the server started (for the admin panel). */
+const MAX_SCREENS_PER_ROOM = 3;
+const counters = { roomsCreated: 0, gamesStarted: 0, startedAt: Date.now() };
+
+/** What the browser is allowed to know about the business settings. */
+const publicConfig = () => {
+  const s = settings.get();
+  return {
+    requireAccount: s.requireAccount,
+    freeGames: s.freeGames,
+    paymentUrl: s.paymentUrl,
+    priceLabel: s.priceLabel,
+    announcement: s.announcement,
+    maintenance: s.maintenance,
+  };
+};
 const mailer = createMailer(config.mailer);
 
 const app = express();
@@ -47,6 +66,8 @@ app.use((_req, res, next) => {
       'font-src https://fonts.gstatic.com',
       "img-src 'self' data:",
       "connect-src 'self' ws: wss:",
+      "manifest-src 'self'",
+      "worker-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'none'",
       "form-action 'self'",
@@ -55,8 +76,29 @@ app.use((_req, res, next) => {
   next();
 });
 app.get('/health', (_req, res) => res.json({ ok: true, rooms: rooms.size }));
+mountAdmin(app, {
+  password: config.adminPassword,
+  settings,
+  accounts,
+  ip: (req) => req.ip ?? req.socket.remoteAddress ?? '',
+  live: () => {
+    let roomsPlaying = 0;
+    let playersOnline = 0;
+    let screens = 0;
+    for (const r of rooms.values()) {
+      if (r.state.phase !== 'lobby' && r.state.phase !== 'finished') roomsPlaying++;
+      playersOnline += r.state.players.filter((p) => p.connected).length;
+      screens += screenCount(r.state.code);
+    }
+    return { rooms: rooms.size, roomsPlaying, playersOnline, screens, ...counters };
+  },
+});
 if (PROD) {
   const dist = path.join(ROOT, 'dist');
+  // The service worker and manifest must always be fresh so updates reach installed apps.
+  for (const file of ['sw.js', 'manifest.webmanifest']) {
+    app.get(`/${file}`, (_req, res) => res.sendFile(path.join(dist, file), { headers: { 'Cache-Control': 'no-cache' } }));
+  }
   app.use(express.static(dist, { maxAge: '1h', index: false }));
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
   app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html'), { headers: { 'Cache-Control': 'no-cache' } }));
@@ -87,6 +129,8 @@ const io = new Server(httpServer, {
 interface SocketData {
   code?: string;
   playerId?: string;
+  /** Room code this socket shows as a TV/presenter screen. */
+  watching?: string;
 }
 type Ack = (res: { ok: true; [k: string]: unknown } | { ok: false; error: string; code?: string }) => void;
 
@@ -108,11 +152,28 @@ function clientIp(socket: Socket): string {
   return socket.handshake.address;
 }
 
-/** Send each player their own redacted view of the room. */
+const screenCount = (code: string) => io.sockets.adapter.rooms.get(`w:${code}`)?.size ?? 0;
+
+/** What the room's owner has unlocked. With accounts off, everything is free and unlimited. */
+function perks(room: Room): Perks {
+  const s = settings.get();
+  const paid = !s.requireAccount || accounts.isPaid(room.ownerEmail);
+  return {
+    paid,
+    maxPlayers: paid ? engine.MAX_PLAYERS : s.freeMaxPlayers,
+    hardItemsLocked: !paid && s.hardItemsPaidOnly,
+    presenterLocked: !paid && s.presenterPaidOnly,
+    screens: screenCount(room.state.code),
+  };
+}
+
+/** Send each player their own redacted view of the room, and screens the spectator view. */
 function broadcast(room: Room) {
+  const extra = { perks: perks(room), serverNow: Date.now() };
   for (const [, playerId] of room.tokens) {
-    io.to(`p:${playerId}`).emit('state:update', { ...engine.viewFor(room.state, playerId), serverNow: Date.now() });
+    io.to(`p:${playerId}`).emit('state:update', { ...engine.viewFor(room.state, playerId), ...extra });
   }
+  io.to(`w:${room.state.code}`).emit('screen:update', { ...engine.spectatorView(room.state), ...extra });
 }
 
 /** Replace room state, reset the phase timer, and broadcast. */
@@ -135,6 +196,8 @@ function commit(room: Room, next: GameState) {
 function deleteRoom(room: Room) {
   clearTimeout(room.timer);
   rooms.delete(room.state.code);
+  io.to(`w:${room.state.code}`).emit('screen:closed');
+  io.in(`w:${room.state.code}`).socketsLeave(`w:${room.state.code}`);
 }
 
 /** Forget a player's reconnect tokens and detach their sockets from the room's channel. */
@@ -227,10 +290,11 @@ io.on('connection', (socket) => {
   // ----- Rooms -----
 
   on<{ name: string; avatar: string; accountToken?: string }>('room:create', (p, ack) => {
+    if (settings.get().maintenance) throw new engine.GameError('اللعبة في صيانة قصيرة، جرّب بعد قليل');
     if (rooms.size >= MAX_ROOMS) throw new engine.GameError('الخادم مشغول الآن، حاول بعد قليل');
     if (!roomsPerIp.take(clientIp(socket))) throw new engine.GameError('أنشأت رومات كثيرة، انتظر قليلاً');
     let ownerEmail: string | undefined;
-    if (config.requireAccount) {
+    if (settings.get().requireAccount) {
       const account = accounts.fromToken(clean(p.accountToken, 100));
       if (!account) throw new AccountError('سجّل دخولك بالبريد لإنشاء روم', 'unauthorized');
       accounts.assertCanPlay(account.email);
@@ -246,6 +310,7 @@ io.on('connection', (socket) => {
       ownerEmail,
     };
     rooms.set(code, room);
+    counters.roomsCreated++;
     joinSocket(socket, room, id);
     ack({ ok: true, code, token });
     broadcast(room);
@@ -253,6 +318,10 @@ io.on('connection', (socket) => {
 
   on<{ code: string; name: string; avatar: string }>('room:join', (p, ack) => {
     const room = getRoom(clean(p.code, 8));
+    const limit = perks(room).maxPlayers;
+    if (room.state.phase === 'lobby' && room.state.players.length >= limit) {
+      throw new engine.GameError(`الروم المجاني يتسع لـ ${limit} لاعبين. صاحب الروم يستطيع الاشتراك لزيادة العدد`);
+    }
     const id = newId();
     const token = newToken();
     const next = engine.addPlayer(room.state, { id, name: clean(p.name, 40), avatar: clean(p.avatar, 8) });
@@ -270,6 +339,30 @@ io.on('connection', (socket) => {
     joinSocket(socket, room, id);
     ack({ ok: true, code: room.state.code });
     commit(room, engine.ensureHost(engine.setConnected(room.state, id, true)));
+  });
+
+  // ----- TV / presenter screen: shows the room, is not a player -----
+
+  on<{ code: string }>('screen:watch', (p, ack) => {
+    const room = getRoom(clean(p.code, 8));
+    if (perks(room).presenterLocked) throw new AccountError('شاشة العرض متاحة للمشتركين', 'payment_required');
+    if (data.watching) socket.leave(`w:${data.watching}`);
+    if (data.watching !== room.state.code && screenCount(room.state.code) >= MAX_SCREENS_PER_ROOM) {
+      throw new engine.GameError('هذا الروم معروض على شاشات كثيرة');
+    }
+    data.watching = room.state.code;
+    socket.join(`w:${room.state.code}`);
+    ack({ ok: true, code: room.state.code });
+    broadcast(room);
+  });
+
+  on('screen:stop', (_p, ack) => {
+    const code = data.watching;
+    if (code) socket.leave(`w:${code}`);
+    data.watching = undefined;
+    ack({ ok: true });
+    const room = code ? rooms.get(code) : undefined;
+    if (room) broadcast(room);
   });
 
   on('room:leave', (_p, ack) => {
@@ -299,7 +392,8 @@ io.on('connection', (socket) => {
     const { room, me } = myRoom();
     const next = engine.startGame(room.state, me, Date.now());
     // Each started game counts against the room creator's free games.
-    if (config.requireAccount && room.ownerEmail) accounts.recordGame(room.ownerEmail);
+    if (settings.get().requireAccount && room.ownerEmail) accounts.recordGame(room.ownerEmail);
+    counters.gamesStarted++;
     // Players dropped for being offline lose their seat.
     for (const p of room.state.players) if (!next.players.some((x) => x.id === p.id)) dropPlayer(room, p.id);
     commit(room, next);
@@ -308,7 +402,11 @@ io.on('connection', (socket) => {
 
   on<{ itemId: string }>('item:hide', (p, ack) => {
     const { room, me } = myRoom();
-    commit(room, engine.hideItem(room.state, me, clean(p.itemId, 40), Date.now()));
+    const itemId = clean(p.itemId, 40);
+    if (ITEMS_BY_ID.get(itemId)?.hard && perks(room).hardItemsLocked) {
+      throw new AccountError('الأشياء الصعبة 🔥 متاحة للمشتركين', 'payment_required');
+    }
+    commit(room, engine.hideItem(room.state, me, itemId, Date.now()));
     ack({ ok: true });
   });
 
@@ -363,10 +461,15 @@ io.on('connection', (socket) => {
     const emoji = clean(p.emoji, 4);
     if (!REACTIONS.includes(emoji)) throw new engine.GameError('رد غير مدعوم');
     for (const [, id] of room.tokens) io.to(`p:${id}`).emit('reaction', { from: me, emoji });
+    io.to(`w:${room.state.code}`).emit('reaction', { from: me, emoji });
     ack({ ok: true });
   });
 
   socket.on('disconnect', () => {
+    if (data.watching) {
+      const watched = rooms.get(data.watching);
+      if (watched) broadcast(watched);
+    }
     if (!data.code || !data.playerId) return;
     const room = rooms.get(data.code);
     if (!room) return;
@@ -406,5 +509,7 @@ process.on('unhandledRejection', (err) => console.error('unhandled', err));
 
 httpServer.listen(PORT, () => {
   console.log(`الصندوق server on http://localhost:${PORT}`);
-  console.log(config.requireAccount ? `accounts required: ${config.freeGames} free games, mailer=${config.mailer}` : 'accounts off: anyone can create rooms');
+  const s = settings.get();
+  console.log(s.requireAccount ? `accounts required: ${s.freeGames} free games, mailer=${config.mailer}` : 'accounts off: anyone can create rooms');
+  console.log(config.adminPassword ? 'admin panel: /admin' : 'admin panel off (set ADMIN_PASSWORD)');
 });

@@ -6,6 +6,9 @@ export interface AppConfig {
   requireAccount: boolean;
   freeGames: number;
   paymentUrl: string;
+  priceLabel: string;
+  announcement: string;
+  maintenance: boolean;
 }
 export interface AccountView {
   email: string;
@@ -114,8 +117,11 @@ export function Paywall({ config, onClose }: { config: AppConfig | null; onClose
   return (
     <div className="panel paywall" data-testid="paywall">
       <div className="logo small">⭐</div>
-      <h3>انتهت ألعابك المجانية</h3>
-      <p className="muted">استمتعت بـ {config?.freeGames ?? 3} ألعاب مجانية. اشترك لتنشئ رومات بلا حدود.</p>
+      <h3>{config?.freeGames ? 'انتهت ألعابك المجانية' : 'اشترك لتبدأ اللعب'}</h3>
+      <p className="muted">
+        {config?.freeGames ? `استمتعت بـ ${config.freeGames} ألعاب مجانية. ` : ''}اشترك لتنشئ رومات بلا حدود، بـ ٨ لاعبين، مع الأشياء الصعبة وشاشة العرض.
+      </p>
+      {config?.priceLabel && <p className="price">{config.priceLabel}</p>}
       {config?.paymentUrl ? (
         <a className="btn primary" href={config.paymentUrl} target="_blank" rel="noreferrer">اشترك الآن</a>
       ) : (

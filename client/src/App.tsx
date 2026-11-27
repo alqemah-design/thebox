@@ -6,8 +6,11 @@ import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
 import type { Answer, Item, PublicPlayer, PublicState } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
+import { sounds, useMuted, useWakeLock } from './feedback';
 import { GiftBox } from './GiftBox';
+import { InstallButton } from './install';
 import { call, loadSession, saveSession, socket } from './socket';
+import { useGameFeedback } from './useGameFeedback';
 
 type State = PublicState & { serverNow: number };
 
@@ -21,6 +24,10 @@ export function App() {
   const [connected, setConnected] = useState(socket.connected);
   const [reactions, setReactions] = useState<{ key: number; emoji: string; from: string }[]>([]);
   const [clockOffset, setClockOffset] = useState(0);
+  const [muted, setMuted] = useMuted();
+  // Keep the phone's screen on while the game is open (power saving would otherwise dim and lock it).
+  useWakeLock(true);
+  useGameFeedback(state);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -46,6 +53,7 @@ export function App() {
     };
     const onReaction = (r: { from: string; emoji: string }) => {
       const key = Math.random();
+      sounds.pop();
       setReactions((list) => [...list, { ...r, key }]);
       setTimeout(() => setReactions((list) => list.filter((x) => x.key !== key)), 2500);
     };
@@ -86,6 +94,9 @@ export function App() {
   return (
     <div className="app">
       {!connected && <div className="banner">جارٍ إعادة الاتصال…</div>}
+      <button className="mute-btn" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'} title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
+        {muted ? '🔇' : '🔊'}
+      </button>
       {screen}
       {toast && <div className="toast" role="status">{toast}</div>}
       <div className="reactions" aria-hidden>
@@ -108,8 +119,11 @@ function useCountdown(deadline: number | null, offset: number) {
   return deadline ? Math.max(0, Math.ceil((deadline - (now + offset)) / 1000)) : 0;
 }
 
-function Timer({ deadline, offset }: { deadline: number | null; offset: number }) {
+function Timer({ deadline, offset, tick = false }: { deadline: number | null; offset: number; tick?: boolean }) {
   const secs = useCountdown(deadline, offset);
+  useEffect(() => {
+    if (tick && secs > 0 && secs <= 5) sounds.tick();
+  }, [secs, tick]);
   return <div className={`timer ${secs <= 10 ? 'urgent' : ''}`}>⏱ {secs}</div>;
 }
 
@@ -164,6 +178,8 @@ function Home({ notify }: { notify: Notify }) {
       <div className="logo">📦</div>
       <h1>الصندوق</h1>
       <p className="muted">خبّئ شيئاً في صندوقك… وحاول كشف صناديق الآخرين قبل أن يكشفوا صندوقك!</p>
+      {config?.announcement && <div className="announcement" role="note">📣 {config.announcement}</div>}
+      {config?.maintenance && <div className="announcement warn" role="note">🛠️ اللعبة في صيانة قصيرة: لا يمكن إنشاء رومات جديدة الآن</div>}
 
       <label className="field">
         <span>اسمك</span>
@@ -210,6 +226,8 @@ function Home({ notify }: { notify: Notify }) {
         <button className={`btn ${initialCode ? 'primary' : ''}`} disabled={busy} onClick={() => go('room:join')}>دخول</button>
       </div>
       <p className="muted small center">الكود ٤ أحرف إنجليزية، تجده عند صاحب الروم</p>
+      <InstallButton />
+      {!initialCode && <a className="link center-link" href="/tv">📺 اعرض اللعبة على التلفزيون أو اللابتوب</a>}
       {initialCode && (
         <button className="link center-link" onClick={() => { setInitialCode(''); setCode(''); history.replaceState(null, '', '/'); }}>
           أو أنشئ روماً خاصاً بك
@@ -279,7 +297,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       </div>
 
       <div className="lobby-head">
-        <span>اللاعبون ({s.players.length}/{MAX_PLAYERS})</span>
+        <span>اللاعبون ({s.players.length}/{s.perks?.maxPlayers ?? MAX_PLAYERS})</span>
         <span className={`ready-count ${allReady ? 'all' : ''}`} data-testid="ready-count">جاهز {readyCount} من {online.length}</span>
       </div>
       <ul className="player-list">
@@ -305,6 +323,15 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       </ul>
 
       {paywall && <Paywall config={config} onClose={() => setPaywall(false)} />}
+      <div className="tv-tip">
+        {s.perks?.presenterLocked ? (
+          <span>📺 شاشة العرض على التلفزيون 🔒 للمشتركين</span>
+        ) : s.perks?.screens ? (
+          <span>📺 الروم معروض على {s.perks.screens === 1 ? 'شاشة' : `${s.perks.screens} شاشات`} ✅</span>
+        ) : (
+          <span>📺 عندكم تلفزيون أو لابتوب؟ افتح عليه <strong dir="ltr">{location.host}/tv</strong> واكتب الكود <strong dir="ltr">{s.code}</strong> ليتابع الجميع</span>
+        )}
+      </div>
       {isHost ? (
         <div className="host-panel">
           {!enough ? (
@@ -410,13 +437,17 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
         </div>
       )}
       <ItemPicker onPick={pick} placeholder="مثلاً: ملعقة، سيارة، قطة…" actionLabel="خبّئه" />
-      <div className="ideas hard-ideas">
-        <span className="small">🔥 تبي تصعّبها؟</span>
-        {ideas.map((item) => (
-          <button key={item.id} className="idea" onClick={() => pick(item)}>{item.icon} {item.name}</button>
-        ))}
-        <button className="idea more" onClick={() => setIdeas(shuffle(HARD_ITEMS).slice(0, 4))} aria-label="أفكار أخرى">🔄</button>
-      </div>
+      {s.perks?.hardItemsLocked ? (
+        <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الروم مشتركاً</span></div>
+      ) : (
+        <div className="ideas hard-ideas">
+          <span className="small">🔥 تبي تصعّبها؟</span>
+          {ideas.map((item) => (
+            <button key={item.id} className="idea" onClick={() => pick(item)}>{item.icon} {item.name}</button>
+          ))}
+          <button className="idea more" onClick={() => setIdeas(shuffle(HARD_ITEMS).slice(0, 4))} aria-label="أفكار أخرى">🔄</button>
+        </div>
+      )}
       <div className="mini-players">
         {s.players.map((p) => <span key={p.id} className={p.hasHidden ? 'done' : ''}>{p.avatar} {p.hasHidden ? '✔' : '…'}</span>)}
       </div>
@@ -630,7 +661,7 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
           <div className="muted small">الدور {s.turnNumber}</div>
           <h2>{myTurn ? 'دورك!' : `دور ${current.avatar} ${current.name}`}</h2>
         </div>
-        <Timer deadline={s.deadline} offset={offset} />
+        <Timer deadline={s.deadline} offset={offset} tick={myTurn} />
       </div>
 
       {s.phase === 'guessing' && last && (

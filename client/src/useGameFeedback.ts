@@ -1,0 +1,44 @@
+import { useEffect, useRef } from 'react';
+import type { PublicState } from '../../src/shared/types';
+import { sounds, vibrate } from './feedback';
+
+/**
+ * Plays a sound (and vibrates on phones) when something happens in the room:
+ * your turn, answers landing, a box opening, a wrong guess, someone joining, the round ending.
+ * `you` is empty on a TV screen, so turn alerts only fire on players' phones.
+ */
+export function useGameFeedback(s: PublicState | null) {
+  const prev = useRef<PublicState | null>(null);
+
+  useEffect(() => {
+    const p = prev.current;
+    prev.current = s;
+    if (!s || !p || p.code !== s.code) return;
+
+    if (s.phase === 'lobby' && s.players.length > p.players.length) sounds.join();
+
+    const current = s.players[s.turnIndex];
+    const myTurnNow = !!s.you && s.phase === 'asking' && current?.id === s.you;
+    const newTurn = p.phase !== 'asking' || p.turnNumber !== s.turnNumber;
+    if (myTurnNow && newTurn) {
+      sounds.yourTurn();
+      vibrate([180, 90, 180]);
+    }
+
+    if (s.asked.length > p.asked.length) sounds.answer();
+
+    const opened = s.players.filter((x) => x.eliminated && !x.left && !p.players.find((o) => o.id === x.id)?.eliminated);
+    if (opened.length) {
+      sounds.reveal();
+      if (opened.some((x) => x.id === s.you)) vibrate(400);
+    }
+
+    const newGuesses = s.guesses.slice(p.guesses.length);
+    if (newGuesses.some((g) => !g.correct)) sounds.wrong();
+
+    if (s.phase === 'finished' && p.phase !== 'finished') {
+      setTimeout(sounds.win, opened.length ? 700 : 0);
+      if (s.winnerIds.includes(s.you)) vibrate([100, 60, 100, 60, 300]);
+    }
+  }, [s]);
+}
