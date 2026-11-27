@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ATTRIBUTES, ITEMS, ITEMS_BY_ID, QUESTIONS, QUESTIONS_BY_ID } from '../../src/shared/content';
-import { MIN_PLAYERS, askedAttrs } from '../../src/shared/gameEngine';
+import { MAX_PLAYERS, MIN_PLAYERS, askedAttrs } from '../../src/shared/gameEngine';
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import type { Answer, Item, PublicPlayer, PublicState } from '../../src/shared/types';
+import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
+import { GiftBox } from './GiftBox';
 import { call, loadSession, saveSession, socket } from './socket';
 
 type State = PublicState & { serverNow: number };
@@ -165,7 +167,22 @@ function Home({ notify }: { notify: Notify }) {
 
 function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave: () => void }) {
   const isHost = s.hostId === s.you;
+  const mine = me(s);
   const link = `${location.origin}/?room=${s.code}`;
+  const readyCount = s.players.filter((p) => p.ready).length;
+  const allReady = readyCount === s.players.length;
+  const enough = s.players.length >= MIN_PLAYERS;
+
+  // Tell everyone when someone new joins.
+  const [known, setKnown] = useState(() => new Set(s.players.map((p) => p.id)));
+  useEffect(() => {
+    const joined = s.players.filter((p) => !known.has(p.id));
+    if (joined.length) {
+      notify(`انضم ${joined.map((p) => `${p.avatar} ${p.name}`).join('، ')} 🎉`);
+      setKnown(new Set(s.players.map((p) => p.id)));
+    }
+  }, [s.players]);
+
   const share = async () => {
     const text = `تعال العب معنا "الصندوق" 📦\nالكود: ${s.code}\n${link}`;
     if (navigator.share) {
@@ -175,6 +192,10 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
   };
   const start = async () => {
     const res = await call('game:start');
+    if (!res.ok) notify(res.error);
+  };
+  const toggleReady = async () => {
+    const res = await call('player:ready', { ready: !mine.ready });
     if (!res.ok) notify(res.error);
   };
 
@@ -190,27 +211,53 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
         </div>
       </div>
 
+      <div className="lobby-head">
+        <span>اللاعبون ({s.players.length}/{MAX_PLAYERS})</span>
+        <span className={`ready-count ${allReady ? 'all' : ''}`} data-testid="ready-count">جاهز {readyCount} من {s.players.length}</span>
+      </div>
       <ul className="player-list">
-        {s.players.map((p) => (
+        {s.players.map((p, i) => (
           <li key={p.id} className={p.connected ? '' : 'offline'}>
+            <GiftBox theme={i} size={40} />
             <span className="avatar-sm">{p.avatar}</span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.id === s.hostId && <span className="tag">المضيف</span>}
+            <span className={`status ${p.ready ? 'ready' : ''}`}>{p.ready ? '✅ جاهز' : '⏳ ينتظر'}</span>
           </li>
         ))}
+        {s.players.length < MAX_PLAYERS && (
+          <li className="slot">
+            <span className="dots"><i /><i /><i /></span> بانتظار انضمام لاعبين… شارك الكود
+          </li>
+        )}
       </ul>
 
       {isHost ? (
-        <button className="btn primary" onClick={start} disabled={s.players.length < MIN_PLAYERS}>
-          {s.players.length < MIN_PLAYERS ? `بانتظار ${MIN_PLAYERS - s.players.length} لاعب على الأقل` : 'ابدأ اللعبة'}
-        </button>
+        <div className="host-panel">
+          {!enough ? (
+            <p className="muted center">تحتاج {MIN_PLAYERS} لاعبين على الأقل للبدء</p>
+          ) : allReady ? (
+            <p className="muted center">الجميع جاهز! 🎉</p>
+          ) : (
+            <p className="muted center">بعض اللاعبين لم يجهزوا بعد. تقدر تبدأ الآن أو تنتظرهم.</p>
+          )}
+          <button className="btn primary" onClick={start} disabled={!enough}>
+            {allReady || !enough ? 'ابدأ اللعبة 🚀' : `ابدأ الآن (${readyCount} من ${s.players.length} جاهزين)`}
+          </button>
+        </div>
       ) : (
-        <p className="muted center">بانتظار المضيف ليبدأ اللعبة…</p>
+        <>
+          <button className={`btn ${mine.ready ? '' : 'primary'}`} onClick={toggleReady}>
+            {mine.ready ? 'لست جاهزاً بعد' : 'أنا جاهز ✋'}
+          </button>
+          <p className="muted center">المضيف يبدأ اللعبة متى ما شاف الجميع جاهز</p>
+        </>
       )}
       <button className="btn ghost" onClick={onLeave}>خروج</button>
     </main>
   );
 }
+
 
 /* ---------------- Item picker (used for hiding and guessing) ---------------- */
 
@@ -260,9 +307,13 @@ function ItemPicker({ onPick, placeholder, actionLabel }: { onPick: (item: Item)
 
 /* ---------------- Hiding ---------------- */
 
+const HARD_ITEMS = ITEMS.filter((i) => i.hard);
+
 function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: Notify }) {
   const mine = me(s);
   const hidden = mine.itemId ? ITEMS_BY_ID.get(mine.itemId) : null;
+  const myIndex = s.players.findIndex((p) => p.id === s.you);
+  const [ideas, setIdeas] = useState(() => shuffle(HARD_ITEMS).slice(0, 4));
   const pick = async (item: Item) => {
     const res = await call('item:hide', { itemId: item.id });
     if (!res.ok) notify(res.error);
@@ -274,15 +325,25 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
       <div className="top"><h2>خبّئ شيئاً في صندوقك</h2><Timer deadline={s.deadline} offset={offset} /></div>
       {hidden ? (
         <div className="hidden-card">
-          <div className="box closed">📦</div>
+          <GiftBox theme={myIndex} open icon={hidden.icon} size={120} />
           <p>خبّأت: <strong>{hidden.icon} {hidden.name}</strong></p>
           <p className="muted">بانتظار {waiting} لاعب…</p>
           <p className="muted small">يمكنك تغييره قبل انتهاء الوقت:</p>
         </div>
       ) : (
-        <p className="muted">اكتب اسم الشيء، ولا تخلي أحد يشوف شاشتك 🤫</p>
+        <div className="hidden-card">
+          <GiftBox theme={myIndex} size={120} />
+          <p className="muted">اكتب اسم الشيء، ولا تخلي أحد يشوف شاشتك 🤫</p>
+        </div>
       )}
       <ItemPicker onPick={pick} placeholder="مثلاً: ملعقة، سيارة، قطة…" actionLabel="خبّئه" />
+      <div className="ideas hard-ideas">
+        <span className="small">🔥 تبي تصعّبها؟</span>
+        {ideas.map((item) => (
+          <button key={item.id} className="idea" onClick={() => pick(item)}>{item.icon} {item.name}</button>
+        ))}
+        <button className="idea more" onClick={() => setIdeas(shuffle(HARD_ITEMS).slice(0, 4))} aria-label="أفكار أخرى">🔄</button>
+      </div>
       <div className="mini-players">
         {s.players.map((p) => <span key={p.id} className={p.hasHidden ? 'done' : ''}>{p.avatar} {p.hasHidden ? '✔' : '…'}</span>)}
       </div>
@@ -290,48 +351,163 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
   );
 }
 
+function shuffle<T>(list: T[]): T[] {
+  return [...list].sort(() => Math.random() - 0.5);
+}
+
+
 /* ---------------- Game ---------------- */
 
-function BoxCard({ p, s, selectable, selected, onSelect }: {
-  p: PublicPlayer; s: PublicState; selectable: boolean; selected: boolean; onSelect: () => void;
+const CHIP_LIMIT = 4;
+
+function BoxCard({ p, index, s, selected, onOpen }: {
+  p: PublicPlayer; index: number; s: PublicState; selected: boolean; onOpen: () => void;
 }) {
   const last = s.asked[s.asked.length - 1];
   const showLatest = last && s.phase === 'guessing';
   const isTurn = s.players[s.turnIndex]?.id === p.id && (s.phase === 'asking' || s.phase === 'guessing');
   const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
   const history = s.asked.filter((a) => a.answers[p.id] !== undefined);
+  const recent = history.slice(-CHIP_LIMIT).reverse();
 
   return (
     <button
       className={`box-card ${p.eliminated ? 'opened' : ''} ${isTurn ? 'turn' : ''} ${selected ? 'selected' : ''}`}
-      disabled={!selectable}
-      onClick={onSelect}
+      onClick={onOpen}
       data-testid={`box-${p.name}`}
+      aria-label={`عرض صندوق ${p.name}`}
     >
       {showLatest && (
         <div className={`answer-bubble ${last.answers[p.id]}`} key={last.questionId}>
           {ANSWER_ICON[last.answers[p.id]]} {ANSWER_TEXT[last.answers[p.id]]}
         </div>
       )}
-      <div className={`box ${p.eliminated ? 'open' : 'closed'}`}>
-        {p.eliminated && item ? item.icon : '📦'}
-      </div>
+      <GiftBox theme={index} open={p.eliminated} icon={item?.icon} shake={!!showLatest} tag={p.avatar} size={92} key={`${p.id}-${s.asked.length}`} />
       <div className="box-name">
-        {p.avatar} {p.name}{p.id === s.you && ' (أنت)'} {!p.connected && '📴'}
+        {p.name}{p.id === s.you && ' (أنت)'} {!p.connected && '📴'}
       </div>
       {p.eliminated && item && <div className="revealed">{item.name}</div>}
       {p.id === s.you && !p.eliminated && item && <div className="mine">صندوقك: {item.icon} {item.name}</div>}
       {p.skipNext && !p.eliminated && <div className="tag warn">يخسر دوره القادم</div>}
-      {history.length > 0 && (
+      {recent.length > 0 && (
         <div className="chips">
-          {history.map((a) => (
+          {recent.map((a) => (
             <span key={a.questionId} className={`chip ${a.answers[p.id]}`}>
               {ANSWER_ICON[a.answers[p.id]]} {ATTR_LABEL.get(QUESTIONS_BY_ID.get(a.questionId)!.attr)}
             </span>
           ))}
+          {history.length > CHIP_LIMIT && <span className="chip more">+{history.length - CHIP_LIMIT}</span>}
         </div>
       )}
+      <span className="expand-hint" aria-hidden>⤢</span>
     </button>
+  );
+}
+
+/**
+ * Full-screen view of one box with every answer so far.
+ * Swipe sideways (scroll-snap) to move between players; back returns to the grid.
+ */
+function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
+  s: PublicState; start: number; onClose: () => void; canGuess: (p: PublicPlayer) => boolean; onGuess: (id: string) => void;
+}) {
+  const [index, setIndex] = useState(start);
+  const track = useRef<HTMLDivElement>(null);
+
+  // Jump to the starting box without animation.
+  useLayoutEffect(() => {
+    track.current?.children[start]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  // Phone back gesture / browser back closes the viewer.
+  useEffect(() => {
+    history.pushState({ viewer: true }, '');
+    const onPop = () => onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && history.back();
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, []);
+
+  const onScroll = () => {
+    const el = track.current;
+    if (!el) return;
+    const i = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
+    if (i !== index) setIndex(Math.min(i, s.players.length - 1));
+  };
+  const go = (i: number) => {
+    const target = (i + s.players.length) % s.players.length;
+    track.current?.children[target]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
+  };
+
+  return (
+    <div className="viewer" role="dialog" aria-modal="true" aria-label="عرض الصندوق">
+      <div className="viewer-top">
+        <button className="btn back" onClick={() => history.back()}>→ كل الصناديق</button>
+        <span className="muted" dir="ltr" data-testid="viewer-count">{index + 1} / {s.players.length}</span>
+      </div>
+
+      <div className="viewer-track" ref={track} onScroll={onScroll}>
+        {s.players.map((p, i) => {
+          const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
+          const rows = [...s.asked].reverse();
+          const count = (a: Answer) => s.asked.filter((q) => q.answers[p.id] === a).length;
+          return (
+            <section className="viewer-page" key={p.id} aria-label={`صندوق ${p.name}`}>
+              <div className="viewer-hero">
+                <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} size={150} />
+                <h2>{p.avatar} {p.name}{p.id === s.you && ' (أنت)'}</h2>
+                {p.eliminated && item && <div className="revealed big">{item.icon} {item.name}</div>}
+                {p.id === s.you && !p.eliminated && item && <div className="mine">صندوقك: {item.icon} {item.name}</div>}
+                {s.asked.length > 0 && (
+                  <div className="tally">
+                    <span className="chip yes">✅ {count('yes')}</span>
+                    <span className="chip no">❌ {count('no')}</span>
+                    <span className="chip sometimes">🤷 {count('sometimes')}</span>
+                  </div>
+                )}
+                {canGuess(p) && (
+                  <button className="btn primary" onClick={() => onGuess(p.id)}>🎯 خمّن هذا الصندوق</button>
+                )}
+              </div>
+              {rows.length === 0 ? (
+                <p className="muted center">لم يُسأل أي سؤال بعد</p>
+              ) : (
+                <ol className="answer-list">
+                  {rows.map((a) => {
+                    const asker = s.players.find((x) => x.id === a.askerId);
+                    return (
+                      <li key={a.questionId} className={a.answers[p.id]}>
+                        <span className="q">
+                          {a.text}
+                          <small>سأله {asker?.avatar} {asker?.name}</small>
+                        </span>
+                        <span className={`pill ${a.answers[p.id]}`}>{ANSWER_ICON[a.answers[p.id]]} {ANSWER_TEXT[a.answers[p.id]]}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <div className="viewer-nav">
+        <button className="nav-btn" onClick={() => go(index - 1)} aria-label="الصندوق السابق">›</button>
+        <div className="dots-nav">
+          {s.players.map((p, i) => (
+            <button key={p.id} className={i === index ? 'on' : ''} onClick={() => go(i)} aria-label={p.name} />
+          ))}
+        </div>
+        <button className="nav-btn" onClick={() => go(index + 1)} aria-label="الصندوق التالي">‹</button>
+      </div>
+    </div>
   );
 }
 
@@ -339,10 +515,17 @@ function Game({ s, offset, notify }: { s: PublicState; offset: number; notify: N
   const current = s.players[s.turnIndex];
   const myTurn = current.id === s.you;
   const [target, setTarget] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
   const last = s.asked[s.asked.length - 1];
   const guessable = myTurn && s.phase === 'guessing';
 
   useEffect(() => setTarget(null), [s.turnNumber, s.phase]);
+  // When my turn to ask starts, bring me back to the grid so I see the question box.
+  useEffect(() => {
+    if (myTurn && s.phase === 'asking' && viewing !== null) history.back();
+  }, [myTurn, s.phase, s.turnNumber]);
+
+  const canGuess = (p: PublicPlayer) => guessable && p.id !== s.you && !p.eliminated;
 
   return (
     <main className="screen game">
@@ -359,17 +542,11 @@ function Game({ s, offset, notify }: { s: PublicState; offset: number; notify: N
       )}
 
       <div className="boxes">
-        {s.players.map((p) => (
-          <BoxCard
-            key={p.id}
-            p={p}
-            s={s}
-            selectable={guessable && p.id !== s.you && !p.eliminated}
-            selected={target === p.id}
-            onSelect={() => setTarget(p.id)}
-          />
+        {s.players.map((p, i) => (
+          <BoxCard key={p.id} p={p} index={i} s={s} selected={target === p.id} onOpen={() => setViewing(i)} />
         ))}
       </div>
+      <p className="muted small center">اضغط على أي صندوق لعرض كل إجاباته</p>
 
       {myTurn && s.phase === 'asking' && <AskPanel s={s} notify={notify} />}
       {guessable && <GuessPanel s={s} target={target} notify={notify} />}
@@ -379,9 +556,20 @@ function Game({ s, offset, notify }: { s: PublicState; offset: number; notify: N
         </div>
       )}
       {me(s).eliminated && <p className="muted center">صندوقك انكشف 😅 تقدر تتابع اللعب وتتفاعل.</p>}
+
+      {viewing !== null && (
+        <BoxViewer
+          s={s}
+          start={viewing}
+          onClose={() => setViewing(null)}
+          canGuess={canGuess}
+          onGuess={(id) => { setTarget(id); history.back(); }}
+        />
+      )}
     </main>
   );
 }
+
 
 function AskPanel({ s, notify }: { s: PublicState; notify: Notify }) {
   const [text, setText] = useState('');
@@ -462,7 +650,7 @@ function GuessPanel({ s, target, notify }: { s: PublicState; target: string | nu
   return (
     <div className="panel">
       {!targetPlayer ? (
-        <p className="hint">تعرف ما في صندوق أحدهم؟ اضغط على صندوقه للتخمين، أو مرّر الدور.</p>
+        <p className="hint">تعرف ما في صندوق أحدهم؟ اضغط على صندوقه ثم «خمّن هذا الصندوق»، أو مرّر الدور.</p>
       ) : (
         <>
           <p className="hint">ماذا يوجد في صندوق {targetPlayer.avatar} {targetPlayer.name}؟</p>
@@ -476,12 +664,16 @@ function GuessPanel({ s, target, notify }: { s: PublicState; target: string | nu
 
 /* ---------------- Results ---------------- */
 
+const MEDALS = ['🥇', '🥈', '🥉'];
+
 function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave: () => void }) {
   const winners = s.players.filter((p) => s.winnerIds.includes(p.id));
-  const name = (id: string) => s.players.find((p) => p.id === id)?.name ?? '';
-  const kills = new Map<string, number>();
-  for (const g of s.guesses) if (g.correct) kills.set(g.guesserId, (kills.get(g.guesserId) ?? 0) + 1);
-  const topHunter = [...kills.entries()].sort((a, b) => b[1] - a[1])[0];
+  const multi = s.series.gamesPlayed > 1;
+  const [tab, setTab] = useState<'game' | 'all'>('game');
+  const rows = gameStats(s);
+  const board = leaderboard(s.series);
+  const name = (id?: string) => s.players.find((p) => p.id === id)?.name ?? '';
+  const index = (id: string) => s.players.findIndex((p) => p.id === id);
   const again = async () => {
     const res = await call('room:reset');
     if (!res.ok) notify(res.error);
@@ -493,26 +685,80 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
       <h2 className="center" data-testid="winner">
         {winners.length === 1 ? `الفائز: ${winners[0].avatar} ${winners[0].name}` : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
       </h2>
-      <div className="boxes">
-        {s.players.map((p) => {
+      <p className="muted center small">الجولة رقم {s.series.gamesPlayed} في هذا الروم</p>
+
+      <div className="boxes reveal-all">
+        {s.players.map((p, i) => {
           const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
           return (
             <div key={p.id} className={`box-card ${s.winnerIds.includes(p.id) ? 'winner' : 'opened'}`}>
-              <div className="box open">{item?.icon}</div>
-              <div className="box-name">{p.avatar} {p.name}</div>
+              <GiftBox theme={i} open icon={item?.icon} tag={p.avatar} size={84} />
+              <div className="box-name">{p.name}</div>
               <div className="revealed">{item?.name}</div>
-              {p.eliminatedBy && <div className="muted small">كشفه {name(p.eliminatedBy)}</div>}
             </div>
           );
         })}
       </div>
-      <ul className="stats">
-        <li>عدد الأسئلة: {s.asked.length}</li>
-        <li>التخمينات: {s.guesses.length} (الصحيحة {s.guesses.filter((g) => g.correct).length})</li>
-        {topHunter && <li>أمهر كاشف: {name(topHunter[0])} ({topHunter[1]})</li>}
-      </ul>
+
+      {multi && (
+        <div className="tabs" role="tablist">
+          <button role="tab" aria-selected={tab === 'game'} className={tab === 'game' ? 'on' : ''} onClick={() => setTab('game')}>هذه الجولة</button>
+          <button role="tab" aria-selected={tab === 'all'} className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>
+            كل الجولات ({s.series.gamesPlayed})
+          </button>
+        </div>
+      )}
+
+      {tab === 'game' || !multi ? (
+        <section className="stats-card" data-testid="game-stats">
+          {!multi && <h3>إحصائيات الجولة</h3>}
+          <ol className="stat-rows">
+            {rows.map((r) => (
+              <li key={r.id} className={r.won ? 'win' : ''}>
+                <span className="rank">{MEDALS[r.rank - 1] ?? r.rank}</span>
+                <GiftBox theme={index(r.id)} size={34} />
+                <span className="who">
+                  <strong>{r.avatar} {r.name}</strong>
+                  <small>
+                    {r.won ? 'صندوقه لم يُكشف 🛡️' : `كشفه ${name(r.revealedBy)} في الدور ${r.revealedOnTurn}`}
+                  </small>
+                </span>
+                <span className="nums">
+                  <span title="أسئلة">❓ {r.questionsAsked}</span>
+                  <span title="تخمين صحيح">🎯 {r.correctGuesses}</span>
+                  <span title="تخمين خاطئ">💨 {r.wrongGuesses}</span>
+                </span>
+                <span className="points" dir="ltr">+{r.points}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="legend">❓ أسئلة · 🎯 تخمين صحيح · 💨 تخمين خاطئ · النقاط: الفوز {WIN_POINTS} وكل صندوق تكشفه {GUESS_POINTS}</p>
+        </section>
+      ) : (
+        <section className="stats-card" data-testid="series-stats">
+          <ol className="stat-rows">
+            {board.map((t, i) => (
+              <li key={t.id} className={i === 0 ? 'win' : ''}>
+                <span className="rank">{MEDALS[i] ?? i + 1}</span>
+                <span className="who">
+                  <strong>{t.avatar} {t.name}</strong>
+                  <small>فاز {t.wins} من {t.games} · انكشف {t.timesRevealed} مرة</small>
+                </span>
+                <span className="nums">
+                  <span title="أسئلة">❓ {t.questionsAsked}</span>
+                  <span title="تخمين صحيح">🎯 {t.correctGuesses}</span>
+                  <span title="تخمين خاطئ">💨 {t.wrongGuesses}</span>
+                </span>
+                <span className="points">{t.points}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="legend">مجموع النقاط في كل الجولات التي لعبتموها في هذا الروم</p>
+        </section>
+      )}
+
       {s.hostId === s.you ? (
-        <button className="btn primary" onClick={again}>جولة جديدة</button>
+        <button className="btn primary" onClick={again}>جولة جديدة 🔁</button>
       ) : (
         <p className="muted center">بانتظار المضيف لبدء جولة جديدة…</p>
       )}

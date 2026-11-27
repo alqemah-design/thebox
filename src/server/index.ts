@@ -129,6 +129,12 @@ io.on('connection', (socket) => {
     }
   }));
 
+  socket.on('player:ready', handle<{ ready: boolean }>((p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.setReady(room.state, me, !!p.ready));
+    ack({ ok: true });
+  }));
+
   socket.on('game:start', handle((_p, ack) => {
     const { room, me } = myRoom();
     commit(room, engine.startGame(room.state, me, Date.now()));

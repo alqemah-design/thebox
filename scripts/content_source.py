@@ -78,6 +78,7 @@ QUESTIONS = {
     "soft": ("ناعم", "هل هو ناعم أو طري؟", ["ناعم", "طري", "لين", "ملمسه ناعم"]),
     "breakable": ("ينكسر", "هل ينكسر بسهولة؟", ["ينكسر", "هش", "ينكسر بسرعة", "يتكسر"]),
     "travel": ("للسفر", "هل نأخذه معنا في السفر؟", ["سفر", "نسافر", "نسافر فيه", "رحلة", "رحلات"]),
+    "health": ("للصحة والعلاج", "هل له علاقة بالصحة أو العلاج؟", ["صحة", "علاج", "دواء", "طبي", "صيدلية", "مستشفى", "صحي"]),
     "gift": ("هدية", "هل يُقدّم كهدية؟", ["هدية", "هديه", "يهدى", "نهديه", "هدايا"]),
 }
 
@@ -180,7 +181,7 @@ carpet|سجادة|سجاده,زولية,موكيت|🧶|أثاث|man_made fabric
 mirror|مرآة|مرايه,مراية,مرايا|🪞|أثاث|man_made glass breakable home every_home|bathroom bedroom handheld big
 lamp|لمبة|لمبه,مصباح,اضاءة|💡|أثاث|man_made electric light_source glass home every_home daily breakable|small
 curtain|ستارة|ستاره,برداية,ستائر|🎭|أثاث|man_made fabric home soft long|many_colors bedroom
-toothbrush|فرشاة أسنان|فرشة اسنان,فرشاه اسنان|🪥|حمام وتنظيف|man_made plastic bathroom personal handheld light daily every_home cleaning long|many_colors electric
+toothbrush|فرشاة أسنان|فرشة اسنان,فرشاه اسنان|🪥|حمام وتنظيف|man_made plastic bathroom personal handheld light daily every_home cleaning long|many_colors electric health
 toothpaste|معجون أسنان|معجون|🦷|حمام وتنظيف|man_made bathroom handheld light daily every_home smell cleaning|
 soap|صابون|صابونة,صابونه|🧼|حمام وتنظيف|man_made bathroom cleaning smell handheld light every_home daily|many_colors liquid small
 towel|منشفة|منشفه,فوطة,بشكير|🛁|حمام وتنظيف|man_made fabric soft bathroom personal every_home daily|many_colors travel
@@ -236,6 +237,40 @@ mabkhara|مبخرة|مبخره,مبخر,بخور|🪔|متفرقات|man_made sm
 lantern|فانوس|فانوس رمضان,فوانيس|🏮|متفرقات|man_made light_source handheld|glass metal many_colors gift home outdoor
 """
 
+# Hard items: small, unusual or easy to confuse. Shown as "hard ideas" when hiding.
+HARD_ITEMS = """
+watermelon_seeds|بذور البطيخ|بذور بطيخ,حب البطيخ,بزر بطيخ,بذور|🌱|grown small light handheld multi_part|edible kitchen home living
+bottle_cap|غطاء علبة ماء|غطا قارورة,غطاء قارورة,غطاء علبة,غطا علبه موية,غطاء|🔵|man_made plastic small light handheld round every_home daily|kitchen many_colors
+bandage|ضماد جروح|لزقة جروح,لزقه,بلاستر,ضمادة,جرح|🩹|man_made small light handheld personal health every_home|soft fabric plastic kids travel bathroom
+panadol|بنادول|حبوب,حبة بنادول,مسكن,برسيتامول,حبوب صداع|💊|man_made small light handheld health multi_part every_home|edible bathroom kitchen personal
+tennis_ball|كرة تنس|كوره تنس,طابة تنس|🎾|man_made round play sport light handheld outdoor|soft small kids
+nose_plug|سدادة أنف|سداده انف,سدادة انف,مشبك انف|👃|man_made small light handheld personal|plastic sport sea health
+anklet|خلخال|خلاخيل,حجل|🦶|man_made metal wearable small light personal handheld round|expensive gift sound
+gift_wrap|ورق تغليف هدايا|ورق تغليف,ورق هدايا,تغليف|🎁|man_made paper light many_colors gift|handheld home
+charger_cable|سلك شاحن|شاحن,كيبل,سلك,وصلة شاحن|🔌|man_made electric long light handheld plastic every_home daily|travel personal
+banana_peel|قشر موز|قشرة موز,قشر الموز,قشره|🍂|soft light handheld kitchen|home smell grown
+nail_clipper|مقص أظافر|مقص اظافر,قراضة,قراضه,مقص ضفر|💅|man_made metal small light handheld sharp personal bathroom every_home|travel health
+shirt_buttons|أزرار قميص|زر قميص,ازرار,ازارير قميص|🔘|man_made small light round multi_part buttons handheld|wearable plastic metal many_colors
+zipper|سحاب بنطلون|سحاب,سوستة,سوسته,زمام|🤐|man_made metal long wearable light|plastic small
+steam_iron|مكواة بخارية|مكواه,مكواة,كاوية,كاويه,كاويه بخاريه|🧺|man_made electric hot handheld home every_home buttons|heavy plastic metal sound
+clothes_peg|مشبك غسيل|ملقط غسيل,مشبك ملابس,ماسك غسيل|📎|man_made small light handheld plastic every_home multi_part|wood many_colors outdoor
+toothpick|عود أسنان|خلة,خله,خلال,عود اسنان|🥢|man_made wood small light handheld sharp long personal|kitchen
+fridge_magnet|مغناطيس ثلاجة|مغناطيس,مغناطيس ثلاجه|🧲|man_made small light handheld kitchen home|many_colors metal gift travel
+bank_card|بطاقة بنك|بطاقة صراف,بطاقة مدى,فيزا,كرت بنك,بطاقه|💳|man_made plastic small light handheld personal daily|metal travel
+needle|إبرة خياطة|ابره,ابرة,ابره خياطه|🪡|man_made metal sharp small light long handheld|every_home dangerous health
+tape|شريط لاصق|لزق,سلوتيب,شريط لزق,سيلوتيب|🧻|man_made round light handheld school|transparent plastic many_colors every_home
+envelope|ظرف|ظرف رسالة,ظروف,مظروف|✉️|man_made paper light handheld opens container|gift school
+tea_bag|كيس شاي|اكياس شاي,ليبتون,فتلة شاي|🫖|man_made small light handheld kitchen home every_home smell|drinkable paper
+tweezers|ملقط حواجب|ملقط,منتاش,منقاش|🥢|man_made metal small light handheld personal|bathroom sharp health
+eye_drops|قطرة عين|قطره,قطرة,قطرة عيون|💧|man_made liquid small light handheld plastic personal health|bathroom container
+gum|علكة|علك,لبان,علكه,مستكة|🍬|man_made edible sweet small light handheld soft|kids many_colors smell
+salt|ملح|ملح طعام|🧂|edible kitchen home every_home daily light|small cooked
+ice_cube|مكعب ثلج|ثلج,ثلجة,قطعة ثلج|🧊|fridge transparent small light handheld|drinkable kitchen home breakable liquid
+hair_clip|مشبك شعر|بنسة,بنسه,توكة,توكه,كليب شعر|🎀|man_made small light handheld personal wearable|metal plastic many_colors
+pacifier|لهاية|مصاصة,مصاصه,سكاتة,سكاته|🍼|man_made plastic small light handheld kids personal|many_colors
+cardamom|هيل|حب الهيل,هيلة,حبة هيل|🌰|grown edible small light handheld kitchen home smell every_home|drinkable multi_part
+"""
+
 
 def main():
     root = Path(__file__).resolve().parent.parent / "content"
@@ -250,6 +285,15 @@ def main():
         items.append({
             "id": id_, "name": name, "aliases": [a for a in aliases.split(",") if a],
             "icon": icon, "category": category, "yes": yes.split(), "sometimes": sometimes.split(),
+        })
+    for line in HARD_ITEMS.strip().splitlines():
+        id_, name, aliases, icon, yes, sometimes = line.split("|")
+        unknown = [a for a in (yes + " " + sometimes).split() if a not in QUESTIONS]
+        if unknown:
+            raise SystemExit(f"{id_}: unknown attributes {unknown}")
+        items.append({
+            "id": id_, "name": name, "aliases": [a for a in aliases.split(",") if a],
+            "icon": icon, "category": "أشياء صعبة 🔥", "yes": yes.split(), "sometimes": sometimes.split(), "hard": True,
         })
     for fname, data in [("attributes.json", attributes), ("questions.json", questions), ("items.json", items)]:
         (root / fname).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

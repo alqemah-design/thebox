@@ -14,6 +14,8 @@ export interface Item {
   /** Attributes that are true. Anything not listed in yes/sometimes is "no". */
   yes: string[];
   sometimes: string[];
+  /** Unusual or tricky item, suggested as a challenge when hiding. */
+  hard?: boolean;
 }
 
 export interface Question {
@@ -34,6 +36,8 @@ export interface Player {
   /** Wrong guess penalty: skip the next turn. */
   skipNext: boolean;
   connected: boolean;
+  /** Lobby: the player says they are ready to start. */
+  ready: boolean;
   eliminatedBy?: string;
 }
 
@@ -66,6 +70,25 @@ export interface GameState {
   /** Epoch ms when the current phase times out, or null. */
   deadline: number | null;
   winnerIds: string[];
+  /** Running totals for every game played in this room. */
+  series: Series;
+}
+
+export interface SeriesTotals {
+  name: string;
+  avatar: string;
+  games: number;
+  wins: number;
+  points: number;
+  correctGuesses: number;
+  wrongGuesses: number;
+  questionsAsked: number;
+  timesRevealed: number;
+}
+
+export interface Series {
+  gamesPlayed: number;
+  totals: Record<string, SeriesTotals>;
 }
 
 /** A view of the state safe to send to one player: other players' items are hidden. */

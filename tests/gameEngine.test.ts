@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   GameError, MAX_TURNS, addPlayer, askQuestion, createGame, currentPlayer, finishHiding, guess, hideItem,
-  resetToLobby, skipGuess, startGame, timeout, viewFor,
+  everyoneReady, resetToLobby, setReady, skipGuess, startGame, timeout, viewFor,
 } from '../src/shared/gameEngine';
+import { gameStats, leaderboard } from '../src/shared/stats';
 import type { GameState } from '../src/shared/types';
 
 const P = (id: string) => ({ id, name: id, avatar: '🙂' });
@@ -16,12 +17,20 @@ function playing(items: string[] = ['cat', 'car', 'spoon']): GameState {
 }
 
 describe('lobby and hiding', () => {
-  it('needs 3 players and the host to start', () => {
-    let s = addPlayer(createGame('X', P('a')), P('b'));
+  it('needs 2 players and only the host can start', () => {
+    let s = createGame('X', P('a'));
     expect(() => startGame(s, 'a', 0)).toThrow(GameError);
-    s = addPlayer(s, P('c'));
+    s = addPlayer(s, P('b'));
     expect(() => startGame(s, 'b', 0)).toThrow(GameError);
     expect(startGame(s, 'a', 0).phase).toBe('hiding');
+  });
+  it('tracks who is ready; the host may start now or wait', () => {
+    let s = addPlayer(addPlayer(createGame('X', P('a')), P('b')), P('c'));
+    expect(everyoneReady(s)).toBe(false);
+    s = setReady(setReady(s, 'b', true), 'c', true);
+    expect(everyoneReady(s)).toBe(true);
+    // Starting before everyone is ready is the host's choice
+    expect(startGame(setReady(s, 'c', false), 'a', 0).phase).toBe('hiding');
   });
   it('starts play when everyone has hidden an item', () => {
     const s = playing();
@@ -97,5 +106,35 @@ describe('new round', () => {
     const s = resetToLobby(playing(), 'a');
     expect(s.phase).toBe('lobby');
     expect(s.players.every((p) => !p.itemId && !p.eliminated)).toBe(true);
+  });
+});
+
+describe('statistics', () => {
+  const finished = () => {
+    let s = askQuestion(playing(), 'a', 'q_metal', 0);
+    s = guess(s, 'a', 'b', 'car', 0);
+    s = askQuestion(s, 'c', 'q_animal', 0);
+    return guess(s, 'c', 'a', 'cat', 0);
+  };
+  it('ranks players by how long their box stayed closed', () => {
+    const rows = gameStats(finished());
+    expect(rows.map((r) => [r.id, r.rank])).toEqual([['c', 1], ['a', 2], ['b', 3]]);
+    expect(rows[0]).toMatchObject({ won: true, correctGuesses: 1, questionsAsked: 1, points: 4 });
+    expect(rows[2].revealedBy).toBe('a');
+  });
+  it('keeps running totals across games in the same room', () => {
+    const one = finished();
+    expect(one.series.gamesPlayed).toBe(1);
+    let s = resetToLobby(one, 'a');
+    expect(s.series.gamesPlayed).toBe(1);
+    s = startGame(s, 'a', 0);
+    s.players.forEach((p, i) => (s = hideItem(s, p.id, ['cat', 'car', 'spoon'][i], 0)));
+    s = askQuestion(s, 'a', 'q_metal', 0);
+    s = guess(s, 'a', 'b', 'car', 0);
+    s = askQuestion(s, 'c', 'q_animal', 0);
+    s = guess(s, 'c', 'a', 'cat', 0);
+    expect(s.series.gamesPlayed).toBe(2);
+    const board = leaderboard(s.series);
+    expect(board[0]).toMatchObject({ id: 'c', wins: 2, games: 2, points: 8 });
   });
 });

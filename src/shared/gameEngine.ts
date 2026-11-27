@@ -1,8 +1,9 @@
 // Pure game logic: every function takes a state and returns a new state (or throws GameError).
 import { ITEMS, ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor } from './content';
+import { addToSeries, emptySeries } from './stats';
 import type { GameState, Player, PublicState } from './types';
 
-export const MIN_PLAYERS = 3;
+export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 8;
 export const MAX_TURNS = 20;
 export const HIDE_MS = 60_000;
@@ -20,18 +21,19 @@ export function createGame(code: string, host: { id: string; name: string; avata
     code,
     hostId: host.id,
     phase: 'lobby',
-    players: [newPlayer(host)],
+    players: [{ ...newPlayer(host), ready: true }],
     turnIndex: 0,
     turnNumber: 0,
     asked: [],
     guesses: [],
     deadline: null,
     winnerIds: [],
+    series: emptySeries(),
   };
 }
 
 function newPlayer(p: { id: string; name: string; avatar: string }): Player {
-  return { ...p, itemId: null, eliminated: false, skipNext: false, connected: true };
+  return { ...p, itemId: null, eliminated: false, skipNext: false, connected: true, ready: false };
 }
 
 const updatePlayer = (s: GameState, id: string, patch: Partial<Player>): Player[] =>
@@ -57,8 +59,18 @@ export function removePlayer(s: GameState, id: string): GameState {
   if (s.phase !== 'lobby') return { ...s, players: updatePlayer(s, id, { connected: false }) };
   const players = s.players.filter((p) => p.id !== id);
   const hostId = s.hostId === id && players.length ? players[0].id : s.hostId;
-  return { ...s, players, hostId };
+  return { ...s, players: players.map((p) => (p.id === hostId ? { ...p, ready: true } : p)), hostId };
 }
+
+/** Lobby: a player marks themselves ready (or not). The host is always ready. */
+export function setReady(s: GameState, id: string, ready: boolean): GameState {
+  if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
+  getPlayer(s, id);
+  return { ...s, players: updatePlayer(s, id, { ready: id === s.hostId || ready }) };
+}
+
+/** Lobby: true when every connected player has said they are ready. */
+export const everyoneReady = (s: GameState): boolean => s.players.every((p) => p.ready || !p.connected);
 
 export function setConnected(s: GameState, id: string, connected: boolean): GameState {
   return { ...s, players: updatePlayer(s, id, { connected }) };
@@ -68,6 +80,7 @@ export function startGame(s: GameState, byId: string, now: number): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ اللعبة');
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
   if (s.players.length < MIN_PLAYERS) fail(`تحتاج ${MIN_PLAYERS} لاعبين على الأقل`);
+  // The host may start before everyone is ready: they choose to start now or wait.
   return { ...s, phase: 'hiding', deadline: now + HIDE_MS };
 }
 
@@ -134,7 +147,8 @@ export function timeout(s: GameState, now: number): GameState {
 }
 
 function finish(s: GameState, winners: Player[]): GameState {
-  return { ...s, phase: 'finished', deadline: null, winnerIds: winners.map((p) => p.id) };
+  const done = { ...s, phase: 'finished' as const, deadline: null, winnerIds: winners.map((p) => p.id) };
+  return { ...done, series: addToSeries(s.series, done) };
 }
 
 function nextTurn(s: GameState, now: number): GameState {
@@ -162,9 +176,14 @@ export function resetToLobby(s: GameState, byId: string): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ جولة جديدة');
   const players = s.players
     .filter((p) => p.connected)
-    .map((p) => ({ ...p, itemId: null, eliminated: false, skipNext: false, eliminatedBy: undefined }));
+    .map((p) => ({ ...p, itemId: null, eliminated: false, skipNext: false, eliminatedBy: undefined, ready: false }));
   const hostId = players.some((p) => p.id === s.hostId) ? s.hostId : players[0]?.id ?? s.hostId;
-  return { ...createGame(s.code, players[0] ?? s.players[0]), hostId, players };
+  return {
+    ...createGame(s.code, players[0] ?? s.players[0]),
+    hostId,
+    players: players.map((p) => (p.id === hostId ? { ...p, ready: true } : p)),
+    series: s.series,
+  };
 }
 
 /** What one player is allowed to see. Other players' items stay hidden until revealed. */
