@@ -5,3 +5,5 @@ data/accounts.json*
 data/settings.json*
 data/orders.json*
 client/public/version.json
+.wrangler
+.dev.vars
