@@ -548,3 +548,41 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .privacy-page ul { padding-inline-start: 1.2em; margin: 0; }
 .privacy-page li { margin-bottom: 6px; }
 .landing-footer a { color: inherit; }
+
+/* Set-up wizard (/setup) */
+.setup { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+.setup-head { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 14px; }
+.setup-head h1 { margin: 0; font-size: 1.5rem; }
+.setup-logo { font-size: 2rem; }
+.setup .panel { display: grid; gap: 12px; }
+.setup .stack { display: grid; gap: 12px; }
+.setup h2 { margin: 0; font-size: 1.2rem; }
+.setup h3 { margin: 10px 0 0; font-size: 1rem; }
+.setup-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 4px; }
+.setup-steps li { flex: 1 0 auto; text-align: center; font-size: 0.78rem; padding: 6px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); opacity: 0.6; white-space: nowrap; }
+.setup-steps li.on { opacity: 1; background: var(--accent, #ffc94d); color: #2b1d4e; font-weight: 700; }
+.setup-steps li.done { opacity: 0.9; }
+.setup-checks, .setup-summary, .setup-next { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.setup-next { list-style: disc; padding-inline-start: 1.2em; line-height: 1.8; }
+.setup-checks li.bad { color: #ff8b8b; }
+.setup-nav { display: flex; justify-content: space-between; gap: 10px; }
+.setup-nav .btn.primary { margin-inline-start: auto; }
+.setup-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.setup .choice { text-align: start; display: grid; gap: 4px; padding: 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); color: inherit; font: inherit; cursor: pointer; }
+.setup .choice.on { border-color: var(--accent, #ffc94d); background: rgba(255, 201, 77, 0.1); }
+.setup .choice small { opacity: 0.85; line-height: 1.7; }
+.setup .badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: #3bb273; color: #fff; margin-inline-start: 6px; white-space: nowrap; }
+.setup .btn.big { font-size: 1.15rem; padding: 14px; }
+
+/* Admin: open / sign-up mode card */
+.mode-card { display: grid; gap: 10px; padding: 12px 14px; border-radius: 14px; margin-bottom: 12px; border: 1px solid; }
+.mode-card.open { background: rgba(80, 200, 120, 0.12); border-color: rgba(80, 200, 120, 0.45); }
+.mode-card.paid { background: rgba(120, 140, 255, 0.12); border-color: rgba(120, 140, 255, 0.45); }
+.mode-text { display: grid; gap: 4px; min-width: 0; }
+.mode-text small { opacity: 0.85; }
+.mode-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.mode-card .hint { margin: 0; }
+.save-bar.plain { position: static; background: none; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.inline-form input { flex: 1 1 14em; min-width: 0; }
+.inline-form .hint { flex-basis: 100%; }

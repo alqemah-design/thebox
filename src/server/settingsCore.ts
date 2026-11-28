@@ -47,6 +47,12 @@ export interface Settings {
   deployHookUrl: string;
   /** Contact email shown on the privacy & terms page (/privacy). */
   contactEmail: string;
+  /** Sign-in email sender set from the panel ("none" = use the server's MAILER variables). */
+  mailProvider: 'none' | 'resend';
+  /** Mail provider API key. Server only; shown masked in the panel. */
+  mailApiKey: string;
+  /** Sender, e.g. "الصندوق <no-reply@albox.fun>". */
+  mailFrom: string;
 }
 
 export const DEFAULTS: Settings = {
@@ -75,6 +81,9 @@ export const DEFAULTS: Settings = {
   forceUpdateVersion: '',
   deployHookUrl: '',
   contactEmail: '',
+  mailProvider: 'none',
+  mailApiKey: '',
+  mailFrom: '',
 };
 
 const flag = (v: string | undefined) => ['1', 'true', 'yes', 'on'].includes(String(v ?? '').toLowerCase());
@@ -172,6 +181,28 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
       }
     }
   }
+  if ('mailProvider' in patch) {
+    const p = String(patch.mailProvider);
+    if (!['none', 'resend'].includes(p)) throw new SettingsError('مزوّد البريد غير معروف');
+    next.mailProvider = p as Settings['mailProvider'];
+  }
+  if ('mailApiKey' in patch) {
+    if (patch.mailApiKey === null) next.mailApiKey = '';
+    else {
+      const key = String(patch.mailApiKey ?? '').trim();
+      if (key && !key.includes('•')) {
+        if (key.length > 300 || /\s/.test(key)) throw new SettingsError('مفتاح البريد غير صالح');
+        next.mailApiKey = key;
+      }
+    }
+  }
+  if ('mailFrom' in patch) {
+    const from = text(patch.mailFrom, 120, 'عنوان المرسل');
+    if (from && !/^([^<>]*<\s*)?[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+(\s*>)?$/.test(from)) {
+      throw new SettingsError('عنوان المرسل: اكتب بريداً مثل no-reply@albox.fun أو الصندوق <no-reply@albox.fun>');
+    }
+    next.mailFrom = from;
+  }
   if ('contactEmail' in patch) {
     const raw = String(patch.contactEmail ?? '').trim().toLowerCase();
     if (raw && (raw.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw))) throw new SettingsError('بريد التواصل غير صالح');
@@ -221,6 +252,8 @@ export function masked(s: Settings) {
     ...s,
     paymentSecretKey: k ? `${k.slice(0, Math.min(8, Math.floor(k.length / 3)))}••••${k.slice(-4)}` : '',
     hasSecretKey: !!k,
+    mailApiKey: s.mailApiKey ? `${s.mailApiKey.slice(0, 3)}••••${s.mailApiKey.slice(-4)}` : '',
+    hasMailKey: !!s.mailApiKey,
     deployHookUrl: s.deployHookUrl ? `${s.deployHookUrl.slice(0, 40)}…` : '',
     hasDeployHook: !!s.deployHookUrl,
     price: toMajor(s.priceMinor, s.currency),

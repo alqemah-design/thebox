@@ -40,5 +40,27 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "cloudflare": {
+    "label": "الصندوق — لعبة عائلية",
+    "products": [
+      "Workers",
+      "Durable Objects",
+      "D1"
+    ],
+    "bindings": {
+      "DB": {
+        "description": "قاعدة الحسابات والإعدادات والمحتوى. تُنشأ تلقائياً، والجداول ينشئها التطبيق بنفسه."
+      },
+      "ROOMS": {
+        "description": "غرفة لعب مستقلة لكل روم (Durable Object)."
+      },
+      "ROOMS_PER_IP": {
+        "description": "عدد الرومات التي يستطيع جهاز واحد إنشاءها كل ١٠ دقائق."
+      },
+      "MAILER": {
+        "description": "اتركه `console`: البريد يُربط من صفحة التثبيت أو لوحة التحكم."
+      }
+    }
   }
 }

@@ -2,7 +2,8 @@
 // with sessions, login limits and data in D1 instead of memory and files.
 import { AccountError } from '../server/accountsCore';
 import { PaymentError } from '../server/payments/providers';
-import type { Mailer } from './mailer';
+import { AdminAuth, AuthError } from './adminAuth';
+import { MailError, type Mailer } from './mailer';
 import type { Payments } from '../server/payments/service';
 import { SettingsError, masked } from '../server/settingsCore';
 import { DEFAULT_CONTENT, type ContentPack } from '../shared/content';
@@ -14,9 +15,17 @@ import type { AppVersion } from './version';
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
+/** Start an admin session; returns the token the browser keeps. */
+export async function createSession(db: D1Database): Promise<string> {
+  const token = randomToken(32);
+  await db.prepare('INSERT INTO admin_sessions (token_hash, expires) VALUES (?, ?)').bind(await sha256Hex(token), Date.now() + SESSION_MS).run();
+  await db.prepare('DELETE FROM admin_sessions WHERE expires < ?').bind(Date.now()).run();
+  return token;
+}
+
 export interface AdminDeps {
   db: D1Database;
-  password: string;
+  auth: AdminAuth;
   settings: D1Settings;
   accounts: D1Accounts;
   orders: D1Orders;
@@ -26,16 +35,8 @@ export interface AdminDeps {
   content: D1Content;
   rooms: DurableObjectNamespace;
   appVersion: () => Promise<AppVersion>;
-  mailer: Mailer;
+  mailer: () => Promise<Mailer>;
   ip: string;
-}
-
-/** Compare two strings in constant time (after hashing both, so lengths do not leak). */
-async function same(a: string, b: string): Promise<boolean> {
-  const [x, y] = await Promise.all([sha256Hex(a), sha256Hex(b)]);
-  let diff = 0;
-  for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
-  return diff === 0;
 }
 
 async function body(req: Request): Promise<Record<string, unknown> | null> {
@@ -51,17 +52,14 @@ async function body(req: Request): Promise<Record<string, unknown> | null> {
 export async function handleAdmin(req: Request, path: string, d: AdminDeps): Promise<Response> {
   const noStore = { 'Cache-Control': 'no-store' };
   const reply = (data: unknown, status = 200) => json(data, status, noStore);
-  if (!d.password) return reply({ ok: false, error: 'لوحة التحكم غير مفعّلة. عيّن ADMIN_PASSWORD على الخادم' }, 404);
+  if ((await d.auth.mode()) === 'none') return reply({ ok: false, error: 'اللعبة لم تُثبَّت بعد: افتح صفحة التثبيت /setup', setup: true }, 404);
 
   if (path === '/login' && req.method === 'POST') {
     if (!(await d.limits.take(`admin-login:${d.ip}`, 5, 10 * 60_000))) return reply({ ok: false, error: 'محاولات كثيرة، انتظر ١٠ دقائق' }, 429);
     const b = await body(req);
     if (!b) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
-    if (!(await same(String(b.password ?? ''), d.password))) return reply({ ok: false, error: 'كلمة المرور غير صحيحة' }, 401);
-    const token = randomToken(32);
-    await d.db.prepare('INSERT INTO admin_sessions (token_hash, expires) VALUES (?, ?)').bind(await sha256Hex(token), Date.now() + SESSION_MS).run();
-    await d.db.prepare('DELETE FROM admin_sessions WHERE expires < ?').bind(Date.now()).run();
-    return reply({ ok: true, token });
+    if (!(await d.auth.verify(String(b.password ?? '')))) return reply({ ok: false, error: 'كلمة المرور غير صحيحة' }, 401);
+    return reply({ ok: true, token: await createSession(d.db) });
   }
 
   // Everything else needs a valid session.
@@ -78,11 +76,11 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       return reply({ ok: true });
     }
     if (path === '/overview' && req.method === 'GET') {
-      const [settings, live, accounts, payments, contentTable, pay] = await Promise.all([
-        d.settings.get(), d.live.stats(), d.accounts.summary(), d.orders.summary(), d.content.hasTable(), d.payments(),
+      const [settings, live, accounts, payments, contentTable, pay, mailer] = await Promise.all([
+        d.settings.get(), d.live.stats(), d.accounts.summary(), d.orders.summary(), d.content.hasTable(), d.payments(), d.mailer(),
       ]);
       // Launch checklist: what still blocks a real launch.
-      const checks = { contentTable, mailer: d.mailer.ready, mailerKind: d.mailer.kind, siteUrl: !!settings.siteUrl, checkout: pay.enabled() };
+      const checks = { contentTable, mailer: mailer.ready, mailerKind: mailer.kind, siteUrl: !!settings.siteUrl, checkout: pay.enabled() };
       return reply({ ok: true, settings: masked(settings), live, accounts, payments, checks });
     }
     if (path === '/settings' && req.method === 'PUT') {
@@ -189,8 +187,11 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
 
     // ----- App version and updates -----
     if (path === '/system' && req.method === 'GET') {
-      const [v, s, contentV] = await Promise.all([d.appVersion(), d.settings.get(), d.content.version()]);
-      return reply({ ok: true, app: v, contentVersion: contentV, forceUpdateVersion: s.forceUpdateVersion, hasDeployHook: !!s.deployHookUrl, mailer: { kind: d.mailer.kind, ready: d.mailer.ready } });
+      const [v, s, contentV, mailer, authMode] = await Promise.all([d.appVersion(), d.settings.get(), d.content.version(), d.mailer(), d.auth.mode()]);
+      return reply({
+        ok: true, app: v, contentVersion: contentV, forceUpdateVersion: s.forceUpdateVersion, hasDeployHook: !!s.deployHookUrl,
+        mailer: { kind: mailer.kind, ready: mailer.ready }, authMode,
+      });
     }
     if (path === '/system/force-update' && req.method === 'POST') {
       const v = await d.appVersion();
@@ -213,12 +214,31 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       }
     }
 
+    if (path === '/password' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      await d.auth.change(String(b.current ?? ''), String(b.next ?? ''));
+      return reply({ ok: true, token: await createSession(d.db) });
+    }
+    if (path === '/mail/test' && req.method === 'POST') {
+      if (!(await d.limits.take(`mail-test:${d.ip}`, 5, 10 * 60_000))) return reply({ ok: false, error: 'محاولات كثيرة، انتظر قليلاً' }, 429);
+      const b = (await body(req)) ?? {};
+      const to = String(b.to ?? '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || to.length > 254) return reply({ ok: false, error: 'اكتب بريداً صحيحاً' }, 400);
+      try {
+        await (await d.mailer()).sendTest(to);
+        return reply({ ok: true });
+      } catch (err) {
+        if (err instanceof MailError) return reply({ ok: false, error: `${err.message}${err.detail ? ` — ${err.detail}` : ''}` });
+        throw err;
+      }
+    }
+
     if (path === '/payments/confirm' && req.method === 'POST') {
       const b = (await body(req)) ?? {};
       return reply({ ok: true, status: await (await d.payments()).confirm(String(b.orderId ?? '')) });
     }
   } catch (err) {
-    if (err instanceof SettingsError || err instanceof AccountError || err instanceof PaymentError || err instanceof MissingTableError) {
+    if (err instanceof SettingsError || err instanceof AccountError || err instanceof PaymentError || err instanceof MissingTableError || err instanceof AuthError) {
       return reply({ ok: false, error: err.message }, 400);
     }
     console.error('admin error', err);

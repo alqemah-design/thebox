@@ -1,7 +1,7 @@
 // Owner's control panel at /admin: live numbers, monetisation settings, and subscriptions.
 import { useEffect, useState } from 'react';
 import { ContentTab } from './AdminContent';
-import { LogTab, RoomsTab, TimersTab, UpdatesTab } from './AdminOps';
+import { LogTab, MailSecurityTab, RoomsTab, TimersTab, UpdatesTab } from './AdminOps';
 
 export interface Settings {
   requireAccount: boolean;
@@ -34,6 +34,11 @@ export interface Settings {
   deployHookUrl: string;
   hasDeployHook: boolean;
   contactEmail: string;
+  mailProvider: 'none' | 'resend';
+  /** Masked by the server. */
+  mailApiKey: string;
+  hasMailKey: boolean;
+  mailFrom: string;
 }
 interface Overview {
   settings: Settings;
@@ -48,7 +53,7 @@ interface Order {
 }
 interface AccountRow { email: string; gamesStarted: number; freeLeft: number; paid: boolean; createdAt: number; paidUntil: number | null }
 
-const TOKEN_KEY = 'alsundooq:admin';
+export const TOKEN_KEY = 'alsundooq:admin';
 export const fmtDate = (t: number) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' });
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T & { ok: boolean; error?: string }> {
@@ -69,7 +74,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'accounts' | 'updates';
+type Tab = 'overview' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['content', 'المحتوى'],
@@ -78,6 +83,7 @@ const TABS: [Tab, string][] = [
   ['log', 'سجل الأسئلة'],
   ['money', 'الربح والاشتراك'],
   ['pay', 'بوابة الدفع'],
+  ['mail', 'البريد والأمان'],
   ['accounts', 'الحسابات'],
   ['updates', 'التحديثات'],
 ];
@@ -130,7 +136,7 @@ export function AdminPanel() {
       {error && <p className="error-text" role="alert">{error}</p>}
       {!data ? <p className="muted">جارٍ التحميل…</p> : (
         <>
-          {tab === 'overview' && <OverviewTab d={data} />}
+          {tab === 'overview' && <OverviewTab d={data} onSaved={load} goTo={setTab} />}
           {tab === 'content' && <ContentTab />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
@@ -138,6 +144,7 @@ export function AdminPanel() {
           {tab === 'updates' && <UpdatesTab settings={data.settings} onSaved={load} />}
           {tab === 'money' && <MoneyTab settings={data.settings} onSaved={load} mailerReady={data.checks?.mailer} />}
           {tab === 'pay' && <PaymentsTab settings={data.settings} onSaved={load} />}
+          {tab === 'mail' && <MailSecurityTab settings={data.settings} onSaved={load} />}
           {tab === 'accounts' && <AccountsTab defaultDays={data.settings.subscriptionDays} onChange={load} />}
         </>
       )}
@@ -149,6 +156,13 @@ function AdminLogin({ onDone }: { onDone: () => void }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // A fresh install has no admin password yet: send the owner to the set-up wizard.
+  useEffect(() => {
+    fetch('/api/setup/status')
+      .then((r) => r.json())
+      .then((st: { installed?: boolean }) => { if (st.installed === false) location.replace('/setup'); })
+      .catch(() => { /* offline: the login form still shows */ });
+  }, []);
   return (
     <main className="admin admin-login">
       <h1>لوحة التحكم</h1>
@@ -183,10 +197,11 @@ function Stat({ label, value, hint }: { label: string; value: number | string; h
   );
 }
 
-function OverviewTab({ d }: { d: Overview }) {
+function OverviewTab({ d, onSaved, goTo }: { d: Overview; onSaved: () => void; goTo: (t: Tab) => void }) {
   const conv = d.accounts.accounts ? Math.round((d.accounts.paid / d.accounts.accounts) * 100) : 0;
   return (
     <section className="admin-section">
+      <GameModeCard d={d} onSaved={onSaved} goTo={goTo} />
       {d.checks && <LaunchChecks d={d} />}
       <h2>الآن</h2>
       <div className="stat-grid">
@@ -220,6 +235,47 @@ function OverviewTab({ d }: { d: Overview }) {
   );
 }
 
+/** Open to everyone (free, no sign-up) or sign-up with free games then a subscription. One switch. */
+function GameModeCard({ d, onSaved, goTo }: { d: Overview; onSaved: () => void; goTo: (t: Tab) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const open = !d.settings.requireAccount;
+  const mailReady = d.checks?.mailer ?? false;
+  const switchTo = async (requireAccount: boolean) => {
+    if (requireAccount && !mailReady) {
+      setMsg('اربط البريد أولاً من «البريد والأمان»، وإلا لن تصل رموز الدخول للاعبين ولن يستطيعوا إنشاء رومات.');
+      return;
+    }
+    if (requireAccount && !confirm(`سيحتاج منشئ الروم حساباً بالبريد، وله ${d.settings.freeGames} ألعاب مجانية ثم الاشتراك. المدعوون لا يحتاجون حساباً. متابعة؟`)) return;
+    setBusy(true);
+    const res = await api('/settings', { method: 'PUT', body: JSON.stringify({ requireAccount }) });
+    setBusy(false);
+    setMsg(res.ok ? '' : `❌ ${res.error}`);
+    if (res.ok) onSaved();
+  };
+  return (
+    <div className={`mode-card ${open ? 'open' : 'paid'}`} data-testid="game-mode">
+      <div className="mode-text">
+        <strong>{open ? '🟢 اللعبة مفتوحة مجاناً للجميع' : '🔒 إنشاء الروم يحتاج تسجيلاً'}</strong>
+        <small>
+          {open
+            ? 'أي شخص ينشئ روماً بدون تسجيل وبلا حدود. الأنسب لبداية الإطلاق حتى تنتشر اللعبة.'
+            : `منشئ الروم يسجّل ببريده، وله ${d.settings.freeGames} ألعاب مجانية ثم الاشتراك. المدعوون يلعبون بدون حساب.`}
+        </small>
+      </div>
+      <div className="mode-actions">
+        {open ? (
+          <button className="btn small" disabled={busy} onClick={() => switchTo(true)}>🔒 تفعيل التسجيل</button>
+        ) : (
+          <button className="btn small primary" disabled={busy} onClick={() => switchTo(false)}>🟢 فتح اللعبة للجميع</button>
+        )}
+        <button className="link" onClick={() => goTo('money')}>الخيارات</button>
+      </div>
+      {msg && <p className="hint warn-text">{msg} {!mailReady && <button className="link" onClick={() => goTo('mail')}>اربط البريد</button>}</p>}
+    </div>
+  );
+}
+
 /** What is ready for a public launch and what is still missing. */
 function LaunchChecks({ d }: { d: Overview }) {
   const c = d.checks!;
@@ -230,8 +286,8 @@ function LaunchChecks({ d }: { d: Overview }) {
   ];
   if (paid) {
     rows.push([c.mailer, 'إرسال رموز الدخول بالبريد', c.mailerKind === 'resend'
-      ? 'أضف السر RESEND_API_KEY والمتغير MAIL_FROM في Cloudflare.'
-      : 'الرموز تُكتب في سجل الخادم فقط، واللاعبون لن يستلموها. اضبط MAILER=resend (انظر دليل النشر).']);
+      ? 'أكمل مفتاح Resend وعنوان المرسل من «البريد والأمان».'
+      : 'الرموز لا تصل للاعبين بعد. اربط البريد من تبويب «البريد والأمان».']);
     rows.push([c.checkout || !!d.settings.paymentUrl, 'وسيلة دفع', 'فعّل بوابة دفع أو ضع رابط دفع، وإلا يرى اللاعب «الاشتراك سيتوفر قريباً».']);
   }
   const missing = rows.filter((r) => !r[0]);
@@ -272,7 +328,7 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
   const dirty = JSON.stringify(form) !== JSON.stringify(settings);
   const warnings = [
     form.requireAccount && !form.paymentUrl && form.paymentProvider === 'none' && 'لا توجد بوابة دفع ولا رابط دفع: اللاعب يرى «الاشتراك سيتوفر قريباً» بعد انتهاء المجاني.',
-    form.requireAccount && mailerReady === false && 'البريد غير مربوط على الخادم (MAILER): رموز الدخول لن تصل للاعبين، فلن يستطيعوا إنشاء رومات. انظر «جاهزية الإطلاق» في النظرة العامة.',
+    form.requireAccount && mailerReady === false && 'البريد غير مربوط: رموز الدخول لن تصل للاعبين، فلن يستطيعوا إنشاء رومات. اربطه من «البريد والأمان».',
     !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.freeMaxPlayers < 8) &&
       'قيود المشتركين لا تعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً».',
   ].filter(Boolean) as string[];

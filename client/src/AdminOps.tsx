@@ -227,3 +227,101 @@ export function UpdatesTab({ settings, onSaved }: { settings: Settings; onSaved:
     </section>
   );
 }
+
+/* ---------------- Email and security ---------------- */
+
+const RESEND_HELP = 'https://resend.com/api-keys';
+
+export function MailSecurityTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+  const [provider, setProvider] = useState(settings.mailProvider);
+  const [key, setKey] = useState('');
+  const [from, setFrom] = useState(settings.mailFrom || 'الصندوق <no-reply@albox.fun>');
+  const [msg, setMsg] = useState('');
+  const [testTo, setTestTo] = useState('');
+  const [testMsg, setTestMsg] = useState('');
+  const [authMode, setAuthMode] = useState('');
+  const [pw, setPw] = useState({ current: '', next: '', again: '' });
+  const [pwMsg, setPwMsg] = useState('');
+
+  useEffect(() => {
+    api<{ authMode: string }>('/system').then((r) => r.ok && setAuthMode(r.authMode));
+  }, []);
+
+  const saveMail = async () => {
+    // An empty key field keeps the saved key.
+    const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify({ mailProvider: provider, mailApiKey: key, mailFrom: from }) });
+    if (!res.ok) return setMsg(`❌ ${res.error}`);
+    setKey('');
+    setMsg('✅ تم الحفظ. جرّب الإرسال للتأكد.');
+    onSaved();
+  };
+  const sendTest = async () => {
+    setTestMsg('⏳ جارٍ الإرسال…');
+    const res = await api('/mail/test', { method: 'POST', body: JSON.stringify({ to: testTo }) });
+    setTestMsg(res.ok ? '✅ أُرسلت. افحص بريدك (وصندوق الرسائل غير المرغوبة).' : `❌ ${res.error}`);
+  };
+  const changePw = async () => {
+    if (pw.next !== pw.again) return setPwMsg('❌ كلمتا المرور الجديدتان غير متطابقتين');
+    const res = await api<{ token: string }>('/password', { method: 'POST', body: JSON.stringify({ current: pw.current, next: pw.next }) });
+    if (!res.ok) return setPwMsg(`❌ ${res.error}`);
+    try { sessionStorage.setItem('alsundooq:admin', res.token); } catch { /* ignore */ }
+    setPw({ current: '', next: '', again: '' });
+    setPwMsg('✅ تم تغيير كلمة المرور، وخرجت كل الأجهزة الأخرى من اللوحة.');
+  };
+
+  return (
+    <section className="admin-section">
+      <h2>بريد رموز الدخول</h2>
+      <p className="hint">يلزم فقط عند تفعيل التسجيل: يصل منه رمز الدخول لمن ينشئ روماً.</p>
+      <Field label="مزوّد البريد" help="Resend خدمة إرسال بريد فيها خطة مجانية">
+        <select value={provider} onChange={(e) => setProvider(e.target.value as Settings['mailProvider'])} aria-label="مزوّد البريد">
+          <option value="none">غير مربوط</option>
+          <option value="resend">Resend</option>
+        </select>
+      </Field>
+      {provider === 'resend' && (
+        <>
+          <Field label="مفتاح Resend" help={settings.hasMailKey ? `محفوظ (${settings.mailApiKey}). اتركه فارغاً للإبقاء عليه.` : `من ${RESEND_HELP}`}>
+            <input dir="ltr" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="re_…" aria-label="مفتاح Resend" />
+          </Field>
+          <Field label="عنوان المرسل" help="نطاقه يجب أن يكون موثّقاً في Resend (Domains)">
+            <input dir="ltr" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="عنوان المرسل" />
+          </Field>
+        </>
+      )}
+      <div className="save-bar plain">
+        <button className="btn primary" onClick={saveMail}>حفظ البريد</button>
+        {msg && <span role="status">{msg}</span>}
+      </div>
+      {settings.mailProvider === 'resend' && (
+        <div className="inline-form">
+          <input dir="ltr" type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="بريدك للتجربة" aria-label="بريد التجربة" />
+          <button className="btn" disabled={!testTo} onClick={sendTest}>✉️ أرسل رسالة تجريبية</button>
+          {testMsg && <p className="hint" role="status">{testMsg}</p>}
+        </div>
+      )}
+
+      <h2>كلمة مرور لوحة التحكم</h2>
+      {authMode === 'secret' ? (
+        <p className="hint">كلمة المرور مضبوطة كسرّ في Cloudflare (ADMIN_PASSWORD)، وتُغيَّر من هناك.</p>
+      ) : (
+        <>
+          <Field label="الحالية" help="">
+            <input type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} aria-label="كلمة المرور الحالية" />
+          </Field>
+          <Field label="الجديدة" help="١٠ أحرف على الأقل">
+            <input type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} aria-label="كلمة المرور الجديدة" />
+          </Field>
+          <Field label="تأكيد الجديدة" help="">
+            <input type="password" autoComplete="new-password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} aria-label="تأكيد كلمة المرور الجديدة" />
+          </Field>
+          <div className="save-bar plain">
+            <button className="btn primary" disabled={!pw.current || !pw.next} onClick={changePw}>تغيير كلمة المرور</button>
+            {pwMsg && <span role="status">{pwMsg}</span>}
+          </div>
+          <p className="hint">نسيت كلمة المرور؟ أضف في Cloudflare سرّاً باسم ADMIN_PASSWORD (Workers ← thebox ← Settings ← Variables and Secrets)، فيصبح هو كلمة المرور.</p>
+        </>
+      )}
+    </section>
+  );
+}

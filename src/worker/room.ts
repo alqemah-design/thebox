@@ -11,6 +11,7 @@ import { AccountError } from '../server/accountsCore';
 import { EVENT_LIMITS, MAX_MESSAGE_BYTES, RateLimiter } from '../server/limits';
 import type { Env } from './env';
 import { timingsFrom } from '../server/settingsCore';
+import { ensureSchema } from './schema';
 import { D1Accounts, D1Live, D1Settings, ensureContent, randomToken } from './stores';
 
 /** Rooms with no activity for this long are deleted (same as the Node server). */
@@ -330,6 +331,7 @@ export class GameRoom extends DurableObject<Env> {
 
   /** Latest content and timers from the admin panel (both cached briefly). */
   private async prepare() {
+    await ensureSchema(this.env.DB);
     await ensureContent(this.env.DB);
     engine.setTimings(timingsFrom(await this.settings.get()));
   }
