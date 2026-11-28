@@ -532,3 +532,19 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .report ul { margin: 6px 0 0; padding-inline-start: 18px; line-height: 1.8; }
 .backup { display: flex; flex-direction: column; gap: 10px; }
 .stat-value.small-value { font-size: 1.1rem; }
+
+/* Admin: launch checklist */
+.launch-checks { border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; border: 1px solid; }
+.launch-checks.warn { background: rgba(255, 190, 60, 0.12); border-color: rgba(255, 190, 60, 0.5); }
+.launch-checks.ok { background: rgba(80, 200, 120, 0.12); border-color: rgba(80, 200, 120, 0.45); }
+.launch-checks h2 { margin: 2px 0 6px; font-size: 1.05rem; }
+.launch-checks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.launch-checks small { opacity: 0.85; overflow-wrap: anywhere; }
+
+/* Privacy & terms page */
+.privacy-page { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; line-height: 1.9; }
+.privacy-page h1 { font-size: 1.5rem; margin: 12px 0 8px; }
+.privacy-page h2 { font-size: 1.1rem; margin: 22px 0 6px; }
+.privacy-page ul { padding-inline-start: 1.2em; margin: 0; }
+.privacy-page li { margin-bottom: 6px; }
+.landing-footer a { color: inherit; }

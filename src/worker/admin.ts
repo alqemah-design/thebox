@@ -2,6 +2,7 @@
 // with sessions, login limits and data in D1 instead of memory and files.
 import { AccountError } from '../server/accountsCore';
 import { PaymentError } from '../server/payments/providers';
+import type { Mailer } from './mailer';
 import type { Payments } from '../server/payments/service';
 import { SettingsError, masked } from '../server/settingsCore';
 import { DEFAULT_CONTENT, type ContentPack } from '../shared/content';
@@ -25,6 +26,7 @@ export interface AdminDeps {
   content: D1Content;
   rooms: DurableObjectNamespace;
   appVersion: () => Promise<AppVersion>;
+  mailer: Mailer;
   ip: string;
 }
 
@@ -76,8 +78,12 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       return reply({ ok: true });
     }
     if (path === '/overview' && req.method === 'GET') {
-      const [settings, live, accounts, payments] = await Promise.all([d.settings.get(), d.live.stats(), d.accounts.summary(), d.orders.summary()]);
-      return reply({ ok: true, settings: masked(settings), live, accounts, payments });
+      const [settings, live, accounts, payments, contentTable, pay] = await Promise.all([
+        d.settings.get(), d.live.stats(), d.accounts.summary(), d.orders.summary(), d.content.hasTable(), d.payments(),
+      ]);
+      // Launch checklist: what still blocks a real launch.
+      const checks = { contentTable, mailer: d.mailer.ready, mailerKind: d.mailer.kind, siteUrl: !!settings.siteUrl, checkout: pay.enabled() };
+      return reply({ ok: true, settings: masked(settings), live, accounts, payments, checks });
     }
     if (path === '/settings' && req.method === 'PUT') {
       const b = await body(req);
@@ -184,7 +190,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
     // ----- App version and updates -----
     if (path === '/system' && req.method === 'GET') {
       const [v, s, contentV] = await Promise.all([d.appVersion(), d.settings.get(), d.content.version()]);
-      return reply({ ok: true, app: v, contentVersion: contentV, forceUpdateVersion: s.forceUpdateVersion, hasDeployHook: !!s.deployHookUrl });
+      return reply({ ok: true, app: v, contentVersion: contentV, forceUpdateVersion: s.forceUpdateVersion, hasDeployHook: !!s.deployHookUrl, mailer: { kind: d.mailer.kind, ready: d.mailer.ready } });
     }
     if (path === '/system/force-update' && req.method === 'POST') {
       const v = await d.appVersion();

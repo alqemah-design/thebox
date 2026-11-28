@@ -411,8 +411,13 @@ export class D1Content {
   }
 
   /** Save a new pack; returns its version (always one more than the previous). */
+  /** False until migrations/0002_content.sql has been run on this database. */
+  async hasTable(): Promise<boolean> {
+    return !!(await this.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'content'").first());
+  }
+
   async put(pack: ContentPack): Promise<number> {
-    const exists = await this.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'content'").first();
+    const exists = await this.hasTable();
     if (!exists) {
       throw new MissingTableError('جدول المحتوى غير موجود بعد: شغّل ملف migrations/0002_content.sql على قاعدة D1 (أو npm run db:migrate:remote) ثم أعد المحاولة');
     }

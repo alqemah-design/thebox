@@ -7,6 +7,7 @@ import { handleAdmin } from './admin';
 import type { Env } from './env';
 import { clientIp, json, SECURITY_HEADERS } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, randomInt } from './stores';
+import { createMailer, MailError } from './mailer';
 import { appVersion } from './version';
 
 export { GameRoom } from './room';
@@ -154,6 +155,7 @@ export default {
                 announcement: st.announcement,
                 maintenance: st.maintenance,
                 checkout: pay.enabled(),
+                contactEmail: st.contactEmail,
               },
               /** The app version deployed now, the one every device must run, and the content version. */
               version: (await appVersion(env)).version,
@@ -163,9 +165,12 @@ export default {
             });
           }
           case 'auth:request-code': {
+            // Each email costs money and reputation with the mail provider: cap codes per IP per day.
+            if (!(await s.limits.take(`codes-day:${ip}`, 15, 24 * 60 * 60_000))) {
+              return json({ ok: false, error: 'طلبت رموزاً كثيرة اليوم، حاول غداً', code: 'rate_limited' });
+            }
             const { email, code } = await s.accounts.requestCode(str(p.email, 254));
-            // Only the "console" mailer exists for now: the code appears in `wrangler tail` / the dev log.
-            console.log(`[login code] ${email}: ${code}`);
+            await createMailer(env).sendLoginCode(email, code);
             return json({ ok: true, email });
           }
           case 'auth:verify': {
@@ -185,7 +190,7 @@ export default {
         }
       } catch (err) {
         if (err instanceof AccountError) return json({ ok: false, error: err.message, code: err.code });
-        if (err instanceof PaymentError) return json({ ok: false, error: err.message });
+        if (err instanceof PaymentError || err instanceof MailError) return json({ ok: false, error: err.message });
         console.error(`${event} failed`, err);
         return json({ ok: false, error: event === 'pay:checkout' ? 'تعذّر بدء الدفع، حاول لاحقاً' : 'حدث خطأ غير متوقع' });
       }
@@ -238,6 +243,7 @@ export default {
         content: s.content,
         rooms: env.ROOMS,
         appVersion: () => appVersion(env),
+        mailer: createMailer(env),
         ip,
       });
     }

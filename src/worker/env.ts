@@ -13,8 +13,12 @@ export interface Env {
   ROOMS_PER_IP?: string;
   /** Extra origins allowed to open game sockets, comma separated. */
   ALLOWED_ORIGINS?: string;
-  /** How login codes are sent; only "console" (logs) exists for now. */
+  /** How login codes are sent: "resend" (real email) or "console" (Worker log only, for testing). */
   MAILER?: string;
+  /** Resend API key (secret: `wrangler secret put RESEND_API_KEY`), used when MAILER=resend. */
+  RESEND_API_KEY?: string;
+  /** Sender, e.g. "الصندوق <no-reply@albox.fun>" (the domain must be verified in Resend). */
+  MAIL_FROM?: string;
   /** Tests only: send payment API calls to a local stand-in. */
   PAYMENT_API_BASE?: string;
   /** Tests only: both needed to put a known item in the challenge box. */

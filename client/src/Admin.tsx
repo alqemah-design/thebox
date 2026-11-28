@@ -33,12 +33,14 @@ export interface Settings {
   /** Shortened by the server (it may contain a secret token). */
   deployHookUrl: string;
   hasDeployHook: boolean;
+  contactEmail: string;
 }
 interface Overview {
   settings: Settings;
   live: { rooms: number; roomsPlaying: number; playersOnline: number; screens: number; roomsCreated: number; gamesStarted: number; startedAt: number };
   accounts: { accounts: number; paid: number; exhausted: number; gamesStarted: number };
   payments: { paidCount: number; pendingCount: number; revenueMinor: Record<string, number> };
+  checks?: { contentTable: boolean; mailer: boolean; mailerKind: string; siteUrl: boolean; checkout: boolean };
 }
 interface Order {
   orderId: string; email: string; provider: string; amountMinor: number; currency: string; days: number;
@@ -134,7 +136,7 @@ export function AdminPanel() {
           {tab === 'rooms' && <RoomsTab />}
           {tab === 'log' && <LogTab />}
           {tab === 'updates' && <UpdatesTab settings={data.settings} onSaved={load} />}
-          {tab === 'money' && <MoneyTab settings={data.settings} onSaved={load} />}
+          {tab === 'money' && <MoneyTab settings={data.settings} onSaved={load} mailerReady={data.checks?.mailer} />}
           {tab === 'pay' && <PaymentsTab settings={data.settings} onSaved={load} />}
           {tab === 'accounts' && <AccountsTab defaultDays={data.settings.subscriptionDays} onChange={load} />}
         </>
@@ -185,6 +187,7 @@ function OverviewTab({ d }: { d: Overview }) {
   const conv = d.accounts.accounts ? Math.round((d.accounts.paid / d.accounts.accounts) * 100) : 0;
   return (
     <section className="admin-section">
+      {d.checks && <LaunchChecks d={d} />}
       <h2>الآن</h2>
       <div className="stat-grid">
         <Stat label="رومات مفتوحة" value={d.live.rooms} />
@@ -217,6 +220,33 @@ function OverviewTab({ d }: { d: Overview }) {
   );
 }
 
+/** What is ready for a public launch and what is still missing. */
+function LaunchChecks({ d }: { d: Overview }) {
+  const c = d.checks!;
+  const paid = d.settings.requireAccount;
+  const rows: [boolean, string, string][] = [
+    [c.contentTable, 'جدول المحتوى في القاعدة', 'شغّل migrations/0002_content.sql على قاعدة D1 حتى تُحفظ تعديلات الأسئلة والأشياء.'],
+    [c.siteUrl, 'رابط اللعبة العام', 'اكتب https://albox.fun في «بوابة الدفع ← رابط اللعبة العام».'],
+  ];
+  if (paid) {
+    rows.push([c.mailer, 'إرسال رموز الدخول بالبريد', c.mailerKind === 'resend'
+      ? 'أضف السر RESEND_API_KEY والمتغير MAIL_FROM في Cloudflare.'
+      : 'الرموز تُكتب في سجل الخادم فقط، واللاعبون لن يستلموها. اضبط MAILER=resend (انظر دليل النشر).']);
+    rows.push([c.checkout || !!d.settings.paymentUrl, 'وسيلة دفع', 'فعّل بوابة دفع أو ضع رابط دفع، وإلا يرى اللاعب «الاشتراك سيتوفر قريباً».']);
+  }
+  const missing = rows.filter((r) => !r[0]);
+  return (
+    <div className={`launch-checks ${missing.length ? 'warn' : 'ok'}`} data-testid="launch-checks">
+      <h2>{missing.length ? `⚠️ قبل الإطلاق: ${missing.length} ناقص` : '✅ جاهز للإطلاق'}</h2>
+      <ul>
+        {rows.map(([ok, label, fix]) => (
+          <li key={label}>{ok ? '✅' : '❌'} <strong>{label}</strong>{!ok && <small> — {fix}</small>}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Toggle({ label, help, checked, onChange }: { label: string; help: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="setting toggle">
@@ -234,7 +264,7 @@ export function Field({ label, help, children }: { label: string; help: string; 
   );
 }
 
-function MoneyTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSaved: () => void; mailerReady?: boolean }) {
   const [form, setForm] = useState(settings);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -242,7 +272,7 @@ function MoneyTab({ settings, onSaved }: { settings: Settings; onSaved: () => vo
   const dirty = JSON.stringify(form) !== JSON.stringify(settings);
   const warnings = [
     form.requireAccount && !form.paymentUrl && form.paymentProvider === 'none' && 'لا توجد بوابة دفع ولا رابط دفع: اللاعب يرى «الاشتراك سيتوفر قريباً» بعد انتهاء المجاني.',
-    form.requireAccount && 'تأكد أن مزوّد البريد مربوط على الخادم (MAILER)، وإلا لن تصل رموز الدخول للاعبين.',
+    form.requireAccount && mailerReady === false && 'البريد غير مربوط على الخادم (MAILER): رموز الدخول لن تصل للاعبين، فلن يستطيعوا إنشاء رومات. انظر «جاهزية الإطلاق» في النظرة العامة.',
     !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.freeMaxPlayers < 8) &&
       'قيود المشتركين لا تعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً».',
   ].filter(Boolean) as string[];
@@ -250,8 +280,8 @@ function MoneyTab({ settings, onSaved }: { settings: Settings; onSaved: () => vo
   const save = async () => {
     setBusy(true);
     // Only this tab's fields: payment gateway fields (and the masked key) are saved from their own tab.
-    const { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, announcement, maintenance } = form;
-    const patch = { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, announcement, maintenance };
+    const { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, announcement, maintenance, contactEmail } = form;
+    const patch = { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, announcement, maintenance, contactEmail };
     const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
     setBusy(false);
     if (!res.ok) return setMsg(`❌ ${res.error}`);
@@ -291,6 +321,9 @@ function MoneyTab({ settings, onSaved }: { settings: Settings; onSaved: () => vo
       <h2>التواصل والتشغيل</h2>
       <Field label="إعلان في الصفحة الرئيسية" help="عرض أو خبر يراه كل اللاعبين. اتركه فارغاً لإخفائه.">
         <textarea rows={2} maxLength={200} value={form.announcement} onChange={(e) => set('announcement', e.target.value)} placeholder="مثلاً: خصم ٥٠٪ على الاشتراك بمناسبة العيد 🎉" />
+      </Field>
+      <Field label="بريد التواصل" help="يظهر للاعبين في صفحة الخصوصية والشروط (/privacy). بوابات الدفع تطلب وسيلة تواصل واضحة.">
+        <input dir="ltr" type="email" maxLength={254} value={form.contactEmail ?? ''} onChange={(e) => set('contactEmail', e.target.value)} placeholder="support@albox.fun" />
       </Field>
       <Toggle label="وضع الصيانة" help="يمنع إنشاء رومات جديدة، والجولات الجارية تكمل عادي" checked={form.maintenance} onChange={(v) => set('maintenance', v)} />
 

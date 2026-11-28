@@ -45,6 +45,8 @@ export interface Settings {
   forceUpdateVersion: string;
   /** Optional build trigger URL (POST) that redeploys the app from the latest code. */
   deployHookUrl: string;
+  /** Contact email shown on the privacy & terms page (/privacy). */
+  contactEmail: string;
 }
 
 export const DEFAULTS: Settings = {
@@ -72,6 +74,7 @@ export const DEFAULTS: Settings = {
   minTurns: 20,
   forceUpdateVersion: '',
   deployHookUrl: '',
+  contactEmail: '',
 };
 
 const flag = (v: string | undefined) => ['1', 'true', 'yes', 'on'].includes(String(v ?? '').toLowerCase());
@@ -168,6 +171,11 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
         throw new SettingsError('رابط الموقع: يجب أن يكون رابطاً كاملاً يبدأ بـ https://');
       }
     }
+  }
+  if ('contactEmail' in patch) {
+    const raw = String(patch.contactEmail ?? '').trim().toLowerCase();
+    if (raw && (raw.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw))) throw new SettingsError('بريد التواصل غير صالح');
+    next.contactEmail = raw;
   }
   if ('hideSeconds' in patch) next.hideSeconds = int(patch.hideSeconds, 20, 300, 'وقت الإخفاء');
   if ('askSeconds' in patch) next.askSeconds = int(patch.askSeconds, 15, 300, 'وقت السؤال');

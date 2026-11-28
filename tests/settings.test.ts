@@ -17,6 +17,12 @@ describe('admin settings', () => {
   it('starts from environment variables', () => {
     expect(envDefaults({ REQUIRE_ACCOUNT: 'true', FREE_GAMES: '5' })).toMatchObject({ requireAccount: true, freeGames: 5 });
   });
+  it('accepts a contact email or empty, rejects junk', () => {
+    expect(validate({ contactEmail: ' Support@AlBox.fun ' }, DEFAULTS).contactEmail).toBe('support@albox.fun');
+    expect(validate({ contactEmail: '' }, DEFAULTS).contactEmail).toBe('');
+    expect(() => validate({ contactEmail: 'not-an-email' }, DEFAULTS)).toThrow(SettingsError);
+  });
+
   it('validates every field and ignores unknown keys', () => {
     const next = validate({ freeGames: 10, freeMaxPlayers: 4, priceLabel: ' ١٩ ريال ', paymentUrl: 'https://pay.example.com/x', hacker: 1 }, DEFAULTS);
     expect(next).toMatchObject({ freeGames: 10, freeMaxPlayers: 4, priceLabel: '١٩ ريال', paymentUrl: 'https://pay.example.com/x' });

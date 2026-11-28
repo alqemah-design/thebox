@@ -103,7 +103,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
         </div>
       </section>
 
-      <footer className="landing-footer">📦 الصندوق · لعبة عائلية عربية</footer>
+      <footer className="landing-footer">📦 الصندوق · لعبة عائلية عربية · <a href="/privacy">الخصوصية والشروط</a></footer>
     </div>
   );
 }
