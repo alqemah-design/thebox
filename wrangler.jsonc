@@ -35,8 +35,9 @@
     }
   ],
 
-  // Daily clean-up of expired rate-limit windows, sessions and login codes.
-  "triggers": { "crons": ["17 3 * * *"] },
+  // Hourly: clean-up of expired rate limits, sessions and login codes; follow app updates and
+  // start one scheduled for tonight (00:17 UTC = 3:17 AM Riyadh).
+  "triggers": { "crons": ["17 * * * *"] },
 
   // Non-secret settings. The admin password and email are set in the /setup wizard and the panel.
   "vars": {

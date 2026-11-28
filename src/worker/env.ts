@@ -19,6 +19,8 @@ export interface Env {
   RESEND_API_KEY?: string;
   /** Sender, e.g. "الصندوق <no-reply@albox.fun>" (the domain must be verified in Resend). */
   MAIL_FROM?: string;
+  /** Tests only (with ALLOW_TEST_HOOKS=1): send GitHub API calls to a local stand-in. */
+  UPDATE_API_BASE?: string;
   /** Tests only: send payment API calls to a local stand-in. */
   PAYMENT_API_BASE?: string;
   /** Tests only: both needed to put a known item in the challenge box. */

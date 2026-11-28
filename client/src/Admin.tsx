@@ -1,7 +1,8 @@
 // Owner's control panel at /admin: live numbers, monetisation settings, and subscriptions.
 import { useEffect, useState } from 'react';
 import { ContentTab } from './AdminContent';
-import { LogTab, MailSecurityTab, RoomsTab, TimersTab, UpdatesTab } from './AdminOps';
+import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
+import { UpdatesTab } from './AdminUpdates';
 
 export interface Settings {
   requireAccount: boolean;
@@ -33,6 +34,14 @@ export interface Settings {
   /** Shortened by the server (it may contain a secret token). */
   deployHookUrl: string;
   hasDeployHook: boolean;
+  updateMethod: 'hook' | 'github';
+  updateRepo: string;
+  updateBranch: string;
+  releaseBranch: string;
+  /** Masked by the server. */
+  githubToken: string;
+  hasGithubToken: boolean;
+  autoForceDevices: boolean;
   contactEmail: string;
   mailProvider: 'none' | 'resend';
   /** Masked by the server. */

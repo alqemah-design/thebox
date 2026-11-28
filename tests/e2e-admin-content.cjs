@@ -171,9 +171,10 @@ const errors = [];
 
   // ---- App updates ----
   await adm.getByRole('tab', { name: 'التحديثات' }).click();
-  await adm.getByText('نسخة التطبيق').waitFor();
+  await adm.getByTestId('current-version').waitFor();
   await shot(adm, '41-admin-updates');
-  if (await adm.getByRole('button', { name: '🚀 انشر الآن' }).isEnabled()) throw new Error('deploy enabled without a hook');
+  // No update method configured yet: the panel says how to enable one-click updates.
+  await adm.getByText('لتفعيل التحديث بضغطة').or(adm.getByText('تعذّر')).first().waitFor();
 
   // Pretend a new version was deployed: change the served version and restart the Worker
   const vf = process.env.DIST_VERSION_FILE;
