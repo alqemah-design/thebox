@@ -6,6 +6,9 @@
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-11-01",
 
+  // migrations/*.sql are bundled as text: the Worker creates its own tables (src/worker/schema.ts).
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
+
   // The Vite build (npm run build → dist/). Unknown paths fall back to index.html (SPA);
   // API, socket, payment and health paths always reach the Worker first.
   "assets": {
@@ -21,13 +24,13 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
 
-  // Accounts, settings, orders, question log, rate limits. Replace database_id after
-  // `npx wrangler d1 create thebox` (see docs/DEPLOY-CLOUDFLARE.md).
+  // Accounts, settings, orders, question log, rate limits, content. No database_id on purpose:
+  // the first `wrangler deploy` (or Cloudflare's Git build) creates the "thebox" database and
+  // keeps it linked; the Worker then creates its own tables (src/worker/schema.ts).
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "thebox",
-      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ],
@@ -35,7 +38,7 @@
   // Daily clean-up of expired rate-limit windows, sessions and login codes.
   "triggers": { "crons": ["17 3 * * *"] },
 
-  // Non-secret settings. ADMIN_PASSWORD is a secret: `npx wrangler secret put ADMIN_PASSWORD`.
+  // Non-secret settings. The admin password and email are set in the /setup wizard and the panel.
   "vars": {
     "ROOMS_PER_IP": "20",
     "MAILER": "console"

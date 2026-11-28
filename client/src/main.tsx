@@ -4,11 +4,12 @@ import { App } from './App';
 import { syncContent } from './contentSync';
 import { PrivacyPage } from './Privacy';
 import { PresenterScreen } from './Screen';
+import { SetupWizard } from './Setup';
 import './styles.css';
 
-// Pages sharing one build: the game, the TV screen (/tv), the owner's panel (/admin) and /privacy.
+// Pages sharing one build: the game, the TV screen (/tv), the owner's panel (/admin), /setup and /privacy.
 const path = location.pathname.replace(/\/+$/, '');
-const Page = path === '/admin' ? AdminPanel : path === '/tv' ? PresenterScreen : path === '/privacy' ? PrivacyPage : App;
+const Page = path === '/admin' ? AdminPanel : path === '/tv' ? PresenterScreen : path === '/privacy' ? PrivacyPage : path === '/setup' ? SetupWizard : App;
 createRoot(document.getElementById('root')!).render(<Page />);
 // Load the owner's latest content (the built-in content shows until it arrives).
 syncContent();

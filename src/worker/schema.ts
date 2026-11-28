@@ -1,0 +1,48 @@
+// The Worker creates and updates its own database tables, like a CMS installer, so a fresh
+// deploy works without running any command. Applied files are recorded in `d1_migrations`,
+// the same table `wrangler d1 migrations apply` uses, so both ways stay in step.
+// When adding a file to migrations/, add it to MIGRATIONS below too (a unit test checks this).
+import m0001 from '../../migrations/0001_init.sql';
+import m0002 from '../../migrations/0002_content.sql';
+import m0003 from '../../migrations/0003_setup.sql';
+
+export const MIGRATIONS: [name: string, sql: string][] = [
+  ['0001_init.sql', m0001],
+  ['0002_content.sql', m0002],
+  ['0003_setup.sql', m0003],
+];
+
+/** Split a migration file into statements (drops `--` comments; statements end with `;`). */
+export function statements(sql: string): string[] {
+  return sql
+    .split('\n')
+    .map((line) => line.replace(/--.*$/, ''))
+    .join('\n')
+    .split(';')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+let ready: Promise<void> | null = null;
+
+/** Apply missing migrations once per Worker instance. Safe to call on every request. */
+export function ensureSchema(db: D1Database): Promise<void> {
+  ready ??= apply(db).catch((err) => {
+    ready = null; // try again on the next request
+    throw err;
+  });
+  return ready;
+}
+
+async function apply(db: D1Database) {
+  await db
+    .prepare('CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)')
+    .run();
+  const done = new Set((await db.prepare('SELECT name FROM d1_migrations').all<{ name: string }>()).results.map((r) => r.name));
+  for (const [name, sql] of MIGRATIONS) {
+    if (done.has(name)) continue;
+    // All statements use IF NOT EXISTS / OR IGNORE, so a half-applied file is safe to run again.
+    await db.batch([...statements(sql).map((s) => db.prepare(s)), db.prepare('INSERT OR IGNORE INTO d1_migrations (name) VALUES (?)').bind(name)]);
+    console.log(`database: applied ${name}`);
+  }
+}

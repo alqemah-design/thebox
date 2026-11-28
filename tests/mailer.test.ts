@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createMailer, MailError, type MailEnv } from '../src/worker/mailer';
+import { createMailer, mailEnvFrom, MailError, type MailEnv } from '../src/worker/mailer';
 
 const env = (vars: MailEnv) => vars;
 
@@ -35,6 +35,15 @@ describe('mailer', () => {
     const failing = vi.fn(async () => new Response('bad', { status: 422 }));
     const m = createMailer(env({ MAILER: 'resend', RESEND_API_KEY: 'k', MAIL_FROM: 'f@x.co' }), failing as unknown as typeof fetch);
     await expect(m.sendLoginCode('a@b.co', '1')).rejects.toBeInstanceOf(MailError);
+    const offline = vi.fn(async () => { throw new TypeError('network'); });
+    const m2 = createMailer(env({ MAILER: 'resend', RESEND_API_KEY: 'k', MAIL_FROM: 'f@x.co' }), offline as unknown as typeof fetch);
+    await expect(m2.sendTest('a@b.co')).rejects.toBeInstanceOf(MailError);
     err.mockRestore();
+  });
+
+  it('settings saved in the panel win over the Worker variables', () => {
+    const fromEnv = { MAILER: 'console' };
+    expect(mailEnvFrom(fromEnv, { mailProvider: 'none', mailApiKey: '', mailFrom: '' })).toBe(fromEnv);
+    expect(createMailer(mailEnvFrom(fromEnv, { mailProvider: 'resend', mailApiKey: 're_1', mailFrom: 'a@b.co' })).ready).toBe(true);
   });
 });

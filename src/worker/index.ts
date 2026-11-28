@@ -2,12 +2,15 @@
 // payments and the admin API. Each room lives in its own GameRoom Durable Object.
 import { AccountError } from '../server/accountsCore';
 import { PaymentError } from '../server/payments/providers';
+import { SettingsError, validate } from '../server/settingsCore';
 import { Payments } from '../server/payments/service';
-import { handleAdmin } from './admin';
+import { createSession, handleAdmin } from './admin';
+import { AdminAuth, AuthError } from './adminAuth';
 import type { Env } from './env';
 import { clientIp, json, SECURITY_HEADERS } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, randomInt } from './stores';
-import { createMailer, MailError } from './mailer';
+import { createMailer, mailEnvFrom, MailError } from './mailer';
+import { ensureSchema } from './schema';
 import { appVersion } from './version';
 
 export { GameRoom } from './room';
@@ -43,7 +46,9 @@ function services(env: Env) {
       apiBase: env.PAYMENT_API_BASE || undefined,
     });
   };
-  return { settings, accounts, orders, payments, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB), content: new D1Content(env.DB) };
+  const mailer = async () => createMailer(mailEnvFrom(env, await settings.get()));
+  const auth = new AdminAuth(env.DB, env.ADMIN_PASSWORD ?? '');
+  return { settings, accounts, orders, payments, mailer, auth, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB), content: new D1Content(env.DB) };
 }
 
 /** Only our own page (or listed origins) may open game sockets, so other sites cannot drive the game. */
@@ -88,6 +93,8 @@ export default {
       return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
     }
 
+    // Static files are served before the Worker runs; everything below needs the database.
+    await ensureSchema(env.DB);
     const s = services(env);
 
     // ---- Game content (items, questions, avatars) as edited in the admin panel ----
@@ -170,7 +177,7 @@ export default {
               return json({ ok: false, error: 'طلبت رموزاً كثيرة اليوم، حاول غداً', code: 'rate_limited' });
             }
             const { email, code } = await s.accounts.requestCode(str(p.email, 254));
-            await createMailer(env).sendLoginCode(email, code);
+            await (await s.mailer()).sendLoginCode(email, code);
             return json({ ok: true, email });
           }
           case 'auth:verify': {
@@ -229,11 +236,54 @@ export default {
       return json({ received: true });
     }
 
+    // ---- First-run set-up wizard (/setup), like a CMS installer ----
+    if (path === '/api/setup/status' && req.method === 'GET') {
+      const [mode, version, st] = await Promise.all([s.auth.mode(), appVersion(env), s.settings.get()]);
+      return json(
+        {
+          ok: true,
+          installed: mode !== 'none',
+          // Everything the wizard did for the owner, shown as a checklist.
+          checks: { database: true, tables: await s.content.hasTable(), rooms: !!env.ROOMS, assets: version.version !== 'dev' },
+          version: version.version,
+          origin: url.origin,
+          siteUrl: st.siteUrl,
+        },
+        200,
+        { 'Cache-Control': 'no-store' },
+      );
+    }
+    if (path === '/api/setup/install' && req.method === 'POST') {
+      if (!(await s.limits.take(`setup:${ip}`, 10, 10 * 60_000))) return json({ ok: false, error: 'محاولات كثيرة، انتظر قليلاً' }, 429);
+      if ((await s.auth.mode()) !== 'none') return json({ ok: false, error: 'اللعبة مثبّتة مسبقاً. ادخل من لوحة التحكم /admin' }, 409);
+      const b = await readBody(req);
+      const patch: Record<string, unknown> = {
+        siteUrl: b.siteUrl ?? '',
+        contactEmail: b.contactEmail ?? '',
+        requireAccount: b.requireAccount === true,
+        freeGames: b.freeGames ?? 3,
+        mailProvider: b.mailProvider === 'resend' ? 'resend' : 'none',
+        mailApiKey: b.mailApiKey ?? '',
+        mailFrom: b.mailFrom ?? '',
+      };
+      try {
+        validate(patch, await s.settings.get()); // check everything before saving anything
+        if (!(await s.auth.install(String(b.password ?? '')))) {
+          return json({ ok: false, error: 'اللعبة مثبّتة مسبقاً. ادخل من لوحة التحكم /admin' }, 409);
+        }
+        await s.settings.update(patch);
+        return json({ ok: true, token: await createSession(env.DB) });
+      } catch (err) {
+        if (err instanceof SettingsError || err instanceof AuthError) return json({ ok: false, error: err.message }, 400);
+        throw err;
+      }
+    }
+
     // ---- Admin panel API ----
     if (path.startsWith('/api/admin/')) {
       return handleAdmin(req, path.slice('/api/admin'.length), {
         db: env.DB,
-        password: env.ADMIN_PASSWORD ?? '',
+        auth: s.auth,
         settings: s.settings,
         accounts: s.accounts,
         orders: s.orders,
@@ -243,7 +293,7 @@ export default {
         content: s.content,
         rooms: env.ROOMS,
         appVersion: () => appVersion(env),
-        mailer: createMailer(env),
+        mailer: s.mailer,
         ip,
       });
     }
@@ -256,6 +306,7 @@ export default {
 
   /** Daily tidy-up: expired rate-limit windows and admin sessions. */
   async scheduled(_event: ScheduledController, env: Env) {
+    await ensureSchema(env.DB);
     await new D1RateLimit(env.DB).sweep();
     await env.DB.prepare('DELETE FROM admin_sessions WHERE expires < ?').bind(Date.now()).run();
     await env.DB.prepare('DELETE FROM login_codes WHERE expires < ?').bind(Date.now()).run();
