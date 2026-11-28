@@ -45,6 +45,19 @@ export interface Settings {
   forceUpdateVersion: string;
   /** Optional build trigger URL (POST) that redeploys the app from the latest code. */
   deployHookUrl: string;
+  /** How "update" works: a Cloudflare Deploy Hook (rebuild the latest code), or a GitHub release
+   *  branch the panel moves forward (update) or back (roll back). */
+  updateMethod: 'hook' | 'github';
+  /** GitHub repository "owner/name" the code comes from. */
+  updateRepo: string;
+  /** Branch with the newest code (where new versions arrive). */
+  updateBranch: string;
+  /** Branch Cloudflare builds in the GitHub method (its production branch). */
+  releaseBranch: string;
+  /** GitHub token (fine-grained, Contents: read & write on the repo). Server only; masked in the panel. */
+  githubToken: string;
+  /** After an update goes live, make every player's device load it (between rounds). */
+  autoForceDevices: boolean;
   /** Contact email shown on the privacy & terms page (/privacy). */
   contactEmail: string;
   /** Sign-in email sender set from the panel ("none" = use the server's MAILER variables). */
@@ -80,6 +93,12 @@ export const DEFAULTS: Settings = {
   minTurns: 20,
   forceUpdateVersion: '',
   deployHookUrl: '',
+  updateMethod: 'hook',
+  updateRepo: 'alqemah-design/thebox',
+  updateBranch: 'main',
+  releaseBranch: 'release',
+  githubToken: '',
+  autoForceDevices: true,
   contactEmail: '',
   mailProvider: 'none',
   mailApiKey: '',
@@ -215,6 +234,35 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('turnsPerPlayer' in patch) next.turnsPerPlayer = int(patch.turnsPerPlayer, 2, 20, 'الأدوار لكل لاعب');
   if ('minTurns' in patch) next.minTurns = int(patch.minTurns, 5, 100, 'أقل عدد أدوار');
   if ('forceUpdateVersion' in patch) next.forceUpdateVersion = text(patch.forceUpdateVersion, 80, 'رقم النسخة');
+  if ('updateMethod' in patch) {
+    const m = String(patch.updateMethod);
+    if (!['hook', 'github'].includes(m)) throw new SettingsError('طريقة التحديث غير معروفة');
+    next.updateMethod = m as Settings['updateMethod'];
+  }
+  if ('updateRepo' in patch) {
+    const r = String(patch.updateRepo ?? '').trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, '');
+    if (!/^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/.test(r)) throw new SettingsError('المستودع: اكتبه بالشكل owner/name');
+    next.updateRepo = r;
+  }
+  for (const k of ['updateBranch', 'releaseBranch'] as const) {
+    if (k in patch) {
+      const b = String(patch[k] ?? '').trim();
+      if (!/^[A-Za-z0-9._/-]{1,100}$/.test(b) || b.includes('..')) throw new SettingsError('اسم الفرع غير صالح');
+      next[k] = b;
+    }
+  }
+  if (next.updateBranch === next.releaseBranch) throw new SettingsError('فرع النشر يجب أن يختلف عن فرع التطوير');
+  if ('githubToken' in patch) {
+    if (patch.githubToken === null) next.githubToken = '';
+    else {
+      const t = String(patch.githubToken ?? '').trim();
+      if (t && !t.includes('•')) {
+        if (t.length > 300 || /\s/.test(t)) throw new SettingsError('رمز GitHub غير صالح');
+        next.githubToken = t;
+      }
+    }
+  }
+  if ('autoForceDevices' in patch) next.autoForceDevices = patch.autoForceDevices === true;
   if ('deployHookUrl' in patch) {
     const raw = String(patch.deployHookUrl ?? '').trim();
     // The panel shows the link shortened with "…": sent back unchanged, it means "keep".
@@ -256,6 +304,8 @@ export function masked(s: Settings) {
     hasMailKey: !!s.mailApiKey,
     deployHookUrl: s.deployHookUrl ? `${s.deployHookUrl.slice(0, 40)}…` : '',
     hasDeployHook: !!s.deployHookUrl,
+    githubToken: s.githubToken ? `${s.githubToken.slice(0, 6)}••••${s.githubToken.slice(-4)}` : '',
+    hasGithubToken: !!s.githubToken,
     price: toMajor(s.priceMinor, s.currency),
   };
 }

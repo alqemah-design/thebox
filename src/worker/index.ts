@@ -11,6 +11,7 @@ import { clientIp, json, SECURITY_HEADERS } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, randomInt } from './stores';
 import { createMailer, mailEnvFrom, MailError } from './mailer';
 import { ensureSchema } from './schema';
+import { Updates } from './updates';
 import { appVersion } from './version';
 
 export { GameRoom } from './room';
@@ -48,7 +49,13 @@ function services(env: Env) {
   };
   const mailer = async () => createMailer(mailEnvFrom(env, await settings.get()));
   const auth = new AdminAuth(env.DB, env.ADMIN_PASSWORD ?? '');
-  return { settings, accounts, orders, payments, mailer, auth, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB), content: new D1Content(env.DB) };
+  const updates = new Updates({
+    db: env.DB,
+    settings,
+    current: () => appVersion(env),
+    githubApiBase: env.ALLOW_TEST_HOOKS === '1' && env.UPDATE_API_BASE ? env.UPDATE_API_BASE : undefined,
+  });
+  return { settings, accounts, orders, payments, mailer, auth, updates, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB), content: new D1Content(env.DB) };
 }
 
 /** Only our own page (or listed origins) may open game sockets, so other sites cannot drive the game. */
@@ -150,6 +157,8 @@ export default {
       try {
         switch (event) {
           case 'app:config': {
+            // Players' devices ask every few minutes: a cheap moment to notice a finished update.
+            ctx.waitUntil(s.updates.settle().catch((err) => console.error('update settle failed', err)));
             const st = await s.settings.get();
             const pay = await s.payments();
             return json({
@@ -294,6 +303,7 @@ export default {
         rooms: env.ROOMS,
         appVersion: () => appVersion(env),
         mailer: s.mailer,
+        updates: s.updates,
         ip,
       });
     }
@@ -305,8 +315,10 @@ export default {
   },
 
   /** Daily tidy-up: expired rate-limit windows and admin sessions. */
-  async scheduled(_event: ScheduledController, env: Env) {
+  async scheduled(event: ScheduledController, env: Env) {
     await ensureSchema(env.DB);
+    // Hourly: finish or time out updates, and start one scheduled for tonight (00:xx UTC = 3 AM Riyadh).
+    await services(env).updates.runScheduled(new Date(event.scheduledTime).getUTCHours()).catch((err) => console.error('updates cron failed', err));
     await new D1RateLimit(env.DB).sweep();
     await env.DB.prepare('DELETE FROM admin_sessions WHERE expires < ?').bind(Date.now()).run();
     await env.DB.prepare('DELETE FROM login_codes WHERE expires < ?').bind(Date.now()).run();

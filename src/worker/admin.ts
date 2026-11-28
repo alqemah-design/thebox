@@ -11,6 +11,7 @@ import { checkContent, tidyContent } from '../shared/contentCheck';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { json } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
+import { UpdateError, type Updates } from './updates';
 import type { AppVersion } from './version';
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
@@ -36,6 +37,7 @@ export interface AdminDeps {
   rooms: DurableObjectNamespace;
   appVersion: () => Promise<AppVersion>;
   mailer: () => Promise<Mailer>;
+  updates: Updates;
   ip: string;
 }
 
@@ -202,16 +204,29 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       await d.settings.update({ forceUpdateVersion: '' });
       return reply({ ok: true });
     }
-    if (path === '/system/deploy' && req.method === 'POST') {
-      const hook = (await d.settings.get()).deployHookUrl;
-      if (!hook) return reply({ ok: false, error: 'أضف رابط النشر أولاً' }, 400);
-      try {
-        const res = await fetch(hook, { method: 'POST' });
-        if (!res.ok) return reply({ ok: false, error: `رفضت خدمة البناء الطلب (${res.status})` });
-        return reply({ ok: true, message: 'بدأ بناء ونشر آخر نسخة. يستغرق عادة دقيقتين إلى خمس.' });
-      } catch {
-        return reply({ ok: false, error: 'تعذّر الوصول لرابط النشر' });
-      }
+    // ---- App updates (see src/worker/updates.ts) ----
+    if (path === '/updates' && req.method === 'GET') {
+      await d.updates.settle(true);
+      const [current, check, history, active, st, live] = await Promise.all([
+        d.appVersion(), d.updates.check(), d.updates.history(), d.updates.active(), d.settings.get(), d.live.stats(),
+      ]);
+      return reply({ ok: true, current, check, history, active, roomsPlaying: live.roomsPlaying, settings: masked(st) });
+    }
+    if (path === '/updates/check' && req.method === 'POST') {
+      if (!(await d.limits.take(`update-check:${d.ip}`, 10, 10 * 60_000))) return reply({ ok: false, error: 'انتظر قليلاً قبل الفحص مرة أخرى' }, 429);
+      return reply({ ok: true, check: await d.updates.check(true) });
+    }
+    if ((path === '/updates/start' || path === '/system/deploy') && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      const kind = (['update', 'rollback', 'redeploy'] as const).find((k) => k === b.kind) ?? (path === '/system/deploy' ? 'redeploy' : 'update');
+      const row = await d.updates.start({ kind, when: b.when === 'tonight' ? 'tonight' : 'now', forceDevices: b.forceDevices !== false, target: String(b.target ?? '') });
+      return reply({ ok: true, update: row, message: row.status === 'scheduled' ? 'جُدول التحديث الليلة الساعة ٣ فجراً بتوقيت السعودية' : 'بدأ التحديث. يستغرق عادة دقيقتين إلى خمس.' });
+    }
+    if (path === '/updates/init-release' && req.method === 'POST') {
+      return reply({ ok: true, ...(await d.updates.initRelease()) });
+    }
+    if (path === '/updates/scheduled' && req.method === 'DELETE') {
+      return reply({ ok: true, cancelled: await d.updates.cancelScheduled() });
     }
 
     if (path === '/password' && req.method === 'POST') {
@@ -238,7 +253,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       return reply({ ok: true, status: await (await d.payments()).confirm(String(b.orderId ?? '')) });
     }
   } catch (err) {
-    if (err instanceof SettingsError || err instanceof AccountError || err instanceof PaymentError || err instanceof MissingTableError || err instanceof AuthError) {
+    if (err instanceof SettingsError || err instanceof AccountError || err instanceof PaymentError || err instanceof MissingTableError || err instanceof AuthError || err instanceof UpdateError) {
       return reply({ ok: false, error: err.message }, 400);
     }
     console.error('admin error', err);
