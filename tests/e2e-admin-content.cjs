@@ -40,18 +40,25 @@ const errors = [];
     delete content.baseRevision; // as saved by an older version
     const brush = content.items.find((i) => i.id === 'toothbrush');
     brush.yes = brush.yes.filter((a) => a !== 'home'); // the old, wrong answer
+    // as before the new questions existed
+    content.questions = content.questions.filter((q) => q.attr !== 'green');
+    content.attributes = content.attributes.filter((a) => a.id !== 'green');
+    for (const i of content.items) { i.yes = i.yes.filter((a) => a !== 'green'); i.sometimes = i.sometimes.filter((a) => a !== 'green'); }
     return (await fetch('/api/admin/content', { method: 'PUT', headers: h, body: JSON.stringify({ content }) })).json();
   });
   if (!old.ok) throw new Error('could not save old-style content: ' + JSON.stringify(old));
   await adm.reload();
   await adm.getByRole('tab', { name: 'المحتوى' }).click();
   await adm.getByTestId('content-fixes').waitFor();
-  await adm.getByTestId('content-fixes').getByRole('button', { name: 'دمج التصحيحات' }).click();
-  await adm.getByText(/صُحّحت إجابات \d+ شيئاً/).waitFor();
+  await adm.getByTestId('content-fixes').getByRole('button', { name: 'دمج التحديثات' }).click();
+  await adm.getByText(/أُضيف 1 سؤالاً جديداً وحُدّثت إجابات \d+ شيئاً/).waitFor();
   await saveContent(adm);
   await adm.getByTestId('content-fixes').waitFor({ state: 'detached' });
   const merged = await (await adm.request.get(`${URL}/api/content`)).json();
   if (!merged.items.find((i) => i.id === 'toothbrush').yes.includes('home')) throw new Error('correction not merged');
+  if (!merged.questions.some((q) => q.attr === 'green') || !merged.items.find((i) => i.id === 'cucumber').yes.includes('green')) {
+    throw new Error('new question not merged');
+  }
   step('saved content older than the corrections: banner, merge, save, banner gone');
 
   // ---- Add an item with its icon and answers ----

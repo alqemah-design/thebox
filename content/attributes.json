@@ -282,5 +282,141 @@
  {
   "id": "gift",
   "label": "هدية"
+ },
+ {
+  "id": "rough",
+  "label": "خشن"
+ },
+ {
+  "id": "firm",
+  "label": "قاسٍ"
+ },
+ {
+  "id": "green",
+  "label": "أخضر"
+ },
+ {
+  "id": "red",
+  "label": "أحمر"
+ },
+ {
+  "id": "blue",
+  "label": "أزرق"
+ },
+ {
+  "id": "brown",
+  "label": "بني"
+ },
+ {
+  "id": "black",
+  "label": "أسود"
+ },
+ {
+  "id": "white",
+  "label": "أبيض"
+ },
+ {
+  "id": "pink",
+  "label": "وردي"
+ },
+ {
+  "id": "orange",
+  "label": "برتقالي"
+ },
+ {
+  "id": "yellow",
+  "label": "أصفر"
+ },
+ {
+  "id": "purple",
+  "label": "بنفسجي"
+ },
+ {
+  "id": "gold",
+  "label": "ذهبي"
+ },
+ {
+  "id": "silver",
+  "label": "فضي أو رمادي"
+ },
+ {
+  "id": "taste",
+  "label": "له طعم"
+ },
+ {
+  "id": "salty",
+  "label": "مالح"
+ },
+ {
+  "id": "sour",
+  "label": "حامض"
+ },
+ {
+  "id": "seeds",
+  "label": "فيه بذور"
+ },
+ {
+  "id": "cold",
+  "label": "بارد"
+ },
+ {
+  "id": "peeled",
+  "label": "يُقشّر"
+ },
+ {
+  "id": "supermarket",
+  "label": "في السوبرماركت"
+ },
+ {
+  "id": "pharmacy",
+  "label": "في الصيدلية"
+ },
+ {
+  "id": "mall",
+  "label": "في المول"
+ },
+ {
+  "id": "shiny",
+  "label": "يلمع"
+ },
+ {
+  "id": "changes_color",
+  "label": "يتغير لونه"
+ },
+ {
+  "id": "square",
+  "label": "مربع أو مستطيل"
+ },
+ {
+  "id": "men",
+  "label": "يستخدمه الرجال"
+ },
+ {
+  "id": "women",
+  "label": "تستخدمه النساء"
+ },
+ {
+  "id": "kids_use",
+  "label": "يستخدمه الأطفال"
+ },
+ {
+  "id": "pocket",
+  "label": "يوضع في الجيب"
+ },
+ {
+  "id": "moves",
+  "label": "يتحرك"
+ },
+ {
+  "id": "wings",
+  "label": "له أجنحة"
+ },
+ {
+  "id": "tail",
+  "label": "له ذيل"
+ },
+ {
+  "id": "furniture",
+  "label": "أثاث"
  }
 ]

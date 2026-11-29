@@ -136,23 +136,27 @@ export function ContentTab() {
   // Content saved before the latest corrections of the built-in answers: offer to merge them.
   const fixesWaiting = (draft.baseRevision ?? 1) < CONTENT_REVISION;
   const mergeFixes = () => {
-    const { pack, changed } = mergeBuiltInFixes(draft);
+    const { pack, changed, addedQuestions, ownItems } = mergeBuiltInFixes(draft);
     setDraft(pack);
-    setMsg(changed.length
-      ? `🛠️ صُحّحت إجابات ${changed.length} شيئاً (مثل: ${changed.slice(0, 4).join('، ')}). راجعها ثم اضغط «حفظ ونشر للاعبين».`
-      : '✅ لا توجد إجابات تحتاج تصحيحاً. اضغط «حفظ ونشر للاعبين» لإخفاء هذا التنبيه.');
+    const parts = [
+      addedQuestions ? `أُضيف ${addedQuestions} سؤالاً جديداً` : '',
+      changed.length ? `وحُدّثت إجابات ${changed.length} شيئاً` : '',
+    ].filter(Boolean).join(' ');
+    setMsg(`🛠️ ${parts || 'لا يوجد ما يحتاج تحديثاً'}. راجعها ثم اضغط «حفظ ونشر للاعبين».${
+      ownItems ? ` الأشياء التي أضفتها بنفسك (${ownItems}) إجابتها «لا» على الأسئلة الجديدة: عدّلها من «الأشياء المخفية» إن لزم.` : ''}`);
   };
 
   return (
     <section className="admin-section">
       {fixesWaiting && (
         <div className="fixes-banner" data-testid="content-fixes">
-          <strong>🛠️ تصحيحات جديدة لإجابات الأشياء الأصلية</strong>
+          <strong>🛠️ أسئلة جديدة وتصحيحات للمحتوى الأصلي</strong>
           <small>
-            راجعنا إجابات الأشياء المدمجة مع اللعبة وصحّحنا بعضها (مثل: أغراض الحمام «داخل البيت»، والجوال والسيارة «فيها زجاج»).
-            محتواك المحفوظ أقدم منها. الدمج يحدّث الإجابات فقط، ويبقي أسماءك وأيقوناتك والأشياء والأسئلة التي أضفتها.
+            أُضيفت أسئلة جديدة (الألوان، خشن وقاسٍ، الطعم: مالح وحامض، فيه بذور، السوبرماركت والصيدلية والمول، يلمع، يتحرك،
+            يستخدمه الرجال أو النساء أو الأطفال، يوضع في الجيب…) مع إجاباتها لكل الأشياء، وصُحّحت إجابات قديمة.
+            محتواك المحفوظ أقدم منها. الدمج يضيفها ويحدّث الإجابات، ويبقي أسماءك وأيقوناتك والأشياء والأسئلة التي أضفتها.
           </small>
-          <button className="btn small primary" onClick={mergeFixes}>دمج التصحيحات</button>
+          <button className="btn small primary" onClick={mergeFixes}>دمج التحديثات</button>
         </div>
       )}
       <nav className="tabs sub-tabs" role="tablist" aria-label="أقسام المحتوى">
