@@ -33,15 +33,38 @@ step('home shows the logo and 12 picture avatars');
 await p.getByRole('button', { name: 'إنشاء روم جديد' }).click();
 const code = (await p.getByTestId('room-code').innerText()).trim();
 
-// 11 more players
+// Two players ask for the host's character (الشيخ): each gets a different, free one.
 const bots = [];
-for (let i = 0; i < 11; i++) {
+const join = async (name, avatar) => {
   const c = new Client();
-  const avatar = ['box01', 'box02', 'box03', 'box04', 'box05', 'box06', 'box07', 'box08', 'box10', 'box11', 'box12'][i];
-  await c.call('room:join', { code, name: `لاعب ${i + 2}`, avatar });
+  c.st = null; c.on('state:update', (st) => (c.st = st));
+  const r = await c.call('room:join', { code, name, avatar });
+  if (!r.ok) throw new Error(`join failed: ${r.error}`);
   await c.call('player:ready', { ready: true }).catch(() => {});
   bots.push(c);
-}
+  return c;
+};
+await join('لاعب 2', 'box09');
+await join('لاعب 3', 'box09');
+await sleep(300);
+const firstAvatars = bots[1].st.players.map((x) => x.avatar);
+if (new Set(firstAvatars).size !== 3) throw new Error(`avatars repeat in the room: ${firstAvatars}`);
+
+// The lobby switcher greys out taken characters, and a free one can be picked.
+const sw = p.getByTestId('avatar-switch');
+await sw.locator('summary').click();
+await sw.locator('button.avatar.taken').nth(1).waitFor();
+if ((await sw.locator('button.avatar.taken').count()) !== 2) throw new Error('taken characters not greyed out');
+await sw.getByRole('button', { name: 'الرايق', exact: true }).click();
+await sw.locator('summary').getByText('الرايق').waitFor();
+const refusedSwitch = await bots[0].call('player:avatar', { avatar: 'box04' });
+if (refusedSwitch.ok) throw new Error('switched to a taken character');
+await noOverflow(p, 'lobby switcher');
+await shot(p, '70b-lobby-switcher');
+step('no repeated characters: taken ones are reassigned on joining, greyed out and refused when switching');
+
+// 9 more players (some ask for taken characters on purpose)
+for (let i = 4; i <= 12; i++) await join(`لاعب ${i}`, i % 3 === 0 ? 'box04' : `box${String(i).padStart(2, '0')}`);
 await p.getByText('اللاعبون (12/12)').waitFor();
 const full = new Client();
 const refused = await full.call('room:join', { code, name: 'الثالث عشر', avatar: 'box01' });
@@ -63,6 +86,8 @@ await shot(tv, '72-tv-lobby-12');
 await p.getByRole('button', { name: /ابدأ الآن|ابدأ اللعبة/ }).first().click();
 await sleep(500);
 for (let i = 0; i < 11; i++) await bots[i].call('item:hide', { itemId: ITEMS[i + 1] });
+const all12 = bots[0].st.players.map((x) => x.avatar);
+if (new Set(all12).size !== 12) throw new Error(`12 players should have 12 different characters: ${all12}`);
 await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill('قطة');
 await p.getByRole('button', { name: /خبّئه/ }).click();
 await p.locator('.boxes.many').waitFor({ timeout: 15000 });

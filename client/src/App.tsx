@@ -393,6 +393,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       </ul>
 
       {paywall && <Paywall config={config} onClose={() => setPaywall(false)} />}
+      <AvatarSwitcher s={s} notify={notify} />
       <ModePicker s={s} notify={notify} />
       <div className="tv-tip">
         {s.perks?.presenterLocked ? (
@@ -975,6 +976,61 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
       )}
       <button className="btn ghost" onClick={onLeave}>خروج</button>
     </main>
+  );
+}
+
+/* ---------------- Avatar switcher (lobby) ---------------- */
+
+/** Each player has their own character in a room: taken ones are greyed out and cannot be picked. */
+function AvatarSwitcher({ s, notify }: { s: PublicState; notify: Notify }) {
+  const me = s.players.find((p) => p.id === s.you);
+  const owner = new Map(s.players.filter((p) => !p.left && p.id !== s.you).map((p) => [p.avatar, p.name]));
+  const [busy, setBusy] = useState(false);
+
+  // If the character picked on the home page was already taken, the server gave another one: say so once.
+  useEffect(() => {
+    if (!me) return;
+    let wanted = '';
+    try { wanted = localStorage.getItem('alsundooq:avatar') ?? ''; } catch { /* ignore */ }
+    if (wanted && wanted !== me.avatar && AVATARS.includes(wanted)) {
+      notify(`«${avatarLabel(wanted)}» مأخوذة، فأخذت «${avatarLabel(me.avatar)}». تقدر تغيّرها من «شخصيتك»`);
+    }
+    try { localStorage.setItem('alsundooq:avatar', me.avatar); } catch { /* ignore */ }
+  }, [me?.id]);
+
+  if (!me) return null;
+  const pick = async (a: string) => {
+    if (a === me.avatar || owner.has(a) || busy) return;
+    setBusy(true);
+    const res = await call('player:avatar', { avatar: a });
+    setBusy(false);
+    if (!res.ok) return notify(res.error);
+    try { localStorage.setItem('alsundooq:avatar', a); } catch { /* ignore */ }
+  };
+  return (
+    <details className="avatar-switch" data-testid="avatar-switch">
+      <summary>
+        <Avatar a={me.avatar} size={30} /> شخصيتك: <strong>{avatarLabel(me.avatar)}</strong> <span className="muted small">(غيّرها)</span>
+      </summary>
+      <div className="avatars">
+        {AVATARS.map((a) => {
+          const takenBy = owner.get(a);
+          return (
+            <button
+              key={a}
+              className={`avatar ${a === me.avatar ? 'selected' : ''} ${takenBy ? 'taken' : ''}`}
+              onClick={() => pick(a)}
+              disabled={!!takenBy || busy}
+              aria-pressed={a === me.avatar}
+              aria-label={takenBy ? `${avatarLabel(a)}، مأخوذة من ${takenBy}` : avatarLabel(a)}
+              title={takenBy ? `مأخوذة من ${takenBy}` : avatarLabel(a)}
+            >
+              <Avatar a={a} size={48} />
+            </button>
+          );
+        })}
+      </div>
+    </details>
   );
 }
 
