@@ -70,6 +70,8 @@ https://thebox.<اسم-حسابك>.workers.dev/setup
 
 Cloudflare يضيف سجلات DNS وشهادة HTTPS تلقائياً. بعدها غيّر رابط اللعبة في لوحة التحكم إلى `https://albox.fun`، من **الربح والاشتراك** أو **بوابة الدفع**.
 
+ثم اضبط إعدادات النطاق كما في [إعدادات Cloudflare الموصى بها](#إعدادات-cloudflare-الموصى-بها)، ومنها تحويل `www` إلى النطاق الأساسي.
+
 ### ٤. راجع «جاهزية الإطلاق»
 
 افتح `https://albox.fun/admin`، وتابع في **النظرة العامة**:
@@ -110,6 +112,57 @@ Cloudflare يضيف سجلات DNS وشهادة HTTPS تلقائياً. بعده
 4. اضغط **أرسل رسالة تجريبية** للتأكد.
 
 المفتاح يُحفظ على الخادم فقط، ويظهر في اللوحة مخفياً.
+
+## إعدادات Cloudflare الموصى بها
+
+كلها من لوحة Cloudflare ← النطاق `albox.fun`، ما عدا ما يُذكر غير ذلك.
+
+### إعدادات لا تغيّرها عن هذه القيم
+
+إعدادات تعطّل اللعبة إذا تغيّرت:
+
+| الإعداد | المكان | القيمة | السبب |
+|---|---|---|---|
+| **WebSockets** | Network | **On** | اللعب المباشر كله يمر عبره |
+| **Rocket Loader** | Speed ← Optimization | **Off** | يغيّر طريقة تحميل سكربت اللعبة فيعطّلها |
+| **Cloudflare Fonts** | Speed ← Optimization | **Off** | يحمّل الخط من مسار لا تسمح به سياسة أمان اللعبة، فيختفي خط Cairo |
+| **I'm Under Attack Mode** | Security ← Settings | **Off** | يضع صفحة تحقق أمام كل طلب، فينقطع اتصال اللاعبين |
+| **Bot Fight Mode** | Security ← Bots | **Off** | قد يحجب لاعبين حقيقيين على شبكات الجوال المشتركة، ولا يُستثنى منه شيء في الخطة المجانية |
+| **Cache Rules** | Caching ← Cache Rules | **لا تضف قاعدة «Cache Everything»** | اللعبة تضبط التخزين بنفسها، وتخزين `/api` يكسر اللعب |
+| **Browser Cache TTL** | Caching ← Configuration | **Respect Existing Headers** | حتى تصل التحديثات للاعبين فوراً |
+
+### إعدادات موصى بها
+
+| الإعداد | المكان | القيمة |
+|---|---|---|
+| **Always Use HTTPS** | SSL/TLS ← Edge Certificates | On |
+| **Automatic HTTPS Rewrites** | SSL/TLS ← Edge Certificates | On |
+| **Minimum TLS Version** | SSL/TLS ← Edge Certificates | **TLS 1.2**. لا تجعله 1.3، فبعض متصفحات التلفزيونات القديمة لا تدعمه |
+| **HTTP/3 (with QUIC)** و **0-RTT** | Speed ← Optimization ← Protocol | On. يسرّعان الاتصال على شبكات الجوال |
+| **تحويل `www`** | Rules ← Templates ← **Redirect from WWW to root** | قاعدة 301 من `www.albox.fun` إلى `albox.fun` |
+| **Block AI bots** | Security ← Bots | On (اختياري). يمنع بوتات الذكاء الاصطناعي من نسخ الموقع، ولا يؤثر على اللاعبين |
+| **بريد باسم النطاق** | Email ← Email Routing | اختياري ومجاني: عنوان مثل `hello@albox.fun` يحوّل الرسائل إلى بريدك، ثم ضعه «بريد التواصل» في لوحة التحكم |
+
+لماذا تحويل `www`؟ كل نطاق في المتصفح له ذاكرته الخاصة. فلو دخل لاعب من `www` وآخر بدونها، يصير لكل واحد منهما جلسة منفصلة ورابط دعوة مختلف. التحويل يجمع الجميع على نطاق واحد.
+
+### بعد أن يعمل `albox.fun` بثبات
+
+- **أوقف الرابط القديم:** من **Workers & Pages ← thebox ← Settings ← Domains & Routes**، عطّل `workers.dev` و**Preview URLs**، حتى يدخل الجميع من `albox.fun` فقط. قبل ذلك تأكد أن `https://albox.fun/admin` يفتح عندك.
+- **فعّل DNSSEC:** من **DNS ← Settings ← Enable DNSSEC**. يعطيك Cloudflare سجل **DS**، فأضفه في Hostinger من قسم **DNSSEC** للنطاق. يحمي النطاق من تزوير عناوين DNS. انسخ القيم كما هي حرفياً، فالخطأ فيها يوقف الموقع حتى تصححه.
+
+### الخطة المجانية وحدودها
+
+الخطة المجانية فيها حد يومي لعدد الطلبات على الـWorker وعلى Durable Objects، وتتجدد عند منتصف الليل بتوقيت غرينتش (٣ فجراً بتوقيت السعودية). الملفات الثابتة مثل الصور والصفحات لا تُحسب ضمنه. تجاوز الحد يوقف اللعب حتى يتجدد.
+
+- **للبداية:** المجانية تكفي.
+- **قبل حملة إعلانية، أو عند ازدياد اللاعبين:** اشترك في **Workers Paid** من **Workers & Pages ← Plans**، وتبدأ من ٥ دولارات شهرياً.
+- **راجع صفحة الأسعار الحالية** لأن الأرقام تتغير:
+
+```
+https://developers.cloudflare.com/workers/platform/pricing/
+```
+
+الاستهلاك تجده في **Workers & Pages ← thebox ← Metrics**.
 
 ## نسيت كلمة مرور اللوحة؟
 
