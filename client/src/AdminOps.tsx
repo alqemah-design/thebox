@@ -97,14 +97,16 @@ export function RoomsTab() {
 
 /* ---------------- What players typed ---------------- */
 
+interface QuestionLite { id: string; text: string; variants: string[]; disabled?: boolean }
+
 export function LogTab() {
   const [log, setLog] = useState<{ at: string; typed: string; questionId: string }[] | null>(null);
-  const [questions, setQuestions] = useState<Map<string, { text: string; variants: string[] }>>(new Map());
+  const [questions, setQuestions] = useState<Map<string, QuestionLite>>(new Map());
   const [msg, setMsg] = useState('');
   const load = async () => {
     const [l, c] = await Promise.all([
       api<{ log: { at: string; typed: string; questionId: string }[] }>('/question-log?limit=300'),
-      api<{ content: { questions: { id: string; text: string; variants: string[] }[] } }>('/content'),
+      api<{ content: { questions: QuestionLite[] } }>('/content'),
     ]);
     if (l.ok) setLog(l.log);
     if (c.ok) setQuestions(new Map(c.content.questions.map((q) => [q.id, q])));
@@ -137,6 +139,8 @@ export function LogTab() {
 
   return (
     <section className="admin-section">
+      <UnmatchedList questions={questions} onAdded={load} />
+      <h2>ما كتبه اللاعبون واختاروا بعده سؤالاً</h2>
       <p className="hint">ما كتبه اللاعبون، والسؤال الذي اختاروه بعدها. أضف الصياغات المتكررة كصياغات بديلة ليفهمها التطبيق مباشرة في المرات القادمة.</p>
       {msg && <p role="status">{msg}</p>}
       {!log ? <p className="muted">جارٍ التحميل…</p> : rows.length === 0 ? <p className="muted">لا يوجد شيء بعد. يمتلئ السجل مع اللعب.</p> : (
@@ -157,6 +161,137 @@ export function LogTab() {
         </div>
       )}
     </section>
+  );
+}
+
+/* ---------------- Questions the game did not understand ---------------- */
+
+type UnmatchedStatus = 'new' | 'added' | 'dismissed';
+interface UnmatchedRow { norm: string; typed: string; count: number; firstAt: number; lastAt: number; guessId: string | null; pickedId: string | null; status: UnmatchedStatus }
+
+const UNMATCHED_FILTERS: [UnmatchedStatus, string][] = [['new', 'للمراجعة'], ['added', 'أُضيفت'], ['dismissed', 'متجاهلة']];
+
+function UnmatchedList({ questions, onAdded }: { questions: Map<string, QuestionLite>; onAdded: () => void }) {
+  const [status, setStatus] = useState<UnmatchedStatus>('new');
+  const [rows, setRows] = useState<UnmatchedRow[] | null>(null);
+  const [counts, setCounts] = useState<Record<UnmatchedStatus, number>>({ new: 0, added: 0, dismissed: 0 });
+  const [msg, setMsg] = useState('');
+  const load = async (s = status) => {
+    const res = await api<{ rows: UnmatchedRow[]; counts: Record<UnmatchedStatus, number> }>(`/unmatched?status=${s}`);
+    if (!res.ok) return setMsg(`❌ ${res.error}`);
+    setRows(res.rows);
+    setCounts(res.counts);
+  };
+  useEffect(() => { load(status); }, [status]);
+
+  // Every question the owner can pick, alphabetically (disabled ones are not asked in games).
+  const all = useMemo(
+    () => [...questions.values()].filter((q) => !q.disabled).sort((a, b) => a.text.localeCompare(b.text, 'ar')),
+    [questions],
+  );
+
+  const add = async (row: UnmatchedRow, questionId: string) => {
+    const res = await api<{ version: number; already?: boolean }>('/content/variant', { method: 'POST', body: JSON.stringify({ questionId, text: row.typed }) });
+    if (!res.ok) return setMsg(`❌ ${res.error}`);
+    setMsg(`✅ أُضيفت «${row.typed}» كصياغة لـ«${questions.get(questionId)?.text ?? questionId}». ستفهمها اللعبة من الجولة القادمة.`);
+    load();
+    onAdded();
+  };
+  const setRowStatus = async (row: UnmatchedRow, next: UnmatchedStatus) => {
+    const res = await api('/unmatched/status', { method: 'POST', body: JSON.stringify({ norm: row.norm, status: next }) });
+    if (!res.ok) return setMsg(`❌ ${res.error}`);
+    load();
+  };
+  const copyAll = async () => {
+    const text = (rows ?? []).map((r) => `${r.typed}${r.count > 1 ? ` (×${r.count})` : ''}`).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setMsg('📋 نُسخت القائمة');
+    } catch {
+      setMsg('تعذّر النسخ، انسخها يدوياً من القائمة');
+    }
+  };
+
+  return (
+    <div className="unmatched" data-testid="unmatched">
+      <h2>❓ أسئلة لم تفهمها اللعبة</h2>
+      <p className="hint">
+        أسئلة كتبها اللاعبون وظهرت لهم «لم أفهم السؤال». إن كان معناها موجوداً في اللعبة، اختر السؤال المطابق واضغط «أضف كصياغة»، فتفهمها اللعبة في المرات القادمة.
+        وإن كانت عن صفة غير موجودة، فهي أفكار لأسئلة جديدة: انسخ القائمة واحتفظ بها لإضافتها لاحقاً مع إجاباتها.
+      </p>
+      <nav className="tabs sub-tabs" role="tablist" aria-label="حالة الأسئلة">
+        {UNMATCHED_FILTERS.map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={status === k} className={status === k ? 'on' : ''} onClick={() => { setRows(null); setStatus(k); }}>
+            {label} ({counts[k]})
+          </button>
+        ))}
+      </nav>
+      {msg && <p role="status">{msg}</p>}
+      {!rows ? <p className="muted">جارٍ التحميل…</p> : rows.length === 0 ? (
+        <p className="muted">{status === 'new' ? 'لا توجد أسئلة للمراجعة 👍 تمتلئ القائمة مع اللعب.' : 'القائمة فارغة.'}</p>
+      ) : (
+        <>
+          {status === 'new' && <button className="btn small" onClick={copyAll}>📋 نسخ القائمة</button>}
+          <ul className="unmatched-list">
+            {rows.map((r) => (
+              <UnmatchedItem key={r.norm} row={r} questions={questions} all={all} onAdd={add} onStatus={setRowStatus} />
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+function UnmatchedItem({ row, questions, all, onAdd, onStatus }: {
+  row: UnmatchedRow;
+  questions: Map<string, QuestionLite>;
+  all: QuestionLite[];
+  onAdd: (row: UnmatchedRow, questionId: string) => void;
+  onStatus: (row: UnmatchedRow, status: UnmatchedStatus) => void;
+}) {
+  const suggested = [row.pickedId, row.guessId].filter((id, i, a): id is string => !!id && questions.has(id) && a.indexOf(id) === i);
+  // The suggestion is preselected (questions may arrive after the list, hence not in useState).
+  const [chosen, setPick] = useState<string | null>(null);
+  const pick = chosen ?? suggested[0] ?? '';
+  const picked = row.pickedId ? questions.get(row.pickedId)?.text : undefined;
+  const guess = row.guessId && row.guessId !== row.pickedId ? questions.get(row.guessId)?.text : undefined;
+  return (
+    <li className="unmatched-item">
+      <div className="unmatched-head">
+        <strong>«{row.typed}»</strong>
+        <span className="muted small">
+          {row.count > 1 ? `${row.count} مرات · ` : ''}{new Date(row.lastAt).toLocaleDateString('ar-SA-u-nu-latn', { day: 'numeric', month: 'short' })}
+        </span>
+      </div>
+      {(picked || guess) && (
+        <small className="muted block">
+          {picked && <>اختار اللاعب بعدها: «{picked}»</>}
+          {picked && guess && ' · '}
+          {guess && <>أقرب سؤال: «{guess}»</>}
+        </small>
+      )}
+      {row.status === 'new' && (
+        <div className="unmatched-actions">
+          <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={`السؤال المطابق لـ ${row.typed}`}>
+            <option value="">اختر السؤال المطابق…</option>
+            {suggested.length > 0 && (
+              <optgroup label="مقترحة">
+                {suggested.map((id) => <option key={id} value={id}>{questions.get(id)!.text}</option>)}
+              </optgroup>
+            )}
+            <optgroup label="كل الأسئلة">
+              {all.map((q) => <option key={q.id} value={q.id}>{q.text}</option>)}
+            </optgroup>
+          </select>
+          <button className="btn small primary" disabled={!pick} onClick={() => onAdd(row, pick)}>أضف كصياغة</button>
+          <button className="btn small ghost" onClick={() => onStatus(row, 'dismissed')}>تجاهل</button>
+        </div>
+      )}
+      {row.status === 'dismissed' && (
+        <div className="unmatched-actions"><button className="btn small ghost" onClick={() => onStatus(row, 'new')}>إرجاع للمراجعة</button></div>
+      )}
+    </li>
   );
 }
 

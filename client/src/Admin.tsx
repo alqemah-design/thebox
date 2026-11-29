@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ContentTab } from './AdminContent';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
+import { StatsTab } from './AdminStats';
 import { UpdatesTab } from './AdminUpdates';
 
 export interface Settings {
@@ -83,9 +84,10 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'stats' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
+  ['stats', 'الإحصائيات'],
   ['content', 'المحتوى'],
   ['timers', 'المؤقتات'],
   ['rooms', 'الرومات'],
@@ -146,6 +148,7 @@ export function AdminPanel() {
       {!data ? <p className="muted">جارٍ التحميل…</p> : (
         <>
           {tab === 'overview' && <OverviewTab d={data} onSaved={load} goTo={setTab} />}
+          {tab === 'stats' && <StatsTab />}
           {tab === 'content' && <ContentTab />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
@@ -196,7 +199,7 @@ function AdminLogin({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
+export function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
   return (
     <div className="stat-tile">
       <span className="stat-value">{value}</span>

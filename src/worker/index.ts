@@ -11,6 +11,7 @@ import { clientIp, json, SECURITY_HEADERS } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Screens, D1Settings, PairError, randomInt } from './stores';
 import { createMailer, mailEnvFrom, MailError } from './mailer';
 import { ensureSchema } from './schema';
+import { Stats } from './stats';
 import { Updates } from './updates';
 import { appVersion } from './version';
 
@@ -245,6 +246,15 @@ export default {
       return json({ received: true });
     }
 
+    // ---- Visitor count: each browser reports its first visit of the day (no cookie, nothing personal) ----
+    if (path === '/api/visit' && req.method === 'POST') {
+      if (await s.limits.take(`visit:${ip}`, 30, 24 * 60 * 60_000)) {
+        const b = await readBody(req);
+        ctx.waitUntil(new Stats(env.DB).visit(Date.now(), b.first === true).catch((err) => console.error('visit count failed', err)));
+      }
+      return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', ...SECURITY_HEADERS } });
+    }
+
     // ---- TV pairing: the TV shows a number, the room's host links it from the game ----
     if (path === '/api/screens' && req.method === 'POST') {
       if (!(await s.limits.take(`screen-pair:${ip}`, 30, 10 * 60_000))) return json({ ok: false, error: 'طلبات كثيرة، انتظر قليلاً' }, 429);
@@ -345,5 +355,6 @@ export default {
     await env.DB.prepare('DELETE FROM login_codes WHERE expires < ?').bind(Date.now()).run();
     await new D1Screens(env.DB).sweep();
     await env.DB.prepare('DELETE FROM rooms WHERE updated_at < ?').bind(Date.now() - 4 * 60 * 60 * 1000).run();
+    await new Stats(env.DB).sweep(Date.now());
   },
 } satisfies ExportedHandler<Env>;
