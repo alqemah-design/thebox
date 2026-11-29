@@ -238,3 +238,34 @@ export function loadSession(): Session | null {
     return null;
   }
 }
+
+/**
+ * Give up the seat in a room this device was in, without switching to it: used when the app is opened
+ * from an invite to another room. Uses its own short-lived connection, so the screens never see the
+ * old room. Best effort: if it fails, the old room frees the seat by itself after a minute offline.
+ */
+export function leaveRoomQuietly(s: Session): void {
+  try {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${proto}//${location.host}/ws?code=${encodeURIComponent(s.code)}`);
+    const done = () => {
+      try { ws.close(); } catch { /* already closed */ }
+    };
+    const timer = setTimeout(done, TIMEOUT_MS);
+    ws.onopen = () => ws.send(JSON.stringify({ id: 1, event: 'room:rejoin', payload: s }));
+    ws.onmessage = (e) => {
+      let msg: { id?: number; reply?: AckResult };
+      try { msg = JSON.parse(String(e.data)); } catch { return; }
+      if (msg.id === 1 && msg.reply) {
+        if (msg.reply.ok) ws.send(JSON.stringify({ id: 2, event: 'room:leave', payload: {} }));
+        else { clearTimeout(timer); done(); }
+      } else if (msg.id === 2) {
+        clearTimeout(timer);
+        done();
+      }
+    };
+    ws.onerror = done;
+  } catch {
+    /* no WebSocket: nothing to do */
+  }
+}

@@ -97,9 +97,9 @@ export function GiftBox({ theme, open = false, icon, shake = false, tag, size = 
           <line x1="40" y1="60" x2="34" y2="76" stroke="#fff" strokeOpacity="0.7" strokeWidth="1.5" />
           {avatarUrl(tag) ? (
             <>
-              <clipPath id={`tag-${id}`}><circle cx="34" cy="88" r="14" /></clipPath>
-              <circle cx="34" cy="88" r="15" fill="#fff8ec" />
-              <image href={avatarUrl(tag)} x="20" y="74" width="28" height="28" clipPath={`url(#tag-${id})`}>
+              <clipPath id={`tag-${id}`}><circle cx="34" cy="88" r="17" /></clipPath>
+              <circle cx="34" cy="88" r="18.5" fill="#fff8ec" />
+              <image href={avatarUrl(tag)} x="17" y="71" width="34" height="34" clipPath={`url(#tag-${id})`}>
                 <title>{avatarLabel(tag)}</title>
               </image>
             </>

@@ -76,13 +76,15 @@
    "heavy",
    "desert",
    "farm",
-   "fur"
+   "fur",
+   "outdoor"
   ],
   "sometimes": [
    "edible",
    "cooked",
    "expensive",
-   "travel"
+   "travel",
+   "sport"
   ]
  },
  {
@@ -97,7 +99,8 @@
   "yes": [
    "living",
    "animal",
-   "sea"
+   "sea",
+   "eggs"
   ],
   "sometimes": [
    "edible",
@@ -110,7 +113,8 @@
    "handheld",
    "light",
    "many_colors",
-   "kitchen"
+   "kitchen",
+   "outdoor"
   ]
  },
  {
@@ -240,7 +244,8 @@
    "sound",
    "fur",
    "eggs",
-   "farm"
+   "farm",
+   "outdoor"
   ],
   "sometimes": [
    "edible",
@@ -432,7 +437,8 @@
   ],
   "sometimes": [
    "farm",
-   "dangerous"
+   "dangerous",
+   "eggs"
   ]
  },
  {
@@ -453,7 +459,9 @@
    "outdoor",
    "many_colors"
   ],
-  "sometimes": []
+  "sometimes": [
+   "eggs"
+  ]
  },
  {
   "id": "falcon",
@@ -495,11 +503,12 @@
    "animal",
    "sea",
    "big",
-   "heavy"
+   "heavy",
+   "sound",
+   "outdoor"
   ],
   "sometimes": [
-   "dangerous",
-   "sound"
+   "dangerous"
   ]
  },
  {
@@ -520,7 +529,8 @@
    "sound",
    "eggs",
    "sea",
-   "farm"
+   "farm",
+   "outdoor"
   ],
   "sometimes": [
    "edible",
@@ -542,12 +552,13 @@
    "animal",
    "legs",
    "small",
-   "light"
+   "light",
+   "outdoor"
   ],
   "sometimes": [
    "home",
-   "outdoor",
-   "daily"
+   "daily",
+   "eggs"
   ]
  },
  {
@@ -566,11 +577,11 @@
    "big",
    "heavy",
    "outdoor",
-   "long"
+   "long",
+   "desert"
   ],
   "sometimes": [
    "farm",
-   "desert",
    "wood"
   ]
  },
@@ -1015,7 +1026,9 @@
    "light",
    "cooked"
   ],
-  "sometimes": []
+  "sometimes": [
+   "round"
+  ]
  },
  {
   "id": "carrot",
@@ -1134,7 +1147,8 @@
    "cooked"
   ],
   "sometimes": [
-   "long"
+   "long",
+   "round"
   ]
  },
  {
@@ -1228,10 +1242,11 @@
    "home",
    "every_home",
    "daily",
-   "hot",
    "grown"
   ],
-  "sometimes": []
+  "sometimes": [
+   "hot"
+  ]
  },
  {
   "id": "cheese",
@@ -1315,7 +1330,9 @@
    "soft",
    "kids",
    "man_made",
-   "many_colors"
+   "many_colors",
+   "handheld",
+   "light"
   ],
   "sometimes": []
  },
@@ -1378,12 +1395,14 @@
    "liquid",
    "smell",
    "every_home",
-   "daily"
+   "daily",
+   "home"
   ],
   "sometimes": [
    "kitchen",
-   "home",
-   "sweet"
+   "sweet",
+   "grown",
+   "man_made"
   ]
  },
  {
@@ -1405,7 +1424,9 @@
   ],
   "sometimes": [
    "sweet",
-   "smell"
+   "smell",
+   "grown",
+   "man_made"
   ]
  },
  {
@@ -1423,12 +1444,12 @@
    "liquid",
    "every_home",
    "daily",
-   "transparent"
+   "transparent",
+   "home"
   ],
   "sometimes": [
    "fridge",
    "kitchen",
-   "home",
    "outdoor"
   ]
  },
@@ -1445,10 +1466,13 @@
    "sweet",
    "liquid",
    "fridge",
-   "many_colors"
+   "many_colors",
+   "kitchen",
+   "home"
   ],
   "sometimes": [
-   "kids"
+   "kids",
+   "man_made"
   ]
  },
  {
@@ -1630,7 +1654,8 @@
   "sometimes": [
    "heavy",
    "big",
-   "opens"
+   "opens",
+   "round"
   ]
  },
  {
@@ -1703,7 +1728,8 @@
   ],
   "sometimes": [
    "sound",
-   "light_source"
+   "light_source",
+   "every_home"
   ]
  },
  {
@@ -1722,7 +1748,9 @@
    "sound",
    "multi_part",
    "buttons",
-   "sharp"
+   "sharp",
+   "container",
+   "opens"
   ],
   "sometimes": [
    "plastic",
@@ -1750,7 +1778,9 @@
   ],
   "sometimes": [
    "metal",
-   "plastic"
+   "plastic",
+   "every_home",
+   "sound"
   ]
  },
  {
@@ -1767,12 +1797,13 @@
    "home",
    "handheld",
    "light",
-   "sharp",
    "every_home"
   ],
   "sometimes": [
    "metal",
-   "plastic"
+   "plastic",
+   "sharp",
+   "daily"
   ]
  },
  {
@@ -1795,7 +1826,8 @@
    "kitchen",
    "home",
    "expensive",
-   "gift"
+   "gift",
+   "every_home"
   ]
  },
  {
@@ -1847,12 +1879,13 @@
    "light",
    "personal",
    "daily",
-   "expensive"
+   "expensive",
+   "glass",
+   "travel"
   ],
   "sometimes": [
    "small",
    "play",
-   "glass",
    "breakable",
    "many_colors",
    "light_source"
@@ -1882,7 +1915,9 @@
   "sometimes": [
    "personal",
    "school",
-   "play"
+   "play",
+   "travel",
+   "glass"
   ]
  },
  {
@@ -1899,11 +1934,11 @@
    "electric",
    "buttons",
    "handheld",
-   "expensive"
+   "expensive",
+   "glass"
   ],
   "sometimes": [
    "screen",
-   "glass",
    "travel",
    "light_source"
   ]
@@ -1929,7 +1964,8 @@
   ],
   "sometimes": [
    "many_colors",
-   "expensive"
+   "expensive",
+   "travel"
   ]
  },
  {
@@ -1951,7 +1987,10 @@
    "every_home",
    "expensive"
   ],
-  "sometimes": []
+  "sometimes": [
+   "outdoor",
+   "daily"
+  ]
  },
  {
   "id": "washer",
@@ -1972,7 +2011,8 @@
    "container",
    "cleaning",
    "buttons",
-   "expensive"
+   "expensive",
+   "every_home"
   ],
   "sometimes": [
    "bathroom"
@@ -1997,7 +2037,8 @@
   "sometimes": [
    "handheld",
    "heavy",
-   "wheels"
+   "wheels",
+   "every_home"
   ]
  },
  {
@@ -2042,7 +2083,8 @@
   "sometimes": [
    "plastic",
    "metal",
-   "handheld"
+   "handheld",
+   "round"
   ]
  },
  {
@@ -2091,7 +2133,8 @@
    "wood",
    "plastic",
    "metal",
-   "soft"
+   "soft",
+   "outdoor"
   ]
  },
  {
@@ -2168,7 +2211,9 @@
    "legs"
   ],
   "sometimes": [
-   "expensive"
+   "expensive",
+   "every_home",
+   "daily"
   ]
  },
  {
@@ -2186,14 +2231,16 @@
    "home",
    "legs",
    "every_home",
-   "big"
+   "big",
+   "daily"
   ],
   "sometimes": [
    "wood",
    "plastic",
    "metal",
    "glass",
-   "heavy"
+   "heavy",
+   "kitchen"
   ]
  },
  {
@@ -2215,7 +2262,8 @@
    "wood",
    "opens",
    "container",
-   "bedroom"
+   "bedroom",
+   "every_home"
   ],
   "sometimes": [
    "metal"
@@ -2290,7 +2338,8 @@
   "sometimes": [
    "big",
    "heavy",
-   "expensive"
+   "expensive",
+   "daily"
   ]
  },
  {
@@ -2314,7 +2363,8 @@
    "bathroom",
    "bedroom",
    "handheld",
-   "big"
+   "big",
+   "daily"
   ]
  },
  {
@@ -2335,10 +2385,14 @@
    "home",
    "every_home",
    "daily",
-   "breakable"
+   "breakable",
+   "light"
   ],
   "sometimes": [
-   "small"
+   "small",
+   "handheld",
+   "hot",
+   "round"
   ]
  },
  {
@@ -2360,7 +2414,8 @@
   ],
   "sometimes": [
    "many_colors",
-   "bedroom"
+   "bedroom",
+   "big"
   ]
  },
  {
@@ -2382,7 +2437,8 @@
    "daily",
    "every_home",
    "cleaning",
-   "long"
+   "long",
+   "home"
   ],
   "sometimes": [
    "many_colors",
@@ -2406,9 +2462,13 @@
    "daily",
    "every_home",
    "smell",
-   "cleaning"
+   "cleaning",
+   "home"
   ],
-  "sometimes": []
+  "sometimes": [
+   "plastic",
+   "soft"
+  ]
  },
  {
   "id": "soap",
@@ -2427,7 +2487,8 @@
    "handheld",
    "light",
    "every_home",
-   "daily"
+   "daily",
+   "home"
   ],
   "sometimes": [
    "many_colors",
@@ -2452,11 +2513,13 @@
    "bathroom",
    "personal",
    "every_home",
-   "daily"
+   "daily",
+   "home"
   ],
   "sometimes": [
    "many_colors",
-   "travel"
+   "travel",
+   "cleaning"
   ]
  },
  {
@@ -2476,9 +2539,14 @@
    "plastic",
    "container",
    "handheld",
-   "personal"
+   "personal",
+   "every_home",
+   "home"
   ],
-  "sometimes": []
+  "sometimes": [
+   "daily",
+   "opens"
+  ]
  },
  {
   "id": "broom",
@@ -2522,7 +2590,8 @@
    "small",
    "bathroom",
    "bedroom",
-   "many_colors"
+   "many_colors",
+   "daily"
   ]
  },
  {
@@ -2550,7 +2619,10 @@
    "gift",
    "daily",
    "personal",
-   "buttons"
+   "buttons",
+   "screen",
+   "light",
+   "handheld"
   ]
  },
  {
@@ -2599,7 +2671,8 @@
    "personal",
    "every_home",
    "daily",
-   "many_colors"
+   "many_colors",
+   "home"
   ],
   "sometimes": []
  },
@@ -2623,13 +2696,15 @@
    "daily",
    "every_home",
    "many_colors",
-   "multi_part"
+   "multi_part",
+   "home"
   ],
   "sometimes": [
    "fabric",
    "plastic",
    "expensive",
-   "sport"
+   "sport",
+   "travel"
   ]
  },
  {
@@ -2652,7 +2727,8 @@
   "sometimes": [
    "many_colors",
    "daily",
-   "gift"
+   "gift",
+   "every_home"
   ]
  },
  {
@@ -2675,7 +2751,9 @@
   ],
   "sometimes": [
    "expensive",
-   "daily"
+   "daily",
+   "every_home",
+   "light"
   ]
  },
  {
@@ -2699,7 +2777,8 @@
   "sometimes": [
    "many_colors",
    "outdoor",
-   "sport"
+   "sport",
+   "soft"
   ]
  },
  {
@@ -2748,7 +2827,9 @@
    "many_colors",
    "expensive",
    "travel",
-   "school"
+   "school",
+   "light",
+   "wearable"
   ]
  },
  {
@@ -2790,13 +2871,17 @@
    "liquid",
    "smell",
    "personal",
-   "handheld"
+   "handheld",
+   "container"
   ],
   "sometimes": [
    "glass",
    "expensive",
    "gift",
-   "transparent"
+   "transparent",
+   "opens",
+   "breakable",
+   "travel"
   ]
  },
  {
@@ -2817,10 +2902,13 @@
    "light",
    "personal",
    "daily",
-   "multi_part"
+   "multi_part",
+   "every_home"
   ],
   "sometimes": [
-   "many_colors"
+   "many_colors",
+   "small",
+   "sport"
   ]
  },
  {
@@ -2839,7 +2927,8 @@
    "light",
    "school",
    "long",
-   "daily"
+   "daily",
+   "every_home"
   ],
   "sometimes": [
    "small",
@@ -2869,7 +2958,10 @@
   "sometimes": [
    "home",
    "gift",
-   "play"
+   "play",
+   "every_home",
+   "light",
+   "heavy"
   ]
  },
  {
@@ -2886,12 +2978,14 @@
    "sharp",
    "handheld",
    "opens",
-   "school"
+   "school",
+   "light"
   ],
   "sometimes": [
    "plastic",
    "every_home",
-   "dangerous"
+   "dangerous",
+   "kitchen"
   ]
  },
  {
@@ -2935,7 +3029,8 @@
    "soft"
   ],
   "sometimes": [
-   "many_colors"
+   "many_colors",
+   "kids"
   ]
  },
  {
@@ -2976,7 +3071,9 @@
    "buttons",
    "screen",
    "handheld",
-   "school"
+   "school",
+   "light",
+   "plastic"
   ],
   "sometimes": [
    "small"
@@ -2999,9 +3096,13 @@
    "school",
    "kids",
    "wearable",
-   "many_colors"
+   "many_colors",
+   "personal"
   ],
-  "sometimes": []
+  "sometimes": [
+   "travel",
+   "handheld"
+  ]
  },
  {
   "id": "ball",
@@ -3078,7 +3179,8 @@
   ],
   "sometimes": [
    "gift",
-   "sound"
+   "sound",
+   "flies"
   ]
  },
  {
@@ -3124,7 +3226,8 @@
   ],
   "sometimes": [
    "small",
-   "home"
+   "home",
+   "wood"
   ]
  },
  {
@@ -3193,12 +3296,16 @@
    "sound",
    "expensive",
    "daily",
-   "travel"
+   "travel",
+   "buttons",
+   "glass",
+   "light_source",
+   "opens"
   ],
   "sometimes": [
    "electric",
-   "glass",
-   "many_colors"
+   "many_colors",
+   "screen"
   ]
  },
  {
@@ -3243,10 +3350,12 @@
    "metal",
    "sound",
    "expensive",
-   "travel"
+   "travel",
+   "wheels",
+   "long"
   ],
   "sometimes": [
-   "wheels"
+   "glass"
   ]
  },
  {
@@ -3267,7 +3376,8 @@
    "heavy",
    "metal",
    "expensive",
-   "travel"
+   "travel",
+   "long"
   ],
   "sometimes": [
    "sound"
@@ -3289,13 +3399,15 @@
    "heavy",
    "metal",
    "sound",
-   "electric",
    "travel",
    "wheels",
    "long",
    "expensive"
   ],
-  "sometimes": []
+  "sometimes": [
+   "electric",
+   "glass"
+  ]
  },
  {
   "id": "bus",
@@ -3316,7 +3428,9 @@
    "metal",
    "sound",
    "outdoor",
-   "travel"
+   "travel",
+   "glass",
+   "long"
   ],
   "sometimes": [
    "school",
@@ -3342,7 +3456,8 @@
    "metal",
    "sound",
    "heavy",
-   "expensive"
+   "expensive",
+   "light_source"
   ],
   "sometimes": [
    "dangerous",
@@ -3365,7 +3480,8 @@
    "handheld",
    "personal",
    "every_home",
-   "daily"
+   "daily",
+   "home"
   ],
   "sometimes": []
  },
@@ -3403,12 +3519,13 @@
    "man_made",
    "metal",
    "handheld",
-   "long",
-   "sharp"
+   "long"
   ],
   "sometimes": [
    "plastic",
-   "every_home"
+   "every_home",
+   "sharp",
+   "dangerous"
   ]
  },
  {
@@ -3430,7 +3547,9 @@
   "sometimes": [
    "smell",
    "gift",
-   "many_colors"
+   "many_colors",
+   "long",
+   "home"
   ]
  },
  {
@@ -3453,7 +3572,8 @@
   ],
   "sometimes": [
    "many_colors",
-   "travel"
+   "travel",
+   "metal"
   ]
  },
  {
@@ -3473,7 +3593,8 @@
    "fabric",
    "outdoor",
    "play",
-   "sport"
+   "sport",
+   "plastic"
   ]
  },
  {
@@ -3494,7 +3615,10 @@
   ],
   "sometimes": [
    "travel",
-   "outdoor"
+   "outdoor",
+   "plastic",
+   "metal",
+   "every_home"
   ]
  },
  {
@@ -3536,7 +3660,8 @@
    "handheld"
   ],
   "sometimes": [
-   "metal"
+   "metal",
+   "every_home"
   ]
  },
  {
@@ -3581,7 +3706,9 @@
    "expensive",
    "gift",
    "many_colors",
-   "daily"
+   "daily",
+   "wood",
+   "plastic"
   ]
  },
  {
@@ -3605,7 +3732,8 @@
    "wood",
    "metal",
    "gift",
-   "expensive"
+   "expensive",
+   "every_home"
   ]
  },
  {
@@ -3628,7 +3756,9 @@
    "many_colors",
    "gift",
    "home",
-   "outdoor"
+   "outdoor",
+   "hot",
+   "electric"
   ]
  },
  {
@@ -3677,7 +3807,8 @@
    "handheld",
    "round",
    "every_home",
-   "daily"
+   "daily",
+   "home"
   ],
   "sometimes": [
    "kitchen",
@@ -3704,7 +3835,8 @@
    "handheld",
    "personal",
    "health",
-   "every_home"
+   "every_home",
+   "home"
   ],
   "sometimes": [
    "soft",
@@ -3735,7 +3867,8 @@
    "handheld",
    "health",
    "multi_part",
-   "every_home"
+   "every_home",
+   "home"
   ],
   "sometimes": [
    "edible",
@@ -3840,7 +3973,8 @@
   ],
   "sometimes": [
    "handheld",
-   "home"
+   "home",
+   "long"
   ],
   "hard": true
  },
@@ -3863,7 +3997,8 @@
    "handheld",
    "plastic",
    "every_home",
-   "daily"
+   "daily",
+   "home"
   ],
   "sometimes": [
    "travel",
@@ -3885,10 +4020,10 @@
    "soft",
    "light",
    "handheld",
-   "kitchen"
+   "kitchen",
+   "home"
   ],
   "sometimes": [
-   "home",
    "smell",
    "grown"
   ],
@@ -3914,7 +4049,8 @@
    "sharp",
    "personal",
    "bathroom",
-   "every_home"
+   "every_home",
+   "home"
   ],
   "sometimes": [
    "travel",
@@ -3969,7 +4105,8 @@
   ],
   "sometimes": [
    "plastic",
-   "small"
+   "small",
+   "fabric"
   ],
   "hard": true
  },
@@ -3998,7 +4135,9 @@
    "heavy",
    "plastic",
    "metal",
-   "sound"
+   "sound",
+   "container",
+   "dangerous"
   ],
   "hard": true
  },
@@ -4019,7 +4158,8 @@
    "handheld",
    "plastic",
    "every_home",
-   "multi_part"
+   "multi_part",
+   "home"
   ],
   "sometimes": [
    "wood",
@@ -4200,11 +4340,12 @@
    "kitchen",
    "home",
    "every_home",
-   "smell"
+   "smell",
+   "paper"
   ],
   "sometimes": [
    "drinkable",
-   "paper"
+   "grown"
   ],
   "hard": true
  },
@@ -4255,7 +4396,9 @@
   ],
   "sometimes": [
    "bathroom",
-   "container"
+   "container",
+   "transparent",
+   "opens"
   ],
   "hard": true
  },
@@ -4330,7 +4473,8 @@
    "kitchen",
    "home",
    "breakable",
-   "liquid"
+   "liquid",
+   "man_made"
   ],
   "hard": true
  },
@@ -4382,7 +4526,8 @@
    "personal"
   ],
   "sometimes": [
-   "many_colors"
+   "many_colors",
+   "soft"
   ],
   "hard": true
  },

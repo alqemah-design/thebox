@@ -4,7 +4,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, MYSTERY_ID, askedAttrs } from '../../src/shar
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
 import { avatarLabel, avatarText } from '../../src/shared/avatars';
-import { Avatar } from './Avatar';
+import { Avatar, AvatarChoice } from './Avatar';
 import type { Answer, GameMode, Item, PublicPlayer, PublicState } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
@@ -12,7 +12,7 @@ import { sounds, useMuted, useWakeLock } from './feedback';
 import { GiftBox } from './GiftBox';
 import { InstallButton } from './install';
 import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
-import { call, loadSession, saveSession, socket } from './socket';
+import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
 import { syncContent, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
@@ -51,6 +51,14 @@ export function App() {
     const onConnect = async () => {
       setConnected(true);
       const session = loadSession();
+      // Opened from an invite to another room: the invite wins. Leave the old room (e.g. a finished
+      // round the player closed without pressing «خروج») instead of going back to it.
+      const invited = new URLSearchParams(location.search).get('room')?.trim().toUpperCase().slice(0, 4);
+      if (session && invited && invited !== session.code.toUpperCase()) {
+        saveSession(null);
+        leaveRoomQuietly(session);
+        return;
+      }
       if (session) {
         const res = await call('room:rejoin', session);
         if (!res.ok && res.code !== 'rate_limited' && res.error !== 'انقطع الاتصال، حاول مرة أخرى') {
@@ -247,7 +255,7 @@ function Home({ notify }: { notify: Notify }) {
       </label>
       <div className="avatars">
         {AVATARS.map((a) => (
-          <button key={a} className={`avatar ${a === avatar ? 'selected' : ''}`} onClick={() => setAvatar(a)} aria-label={avatarLabel(a)} aria-pressed={a === avatar}><Avatar a={a} size={56} /></button>
+          <button key={a} className={`avatar ${a === avatar ? 'selected' : ''}`} onClick={() => setAvatar(a)} aria-label={avatarLabel(a)} aria-pressed={a === avatar}><AvatarChoice a={a} /></button>
         ))}
       </div>
 
@@ -374,7 +382,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
         {s.players.map((p, i) => (
           <li key={p.id} className={p.connected ? '' : 'offline'}>
             <GiftBox theme={i} size={40} />
-            <span className="avatar-sm"><Avatar a={p.avatar} size={32} /></span>
+            <span className="avatar-sm"><Avatar a={p.avatar} size={42} /></span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.id === s.hostId && <span className="tag">المضيف</span>}
             <span className={`status ${p.ready && p.connected ? 'ready' : ''}`}>
@@ -561,7 +569,7 @@ function BoxCard({ p, index, s, selected, onOpen }: {
       )}
       <GiftBox theme={index} open={p.eliminated} icon={item?.icon} shake={!!showLatest} tag={p.avatar} size={92} key={`${p.id}-${s.asked.length}`} />
       <div className="box-name">
-        <Avatar a={p.avatar} size={26} /> {p.name}{p.id === s.you && ' (أنت)'} {!p.connected && '📴'}
+        <Avatar a={p.avatar} size={30} /> {p.name}{p.id === s.you && ' (أنت)'} {!p.connected && '📴'}
       </div>
       {p.eliminated && item && <div className="revealed">{item.name}</div>}
       {p.id === s.you && !p.eliminated && item && <div className="mine">صندوقك: {item.icon} {item.name}</div>}
@@ -1010,7 +1018,7 @@ function AvatarSwitcher({ s, notify }: { s: PublicState; notify: Notify }) {
   return (
     <details className="avatar-switch" data-testid="avatar-switch">
       <summary>
-        <Avatar a={me.avatar} size={30} /> شخصيتك: <strong>{avatarLabel(me.avatar)}</strong> <span className="muted small">(غيّرها)</span>
+        <Avatar a={me.avatar} size={40} alive /> شخصيتك: <strong>{avatarLabel(me.avatar)}</strong> <span className="muted small">(غيّرها)</span>
       </summary>
       <div className="avatars">
         {AVATARS.map((a) => {
@@ -1025,7 +1033,7 @@ function AvatarSwitcher({ s, notify }: { s: PublicState; notify: Notify }) {
               aria-label={takenBy ? `${avatarLabel(a)}، مأخوذة من ${takenBy}` : avatarLabel(a)}
               title={takenBy ? `مأخوذة من ${takenBy}` : avatarLabel(a)}
             >
-              <Avatar a={a} size={48} />
+              <AvatarChoice a={a} />
             </button>
           );
         })}
@@ -1117,7 +1125,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
       <ol className="turn-order" aria-label="ترتيب الأدوار">
         {order.map((p, i) => (
           <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
-            <span className="avatar-sm"><Avatar a={p.avatar} size={32} /></span>
+            <span className="avatar-sm"><Avatar a={p.avatar} size={42} /></span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.skipNext && <small>يخسر دوره</small>}
           </li>

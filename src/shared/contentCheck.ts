@@ -41,6 +41,7 @@ export function tidyContent(pack: ContentPack): ContentPack {
       ...(q.disabled ? { disabled: true } : {}),
     })),
     avatars: list(pack.avatars, 40, 8),
+    ...(Number(pack.baseRevision) > 0 ? { baseRevision: Math.floor(Number(pack.baseRevision)) } : {}),
   };
 }
 

@@ -31,6 +31,29 @@ const errors = [];
   await adm.getByRole('tab', { name: 'المحتوى' }).click();
   await adm.getByRole('list', { name: 'الأشياء' }).waitFor();
 
+  // ---- Content saved before the latest corrections: the panel offers to merge them ----
+  if (await adm.getByTestId('content-fixes').count()) throw new Error('fixes banner shown for built-in content');
+  const old = await adm.evaluate(async () => {
+    const token = sessionStorage.getItem('alsundooq:admin');
+    const h = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+    const { content } = await (await fetch('/api/admin/content', { headers: h })).json();
+    delete content.baseRevision; // as saved by an older version
+    const brush = content.items.find((i) => i.id === 'toothbrush');
+    brush.yes = brush.yes.filter((a) => a !== 'home'); // the old, wrong answer
+    return (await fetch('/api/admin/content', { method: 'PUT', headers: h, body: JSON.stringify({ content }) })).json();
+  });
+  if (!old.ok) throw new Error('could not save old-style content: ' + JSON.stringify(old));
+  await adm.reload();
+  await adm.getByRole('tab', { name: 'المحتوى' }).click();
+  await adm.getByTestId('content-fixes').waitFor();
+  await adm.getByTestId('content-fixes').getByRole('button', { name: 'دمج التصحيحات' }).click();
+  await adm.getByText(/صُحّحت إجابات \d+ شيئاً/).waitFor();
+  await saveContent(adm);
+  await adm.getByTestId('content-fixes').waitFor({ state: 'detached' });
+  const merged = await (await adm.request.get(`${URL}/api/content`)).json();
+  if (!merged.items.find((i) => i.id === 'toothbrush').yes.includes('home')) throw new Error('correction not merged');
+  step('saved content older than the corrections: banner, merge, save, banner gone');
+
   // ---- Add an item with its icon and answers ----
   await adm.getByRole('button', { name: '+ إضافة شيء' }).click();
   const sheet = adm.getByRole('dialog');
@@ -81,7 +104,7 @@ const errors = [];
   await adm.getByRole('tab', { name: 'أيقونات اللاعبين' }).click();
   await adm.getByLabel('الأيقونة').fill('🐫');
   await adm.getByRole('button', { name: 'إضافة', exact: true }).click();
-  await adm.getByRole('button', { name: 'حذف القوي' }).click();
+  await adm.getByRole('button', { name: 'حذف أبو عضلات' }).click();
   await saveContent(adm);
   await shot(adm, '38-admin-content-saved');
   step('player avatars: add 🐫, remove the "strong box" picture; content saved and published');
@@ -108,7 +131,7 @@ const errors = [];
   const a = await open(), b = await open();
   await a.goto(URL);
   await a.getByRole('button', { name: '🐫' }).waitFor();
-  if (await a.getByRole('button', { name: 'القوي', exact: true }).count()) throw new Error('removed avatar still offered');
+  if (await a.getByRole('button', { name: 'أبو عضلات', exact: true }).count()) throw new Error('removed avatar still offered');
   await a.getByLabel('اسمك').fill('سارة');
   await a.getByRole('button', { name: '🐫' }).click();
   await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();

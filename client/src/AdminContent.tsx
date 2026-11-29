@@ -1,13 +1,32 @@
 // Admin panel: edit the game content (hidden items, questions, player avatars) and back it up.
 // Changes are made on a draft; "save" checks them on the server and sends them to every game.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { IMAGE_AVATARS, avatarLabel } from '../../src/shared/avatars';
 import { Avatar } from './Avatar';
 import { normalizeArabic } from '../../src/shared/arabicNormalize';
-import { answerFor, type ContentPack } from '../../src/shared/content';
+import { CONTENT_REVISION, answerFor, mergeBuiltInFixes, type ContentPack } from '../../src/shared/content';
 import { checkContent } from '../../src/shared/contentCheck';
 import type { Answer, Item, Question } from '../../src/shared/types';
 import { api, Field, Toggle } from './Admin';
+
+/**
+ * Bottom sheet for editing. Rendered at the end of <body> (outside the page layout) and locks the page
+ * behind it, so nothing on the page can push, clip or scroll it on phones.
+ */
+function Sheet({ label, children }: { label: string; children: ReactNode }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('sheet-open');
+    return () => root.classList.remove('sheet-open');
+  }, []);
+  return createPortal(
+    <div className="sheet" role="dialog" aria-modal="true" aria-label={label}>
+      <div className="sheet-card">{children}</div>
+    </div>,
+    document.body,
+  );
+}
 
 const EMOJIS = [
   '🎁', '📦', '🥄', '🍴', '🔪', '🍳', '🫖', '☕', '🍵', '🥤', '🍎', '🍌', '🍉', '🍇', '🍓', '🥭', '🍋', '🍅', '🥒', '🥕',
@@ -114,9 +133,28 @@ export function ContentTab() {
 
   if (!draft) return <p className="muted">جارٍ تحميل المحتوى…</p>;
   const set = (p: Partial<ContentPack>) => setDraft({ ...draft, ...p });
+  // Content saved before the latest corrections of the built-in answers: offer to merge them.
+  const fixesWaiting = (draft.baseRevision ?? 1) < CONTENT_REVISION;
+  const mergeFixes = () => {
+    const { pack, changed } = mergeBuiltInFixes(draft);
+    setDraft(pack);
+    setMsg(changed.length
+      ? `🛠️ صُحّحت إجابات ${changed.length} شيئاً (مثل: ${changed.slice(0, 4).join('، ')}). راجعها ثم اضغط «حفظ ونشر للاعبين».`
+      : '✅ لا توجد إجابات تحتاج تصحيحاً. اضغط «حفظ ونشر للاعبين» لإخفاء هذا التنبيه.');
+  };
 
   return (
     <section className="admin-section">
+      {fixesWaiting && (
+        <div className="fixes-banner" data-testid="content-fixes">
+          <strong>🛠️ تصحيحات جديدة لإجابات الأشياء الأصلية</strong>
+          <small>
+            راجعنا إجابات الأشياء المدمجة مع اللعبة وصحّحنا بعضها (مثل: أغراض الحمام «داخل البيت»، والجوال والسيارة «فيها زجاج»).
+            محتواك المحفوظ أقدم منها. الدمج يحدّث الإجابات فقط، ويبقي أسماءك وأيقوناتك والأشياء والأسئلة التي أضفتها.
+          </small>
+          <button className="btn small primary" onClick={mergeFixes}>دمج التصحيحات</button>
+        </div>
+      )}
       <nav className="tabs sub-tabs" role="tablist" aria-label="أقسام المحتوى">
         {([['items', `الأشياء المخفية (${draft.items.filter((i) => !i.disabled).length})`], ['questions', `الأسئلة (${draft.questions.filter((q) => !q.disabled).length})`], ['avatars', 'أيقونات اللاعبين'], ['backup', 'نسخ احتياطي']] as const).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={sub === k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{label}</button>
@@ -227,8 +265,7 @@ function ItemSheet({ item, isNew, pack, categories, onSave, onCancel }: {
   const done = (patch: Partial<Item> = {}) => onSave({ ...f, aliases: lines(aliases), ...patch });
 
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label={isNew ? 'إضافة شيء' : `تعديل ${item.name}`}>
-      <div className="sheet-card">
+    <Sheet label={isNew ? 'إضافة شيء' : `تعديل ${item.name}`}>
         <h3>{isNew ? 'إضافة شيء جديد' : `تعديل «${item.name}»`}</h3>
         <Field label="الأيقونة" help="إيموجي يظهر للاعبين مع اسم الشيء">
           <EmojiPicker value={f.icon} onChange={(icon) => setF({ ...f, icon })} />
@@ -265,8 +302,7 @@ function ItemSheet({ item, isNew, pack, categories, onSave, onCancel }: {
           {!isNew && f.disabled && <button className="btn" onClick={() => done({ disabled: undefined })}>استرجاع</button>}
           <button className="btn ghost" onClick={onCancel}>إلغاء</button>
         </div>
-      </div>
-    </div>
+    </Sheet>
   );
 }
 
@@ -340,8 +376,7 @@ function QuestionSheet({ question, label, isNew, pack, onSave, onCancel }: {
   const setAll = (a: Answer) => setItems(items.map((i) => (i.disabled ? i : withAnswer(i, f.attr, a))));
 
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label={isNew ? 'إضافة سؤال' : 'تعديل سؤال'}>
-      <div className="sheet-card">
+    <Sheet label={isNew ? 'إضافة سؤال' : 'تعديل سؤال'}>
         <h3>{isNew ? 'إضافة سؤال جديد' : 'تعديل السؤال'}</h3>
         <Field label="نص السؤال" help="كما يظهر للاعبين، مثل: هل له رائحة؟">
           <input value={f.text} maxLength={120} onChange={(e) => setF({ ...f, text: e.target.value })} aria-label="نص السؤال" />
@@ -375,8 +410,7 @@ function QuestionSheet({ question, label, isNew, pack, onSave, onCancel }: {
           {!isNew && f.disabled && <button className="btn" onClick={() => done({ disabled: undefined })}>استرجاع</button>}
           <button className="btn ghost" onClick={onCancel}>إلغاء</button>
         </div>
-      </div>
-    </div>
+    </Sheet>
   );
 }
 
@@ -395,7 +429,7 @@ function AvatarsEditor({ pack, onChange }: { pack: ContentPack; onChange: (p: Pa
       <div className="avatar-edit">
         {pack.avatars.map((a) => (
           <span key={a} className="avatar-chip">
-            <Avatar a={a} size={40} />
+            <Avatar a={a} size={56} />
             <button onClick={() => onChange({ avatars: pack.avatars.filter((x) => x !== a) })} aria-label={`حذف ${avatarLabel(a)}`}>✕</button>
           </span>
         ))}
@@ -406,7 +440,7 @@ function AvatarsEditor({ pack, onChange }: { pack: ContentPack; onChange: (p: Pa
           <div className="avatar-edit">
             {Object.keys(IMAGE_AVATARS).filter((a) => !pack.avatars.includes(a)).map((a) => (
               <button key={a} className="avatar-chip add" onClick={() => onChange({ avatars: [...pack.avatars, a] })} aria-label={`إرجاع ${avatarLabel(a)}`}>
-                <Avatar a={a} size={40} /> ＋
+                <Avatar a={a} size={56} /> ＋
               </button>
             ))}
           </div>

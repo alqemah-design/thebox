@@ -95,3 +95,29 @@ describe('editable timers', () => {
     expect(s.deadline).toBe(8000);
   });
 });
+
+describe('merging corrections of the built-in answers into saved content', () => {
+  it('updates built-in answers, keeps names, own items and answers to own questions', async () => {
+    const { DEFAULT_CONTENT, CONTENT_REVISION, mergeBuiltInFixes } = await import('../src/shared/content');
+    const pack = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
+    delete pack.baseRevision;
+    const brush = pack.items.find((i: { id: string }) => i.id === 'toothbrush');
+    brush.name = 'فرشاتي';
+    brush.yes = brush.yes.filter((a: string) => a !== 'home').concat('my_attr');
+    pack.items.push({ id: 'mine', name: 'شيئي', aliases: [], icon: '🧸', category: 'x', yes: ['home'], sometimes: [] });
+    const { pack: merged, changed } = mergeBuiltInFixes(pack);
+    const m = merged.items.find((i: { id: string }) => i.id === 'toothbrush')!;
+    expect(changed).toEqual(['فرشاتي']);
+    expect(m.name).toBe('فرشاتي');
+    expect(m.yes).toContain('home');
+    expect(m.yes).toContain('my_attr');
+    expect(merged.items.find((i: { id: string }) => i.id === 'mine')!.yes).toEqual(['home']);
+    expect(merged.baseRevision).toBe(CONTENT_REVISION);
+  });
+  it('built-in bathroom items are inside the house', async () => {
+    const { DEFAULT_CONTENT } = await import('../src/shared/content');
+    for (const id of ['toothbrush', 'toothpaste', 'soap', 'towel', 'shampoo', 'nail_clipper']) {
+      expect(DEFAULT_CONTENT.items.find((i) => i.id === id)!.yes, id).toContain('home');
+    }
+  });
+});

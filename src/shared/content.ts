@@ -16,7 +16,16 @@ export interface ContentPack {
   items: Item[];
   questions: Question[];
   avatars: string[];
+  /** Which revision of the built-in content this pack started from (see CONTENT_REVISION). */
+  baseRevision?: number;
 }
+
+/**
+ * Raised whenever the built-in answers are corrected. Content saved from the admin panel keeps the
+ * revision it started from, so the panel can offer to merge newer corrections into it.
+ * 2: review of all answers (bathroom items are "inside the house", glass in phones and cars, …).
+ */
+export const CONTENT_REVISION = 2;
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -27,7 +36,38 @@ export const DEFAULT_CONTENT: ContentPack = Object.freeze({
   items: itemsJson as Item[],
   questions: questionsJson as Question[],
   avatars: DEFAULT_AVATARS,
+  baseRevision: CONTENT_REVISION,
 }) as ContentPack;
+
+/**
+ * Bring the built-in corrections into content saved from the admin panel: built-in items get the
+ * corrected answers; their names, icons, other names, category and deletion are kept, and so are
+ * the owner's own items and the answers to questions the owner added.
+ */
+export function mergeBuiltInFixes(pack: ContentPack): { pack: ContentPack; changed: string[] } {
+  const builtIn = new Map(DEFAULT_CONTENT.items.map((i) => [i.id, i]));
+  const builtInAttrs = new Set(DEFAULT_CONTENT.attributes.map((a) => a.id));
+  const changed: string[] = [];
+  const items = pack.items.map((item) => {
+    const def = builtIn.get(item.id);
+    if (!def) return item;
+    const own = (list: string[]) => list.filter((a) => !builtInAttrs.has(a));
+    const yes = [...def.yes, ...own(item.yes)];
+    const sometimes = [...def.sometimes, ...own(item.sometimes)];
+    const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+    if (same(yes, item.yes) && same(sometimes, item.sometimes)) return item;
+    changed.push(item.name);
+    return { ...item, yes, sometimes };
+  });
+  // Built-in questions also gain the new ways of asking them (the owner's own wordings stay).
+  const builtInQuestions = new Map(DEFAULT_CONTENT.questions.map((q) => [q.id, q]));
+  const questions = pack.questions.map((q) => {
+    const def = builtInQuestions.get(q.id);
+    const missing = def ? def.variants.filter((v) => !q.variants.includes(v)) : [];
+    return missing.length ? { ...q, variants: [...q.variants, ...missing] } : q;
+  });
+  return { pack: { ...pack, items, questions, baseRevision: CONTENT_REVISION }, changed };
+}
 
 export const ATTRIBUTES: Attribute[] = clone(DEFAULT_CONTENT.attributes);
 export const ITEMS: Item[] = clone(DEFAULT_CONTENT.items);
