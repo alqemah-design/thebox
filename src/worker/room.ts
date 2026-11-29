@@ -226,6 +226,11 @@ export class GameRoom extends DurableObject<Env> {
         reply({ ok: true });
         return;
       }
+      case 'player:avatar': {
+        await this.commit(engine.setAvatar(state(), me(), clean(p.avatar, 8)));
+        reply({ ok: true });
+        return;
+      }
       case 'player:ready': {
         await this.commit(engine.setReady(state(), me(), p.ready === true));
         reply({ ok: true });

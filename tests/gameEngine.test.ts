@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   GameError, addPlayer, kick, leave, setConnected, OFFLINE_TURN_MS, askQuestion, createGame, currentPlayer, finishHiding, guess, hideItem,
   everyoneReady, resetToLobby, setReady, skipGuess, setMode, MYSTERY_ID, viewFor as view, startGame, timeout, viewFor,
+  setAvatar,
 } from '../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../src/shared/stats';
 import { ITEMS_BY_ID } from '../src/shared/content';
@@ -181,7 +182,7 @@ describe('leaving, hosts and offline players', () => {
     s = addPlayer(s, { id: 'b', name: ' فهد ', avatar: '<b>' });
     s = addPlayer(s, { id: 'c', name: '\u202Eفهد\u0000', avatar: '🐼' });
     expect(s.players.map((p) => p.name)).toEqual(['فهد', 'فهد 2', 'فهد 3']);
-    expect(s.players[1].avatar).toBe('box01'); // unknown → the first avatar
+    expect(s.players[1].avatar).toBe('box02'); // unknown → the first free avatar (box01 is the host's)
   });
   it('turn limit grows with the number of players', () => {
     let s = createGame('X', P('a'));
@@ -253,5 +254,33 @@ describe('challenge mode: one shared box', () => {
     let s = askQuestion(challenge(), 'a', 'q_animal', 0);
     s = guess(s, 'a', MYSTERY_ID, 'cat', 0);
     expect(resetToLobby(s, 'a').mode).toBe('challenge');
+  });
+});
+
+describe('each player has their own avatar in a room', () => {
+  const A = (id: string, avatar: string) => ({ id, name: id, avatar });
+  it('a taken avatar is replaced by a free one on joining', () => {
+    let s = createGame('X', A('a', 'box03'));
+    s = addPlayer(s, A('b', 'box03'));
+    s = addPlayer(s, A('c', 'box03'));
+    const avatars = s.players.map((p) => p.avatar);
+    expect(avatars[0]).toBe('box03');
+    expect(new Set(avatars).size).toBe(3);
+  });
+  it('12 players asking for the same avatar all get different ones', () => {
+    let s = createGame('X', A('p0', 'box01'));
+    for (let i = 1; i < 12; i++) s = addPlayer(s, A(`p${i}`, 'box01'));
+    expect(new Set(s.players.map((p) => p.avatar)).size).toBe(12);
+  });
+  it('changing to a taken avatar is refused; a free one is allowed; leaving frees it', () => {
+    let s = createGame('X', A('a', 'box01'));
+    s = addPlayer(s, A('b', 'box02'));
+    expect(() => setAvatar(s, 'b', 'box01')).toThrow('مأخوذة');
+    expect(() => setAvatar(s, 'b', 'nope')).toThrow();
+    s = setAvatar(s, 'b', 'box05');
+    expect(s.players[1].avatar).toBe('box05');
+    s = leave(s, 'a', 0);
+    s = setAvatar(s, 'b', 'box01');
+    expect(s.players[0].avatar).toBe('box01');
   });
 });

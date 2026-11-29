@@ -644,3 +644,19 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 @media (prefers-reduced-motion: reduce) { .hero-logo img { animation: none; } }
 .box-name .avatar-img, .tv-name .avatar-img { margin-inline-end: 2px; }
 .tv-brand img { border-radius: 12px; }
+
+/* Lobby: change your character; taken ones are greyed out */
+.avatar-switch { background: var(--card); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+.avatar-switch > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; list-style: none; flex-wrap: wrap; }
+.avatar-switch > summary::-webkit-details-marker { display: none; }
+.avatar-switch .avatars { margin-top: 10px; }
+.avatar.taken { opacity: 0.28; filter: grayscale(1); cursor: not-allowed; }
+.avatar:disabled { cursor: not-allowed; }
+
+/* Lobby: change your character; taken ones are greyed out */
+.avatar-switch { background: var(--card); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+.avatar-switch > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; list-style: none; flex-wrap: wrap; }
+.avatar-switch > summary::-webkit-details-marker { display: none; }
+.avatar-switch .avatars { margin-top: 10px; }
+.avatar.taken { opacity: 0.28; filter: grayscale(1); cursor: not-allowed; }
+.avatar:disabled { cursor: not-allowed; }

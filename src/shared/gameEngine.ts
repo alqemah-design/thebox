@@ -1,6 +1,6 @@
 // Pure game logic: every function takes a state and returns a new state (or throws GameError).
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, enabledItems, enabledQuestions } from './content';
-import { cleanAvatar, cleanName, uniqueName } from './sanitize';
+import { AVATARS, cleanAvatar, cleanName, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
 import type { GameMode, GameState, Item, Player, PublicState } from './types';
 
@@ -64,13 +64,38 @@ function newPlayer(p: NewPlayer, others: Player[]): Player {
   return {
     id: p.id,
     name: uniqueName(cleanName(p.name), others.map((o) => o.name)),
-    avatar: cleanAvatar(p.avatar),
+    avatar: freeAvatar(others, p.avatar),
     itemId: null,
     eliminated: false,
     skipNext: false,
     connected: true,
     ready: false,
   };
+}
+
+/** Avatars in use by players still in the room (optionally ignoring one player). */
+export const takenAvatars = (players: Player[], exceptId?: string): Set<string> =>
+  new Set(players.filter((o) => !o.left && o.id !== exceptId).map((o) => o.avatar));
+
+/**
+ * Each player in a room has their own avatar: the one asked for if it is free, otherwise the first
+ * free one. Only if the owner left fewer avatars than players can two share one.
+ */
+export function freeAvatar(others: Player[], wanted: unknown): string {
+  const want = cleanAvatar(wanted);
+  const taken = takenAvatars(others);
+  if (!taken.has(want)) return want;
+  return AVATARS.find((a) => !taken.has(a)) ?? want;
+}
+
+/** Lobby: a player picks another avatar. Refused if someone else in the room has it. */
+export function setAvatar(s: GameState, id: string, avatar: unknown): GameState {
+  if (s.phase !== 'lobby' && s.phase !== 'finished') fail('غيّر شخصيتك قبل بدء الجولة');
+  getPlayer(s, id);
+  const want = String(avatar ?? '');
+  if (!AVATARS.includes(want)) fail('شخصية غير معروفة');
+  if (takenAvatars(s.players, id).has(want)) fail('هذه الشخصية مأخوذة، اختر غيرها');
+  return { ...s, players: updatePlayer(s, id, { avatar: want }) };
 }
 
 const updatePlayer = (s: GameState, id: string, patch: Partial<Player>): Player[] =>
