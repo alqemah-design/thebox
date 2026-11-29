@@ -41,9 +41,11 @@ const errors = [];
     const brush = content.items.find((i) => i.id === 'toothbrush');
     brush.yes = brush.yes.filter((a) => a !== 'home'); // the old, wrong answer
     // as before the new questions existed
-    content.questions = content.questions.filter((q) => q.attr !== 'green');
-    content.attributes = content.attributes.filter((a) => a.id !== 'green');
-    for (const i of content.items) { i.yes = i.yes.filter((a) => a !== 'green'); i.sometimes = i.sometimes.filter((a) => a !== 'green'); }
+    for (const gone of ['green', 'horns']) {
+      content.questions = content.questions.filter((q) => q.attr !== gone);
+      content.attributes = content.attributes.filter((a) => a.id !== gone);
+      for (const i of content.items) { i.yes = i.yes.filter((a) => a !== gone); i.sometimes = i.sometimes.filter((a) => a !== gone); }
+    }
     return (await fetch('/api/admin/content', { method: 'PUT', headers: h, body: JSON.stringify({ content }) })).json();
   });
   if (!old.ok) throw new Error('could not save old-style content: ' + JSON.stringify(old));
@@ -51,12 +53,13 @@ const errors = [];
   await adm.getByRole('tab', { name: 'المحتوى' }).click();
   await adm.getByTestId('content-fixes').waitFor();
   await adm.getByTestId('content-fixes').getByRole('button', { name: 'دمج التحديثات' }).click();
-  await adm.getByText(/أُضيف 1 سؤالاً جديداً وحُدّثت إجابات \d+ شيئاً/).waitFor();
+  await adm.getByText(/أُضيف 2 سؤالاً جديداً وحُدّثت إجابات \d+ شيئاً/).waitFor();
   await saveContent(adm);
   await adm.getByTestId('content-fixes').waitFor({ state: 'detached' });
   const merged = await (await adm.request.get(`${URL}/api/content`)).json();
   if (!merged.items.find((i) => i.id === 'toothbrush').yes.includes('home')) throw new Error('correction not merged');
-  if (!merged.questions.some((q) => q.attr === 'green') || !merged.items.find((i) => i.id === 'cucumber').yes.includes('green')) {
+  if (!merged.questions.some((q) => q.attr === 'green') || !merged.items.find((i) => i.id === 'cucumber').yes.includes('green')
+    || !merged.items.find((i) => i.id === 'cow').yes.includes('horns')) {
     throw new Error('new question not merged');
   }
   step('saved content older than the corrections: banner, merge, save, banner gone');

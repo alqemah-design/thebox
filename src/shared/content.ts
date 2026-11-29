@@ -26,17 +26,27 @@ export interface ContentPack {
  * 2: review of all answers (bathroom items are "inside the house", glass in phones and cars, …).
  * 3: 34 new questions (texture, colours, taste, shops, who uses it, moves, wings, tail, …) answered
  *    for every built-in item; some wordings moved to the new, more precise questions.
+ * 4: 66 more questions (materials, shapes, sizes, uses, animals, food, places, …): 171 in all.
  */
-export const CONTENT_REVISION = 3;
+export const CONTENT_REVISION = 4;
 
 /** Wordings that now belong to a newer, more precise question (removed from the old one on merge). */
 const RETIRED_WORDINGS: Record<string, string[]> = {
-  q_legs: ['يمشي'],
-  q_flies: ['له جناح', 'اجنحة'],
+  q_legs: ['يمشي', 'رجلين'],
+  q_flies: ['له جناح', 'اجنحة', 'في السماء'],
   q_health: ['صيدلية'],
   q_fridge: ['بارد'],
   q_small: ['ينحط في الجيب', 'يدخل الجيب', 'في الجيب'],
   q_kids: ['يحبونه الأطفال'],
+  q_dangerous: ['مفترس'],
+  q_sea: ['يسبح'],
+  q_liquid: ['يذوب'],
+  q_electric: ['يشحن'],
+  q_multi_part: ['زوج'],
+  q_school: ['مكتب'],
+  q_sound: ['يزعج', 'ازعاج'],
+  q_sharp: ['يقطع'],
+  q_opens: ['له غطاء'],
 };
 /** Built-in question texts that were reworded: replaced only if the owner kept the old text. */
 const REWORDED: Record<string, [string, string]> = {
