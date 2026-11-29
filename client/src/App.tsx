@@ -5,6 +5,7 @@ import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
 import { avatarLabel, avatarText } from '../../src/shared/avatars';
 import { Avatar, AvatarChoice } from './Avatar';
+import { TvCastButton, usePendingTv } from './TvCast';
 import type { Answer, GameMode, Item, PublicPlayer, PublicState } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
@@ -42,6 +43,8 @@ export function App() {
     setToast(msg);
     setTimeout(() => setToast((t) => (t === msg ? null : t)), 3000);
   };
+  // Opened by scanning a TV's QR code: the room goes to that TV once this player hosts one.
+  const pendingTv = usePendingTv(state, notify);
 
   useEffect(() => {
     const onState = (s: State) => {
@@ -124,6 +127,10 @@ export function App() {
       <button className="mute-btn" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'} title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
         {muted ? '🔇' : '🔊'}
       </button>
+      {pendingTv && !state && (
+        <div className="announcement tv-pending" role="status">📺 التلفزيون جاهز: أنشئ روماً وسيُعرض عليه تلقائياً</div>
+      )}
+      {state && state.phase !== 'lobby' && <TvCastButton s={state} notify={notify} compact />}
       {screen}
       {toast && <div className="toast" role="status">{toast}</div>}
       <div className="reactions" aria-hidden>
@@ -403,15 +410,19 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       {paywall && <Paywall config={config} onClose={() => setPaywall(false)} />}
       <AvatarSwitcher s={s} notify={notify} />
       <ModePicker s={s} notify={notify} />
-      <div className="tv-tip">
-        {s.perks?.presenterLocked ? (
-          <span>📺 شاشة العرض على التلفزيون 🔒 للمشتركين</span>
-        ) : s.perks?.screens ? (
-          <span>📺 الروم معروض على {s.perks.screens === 1 ? 'شاشة' : `${s.perks.screens} شاشات`} ✅</span>
-        ) : (
-          <span>📺 عندكم تلفزيون أو لابتوب؟ افتح عليه <strong dir="ltr">{location.host}/tv</strong> واكتب الكود <strong dir="ltr">{s.code}</strong> ليتابع الجميع</span>
-        )}
-      </div>
+      {isHost && !s.perks?.presenterLocked ? (
+        <TvCastButton s={s} notify={notify} />
+      ) : (
+        <div className="tv-tip">
+          {s.perks?.presenterLocked ? (
+            <span>📺 شاشة العرض على التلفزيون 🔒 للمشتركين</span>
+          ) : s.perks?.screens ? (
+            <span>📺 الروم معروض على {s.perks.screens === 1 ? 'شاشة' : `${s.perks.screens} شاشات`} ✅</span>
+          ) : (
+            <span>📺 منشئ الروم يستطيع عرض اللعبة على التلفزيون ليتابعها الجميع</span>
+          )}
+        </div>
+      )}
       {isHost ? (
         <div className="host-panel">
           {!enough ? (

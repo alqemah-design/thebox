@@ -158,8 +158,8 @@ input:focus { border-color: var(--accent); }
 
 /* ---------- Gift box ---------- */
 .gift { display: block; overflow: visible; filter: drop-shadow(0 6px 10px #0005); }
-.gift .gift-lid { transform-box: fill-box; transform-origin: 0% 100%; transition: transform 0.6s cubic-bezier(.3,1.5,.5,1); }
-.gift.is-open .gift-lid { transform: translate(-14px, -22px) rotate(-28deg); }
+.gift .chest-open { transform-box: fill-box; transform-origin: 50% 100%; animation: chestpop 0.55s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes chestpop { 0% { transform: scale(0.92, 1.05); } 45% { transform: scale(1.08, 0.94); } 100% { transform: scale(1); } }
 .gift .gift-reveal { transform-box: fill-box; transform-origin: 50% 100%; animation: reveal 0.7s cubic-bezier(.2,1.6,.4,1) both; }
 .gift.is-shaking { animation: jiggle 0.6s ease-in-out; }
 .box-card:not(.opened) .gift:not(.is-shaking) { animation: breathe 3.2s ease-in-out infinite; }
@@ -680,3 +680,41 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 @media (prefers-reduced-motion: reduce) { .avatar-img.alive { animation: none !important; } }
 .fixes-banner { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border-radius: 14px; background: rgba(120, 140, 255, 0.12); border: 1px solid rgba(120, 140, 255, 0.45); }
 .fixes-banner small { opacity: 0.9; line-height: 1.7; }
+
+/* TV pairing screen */
+.tv-start-logo { width: 120px; height: auto; filter: drop-shadow(0 10px 24px rgba(0,0,0,0.45)); }
+.pairing { display: grid; justify-items: center; gap: 14px; background: var(--card); border-radius: 22px; padding: 22px 26px; width: 100%; }
+.pairing-lead { margin: 0; font-size: clamp(1rem, 2.2vw, 1.4rem); line-height: 1.7; }
+.pair-code { font-size: clamp(3.4rem, 11vw, 7rem); font-weight: 800; letter-spacing: 0.25em; padding-inline-start: 0.25em; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pair-qr { display: grid; justify-items: center; gap: 6px; }
+.pair-qr img { border-radius: 14px; width: clamp(130px, 18vw, 180px); height: auto; }
+.tv-manual { width: 100%; }
+.tv-manual > summary { cursor: pointer; color: var(--muted); padding: 6px; }
+.tv-manual .join { margin-top: 8px; }
+
+/* Host: show the game on a TV */
+.tv-cast-btn { width: 100%; }
+.tv-float-btn {
+  position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); inset-inline-end: 62px; z-index: 15;
+  width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--card); font-size: 1.1rem; opacity: 0.9;
+  box-shadow: 0 4px 14px #0006; cursor: pointer;
+}
+.tv-float-dot { position: absolute; top: 4px; inset-inline-end: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--yes, #3bb273); }
+.tv-sheet h3 { margin: 4px 0 2px; }
+.tv-way { display: grid; gap: 8px; background: var(--card); border-radius: 14px; padding: 12px; }
+.tv-way small { color: var(--muted); line-height: 1.7; }
+.tv-way .btn { justify-self: start; }
+.pair-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.pair-form input { font-size: 1.6rem; padding: 10px; }
+.tv-warn { line-height: 1.7; }
+.tv-pending { margin: 10px 16px 0; }
+@media (min-width: 900px) {
+  .tv-start { max-width: 980px; gap: 18px; }
+  .tv-start h1 { margin: 0; }
+  .tv-start-logo { width: 96px; }
+  .pairing { grid-template-columns: minmax(0, 1fr) auto; align-items: center; text-align: start; padding: 26px 34px; gap: 30px; }
+  .pair-main { display: grid; gap: 10px; }
+  .pair-main .pair-code { justify-self: center; }
+  .pair-code { font-size: clamp(5rem, 9vw, 8rem); }
+}
+@media (max-height: 760px) and (min-width: 900px) { .tv-start { padding-top: 16px; padding-bottom: 16px; } }

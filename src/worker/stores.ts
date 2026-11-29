@@ -452,3 +452,58 @@ export async function ensureContent(db: D1Database) {
 export function invalidateContent() {
   contentCheckedAt = 0;
 }
+
+/* ---------------- TV pairing ---------------- */
+
+export const PAIR_TTL_MS = 10 * 60_000;
+
+export class PairError extends Error {}
+
+/** A TV asks for a pairing number; the room's host links it to the room; the TV polls until linked. */
+export class D1Screens {
+  constructor(private db: D1Database, private now = () => Date.now()) {}
+
+  /** New 4-digit number (not used by another waiting TV) and the secret the TV polls with. */
+  async create(): Promise<{ code: string; key: string; expiresAt: number }> {
+    const since = this.now() - PAIR_TTL_MS;
+    for (let tries = 0; tries < 12; tries++) {
+      const code = String(1000 + randomInt(9000));
+      const key = randomToken(18);
+      const res = await this.db
+        .prepare(
+          `INSERT INTO screen_pairs (code, key_hash, room, created_at, linked_at) VALUES (?1, ?2, NULL, ?3, NULL)
+           ON CONFLICT(code) DO UPDATE SET key_hash = ?2, room = NULL, created_at = ?3, linked_at = NULL
+           WHERE screen_pairs.created_at < ?4`,
+        )
+        .bind(code, await sha256Hex(key), this.now(), since)
+        .run();
+      if (res.meta.changes === 1) return { code, key, expiresAt: this.now() + PAIR_TTL_MS };
+    }
+    throw new PairError('تعذّر إنشاء رقم للشاشة، حدّث الصفحة');
+  }
+
+  /** The TV's poll: the room once linked, null while waiting; throws when the number has expired. */
+  async poll(code: string, key: string): Promise<string | null> {
+    const row = await this.db
+      .prepare('SELECT key_hash, room, created_at FROM screen_pairs WHERE code = ?')
+      .bind(code)
+      .first<{ key_hash: string; room: string | null; created_at: number }>();
+    if (!row || row.key_hash !== (await sha256Hex(key)) || row.created_at < this.now() - PAIR_TTL_MS) {
+      throw new PairError('expired');
+    }
+    return row.room;
+  }
+
+  /** Host side: point the waiting TV with this number at `room`. */
+  async link(code: string, room: string): Promise<void> {
+    const res = await this.db
+      .prepare('UPDATE screen_pairs SET room = ?, linked_at = ? WHERE code = ? AND created_at >= ?')
+      .bind(room, this.now(), code, this.now() - PAIR_TTL_MS)
+      .run();
+    if (res.meta.changes !== 1) throw new PairError('رقم الشاشة غير صحيح أو انتهى. حدّث صفحة التلفزيون واكتب الرقم الجديد');
+  }
+
+  sweep() {
+    return this.db.prepare('DELETE FROM screen_pairs WHERE created_at < ?').bind(this.now() - 2 * PAIR_TTL_MS).run();
+  }
+}

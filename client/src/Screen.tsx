@@ -67,7 +67,9 @@ export function PresenterScreen() {
     const onConnect = () => {
       let saved = '';
       try { saved = sessionStorage.getItem(WATCH_KEY) ?? ''; } catch { /* ignore */ }
-      if (saved) watch(saved);
+      // /tv?room=XXXX (e.g. «على هذا الجهاز» or Chromecast from the host's phone) starts at once.
+      const fromLink = new URLSearchParams(location.search).get('room')?.toUpperCase().slice(0, 4) ?? '';
+      if (saved || fromLink.length === 4) watch(saved || fromLink);
     };
     socket.on('screen:update', onUpdate);
     socket.on('screen:closed', onClosed);
@@ -85,9 +87,12 @@ export function PresenterScreen() {
   if (!s) {
     return (
       <main className="tv tv-start">
-        <div className="logo">📺</div>
+        <img className="tv-start-logo" src="/brand/logo-256.webp" alt="الصندوق" width={120} height={120} />
         <h1>شاشة العرض</h1>
-        <p className="muted">اعرض اللعبة على التلفزيون أو اللابتوب ليتابعها الجميع، واللاعبون يلعبون من جوالاتهم.</p>
+        <Pairing onLinked={watch} />
+        {error && <p className="error-text" role="alert">{error}</p>}
+        <details className="tv-manual">
+          <summary>أو اكتب كود الروم بنفسك</summary>
         <form className="join" onSubmit={(e) => { e.preventDefault(); if (code.length === 4) watch(code); }}>
           <input
             value={code}
@@ -103,9 +108,8 @@ export function PresenterScreen() {
           />
           <button className="btn primary" disabled={code.length !== 4}>اعرض</button>
         </form>
-        {error && <p className="error-text" role="alert">{error}</p>}
-        <p className="muted small">أنشئ الروم من الجوال أولاً، ثم اكتب كوده هنا.</p>
-        <a className="link" href="/">← الرجوع للعبة</a>
+        </details>
+        <a className="link" href="/">→ الرجوع للعبة</a>
       </main>
     );
   }
@@ -371,6 +375,83 @@ function TvChallenge({ s }: { s: ScreenState }) {
         </ol>
         {s.asked.length === 0 && <p className="muted">أول سؤال قادم…</p>}
       </div>
+    </section>
+  );
+}
+
+/* ---------------- Pairing: the TV shows a number, the host links it from the game ---------------- */
+
+const POLL_MS = 2000;
+
+/** Shows a 4-digit number and a QR code; when the room's host links it, starts showing the room. */
+function Pairing({ onLinked }: { onLinked: (room: string) => void }) {
+  const [pair, setPair] = useState<{ code: string; key: string; expiresAt: number } | null>(null);
+  const [qr, setQr] = useState('');
+  const [failed, setFailed] = useState('');
+
+  useEffect(() => {
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let current: { code: string; key: string; expiresAt: number } | null = null;
+
+    const fresh = async () => {
+      try {
+        const res = await fetch('/api/screens', { method: 'POST' }).then((r) => r.json());
+        if (stopped) return;
+        if (!res.ok) throw new Error(res.error);
+        current = res;
+        setPair(res);
+        setFailed('');
+        const link = `${location.origin}/?tv=${res.code}`;
+        QRCode.toDataURL(link, { margin: 1, width: 320, color: { dark: '#1d1438', light: '#fff8ec' } }).then(setQr).catch(() => {});
+      } catch (err) {
+        if (stopped) return;
+        setFailed(err instanceof Error && err.message ? err.message : 'تعذّر الاتصال، نحاول مرة أخرى…');
+        current = null;
+      }
+      timer = setTimeout(poll, POLL_MS);
+    };
+
+    const poll = async () => {
+      if (stopped) return;
+      if (!current || Date.now() > current.expiresAt - 5000) return fresh();
+      try {
+        const res = await fetch(`/api/screens/${current.code}?key=${encodeURIComponent(current.key)}`, { cache: 'no-store' });
+        if (res.status === 410) return fresh();
+        const body = await res.json();
+        if (body.ok && body.room) {
+          stopped = true;
+          onLinked(body.room);
+          return;
+        }
+      } catch {
+        /* offline for a moment: keep trying */
+      }
+      timer = setTimeout(poll, POLL_MS);
+    };
+
+    fresh();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  return (
+    <section className="pairing" data-testid="pairing">
+      <div className="pair-main">
+        <p className="pairing-lead">من جوال منشئ الروم: اضغط <strong>📺 اعرض على التلفزيون</strong> واكتب هذا الرقم</p>
+        <div className="pair-code" dir="ltr" data-testid="pair-code" aria-label={pair ? `رقم الشاشة ${pair.code.split('').join(' ')}` : 'جارٍ تجهيز الرقم'}>
+          {pair ? pair.code : '····'}
+        </div>
+      </div>
+      {qr && (
+        <div className="pair-qr">
+          <img src={qr} alt="" width={180} height={180} />
+          <small className="muted">أو امسح الرمز بكاميرا الجوال</small>
+        </div>
+      )}
+      {failed && <p className="muted small">{failed}</p>}
     </section>
   );
 }
