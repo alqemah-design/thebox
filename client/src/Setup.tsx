@@ -241,7 +241,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="setup" dir="rtl">
       <header className="setup-head">
-        <span className="setup-logo" aria-hidden>📦</span>
+        <img className="setup-logo" src="/brand/logo-256.webp" alt="" width={56} height={56} />
         <h1>تثبيت الصندوق</h1>
       </header>
       <div className="panel">{children}</div>

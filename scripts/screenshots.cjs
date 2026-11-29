@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright');
 
 const URL = process.env.E2E_URL ?? 'http://localhost:8787';
 const OUT = process.argv[2] ?? 'screenshots';
-const AVATARS = { سارة: '🦊', فهد: '🐯', نورة: '🦄', خالد: '🐼' };
+const AVATARS = { سارة: 'الغامض', فهد: 'أبو شماغ', نورة: 'المفجوع', خالد: 'الرايق' };
 
 (async () => {
   const browser = await chromium.launch();

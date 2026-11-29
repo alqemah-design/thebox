@@ -338,7 +338,7 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
   const warnings = [
     form.requireAccount && !form.paymentUrl && form.paymentProvider === 'none' && 'لا توجد بوابة دفع ولا رابط دفع: اللاعب يرى «الاشتراك سيتوفر قريباً» بعد انتهاء المجاني.',
     form.requireAccount && mailerReady === false && 'البريد غير مربوط: رموز الدخول لن تصل للاعبين، فلن يستطيعوا إنشاء رومات. اربطه من «البريد والأمان».',
-    !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.freeMaxPlayers < 8) &&
+    !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.freeMaxPlayers < 12) &&
       'قيود المشتركين لا تعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً».',
   ].filter(Boolean) as string[];
 
@@ -375,9 +375,9 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
       </Field>
 
       <h2>مزايا للمشتركين فقط</h2>
-      <Field label="أقصى عدد لاعبين في الروم المجاني" help="المشترك يحصل دائماً على ٨ لاعبين">
+      <Field label="أقصى عدد لاعبين في الروم المجاني" help="المشترك يحصل دائماً على ١٢ لاعباً">
         <select value={form.freeMaxPlayers} onChange={(e) => set('freeMaxPlayers', Number(e.target.value))}>
-          {[2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n === 8 ? '8 (بدون حد)' : n}</option>)}
+          {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => <option key={n} value={n}>{n === 12 ? '12 (بدون حد)' : n}</option>)}
         </select>
       </Field>
       <Toggle label="الأشياء الصعبة 🔥 للمشتركين" help="٣٠ شيئاً صعباً مثل بذور البطيخ والخلخال" checked={form.hardItemsPaidOnly} onChange={(v) => set('hardItemsPaidOnly', v)} />
