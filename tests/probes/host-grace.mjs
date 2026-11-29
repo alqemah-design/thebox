@@ -8,6 +8,7 @@ const { code } = await call(host, 'room:create', { name: 'h', avatar: '🦁' });
 await call(b, 'room:join', { code, name: 'b', avatar: '🐼' });
 await call(host, 'game:start');
 await call(host, 'item:hide', { itemId: 'cat' }); await call(b, 'item:hide', { itemId: 'car' });
+await call(host, 'card:draw'); await call(b, 'card:draw'); // power cards are on by default
 const hostId = st.hostId; host.close();
 await new Promise((r) => setTimeout(r, 2000));
 console.log(st.hostId === hostId ? 'ok   host keeps the role during a short drop (2s)' : 'BUG  host role moved too early');

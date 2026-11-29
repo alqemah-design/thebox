@@ -58,6 +58,7 @@ await call(host, 'game:start');
 const hard = await call(host, 'item:hide', { itemId: 'anklet' });
 check('hard item blocked for a free room', !hard.ok && hard.code === 'payment_required');
 check('normal item allowed', (await call(host, 'item:hide', { itemId: 'cat' })).ok);
+await call(host, 'card:draw'); // power cards are on by default
 
 // --- Granting a subscription unlocks everything live ---
 const g = await api('/accounts/grant', { method: 'POST', token, body: { email: 'owner@example.com', days: 30 } });
@@ -66,6 +67,7 @@ const watch = await call(tv, 'screen:watch', { code: room.code });
 check('TV screen allowed once the owner is subscribed', watch.ok);
 let screen = null; tv.on('screen:update', (x) => (screen = x));
 check('hard item allowed once subscribed', (await call(p2, 'item:hide', { itemId: 'zipper' })).ok);
+await call(p2, 'card:draw');
 await sleep(200);
 check('TV screen receives the game', screen && screen.phase === 'asking' && screen.you === '');
 check('TV screen never receives hidden items', screen.players.every((p) => p.itemId === null) && !JSON.stringify(screen).includes('"zipper"') && !JSON.stringify(screen).includes('"cat"'));

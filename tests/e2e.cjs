@@ -33,6 +33,7 @@ const SHOTS = process.env.E2E_SHOTS;
   for (const [p, typed] of [[a, 'ملعقه'], [b, 'سياره'], [c, 'بسه']]) {
     await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill(typed);
     await p.getByRole('button', { name: /خبّئه/ }).click();
+    await p.getByTestId('card-slot-0').click(); // power cards are on by default
   }
   await a.getByText('دورك!').waitFor();
   step('items hidden, سارة starts');
@@ -76,6 +77,7 @@ const SHOTS = process.env.E2E_SHOTS;
   for (const [p, typed] of [[a, 'قلم'], [b, 'خلخال'], [c, 'بنادول']]) {
     await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill(typed);
     await p.getByRole('button', { name: /خبّئه/ }).click();
+    await p.getByTestId('card-slot-0').click(); // power cards are on by default
   }
   await a.getByLabel('سؤالك').fill('هل له علاقة بالعلاج');
   await a.getByRole('button', { name: 'اسأل' }).click();

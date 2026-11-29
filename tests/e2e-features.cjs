@@ -86,6 +86,7 @@ const spy = () => {
   for (const [p, t] of [[a, 'ملعقة'], [b, 'خلخال'], [c, 'سيارة']]) {
     await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill(t);
     await p.getByRole('button', { name: /خبّئه/ }).click();
+    await p.getByTestId('card-slot-0').click(); // power cards are on by default
   }
   await tv.getByText('دور 🦁 سارة').or(tv.getByText(/دور .* سارة/)).first().waitFor();
   await a.getByText('دورك!').waitFor();
