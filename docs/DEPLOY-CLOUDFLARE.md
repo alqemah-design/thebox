@@ -214,6 +214,8 @@ npm run deploy
 | الرجوع للنسخة السابقة | Workers & Pages ← thebox ← Deployments، أو `npx wrangler rollback` |
 | نسخة احتياطية للقاعدة | `npx wrangler d1 export thebox --remote --output backup.sql` |
 | تصدير سجل الأسئلة | `npm run export-questions -- --remote > question-log.jsonl` |
+| الزوار والرومات وعدد اللاعبين ومدة اللعب | لوحة التحكم ← الإحصائيات |
+| الأسئلة التي لم تفهمها اللعبة | لوحة التحكم ← سجل الأسئلة: أضفها كصياغة، أو تجاهلها، أو انسخها كأفكار لأسئلة جديدة |
 
 ## ملاحظات
 

@@ -11,6 +11,7 @@ import { checkContent, tidyContent } from '../shared/contentCheck';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { json } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
+import { Stats, type UnmatchedRow } from './stats';
 import { UpdateError, type Updates } from './updates';
 import type { AppVersion } from './version';
 
@@ -155,10 +156,15 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       const q = pack.questions.find((x) => x.id === String(b.questionId ?? ''));
       if (!q || !text) return reply({ ok: false, error: 'سؤال غير معروف' }, 400);
       const n = normalizeArabic(text);
-      if ([q.text, ...q.variants].some((v) => normalizeArabic(v) === n)) return reply({ ok: true, version: pack.version, already: true });
+      if ([q.text, ...q.variants].some((v) => normalizeArabic(v) === n)) {
+        await new Stats(d.db).markAdded(text).catch(() => undefined);
+        return reply({ ok: true, version: pack.version, already: true });
+      }
       const next = { ...pack, questions: pack.questions.map((x) => (x.id === q.id ? { ...x, variants: [...x.variants, text] } : x)) };
       const version = await d.content.put(tidyContent(next));
       invalidateContent();
+      // Done on the list of questions the game did not understand, if it was there.
+      await new Stats(d.db).markAdded(text).catch(() => undefined);
       return reply({ ok: true, version });
     }
     if (path === '/question-log' && req.method === 'GET') {
@@ -168,6 +174,31 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         .bind(limit)
         .all<{ at: string; typed: string; questionId: string }>();
       return reply({ ok: true, log: results });
+    }
+
+    // ----- Questions the game did not understand (review list) -----
+    if (path === '/unmatched' && req.method === 'GET') {
+      const stats = new Stats(d.db);
+      const want = new URL(req.url).searchParams.get('status');
+      const status = (['new', 'added', 'dismissed', 'all'] as const).find((x) => x === want) ?? 'new';
+      const [rows, counts] = await Promise.all([stats.listUnmatched(status), stats.unmatchedCounts()]);
+      return reply({ ok: true, rows, counts });
+    }
+    if (path === '/unmatched/status' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      const status = (['new', 'added', 'dismissed'] as const).find((x) => x === b.status) as UnmatchedRow['status'] | undefined;
+      const norm = String(b.norm ?? '').slice(0, 120);
+      if (!status || !norm) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      await new Stats(d.db).setUnmatchedStatus(norm, status);
+      return reply({ ok: true });
+    }
+
+    // ----- Statistics: visitors, rooms, players, time played -----
+    if (path === '/stats' && req.method === 'GET') {
+      const days = Math.max(0, Math.min(365, Math.floor(Number(new URL(req.url).searchParams.get('days') ?? 7)) || 0));
+      const stats = new Stats(d.db);
+      const [report, rooms] = await Promise.all([stats.report(Date.now(), days), stats.recentRooms(100)]);
+      return reply({ ok: true, days, ...report, rooms });
     }
 
     // ----- Live rooms -----

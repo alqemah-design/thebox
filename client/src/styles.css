@@ -718,3 +718,15 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
   .pair-code { font-size: clamp(5rem, 9vw, 8rem); }
 }
 @media (max-height: 760px) and (min-width: 900px) { .tv-start { padding-top: 16px; padding-bottom: 16px; } }
+
+/* Admin: statistics and the questions the game did not understand */
+.badge-live { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #3bb273; color: #fff; }
+.unmatched { margin-bottom: 24px; }
+.unmatched .sub-tabs { margin: 8px 0; }
+.unmatched-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.unmatched-item { background: var(--card); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.unmatched-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: baseline; }
+.unmatched-head strong { overflow-wrap: anywhere; }
+.unmatched-item small.block { display: block; }
+.unmatched-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.unmatched-actions select { flex: 1 1 200px; min-width: 0; }

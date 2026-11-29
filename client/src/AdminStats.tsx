@@ -1,0 +1,143 @@
+// Admin panel: statistics (visitors, rooms played, players per room, time played).
+import { useEffect, useState } from 'react';
+import { api, Stat } from './Admin';
+
+interface Totals {
+  visitors: number; newVisitors: number; roomsCreated: number; roomsPlayed: number; games: number; gamesFinished: number;
+  players: number; playMs: number; questions: number; tvRooms: number; biggestRoom: number; avgPlayers: number; avgPlayMs: number; avgGames: number;
+}
+interface DayRow {
+  day: string; visitors: number; newVisitors: number; roomsCreated: number; roomsPlayed: number; games: number; gamesFinished: number;
+  players: number; playMs: number; questions: number; tvRooms: number;
+}
+interface RoomRow {
+  code: string; createdAt: number; lastAt: number; endedAt: number | null; players: number; maxPlayers: number; games: number;
+  gamesFinished: number; playMs: number; questions: number; screens: number;
+}
+interface Report { days: number; totals: Totals; daily: DayRow[]; rooms: RoomRow[] }
+
+const PERIODS: [number, string][] = [[1, 'اليوم'], [7, '٧ أيام'], [30, '٣٠ يوماً'], [0, 'الكل']];
+const OPEN_MS = 3 * 60 * 60 * 1000;
+
+/** "45 ث", "12 د", "1 س 20 د". */
+export function fmtDuration(ms: number): string {
+  if (ms <= 0) return '—';
+  const min = Math.round(ms / 60_000);
+  if (min < 1) return `${Math.max(1, Math.round(ms / 1000))} ث`;
+  if (min < 60) return `${min} د`;
+  const h = Math.floor(min / 60);
+  return min % 60 ? `${h} س ${min % 60} د` : `${h} س`;
+}
+
+const fmtDay = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('ar-SA-u-nu-latn', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmtTime = (t: number) =>
+  new Date(t).toLocaleString('ar-SA-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+export function StatsTab() {
+  const [days, setDays] = useState(7);
+  const [r, setR] = useState<Report | null>(null);
+  const [error, setError] = useState('');
+  const load = async (d = days) => {
+    const res = await api<Report>(`/stats?days=${d}`);
+    if (!res.ok) return setError(res.error ?? 'تعذّر التحميل');
+    setError('');
+    setR(res);
+  };
+  useEffect(() => {
+    load(days);
+    const t = setInterval(() => load(days), 30_000);
+    return () => clearInterval(t);
+  }, [days]);
+
+  const t = r?.totals;
+  return (
+    <section className="admin-section">
+      <nav className="tabs sub-tabs" role="tablist" aria-label="الفترة">
+        {PERIODS.map(([d, label]) => (
+          <button key={d} role="tab" aria-selected={days === d} className={days === d ? 'on' : ''} onClick={() => { setR(null); setDays(d); }}>{label}</button>
+        ))}
+      </nav>
+      {error && <p className="error-text" role="alert">{error}</p>}
+      {!t ? <p className="muted">جارٍ التحميل…</p> : (
+        <>
+          <h2>الزوار</h2>
+          <div className="stat-grid">
+            <Stat label="زوار" value={t.visitors} hint="كل جهاز يُحسب مرة في اليوم" />
+            <Stat label="زوار جدد" value={t.newVisitors} hint="أول زيارة لهم" />
+          </div>
+
+          <h2>الرومات</h2>
+          <div className="stat-grid">
+            <Stat label="رومات لُعبت" value={t.roomsPlayed} hint={`من ${t.roomsCreated} روم أُنشئ`} />
+            <Stat label="جولات لُعبت" value={t.games} hint={`اكتمل منها ${t.gamesFinished}`} />
+            <Stat label="متوسط الجولات في الروم" value={t.avgGames || '—'} />
+            <Stat label="أسئلة طُرحت" value={t.questions} />
+            <Stat label="رومات على التلفزيون" value={t.tvRooms} />
+          </div>
+
+          <h2>اللاعبون ومدة اللعب</h2>
+          <div className="stat-grid">
+            <Stat label="لاعبون دخلوا الرومات" value={t.players} hint="في الرومات التي لُعبت" />
+            <Stat label="متوسط اللاعبين في الروم" value={t.avgPlayers || '—'} />
+            <Stat label="أكبر روم" value={t.biggestRoom ? `${t.biggestRoom} لاعبين` : '—'} />
+            <Stat label="مجموع وقت اللعب" value={fmtDuration(t.playMs)} />
+            <Stat label="متوسط مدة اللعب للروم" value={fmtDuration(t.avgPlayMs)} />
+          </div>
+          <p className="hint">
+            مدة اللعب: من بدء الجولة إلى النتائج، بدون وقت الانتظار في اللوبي. الأيام بتوقيت السعودية.
+            بدأ تسجيل هذه الأرقام مع هذا التحديث، فما لُعب قبله لا يظهر هنا.
+          </p>
+
+          {r.daily.length > 0 && (
+            <>
+              <h2>يوماً بيوم</h2>
+              <div className="table-wrap">
+                <table className="admin-table">
+                  <thead><tr><th>اليوم</th><th>زوار</th><th>رومات لُعبت</th><th>جولات</th><th>لاعبون</th><th>وقت اللعب</th></tr></thead>
+                  <tbody>
+                    {r.daily.map((x) => (
+                      <tr key={x.day}>
+                        <td>{fmtDay(x.day)}</td>
+                        <td>{x.visitors}</td>
+                        <td>{x.roomsPlayed}<small className="muted"> / {x.roomsCreated}</small></td>
+                        <td>{x.games}</td>
+                        <td>{x.players}</td>
+                        <td>{fmtDuration(x.playMs)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          <h2>آخر الرومات</h2>
+          {r.rooms.length === 0 ? <p className="muted">لا توجد رومات بعد.</p> : (
+            <div className="table-wrap">
+              <table className="admin-table" data-testid="stats-rooms">
+                <thead><tr><th>الوقت</th><th>الكود</th><th>اللاعبون</th><th>الجولات</th><th>مدة اللعب</th><th>📺</th><th>الحالة</th></tr></thead>
+                <tbody>
+                  {r.rooms.map((x) => {
+                    const open = !x.endedAt && Date.now() - x.lastAt < OPEN_MS;
+                    return (
+                      <tr key={`${x.code}-${x.createdAt}`}>
+                        <td>{fmtTime(x.createdAt)}</td>
+                        <td dir="ltr"><strong>{x.code}</strong></td>
+                        <td>{x.players}</td>
+                        <td>{x.games ? x.games : <span className="muted">لم تبدأ</span>}</td>
+                        <td>{fmtDuration(x.playMs)}</td>
+                        <td>{x.screens ? '✓' : ''}</td>
+                        <td>{open ? <span className="badge-live">مفتوح</span> : <span className="muted">انتهى</span>}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

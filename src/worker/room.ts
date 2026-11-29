@@ -4,6 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { ITEMS_BY_ID, contentVersion, enabledQuestions } from '../shared/content';
 import * as engine from '../shared/gameEngine';
+import { normalizeArabic } from '../shared/arabicNormalize';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
 import type { GameState, Perks } from '../shared/types';
@@ -12,6 +13,7 @@ import { EVENT_LIMITS, MAX_MESSAGE_BYTES, RateLimiter } from '../server/limits';
 import type { Env } from './env';
 import { timingsFrom } from '../server/settingsCore';
 import { ensureSchema } from './schema';
+import { Stats, newRoomStats, onPhaseChange, type RoomStats } from './stats';
 import { D1Accounts, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken } from './stores';
 
 /** Rooms with no activity for this long are deleted (same as the Node server). */
@@ -35,6 +37,8 @@ interface Stored {
   reservedAt: number;
   /** Pending "still offline?" checks for disconnected players. */
   graces: { playerId: string; kind: 'host' | 'lobby'; due: number }[];
+  /** For the admin panel's statistics (rooms created before this existed have none). */
+  stats?: RoomStats;
 }
 
 /** Kept on each socket (survives hibernation). */
@@ -55,12 +59,16 @@ export class GameRoom extends DurableObject<Env> {
   private settings: D1Settings;
   private accounts: D1Accounts;
   private live: D1Live;
+  private stats: Stats;
+  /** Per player: the last question the game did not understand (to note what they picked next). */
+  private lastUnmatched = new Map<string, string>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.settings = new D1Settings(env.DB, env as unknown as Record<string, string | undefined>);
     this.accounts = new D1Accounts(env.DB, async () => (await this.settings.get()).freeGames);
     this.live = new D1Live(env.DB);
+    this.stats = new Stats(env.DB);
     // Keep-alive pings are answered by the runtime without waking a hibernating room.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     // Reload the room before any event is handled (after hibernation or a redeploy).
@@ -173,10 +181,12 @@ export class GameRoom extends DurableObject<Env> {
         const token = randomToken(18);
         const next = engine.createGame(d.code, { id, name: clean(p.name, 40), avatar: clean(p.avatar, 8) });
         d.tokens.push([token, id]);
+        d.stats = newRoomStats(crypto.randomUUID(), Date.now());
         this.attach(ws, att, { playerId: id });
         reply({ ok: true, code: d.code, token });
         this.background(this.live.bump('roomsCreated'));
         await this.commit(next);
+        this.recordRoom();
         return;
       }
       case 'room:join': {
@@ -189,9 +199,11 @@ export class GameRoom extends DurableObject<Env> {
         const token = randomToken(18);
         const next = engine.addPlayer(s, { id, name: clean(p.name, 40), avatar: clean(p.avatar, 8) });
         d.tokens.push([token, id]);
+        if (d.stats) d.stats.players++;
         this.attach(ws, att, { playerId: id });
         reply({ ok: true, code: d.code, token });
         await this.commit(next);
+        this.recordRoom();
         return;
       }
       case 'room:rejoin': {
@@ -249,7 +261,13 @@ export class GameRoom extends DurableObject<Env> {
         this.background(this.live.bump('gamesStarted'));
         // Players dropped for being offline lose their seat.
         for (const x of s.players) if (!next.players.some((y) => y.id === x.id)) this.dropPlayer(x.id);
+        if (d.stats) {
+          d.stats.games++;
+          d.stats.maxPlayers = Math.max(d.stats.maxPlayers, next.players.length);
+          d.stats.gameStart = Date.now();
+        }
         await this.commit(next);
+        this.recordRoom();
         reply({ ok: true, account: d.ownerEmail ? await this.accounts.view(d.ownerEmail).catch(() => null) : null });
         return;
       }
@@ -263,8 +281,16 @@ export class GameRoom extends DurableObject<Env> {
         return;
       }
       case 'question:match': {
-        me();
-        const result = matchQuestion(clean(p.text, 120), enabledQuestions(), engine.askedAttrs(state()));
+        const pid = me();
+        const text = clean(p.text, 120);
+        const result = matchQuestion(text, enabledQuestions(), engine.askedAttrs(state()));
+        // Not understood: keep it for the owner's review list (to add as a wording later).
+        if (!result.understood) {
+          this.lastUnmatched.set(pid, normalizeArabic(text));
+          this.background(this.stats.logUnmatched(text, result.candidates[0]?.value.id, Date.now()));
+        } else {
+          this.lastUnmatched.delete(pid);
+        }
         reply({
           ok: true,
           understood: result.understood,
@@ -274,11 +300,19 @@ export class GameRoom extends DurableObject<Env> {
       }
       case 'question:confirm': {
         const questionId = clean(p.questionId, 40);
-        await this.commit(engine.askQuestion(state(), me(), questionId, Date.now()));
+        const pid = me();
+        const next = engine.askQuestion(state(), pid, questionId, Date.now());
+        if (d.stats) d.stats.questions++;
+        await this.commit(next);
         reply({ ok: true });
         // Typed text + the question the player confirmed: used later to add new variants.
         const typed = clean(p.typed, 120);
         if (typed) this.background(this.live.logQuestion(typed, questionId));
+        // They picked a question after "not understood": note it on the review list.
+        if (typed && this.lastUnmatched.get(pid) === normalizeArabic(typed)) {
+          this.background(this.stats.unmatchedPicked(typed, questionId));
+        }
+        this.lastUnmatched.delete(pid);
         return;
       }
       case 'guess:submit': {
@@ -435,15 +469,31 @@ export class GameRoom extends DurableObject<Env> {
       }
     }
     this.background(this.live.upsertRoom(this.data!.code, s.phase, s.players.filter((x) => x.connected).length, extra.perks.screens));
+    const st = this.data!.stats;
+    if (st && extra.perks.screens > st.screens) {
+      st.screens = extra.perks.screens;
+      this.recordRoom();
+    }
   }
 
   /** Replace the state, save it, reschedule the alarm, and broadcast (as commit() in the Node server). */
   private async commit(next: GameState) {
     const d = this.data!;
+    const from = d.state?.phase;
     d.state = next;
     d.lastActivity = Date.now();
+    // A round that ended (results, or back to the lobby) adds its time to the statistics.
+    const roundEnded = !!d.stats && from !== next.phase && onPhaseChange(d.stats, from, next.phase, d.lastActivity);
     await this.save();
     await this.broadcast();
+    if (roundEnded) this.recordRoom();
+  }
+
+  /** Write the room's statistics row (never blocks the game). */
+  private recordRoom(ended = false) {
+    const d = this.data;
+    if (!d?.stats) return;
+    this.background(this.stats.saveRoom(d.code, { ...d.stats }, Date.now(), ended));
   }
 
   private async save() {
@@ -516,6 +566,13 @@ export class GameRoom extends DurableObject<Env> {
   /** Delete the room: close every socket and wipe storage. */
   private async destroy() {
     const code = this.data?.code;
+    const st = this.data?.stats;
+    if (st) {
+      // A round still being played counts until now.
+      if (st.gameStart !== undefined) st.playMs += Math.max(0, Date.now() - st.gameStart);
+      st.gameStart = undefined;
+      this.recordRoom(true);
+    }
     for (const ws of this.ctx.getWebSockets()) {
       const a = ws.deserializeAttachment() as Attachment;
       if (a.screen) this.send(ws, { event: 'screen:closed' });
