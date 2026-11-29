@@ -81,10 +81,10 @@ const errors = [];
   await adm.getByRole('tab', { name: 'أيقونات اللاعبين' }).click();
   await adm.getByLabel('الأيقونة').fill('🐫');
   await adm.getByRole('button', { name: 'إضافة', exact: true }).click();
-  await adm.getByRole('button', { name: 'حذف 🐢' }).click();
+  await adm.getByRole('button', { name: 'حذف القوي' }).click();
   await saveContent(adm);
   await shot(adm, '38-admin-content-saved');
-  step('player avatars: add 🐫, remove 🐢; content saved and published');
+  step('player avatars: add 🐫, remove the "strong box" picture; content saved and published');
 
   // A broken change is refused with a clear reason
   await adm.getByRole('tab', { name: /الأشياء المخفية/ }).click();
@@ -108,7 +108,7 @@ const errors = [];
   const a = await open(), b = await open();
   await a.goto(URL);
   await a.getByRole('button', { name: '🐫' }).waitFor();
-  if (await a.getByRole('button', { name: '🐢' }).count()) throw new Error('removed avatar still offered');
+  if (await a.getByRole('button', { name: 'القوي', exact: true }).count()) throw new Error('removed avatar still offered');
   await a.getByLabel('اسمك').fill('سارة');
   await a.getByRole('button', { name: '🐫' }).click();
   await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();

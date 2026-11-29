@@ -8,7 +8,7 @@ import type { GameMode, GameState, Item, Player, PublicState } from './types';
 export const MYSTERY_ID = '__box';
 
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 8;
+export const MAX_PLAYERS = 12;
 /** Turns before a forced draw: at least this many… */
 export const MIN_TURNS = 20;
 /** …or this many turns per player, whichever is more (capped by the number of questions). */

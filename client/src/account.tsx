@@ -137,7 +137,7 @@ export function Paywall({ config, onClose, exhausted = true }: { config: AppConf
       <div className="logo small">⭐</div>
       <h3>{exhausted ? (config?.freeGames ? 'انتهت ألعابك المجانية' : 'اشترك لتبدأ اللعب') : 'اشترك في الصندوق'}</h3>
       <p className="muted">
-        {exhausted && config?.freeGames ? `استمتعت بـ ${config.freeGames} ألعاب مجانية. ` : ''}اشترك لتنشئ رومات بلا حدود، بـ ٨ لاعبين، مع الأشياء الصعبة وشاشة العرض.
+        {exhausted && config?.freeGames ? `استمتعت بـ ${config.freeGames} ألعاب مجانية. ` : ''}اشترك لتنشئ رومات بلا حدود، بـ ١٢ لاعباً، مع الأشياء الصعبة وشاشة العرض.
       </p>
       {config?.priceLabel && <p className="price">{config.priceLabel}</p>}
       {config?.checkout ? (

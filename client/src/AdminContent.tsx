@@ -1,6 +1,8 @@
 // Admin panel: edit the game content (hidden items, questions, player avatars) and back it up.
 // Changes are made on a draft; "save" checks them on the server and sends them to every game.
 import { useEffect, useMemo, useState } from 'react';
+import { IMAGE_AVATARS, avatarLabel } from '../../src/shared/avatars';
+import { Avatar } from './Avatar';
 import { normalizeArabic } from '../../src/shared/arabicNormalize';
 import { answerFor, type ContentPack } from '../../src/shared/content';
 import { checkContent } from '../../src/shared/contentCheck';
@@ -393,11 +395,24 @@ function AvatarsEditor({ pack, onChange }: { pack: ContentPack; onChange: (p: Pa
       <div className="avatar-edit">
         {pack.avatars.map((a) => (
           <span key={a} className="avatar-chip">
-            {a}
-            <button onClick={() => onChange({ avatars: pack.avatars.filter((x) => x !== a) })} aria-label={`حذف ${a}`}>✕</button>
+            <Avatar a={a} size={40} />
+            <button onClick={() => onChange({ avatars: pack.avatars.filter((x) => x !== a) })} aria-label={`حذف ${avatarLabel(a)}`}>✕</button>
           </span>
         ))}
       </div>
+      {Object.keys(IMAGE_AVATARS).some((a) => !pack.avatars.includes(a)) && (
+        <>
+          <p className="hint">شخصيات محذوفة، اضغط لإرجاعها:</p>
+          <div className="avatar-edit">
+            {Object.keys(IMAGE_AVATARS).filter((a) => !pack.avatars.includes(a)).map((a) => (
+              <button key={a} className="avatar-chip add" onClick={() => onChange({ avatars: [...pack.avatars, a] })} aria-label={`إرجاع ${avatarLabel(a)}`}>
+                <Avatar a={a} size={40} /> ＋
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <p className="hint">أو أضف إيموجي:</p>
       <div className="row-start">
         <EmojiPicker value={add} onChange={setAdd} />
         <button className="btn primary" onClick={() => addOne(add)} disabled={!add}>إضافة</button>

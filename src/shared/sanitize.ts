@@ -1,6 +1,9 @@
 // Cleaning of text that players type and that every other player will see.
 
-export const DEFAULT_AVATARS = ['🦁', '🐼', '🦊', '🐸', '🐙', '🦄', '🐵', '🐯', '🐧', '🐨', '🦉', '🐢'];
+import { IMAGE_AVATARS } from './avatars';
+
+/** The 12 box characters (pictures). Emoji avatars added from the admin panel work too. */
+export const DEFAULT_AVATARS = Object.keys(IMAGE_AVATARS);
 /** Avatars players can pick. Editable from the admin panel (replaced in place by setContent). */
 export const AVATARS: string[] = [...DEFAULT_AVATARS];
 export const REACTIONS = ['😂', '😮', '👏', '🔥', '🤔', '😅'];

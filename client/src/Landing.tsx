@@ -6,15 +6,12 @@ import { GiftBox } from './GiftBox';
 export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
   return (
     <header className="hero">
-      <div className="hero-boxes" aria-hidden>
-        <GiftBox theme={1} size={74} tag="🐯" />
-        <GiftBox theme={0} size={104} open icon="🎁" />
-        <GiftBox theme={2} size={74} tag="🦊" />
-      </div>
-      <h1>الصندوق</h1>
+      <h1 className="hero-logo">
+        <img src="/brand/logo-512.webp" alt="الصندوق" width={220} height={220} fetchPriority="high" />
+      </h1>
       <p className="hero-tagline">لعبة الجمعات العائلية: خبّئ شيئاً في صندوقك، اسأل بكلامك، واكشف صناديق الآخرين قبل أن يكشفوا صندوقك!</p>
       <ul className="hero-badges" aria-label="مزايا سريعة">
-        <li>👨‍👩‍👧‍👦 من ٢ إلى ٨ لاعبين</li>
+        <li>👨‍👩‍👧‍👦 من ٢ إلى ١٢ لاعباً</li>
         <li>📱 من الجوال بدون تحميل</li>
         <li>🗣️ بالعربي وبلهجتك</li>
       </ul>

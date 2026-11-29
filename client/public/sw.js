@@ -1,8 +1,8 @@
 // Service worker: makes the game installable and opens instantly from the home screen.
 // Pages are fetched fresh when online (so updates arrive at once) and from cache when offline.
 // Game traffic (socket.io) and the admin API are never cached.
-const CACHE = 'alsundooq-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon.svg'];
+const CACHE = 'alsundooq-v2';
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/brand/logo-512.webp'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -28,6 +28,20 @@ self.addEventListener('fetch', (event) => {
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
         return res;
+      })),
+    );
+    return;
+  }
+
+  // Logo and avatar pictures: from cache at once, refreshed in the background (so a new design arrives).
+  if (url.pathname.startsWith('/avatars/') || url.pathname.startsWith('/brand/')) {
+    event.respondWith(
+      caches.open(CACHE).then((c) => c.match(req).then((hit) => {
+        const fresh = fetch(req).then((res) => {
+          if (res.ok) c.put(req, res.clone());
+          return res;
+        }).catch(() => hit);
+        return hit || fresh;
       })),
     );
     return;

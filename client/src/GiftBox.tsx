@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { avatarLabel, avatarUrl } from '../../src/shared/avatars';
 
 /** Colour pairs (box, ribbon) so every player's box looks different. */
 export const BOX_THEMES = [
@@ -10,6 +11,10 @@ export const BOX_THEMES = [
   { box: '#06d6a0', dark: '#05a37a', ribbon: '#ef476f' },
   { box: '#f15bb5', dark: '#c2308a', ribbon: '#00bbf9' },
   { box: '#ffbe0b', dark: '#d19400', ribbon: '#8338ec' },
+  { box: '#8ac926', dark: '#5f9a0f', ribbon: '#ff595e' },
+  { box: '#4361ee', dark: '#2a3fb8', ribbon: '#f72585' },
+  { box: '#c1121f', dark: '#8a0c16', ribbon: '#fdf0d5' },
+  { box: '#14b8a6', dark: '#0d8277', ribbon: '#fb8500' },
 ];
 
 interface Props {
@@ -90,8 +95,20 @@ export function GiftBox({ theme, open = false, icon, shake = false, tag, size = 
       {tag && (
         <g className="gift-tag">
           <line x1="40" y1="60" x2="34" y2="76" stroke="#fff" strokeOpacity="0.7" strokeWidth="1.5" />
-          <circle cx="34" cy="88" r="12" fill="#fff8ec" stroke="#000" strokeOpacity="0.15" />
-          <text x="34" y="94" textAnchor="middle" fontSize="15">{tag}</text>
+          {avatarUrl(tag) ? (
+            <>
+              <clipPath id={`tag-${id}`}><circle cx="34" cy="88" r="14" /></clipPath>
+              <circle cx="34" cy="88" r="15" fill="#fff8ec" />
+              <image href={avatarUrl(tag)} x="20" y="74" width="28" height="28" clipPath={`url(#tag-${id})`}>
+                <title>{avatarLabel(tag)}</title>
+              </image>
+            </>
+          ) : (
+            <>
+              <circle cx="34" cy="88" r="12" fill="#fff8ec" stroke="#000" strokeOpacity="0.15" />
+              <text x="34" y="94" textAnchor="middle" fontSize="15">{tag}</text>
+            </>
+          )}
         </g>
       )}
     </svg>

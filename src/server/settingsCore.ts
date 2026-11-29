@@ -74,7 +74,7 @@ export const DEFAULTS: Settings = {
   subscriptionDays: 30,
   priceLabel: '',
   paymentUrl: '',
-  freeMaxPlayers: 8,
+  freeMaxPlayers: 12,
   hardItemsPaidOnly: false,
   presenterPaidOnly: false,
   announcement: '',
@@ -149,7 +149,7 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('subscriptionDays' in patch) next.subscriptionDays = int(patch.subscriptionDays, 1, 3650, 'مدة الاشتراك');
   if ('priceLabel' in patch) next.priceLabel = text(patch.priceLabel, 60, 'نص السعر');
   if ('paymentUrl' in patch) next.paymentUrl = url(patch.paymentUrl);
-  if ('freeMaxPlayers' in patch) next.freeMaxPlayers = int(patch.freeMaxPlayers, 2, 8, 'حد اللاعبين للمجاني');
+  if ('freeMaxPlayers' in patch) next.freeMaxPlayers = int(patch.freeMaxPlayers, 2, 12, 'حد اللاعبين للمجاني');
   if ('hardItemsPaidOnly' in patch) next.hardItemsPaidOnly = patch.hardItemsPaidOnly === true;
   if ('presenterPaidOnly' in patch) next.presenterPaidOnly = patch.presenterPaidOnly === true;
   if ('announcement' in patch) next.announcement = text(patch.announcement, 200, 'الإعلان');

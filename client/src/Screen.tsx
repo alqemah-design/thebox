@@ -1,6 +1,7 @@
 // TV / presenter screen: shows the whole room on a big screen (TV, laptop, projector).
 // It is not a player: it never sees hidden items, and phones stay the controllers.
 import QRCode from 'qrcode';
+import { Avatar } from './Avatar';
 import { useEffect, useState } from 'react';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel } from '../../src/shared/content';
 import { MYSTERY_ID } from '../../src/shared/gameEngine';
@@ -112,7 +113,7 @@ export function PresenterScreen() {
   return (
     <main className={`tv tv-phase-${s.phase}`}>
       <header className="tv-bar">
-        <div className="tv-brand"><GiftBox theme={0} size={44} /> <strong>الصندوق</strong></div>
+        <div className="tv-brand"><img src="/brand/logo-256.webp" alt="" width={52} height={52} /> <strong>الصندوق</strong></div>
         <div className="tv-code">الكود <strong dir="ltr">{s.code}</strong></div>
         <div className="tv-tools">
           {s.deadline && <TvTimer deadline={s.deadline} offset={offset} />}
@@ -181,7 +182,7 @@ function TvLobby({ s }: { s: ScreenState }) {
           {s.players.map((p, i) => (
             <li key={p.id} className={`${p.ready ? 'ready' : ''} ${p.connected ? '' : 'offline'}`}>
               <GiftBox theme={i} size={70} tag={p.avatar} />
-              <span>{p.name}</span>
+              <span><Avatar a={p.avatar} size={30} /> {p.name}</span>
               <small>{!p.connected ? '📴' : p.ready ? '✅ جاهز' : '⏳'}{p.id === s.hostId && ' · المضيف'}</small>
             </li>
           ))}
@@ -200,7 +201,7 @@ function TvHiding({ s }: { s: ScreenState }) {
         {s.players.map((p, i) => (
           <li key={p.id} className={p.hasHidden ? 'ready' : ''}>
             <GiftBox theme={i} size={90} tag={p.avatar} shake={p.hasHidden} />
-            <span>{p.name}</span>
+            <span><Avatar a={p.avatar} size={34} /> {p.name}</span>
             <small>{p.hasHidden ? '✅ خبّأ' : '… يفكّر'}</small>
           </li>
         ))}
@@ -219,7 +220,7 @@ function TvBox({ p, i, s }: { p: PublicPlayer; i: number; s: ScreenState }) {
     <div className={`tv-box ${p.eliminated ? 'opened' : ''} ${isTurn ? 'turn' : ''}`}>
       {showLatest && <div className={`answer-bubble ${last.answers[p.id]}`} key={last.questionId}>{ANSWER_ICON[last.answers[p.id]]} {ANSWER_TEXT[last.answers[p.id]]}</div>}
       <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} shake={!!showLatest} size={120} key={`${p.id}-${s.asked.length}`} />
-      <strong className="tv-name">{p.name}{!p.connected && ' 📴'}</strong>
+      <strong className="tv-name"><Avatar a={p.avatar} size={40} /> {p.name}{!p.connected && ' 📴'}</strong>
       {p.eliminated && item && <span className="revealed">{p.left ? 'غادر · ' : ''}{item.name}</span>}
       <div className="chips">
         {history.map((a) => (
@@ -239,7 +240,7 @@ function TvPlay({ s }: { s: ScreenState }) {
     <section className="tv-play">
       <div className="tv-turn">
         <span className="muted">الدور {s.turnNumber}</span>
-        <h2>دور {current.avatar} {current.name}</h2>
+        <h2>دور <Avatar a={current.avatar} size={56} /> {current.name}</h2>
         {s.phase === 'asking' && <span className="muted">يكتب سؤاله…</span>}
         {s.phase === 'guessing' && <span className="muted">يقرر هل يخمّن صندوقاً…</span>}
       </div>
@@ -252,7 +253,7 @@ function TvPlay({ s }: { s: ScreenState }) {
             : `💨 ${name(lastGuess.guesserId)} خمّن «${ITEMS_BY_ID.get(lastGuess.itemId)?.name}» لـ ${name(lastGuess.targetId)}… خطأ`}
         </div>
       ) : null}
-      <div className="tv-grid" style={{ ['--cols' as string]: Math.min(4, s.players.length) }}>
+      <div className="tv-grid" style={{ ['--cols' as string]: Math.min(s.players.length > 8 ? 6 : 4, s.players.length) }}>
         {s.players.map((p, i) => <TvBox key={p.id} p={p} i={i} s={s} />)}
       </div>
     </section>
@@ -270,8 +271,8 @@ function TvResults({ s }: { s: ScreenState }) {
         <div className="logo">{winners.length ? '🏆' : '📦'}</div>
         <h2 className="tv-title">
           {s.mode === 'challenge'
-            ? winners.length ? `🎯 ${winners[0].avatar} ${winners[0].name} خمّن الصندوق وفاز!` : 'الصندوق انتصر! لم يخمّنه أحد'
-            : winners.length === 1 ? `${winners[0].avatar} ${winners[0].name} فاز!` : `تعادل: ${winners.map((w) => w.name).join('، ')}`}
+            ? winners.length ? <>🎯 <Avatar a={winners[0].avatar} size={64} /> {winners[0].name} خمّن الصندوق وفاز!</> : 'الصندوق انتصر! لم يخمّنه أحد'
+            : winners.length === 1 ? <><Avatar a={winners[0].avatar} size={64} /> {winners[0].name} فاز!</> : `تعادل: ${winners.map((w) => w.name).join('، ')}`}
         </h2>
         {s.mode === 'challenge' && s.mysteryItemId ? (
           <div className="mystery-reveal">
@@ -298,7 +299,7 @@ function TvResults({ s }: { s: ScreenState }) {
               <li key={r.id} className={r.won ? 'win' : ''}>
                 <span className="rank">{MEDALS[r.rank - 1] ?? r.rank}</span>
                 <GiftBox theme={index(r.id)} size={30} />
-                <span className="who"><strong>{r.avatar} {r.name}</strong></span>
+                <span className="who"><strong><Avatar a={r.avatar} size={44} /> {r.name}</strong></span>
                 <span className="nums"><span>❓ {r.questionsAsked}</span><span>🎯 {r.correctGuesses}</span></span>
                 <span className="points" dir="ltr">+{r.points}</span>
               </li>
@@ -312,7 +313,7 @@ function TvResults({ s }: { s: ScreenState }) {
               {board.map((t, i) => (
                 <li key={t.id} className={i === 0 ? 'win' : ''}>
                   <span className="rank">{MEDALS[i] ?? i + 1}</span>
-                  <span className="who"><strong>{t.avatar} {t.name}</strong><small>فاز {t.wins} من {t.games}</small></span>
+                  <span className="who"><strong><Avatar a={t.avatar} size={44} /> {t.name}</strong><small>فاز {t.wins} من {t.games}</small></span>
                   <span className="points">{t.points}</span>
                 </li>
               ))}
@@ -335,7 +336,7 @@ function TvChallenge({ s }: { s: ScreenState }) {
       <div className="tv-challenge-box">
         <div className="tv-turn">
           <span className="muted">تحدي الصندوق الواحد · الدور {s.turnNumber} من {s.maxTurns}</span>
-          <h2>دور {current.avatar} {current.name}</h2>
+          <h2>دور <Avatar a={current.avatar} size={56} /> {current.name}</h2>
         </div>
         <div className="mystery">
           {s.phase === 'guessing' && last && (
@@ -353,7 +354,7 @@ function TvChallenge({ s }: { s: ScreenState }) {
         <ol className="turn-order tv-order">
           {order.map((p, i) => (
             <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
-              <span>{p.avatar}</span> <span>{p.name}</span> {p.skipNext && <small>يخسر دوره</small>}
+              <span><Avatar a={p.avatar} size={40} /></span> <span>{p.name}</span> {p.skipNext && <small>يخسر دوره</small>}
             </li>
           ))}
         </ol>

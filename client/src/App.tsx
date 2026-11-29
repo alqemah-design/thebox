@@ -3,6 +3,8 @@ import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel, enabledItems, enabledQuestions
 import { MAX_PLAYERS, MIN_PLAYERS, MYSTERY_ID, askedAttrs } from '../../src/shared/gameEngine';
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
+import { avatarLabel, avatarText } from '../../src/shared/avatars';
+import { Avatar } from './Avatar';
 import type { Answer, GameMode, Item, PublicPlayer, PublicState } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
@@ -218,8 +220,7 @@ function Home({ notify }: { notify: Notify }) {
     <main className={`screen home ${initialCode ? 'invite' : 'landing'}`}>
       {initialCode ? (
         <header className="invite-head">
-          <div className="logo">📦</div>
-          <h1>الصندوق</h1>
+          <img className="brand-logo" src="/brand/logo-256.webp" alt="الصندوق" width={150} height={150} />
           <p className="muted">أنت مدعو للعب! اكتب اسمك واضغط «دخول».</p>
         </header>
       ) : (
@@ -246,7 +247,7 @@ function Home({ notify }: { notify: Notify }) {
       </label>
       <div className="avatars">
         {AVATARS.map((a) => (
-          <button key={a} className={`avatar ${a === avatar ? 'selected' : ''}`} onClick={() => setAvatar(a)} aria-label={a} aria-pressed={a === avatar}>{a}</button>
+          <button key={a} className={`avatar ${a === avatar ? 'selected' : ''}`} onClick={() => setAvatar(a)} aria-label={avatarLabel(a)} aria-pressed={a === avatar}><Avatar a={a} size={56} /></button>
         ))}
       </div>
 
@@ -327,7 +328,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
   useEffect(() => {
     const joined = s.players.filter((p) => !known.has(p.id));
     if (joined.length) {
-      notify(`انضم ${joined.map((p) => `${p.avatar} ${p.name}`).join('، ')} 🎉`);
+      notify(`انضم ${joined.map((p) => `${avatarText(p.avatar)} ${p.name}`.trim()).join('، ')} 🎉`);
       setKnown(new Set(s.players.map((p) => p.id)));
     }
   }, [s.players]);
@@ -373,7 +374,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
         {s.players.map((p, i) => (
           <li key={p.id} className={p.connected ? '' : 'offline'}>
             <GiftBox theme={i} size={40} />
-            <span className="avatar-sm">{p.avatar}</span>
+            <span className="avatar-sm"><Avatar a={p.avatar} size={32} /></span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.id === s.hostId && <span className="tag">المضيف</span>}
             <span className={`status ${p.ready && p.connected ? 'ready' : ''}`}>
@@ -520,7 +521,7 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
         </div>
       )}
       <div className="mini-players">
-        {s.players.map((p) => <span key={p.id} className={p.hasHidden ? 'done' : ''}>{p.avatar} {p.hasHidden ? '✔' : '…'}</span>)}
+        {s.players.map((p) => <span key={p.id} className={p.hasHidden ? 'done' : ''}><Avatar a={p.avatar} /> {p.hasHidden ? '✔' : '…'}</span>)}
       </div>
     </main>
   );
@@ -559,7 +560,7 @@ function BoxCard({ p, index, s, selected, onOpen }: {
       )}
       <GiftBox theme={index} open={p.eliminated} icon={item?.icon} shake={!!showLatest} tag={p.avatar} size={92} key={`${p.id}-${s.asked.length}`} />
       <div className="box-name">
-        {p.name}{p.id === s.you && ' (أنت)'} {!p.connected && '📴'}
+        <Avatar a={p.avatar} size={26} /> {p.name}{p.id === s.you && ' (أنت)'} {!p.connected && '📴'}
       </div>
       {p.eliminated && item && <div className="revealed">{item.name}</div>}
       {p.id === s.you && !p.eliminated && item && <div className="mine">صندوقك: {item.icon} {item.name}</div>}
@@ -648,7 +649,7 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
             <section className="viewer-page" key={p.id} aria-label={`صندوق ${p.name}`}>
               <div className="viewer-hero">
                 <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} size={150} />
-                <h2>{p.avatar} {p.name}{p.id === s.you && ' (أنت)'}</h2>
+                <h2><Avatar a={p.avatar} size={34} /> {p.name}{p.id === s.you && ' (أنت)'}</h2>
                 {p.eliminated && item && <div className="revealed big">{item.icon} {item.name}</div>}
                 {p.id === s.you && !p.eliminated && item && <div className="mine">صندوقك: {item.icon} {item.name}</div>}
                 {s.asked.length > 0 && (
@@ -672,7 +673,7 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
                       <li key={a.questionId} className={a.answers[p.id]}>
                         <span className="q">
                           {a.text}
-                          <small>سأله {asker?.avatar} {asker?.name}</small>
+                          <small>سأله <Avatar a={asker?.avatar} /> {asker?.name}</small>
                         </span>
                         <span className={`pill ${a.answers[p.id]}`}>{ANSWER_ICON[a.answers[p.id]]} {ANSWER_TEXT[a.answers[p.id]]}</span>
                       </li>
@@ -730,7 +731,7 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
       <div className="top">
         <div>
           <div className="muted small">الدور {s.turnNumber}</div>
-          <h2>{myTurn ? 'دورك!' : `دور ${current.avatar} ${current.name}`}</h2>
+          <h2>{myTurn ? 'دورك!' : <>دور <Avatar a={current.avatar} size={30} /> {current.name}</>}</h2>
         </div>
         <Timer deadline={s.deadline} offset={offset} tick={myTurn} />
       </div>
@@ -739,7 +740,7 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
         <div className="question-banner" data-testid="last-question">❓ {last.text}</div>
       )}
 
-      <div className="boxes">
+      <div className={`boxes ${s.players.length > 8 ? 'many' : ''}`}>
         {s.players.map((p, i) => (
           <BoxCard key={p.id} p={p} index={i} s={s} selected={target === p.id} onOpen={() => setViewing(i)} />
         ))}
@@ -852,7 +853,7 @@ function GuessPanel({ s, target, notify }: { s: PublicState; target: string | nu
         <p className="hint">تعرف ما في صندوق أحدهم؟ اضغط على صندوقه ثم «خمّن هذا الصندوق»، أو مرّر الدور.</p>
       ) : (
         <>
-          <p className="hint">ماذا يوجد في صندوق {targetPlayer.avatar} {targetPlayer.name}؟</p>
+          <p className="hint">ماذا يوجد في صندوق <Avatar a={targetPlayer.avatar} /> {targetPlayer.name}؟</p>
           <ItemPicker onPick={submit} placeholder="اكتب تخمينك…" actionLabel="خمّن" key={target} />
         </>
       )}
@@ -883,8 +884,8 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
       <div className="logo">{winners.length ? '🏆' : '📦'}</div>
       <h2 className="center" data-testid="winner">
         {s.mode === 'challenge'
-          ? winners.length ? `🎯 ${winners[0].avatar} ${winners[0].name} خمّن الصندوق وفاز!` : 'الصندوق انتصر! لم يخمّنه أحد'
-          : winners.length === 1 ? `الفائز: ${winners[0].avatar} ${winners[0].name}` : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
+          ? winners.length ? <>🎯 <Avatar a={winners[0].avatar} size={34} /> {winners[0].name} خمّن الصندوق وفاز!</> : 'الصندوق انتصر! لم يخمّنه أحد'
+          : winners.length === 1 ? <>الفائز: <Avatar a={winners[0].avatar} size={34} /> {winners[0].name}</> : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
       </h2>
       <p className="muted center small">الجولة رقم {s.series.gamesPlayed} في هذا الروم · {s.mode === 'challenge' ? 'تحدي الصندوق الواحد' : 'الكلاسيكي'}</p>
 
@@ -895,7 +896,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
         </div>
       )}
 
-      {s.mode !== 'challenge' && <div className="boxes reveal-all">
+      {s.mode !== 'challenge' && <div className={`boxes reveal-all ${s.players.length > 8 ? 'many' : ''}`}>
         {s.players.map((p, i) => {
           const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
           return (
@@ -926,7 +927,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
                 <span className="rank">{MEDALS[r.rank - 1] ?? r.rank}</span>
                 <GiftBox theme={index(r.id)} size={34} />
                 <span className="who">
-                  <strong>{r.avatar} {r.name}</strong>
+                  <strong><Avatar a={r.avatar} size={28} /> {r.name}</strong>
                   <small>
                     {s.mode === 'challenge'
                       ? r.won ? 'خمّن الصندوق 🎯' : r.left ? 'غادر الجولة 🚪' : `${r.wrongGuesses ? `${r.wrongGuesses} تخمين خاطئ` : 'لم يخمّن'}`
@@ -951,7 +952,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
               <li key={t.id} className={i === 0 ? 'win' : ''}>
                 <span className="rank">{MEDALS[i] ?? i + 1}</span>
                 <span className="who">
-                  <strong>{t.avatar} {t.name}</strong>
+                  <strong><Avatar a={t.avatar} size={28} /> {t.name}</strong>
                   <small>فاز {t.wins} من {t.games} · انكشف {t.timesRevealed} مرة</small>
                 </span>
                 <span className="nums">
@@ -1042,7 +1043,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
       <div className="top">
         <div>
           <div className="muted small">تحدي الصندوق الواحد · الدور {s.turnNumber} من {s.maxTurns}</div>
-          <h2>{myTurn ? 'دورك!' : `دور ${current.avatar} ${current.name}`}</h2>
+          <h2>{myTurn ? 'دورك!' : <>دور <Avatar a={current.avatar} size={30} /> {current.name}</>}</h2>
         </div>
         <Timer deadline={s.deadline} offset={offset} tick={myTurn} />
       </div>
@@ -1060,7 +1061,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
       <ol className="turn-order" aria-label="ترتيب الأدوار">
         {order.map((p, i) => (
           <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
-            <span className="avatar-sm">{p.avatar}</span>
+            <span className="avatar-sm"><Avatar a={p.avatar} size={32} /></span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.skipNext && <small>يخسر دوره</small>}
           </li>
@@ -1087,7 +1088,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
               const asker = name(a.askerId);
               return (
                 <li key={a.questionId} className={a.answers[MYSTERY_ID]}>
-                  <span className="q">{a.text}<small>سأله {asker?.avatar} {asker?.name}</small></span>
+                  <span className="q">{a.text}<small>سأله <Avatar a={asker?.avatar} /> {asker?.name}</small></span>
                   <span className={`pill ${a.answers[MYSTERY_ID]}`}>{ANSWER_ICON[a.answers[MYSTERY_ID]]} {ANSWER_TEXT[a.answers[MYSTERY_ID]]}</span>
                 </li>
               );

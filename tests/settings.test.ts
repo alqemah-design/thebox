@@ -29,7 +29,8 @@ describe('admin settings', () => {
     expect(next).not.toHaveProperty('hacker');
     expect(() => validate({ freeGames: -1 }, DEFAULTS)).toThrow(SettingsError);
     expect(() => validate({ freeGames: 2.5 }, DEFAULTS)).toThrow(SettingsError);
-    expect(() => validate({ freeMaxPlayers: 9 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ freeMaxPlayers: 13 }, DEFAULTS)).toThrow(SettingsError);
+    expect(validate({ freeMaxPlayers: 12 }, DEFAULTS).freeMaxPlayers).toBe(12);
     expect(() => validate({ paymentUrl: 'javascript:alert(1)' }, DEFAULTS)).toThrow(SettingsError);
     expect(() => validate({ paymentUrl: 'http://insecure.example.com' }, DEFAULTS)).toThrow(SettingsError);
     expect(() => validate({ announcement: 'x'.repeat(201) }, DEFAULTS)).toThrow(SettingsError);
