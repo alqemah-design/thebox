@@ -18,7 +18,9 @@
    "fur",
    "legs",
    "sound",
-   "soft"
+   "soft",
+   "moves",
+   "tail"
   ],
   "sometimes": [
    "home",
@@ -27,7 +29,12 @@
    "handheld",
    "light",
    "kids",
-   "daily"
+   "daily",
+   "brown",
+   "black",
+   "white",
+   "orange",
+   "silver"
   ]
  },
  {
@@ -46,7 +53,9 @@
    "fur",
    "legs",
    "sound",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "tail"
   ],
   "sometimes": [
    "home",
@@ -54,7 +63,11 @@
    "play",
    "dangerous",
    "big",
-   "kids"
+   "kids",
+   "brown",
+   "black",
+   "white",
+   "gold"
   ]
  },
  {
@@ -77,14 +90,22 @@
    "desert",
    "farm",
    "fur",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "tail",
+   "brown"
   ],
   "sometimes": [
    "edible",
    "cooked",
    "expensive",
    "travel",
-   "sport"
+   "sport",
+   "rough",
+   "taste",
+   "white",
+   "men",
+   "women"
   ]
  },
  {
@@ -100,7 +121,9 @@
    "living",
    "animal",
    "sea",
-   "eggs"
+   "eggs",
+   "moves",
+   "tail"
   ],
   "sometimes": [
    "edible",
@@ -114,7 +137,26 @@
    "light",
    "many_colors",
    "kitchen",
-   "outdoor"
+   "outdoor",
+   "rough",
+   "taste",
+   "salty",
+   "peeled",
+   "supermarket",
+   "shiny",
+   "changes_color",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "gold",
+   "silver"
   ]
  },
  {
@@ -137,14 +179,27 @@
    "fur",
    "eggs",
    "outdoor",
-   "light"
+   "light",
+   "moves",
+   "wings",
+   "tail"
   ],
   "sometimes": [
    "pet",
    "home",
    "handheld",
    "many_colors",
-   "daily"
+   "daily",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -165,13 +220,20 @@
    "sound",
    "fur",
    "farm",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "tail"
   ],
   "sometimes": [
    "expensive",
    "sport",
    "play",
-   "travel"
+   "travel",
+   "brown",
+   "black",
+   "white",
+   "men",
+   "women"
   ]
  },
  {
@@ -193,11 +255,18 @@
    "sound",
    "fur",
    "farm",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "tail"
   ],
   "sometimes": [
    "edible",
-   "cooked"
+   "cooked",
+   "rough",
+   "taste",
+   "brown",
+   "black",
+   "white"
   ]
  },
  {
@@ -218,13 +287,19 @@
    "fur",
    "farm",
    "outdoor",
-   "soft"
+   "soft",
+   "moves",
+   "tail",
+   "white"
   ],
   "sometimes": [
    "edible",
    "cooked",
    "desert",
-   "gift"
+   "gift",
+   "taste",
+   "brown",
+   "black"
   ]
  },
  {
@@ -245,14 +320,22 @@
    "fur",
    "eggs",
    "farm",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "wings",
+   "tail"
   ],
   "sometimes": [
    "edible",
    "cooked",
    "fridge",
    "flies",
-   "kitchen"
+   "kitchen",
+   "taste",
+   "salty",
+   "supermarket",
+   "red",
+   "white"
   ]
  },
  {
@@ -273,9 +356,17 @@
    "dangerous",
    "big",
    "outdoor",
-   "heavy"
+   "heavy",
+   "moves",
+   "tail"
   ],
-  "sometimes": []
+  "sometimes": [
+   "rough",
+   "brown",
+   "orange",
+   "yellow",
+   "gold"
+  ]
  },
  {
   "id": "elephant",
@@ -294,10 +385,15 @@
    "big",
    "heavy",
    "outdoor",
-   "long"
+   "long",
+   "rough",
+   "moves",
+   "tail",
+   "silver"
   ],
   "sometimes": [
-   "dangerous"
+   "dangerous",
+   "firm"
   ]
  },
  {
@@ -316,7 +412,11 @@
    "heavy",
    "outdoor",
    "long",
-   "fur"
+   "fur",
+   "moves",
+   "tail",
+   "brown",
+   "yellow"
   ],
   "sometimes": []
  },
@@ -335,7 +435,10 @@
    "legs",
    "sound",
    "fur",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "tail",
+   "brown"
   ],
   "sometimes": [
    "play",
@@ -358,7 +461,9 @@
    "fur",
    "soft",
    "handheld",
-   "light"
+   "light",
+   "moves",
+   "tail"
   ],
   "sometimes": [
    "pet",
@@ -367,7 +472,12 @@
    "kids",
    "play",
    "farm",
-   "edible"
+   "edible",
+   "taste",
+   "brown",
+   "black",
+   "white",
+   "silver"
   ]
  },
  {
@@ -383,7 +493,10 @@
    "living",
    "animal",
    "legs",
-   "eggs"
+   "eggs",
+   "rough",
+   "firm",
+   "moves"
   ],
   "sometimes": [
    "sea",
@@ -391,7 +504,10 @@
    "home",
    "outdoor",
    "handheld",
-   "small"
+   "small",
+   "tail",
+   "green",
+   "brown"
   ]
  },
  {
@@ -410,10 +526,17 @@
    "long",
    "eggs",
    "outdoor",
-   "dangerous"
+   "dangerous",
+   "moves"
   ],
   "sometimes": [
-   "desert"
+   "desert",
+   "shiny",
+   "tail",
+   "green",
+   "brown",
+   "black",
+   "yellow"
   ]
  },
  {
@@ -433,7 +556,11 @@
    "light",
    "sound",
    "legs",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "wings",
+   "black",
+   "yellow"
   ],
   "sometimes": [
    "farm",
@@ -457,10 +584,22 @@
    "light",
    "legs",
    "outdoor",
-   "many_colors"
+   "many_colors",
+   "moves",
+   "wings"
   ],
   "sometimes": [
-   "eggs"
+   "eggs",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -481,13 +620,20 @@
    "sound",
    "eggs",
    "outdoor",
-   "expensive"
+   "expensive",
+   "moves",
+   "wings",
+   "tail",
+   "brown"
   ],
   "sometimes": [
    "pet",
    "dangerous",
    "sport",
-   "desert"
+   "desert",
+   "white",
+   "silver",
+   "men"
   ]
  },
  {
@@ -505,10 +651,16 @@
    "big",
    "heavy",
    "sound",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "tail"
   ],
   "sometimes": [
-   "dangerous"
+   "dangerous",
+   "blue",
+   "black",
+   "white",
+   "silver"
   ]
  },
  {
@@ -530,12 +682,21 @@
    "eggs",
    "sea",
    "farm",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "wings",
+   "tail"
   ],
   "sometimes": [
    "edible",
    "pet",
-   "kids"
+   "kids",
+   "taste",
+   "green",
+   "brown",
+   "white",
+   "orange",
+   "yellow"
   ]
  },
  {
@@ -553,12 +714,17 @@
    "legs",
    "small",
    "light",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "black"
   ],
   "sometimes": [
    "home",
    "daily",
-   "eggs"
+   "eggs",
+   "wings",
+   "red",
+   "brown"
   ]
  },
  {
@@ -578,11 +744,18 @@
    "heavy",
    "outdoor",
    "long",
-   "desert"
+   "desert",
+   "rough",
+   "firm",
+   "green",
+   "brown"
   ],
   "sometimes": [
    "farm",
-   "wood"
+   "wood",
+   "seeds",
+   "changes_color",
+   "moves"
   ]
  },
  {
@@ -603,13 +776,25 @@
    "smell",
    "handheld",
    "light",
-   "many_colors"
+   "many_colors",
+   "red"
   ],
   "sometimes": [
    "sharp",
    "home",
    "outdoor",
-   "gift"
+   "gift",
+   "rough",
+   "seeds",
+   "supermarket",
+   "mall",
+   "changes_color",
+   "white",
+   "pink",
+   "yellow",
+   "purple",
+   "men",
+   "women"
   ]
  },
  {
@@ -626,12 +811,16 @@
    "plant",
    "grown",
    "sharp",
-   "desert"
+   "desert",
+   "rough",
+   "green"
   ],
   "sometimes": [
    "home",
    "outdoor",
-   "small"
+   "small",
+   "firm",
+   "seeds"
   ]
  },
  {
@@ -650,10 +839,17 @@
    "big",
    "heavy",
    "outdoor",
-   "wood"
+   "wood",
+   "rough",
+   "firm",
+   "green",
+   "brown"
   ],
   "sometimes": [
-   "farm"
+   "farm",
+   "seeds",
+   "changes_color",
+   "moves"
   ]
  },
  {
@@ -672,13 +868,19 @@
    "smell",
    "light",
    "handheld",
-   "kitchen"
+   "kitchen",
+   "taste",
+   "supermarket",
+   "green",
+   "men",
+   "women"
   ],
   "sometimes": [
    "farm",
    "fridge",
    "home",
-   "drinkable"
+   "drinkable",
+   "kids_use"
   ]
  },
  {
@@ -696,10 +898,18 @@
    "grown",
    "farm",
    "outdoor",
-   "light"
+   "light",
+   "changes_color",
+   "yellow"
   ],
   "sometimes": [
-   "edible"
+   "edible",
+   "rough",
+   "taste",
+   "seeds",
+   "supermarket",
+   "brown",
+   "gold"
   ]
  },
  {
@@ -720,13 +930,27 @@
    "kitchen",
    "home",
    "handheld",
-   "light"
+   "light",
+   "firm",
+   "taste",
+   "seeds",
+   "supermarket",
+   "red",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "small",
    "fridge",
    "many_colors",
-   "daily"
+   "daily",
+   "sour",
+   "peeled",
+   "shiny",
+   "changes_color",
+   "green",
+   "yellow"
   ]
  },
  {
@@ -748,10 +972,20 @@
    "handheld",
    "light",
    "soft",
-   "long"
+   "long",
+   "taste",
+   "peeled",
+   "supermarket",
+   "changes_color",
+   "yellow",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "daily"
+   "daily",
+   "seeds",
+   "green"
   ]
  },
  {
@@ -776,11 +1010,24 @@
    "light",
    "every_home",
    "daily",
-   "desert"
+   "desert",
+   "taste",
+   "seeds",
+   "supermarket",
+   "changes_color",
+   "brown",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "soft",
-   "gift"
+   "gift",
+   "firm",
+   "pocket",
+   "red",
+   "black",
+   "yellow"
   ]
  },
  {
@@ -802,11 +1049,22 @@
    "home",
    "handheld",
    "light",
-   "smell"
+   "smell",
+   "taste",
+   "seeds",
+   "peeled",
+   "supermarket",
+   "orange",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "fridge",
-   "drinkable"
+   "drinkable",
+   "rough",
+   "sour",
+   "changes_color"
   ]
  },
  {
@@ -827,12 +1085,23 @@
    "home",
    "handheld",
    "light",
-   "multi_part"
+   "multi_part",
+   "taste",
+   "supermarket",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "fridge",
    "many_colors",
-   "small"
+   "small",
+   "sour",
+   "seeds",
+   "changes_color",
+   "green",
+   "red",
+   "purple"
   ]
  },
  {
@@ -853,10 +1122,22 @@
    "round",
    "heavy",
    "kitchen",
-   "home"
+   "home",
+   "firm",
+   "taste",
+   "seeds",
+   "peeled",
+   "supermarket",
+   "green",
+   "red",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "fridge"
+   "fridge",
+   "cold",
+   "black"
   ]
  },
  {
@@ -877,10 +1158,21 @@
    "kitchen",
    "home",
    "handheld",
-   "light"
+   "light",
+   "taste",
+   "supermarket",
+   "red",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "fridge"
+   "fridge",
+   "rough",
+   "sour",
+   "seeds",
+   "changes_color",
+   "green"
   ]
  },
  {
@@ -901,10 +1193,23 @@
    "home",
    "handheld",
    "light",
-   "smell"
+   "smell",
+   "taste",
+   "seeds",
+   "peeled",
+   "supermarket",
+   "changes_color",
+   "yellow",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "fridge"
+   "fridge",
+   "sour",
+   "green",
+   "red",
+   "orange"
   ]
  },
  {
@@ -927,11 +1232,23 @@
    "home",
    "handheld",
    "light",
-   "smell"
+   "smell",
+   "taste",
+   "sour",
+   "seeds",
+   "supermarket",
+   "yellow",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "drinkable",
-   "fridge"
+   "fridge",
+   "firm",
+   "peeled",
+   "changes_color",
+   "green"
   ]
  },
  {
@@ -949,12 +1266,27 @@
    "sweet",
    "kitchen",
    "home",
-   "handheld"
+   "handheld",
+   "rough",
+   "firm",
+   "taste",
+   "peeled",
+   "supermarket",
+   "yellow",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "smell",
    "expensive",
-   "sharp"
+   "sharp",
+   "sour",
+   "seeds",
+   "changes_color",
+   "green",
+   "brown",
+   "orange"
   ]
  },
  {
@@ -977,12 +1309,23 @@
    "light",
    "round",
    "cooked",
-   "every_home"
+   "every_home",
+   "taste",
+   "seeds",
+   "supermarket",
+   "changes_color",
+   "red",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "fridge",
    "daily",
-   "small"
+   "small",
+   "sour",
+   "shiny",
+   "green"
   ]
  },
  {
@@ -1001,10 +1344,20 @@
    "home",
    "handheld",
    "light",
-   "long"
+   "long",
+   "taste",
+   "seeds",
+   "supermarket",
+   "green",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "fridge"
+   "fridge",
+   "rough",
+   "firm",
+   "peeled"
   ]
  },
  {
@@ -1024,10 +1377,22 @@
    "home",
    "handheld",
    "light",
-   "cooked"
+   "cooked",
+   "firm",
+   "taste",
+   "peeled",
+   "supermarket",
+   "brown",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "round"
+   "round",
+   "rough",
+   "salty",
+   "changes_color",
+   "yellow"
   ]
  },
  {
@@ -1047,12 +1412,20 @@
    "home",
    "handheld",
    "light",
-   "long"
+   "long",
+   "firm",
+   "taste",
+   "supermarket",
+   "orange",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "fridge",
    "sweet",
-   "cooked"
+   "cooked",
+   "peeled"
   ]
  },
  {
@@ -1075,9 +1448,23 @@
    "round",
    "smell",
    "cooked",
-   "every_home"
+   "every_home",
+   "taste",
+   "peeled",
+   "supermarket",
+   "men",
+   "women"
   ],
-  "sometimes": []
+  "sometimes": [
+   "firm",
+   "changes_color",
+   "red",
+   "brown",
+   "white",
+   "yellow",
+   "purple",
+   "kids_use"
+  ]
  },
  {
   "id": "lettuce",
@@ -1096,10 +1483,17 @@
    "home",
    "handheld",
    "light",
-   "soft"
+   "soft",
+   "taste",
+   "supermarket",
+   "green",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "fridge"
+   "fridge",
+   "changes_color"
   ]
  },
  {
@@ -1120,11 +1514,23 @@
    "handheld",
    "light",
    "long",
-   "cooked"
+   "cooked",
+   "taste",
+   "supermarket",
+   "yellow",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "sweet",
-   "hot"
+   "hot",
+   "rough",
+   "firm",
+   "salty",
+   "seeds",
+   "peeled",
+   "changes_color"
   ]
  },
  {
@@ -1144,11 +1550,21 @@
    "home",
    "handheld",
    "light",
-   "cooked"
+   "cooked",
+   "taste",
+   "seeds",
+   "supermarket",
+   "purple",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "long",
-   "round"
+   "round",
+   "peeled",
+   "shiny",
+   "black"
   ]
  },
  {
@@ -1171,11 +1587,22 @@
    "every_home",
    "daily",
    "man_made",
-   "cooked"
+   "cooked",
+   "taste",
+   "supermarket",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "round",
-   "hot"
+   "hot",
+   "rough",
+   "firm",
+   "salty",
+   "changes_color",
+   "brown",
+   "white"
   ]
  },
  {
@@ -1192,12 +1619,19 @@
    "kitchen",
    "home",
    "fridge",
-   "every_home"
+   "every_home",
+   "taste",
+   "supermarket",
+   "white",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "daily",
    "hot",
-   "sweet"
+   "sweet",
+   "cold"
   ]
  },
  {
@@ -1220,10 +1654,21 @@
    "breakable",
    "fridge",
    "round",
-   "every_home"
+   "every_home",
+   "firm",
+   "taste",
+   "peeled",
+   "supermarket",
+   "white",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "daily"
+   "daily",
+   "changes_color",
+   "brown",
+   "yellow"
   ]
  },
  {
@@ -1242,10 +1687,18 @@
    "home",
    "every_home",
    "daily",
-   "grown"
+   "grown",
+   "taste",
+   "supermarket",
+   "white",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "hot"
+   "hot",
+   "firm",
+   "salty"
   ]
  },
  {
@@ -1264,9 +1717,21 @@
    "fridge",
    "soft",
    "smell",
-   "man_made"
+   "man_made",
+   "taste",
+   "salty",
+   "supermarket",
+   "white",
+   "men",
+   "women",
+   "kids_use"
   ],
-  "sometimes": []
+  "sometimes": [
+   "firm",
+   "cold",
+   "square",
+   "yellow"
+  ]
  },
  {
   "id": "honey",
@@ -1282,10 +1747,21 @@
    "liquid",
    "kitchen",
    "home",
-   "expensive"
+   "expensive",
+   "taste",
+   "supermarket",
+   "gold",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "gift"
+   "gift",
+   "pharmacy",
+   "shiny",
+   "brown",
+   "orange",
+   "yellow"
   ]
  },
  {
@@ -1305,11 +1781,23 @@
    "handheld",
    "light",
    "man_made",
-   "kids"
+   "kids",
+   "taste",
+   "supermarket",
+   "brown",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "gift",
-   "fridge"
+   "fridge",
+   "firm",
+   "mall",
+   "square",
+   "pocket",
+   "black",
+   "white"
   ]
  },
  {
@@ -1332,9 +1820,27 @@
    "man_made",
    "many_colors",
    "handheld",
-   "light"
+   "light",
+   "taste",
+   "cold",
+   "supermarket",
+   "mall",
+   "men",
+   "women",
+   "kids_use"
   ],
-  "sometimes": []
+  "sometimes": [
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
+  ]
  },
  {
   "id": "pizza",
@@ -1350,10 +1856,19 @@
    "hot",
    "round",
    "smell",
-   "man_made"
+   "man_made",
+   "taste",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "multi_part"
+   "multi_part",
+   "salty",
+   "supermarket",
+   "mall",
+   "red",
+   "yellow"
   ]
  },
  {
@@ -1373,11 +1888,28 @@
    "cooked",
    "soft",
    "man_made",
-   "gift"
+   "gift",
+   "taste",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
-   "fridge"
+   "fridge",
+   "supermarket",
+   "mall",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -1396,13 +1928,23 @@
    "smell",
    "every_home",
    "daily",
-   "home"
+   "home",
+   "taste",
+   "supermarket",
+   "mall",
+   "men",
+   "women"
   ],
   "sometimes": [
    "kitchen",
    "sweet",
    "grown",
-   "man_made"
+   "man_made",
+   "changes_color",
+   "brown",
+   "black",
+   "yellow",
+   "kids_use"
   ]
  },
  {
@@ -1420,13 +1962,22 @@
    "every_home",
    "daily",
    "kitchen",
-   "home"
+   "home",
+   "taste",
+   "supermarket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "sweet",
    "smell",
    "grown",
-   "man_made"
+   "man_made",
+   "mall",
+   "changes_color",
+   "red",
+   "brown",
+   "kids_use"
   ]
  },
  {
@@ -1445,12 +1996,22 @@
    "every_home",
    "daily",
    "transparent",
-   "home"
+   "home",
+   "supermarket",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "fridge",
    "kitchen",
-   "outdoor"
+   "outdoor",
+   "salty",
+   "cold",
+   "pharmacy",
+   "mall",
+   "shiny",
+   "moves"
   ]
  },
  {
@@ -1468,11 +2029,29 @@
    "fridge",
    "many_colors",
    "kitchen",
-   "home"
+   "home",
+   "taste",
+   "supermarket",
+   "mall",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "kids",
-   "man_made"
+   "man_made",
+   "sour",
+   "cold",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -1490,9 +2069,18 @@
    "hot",
    "man_made",
    "multi_part",
-   "smell"
+   "smell",
+   "taste",
+   "mall",
+   "brown",
+   "men",
+   "women",
+   "kids_use"
   ],
-  "sometimes": []
+  "sometimes": [
+   "salty",
+   "supermarket"
+  ]
  },
  {
   "id": "spoon",
@@ -1515,12 +2103,20 @@
    "handheld",
    "light",
    "every_home",
-   "daily"
+   "daily",
+   "firm",
+   "shiny",
+   "silver",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "metal",
    "plastic",
-   "small"
+   "small",
+   "supermarket",
+   "mall"
   ]
  },
  {
@@ -1540,12 +2136,21 @@
    "home",
    "handheld",
    "every_home",
-   "dangerous"
+   "dangerous",
+   "firm",
+   "shiny",
+   "silver",
+   "men",
+   "women"
   ],
   "sometimes": [
    "wood",
    "plastic",
-   "long"
+   "long",
+   "supermarket",
+   "mall",
+   "brown",
+   "black"
   ]
  },
  {
@@ -1569,14 +2174,30 @@
    "light",
    "every_home",
    "daily",
-   "container"
+   "container",
+   "firm",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "glass",
    "plastic",
    "breakable",
    "transparent",
-   "many_colors"
+   "many_colors",
+   "supermarket",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -1599,11 +2220,30 @@
    "metal",
    "opens",
    "container",
-   "expensive"
+   "expensive",
+   "firm",
+   "cold",
+   "square",
+   "men",
+   "women"
   ],
   "sometimes": [
    "sound",
-   "light_source"
+   "light_source",
+   "mall",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -1623,13 +2263,29 @@
    "handheld",
    "light",
    "every_home",
-   "daily"
+   "daily",
+   "firm",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "breakable",
    "glass",
    "plastic",
-   "many_colors"
+   "many_colors",
+   "supermarket",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -1649,13 +2305,20 @@
    "home",
    "every_home",
    "container",
-   "hot"
+   "hot",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "heavy",
    "big",
    "opens",
-   "round"
+   "round",
+   "supermarket",
+   "shiny",
+   "black",
+   "silver"
   ]
  },
  {
@@ -1675,9 +2338,17 @@
    "home",
    "handheld",
    "hot",
-   "round"
+   "round",
+   "firm",
+   "black",
+   "men",
+   "women"
   ],
-  "sometimes": []
+  "sometimes": [
+   "supermarket",
+   "shiny",
+   "silver"
+  ]
  },
  {
   "id": "oven",
@@ -1698,12 +2369,29 @@
    "metal",
    "opens",
    "container",
-   "every_home"
+   "every_home",
+   "firm",
+   "square",
+   "men",
+   "women"
   ],
   "sometimes": [
    "electric",
    "buttons",
-   "light_source"
+   "light_source",
+   "mall",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver"
   ]
  },
  {
@@ -1724,12 +2412,30 @@
    "opens",
    "buttons",
    "container",
-   "heavy"
+   "heavy",
+   "firm",
+   "square",
+   "men",
+   "women"
   ],
   "sometimes": [
    "sound",
    "light_source",
-   "every_home"
+   "every_home",
+   "mall",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -1750,11 +2456,27 @@
    "buttons",
    "sharp",
    "container",
-   "opens"
+   "opens",
+   "firm",
+   "moves",
+   "men",
+   "women"
   ],
   "sometimes": [
    "plastic",
-   "glass"
+   "glass",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver"
   ]
  },
  {
@@ -1774,13 +2496,30 @@
    "home",
    "hot",
    "container",
-   "opens"
+   "opens",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "metal",
    "plastic",
    "every_home",
-   "sound"
+   "sound",
+   "supermarket",
+   "mall",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver"
   ]
  },
  {
@@ -1797,13 +2536,21 @@
    "home",
    "handheld",
    "light",
-   "every_home"
+   "every_home",
+   "firm",
+   "shiny",
+   "silver",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "metal",
    "plastic",
    "sharp",
-   "daily"
+   "daily",
+   "supermarket",
+   "mall"
   ]
  },
  {
@@ -1820,14 +2567,22 @@
    "metal",
    "hot",
    "container",
-   "handheld"
+   "handheld",
+   "firm",
+   "shiny",
+   "men",
+   "women"
   ],
   "sometimes": [
    "kitchen",
    "home",
    "expensive",
    "gift",
-   "every_home"
+   "every_home",
+   "mall",
+   "changes_color",
+   "gold",
+   "silver"
   ]
  },
  {
@@ -1848,13 +2603,32 @@
    "light_source",
    "every_home",
    "daily",
-   "expensive"
+   "expensive",
+   "firm",
+   "mall",
+   "square",
+   "black",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "big",
    "play",
    "buttons",
-   "breakable"
+   "breakable",
+   "shiny",
+   "changes_color",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -1881,14 +2655,36 @@
    "daily",
    "expensive",
    "glass",
-   "travel"
+   "travel",
+   "firm",
+   "mall",
+   "square",
+   "pocket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "small",
    "play",
    "breakable",
    "many_colors",
-   "light_source"
+   "light_source",
+   "shiny",
+   "changes_color",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "gold",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -1910,14 +2706,31 @@
    "opens",
    "sound",
    "expensive",
-   "handheld"
+   "handheld",
+   "firm",
+   "mall",
+   "square",
+   "men",
+   "women"
   ],
   "sometimes": [
    "personal",
    "school",
    "play",
    "travel",
-   "glass"
+   "glass",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -1935,12 +2748,20 @@
    "buttons",
    "handheld",
    "expensive",
-   "glass"
+   "glass",
+   "firm",
+   "mall",
+   "black",
+   "men",
+   "women"
   ],
   "sometimes": [
    "screen",
    "travel",
-   "light_source"
+   "light_source",
+   "square",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -1960,12 +2781,28 @@
    "personal",
    "light",
    "handheld",
-   "wearable"
+   "wearable",
+   "mall",
+   "men",
+   "women"
   ],
   "sometimes": [
    "many_colors",
    "expensive",
-   "travel"
+   "travel",
+   "firm",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -1985,11 +2822,20 @@
    "heavy",
    "sound",
    "every_home",
-   "expensive"
+   "expensive",
+   "firm",
+   "cold",
+   "square",
+   "white",
+   "men",
+   "women"
   ],
   "sometimes": [
    "outdoor",
-   "daily"
+   "daily",
+   "mall",
+   "moves",
+   "kids_use"
   ]
  },
  {
@@ -2012,10 +2858,18 @@
    "cleaning",
    "buttons",
    "expensive",
-   "every_home"
+   "every_home",
+   "firm",
+   "square",
+   "moves",
+   "white",
+   "men",
+   "women"
   ],
   "sometimes": [
-   "bathroom"
+   "bathroom",
+   "mall",
+   "silver"
   ]
  },
  {
@@ -2032,13 +2886,28 @@
    "electric",
    "home",
    "sound",
-   "cleaning"
+   "cleaning",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "handheld",
    "heavy",
    "wheels",
-   "every_home"
+   "every_home",
+   "mall",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2057,12 +2926,21 @@
    "handheld",
    "light",
    "home",
-   "plastic"
+   "plastic",
+   "firm",
+   "square",
+   "black",
+   "men",
+   "women"
   ],
   "sometimes": [
    "small",
    "daily",
-   "play"
+   "play",
+   "mall",
+   "pocket",
+   "white",
+   "kids_use"
   ]
  },
  {
@@ -2078,13 +2956,31 @@
    "man_made",
    "electric",
    "home",
-   "sound"
+   "sound",
+   "firm",
+   "moves",
+   "men",
+   "women"
   ],
   "sometimes": [
    "plastic",
    "metal",
    "handheld",
-   "round"
+   "round",
+   "cold",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -2105,12 +3001,20 @@
    "buttons",
    "expensive",
    "kids",
-   "home"
+   "home",
+   "firm",
+   "mall",
+   "black",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "screen",
    "multi_part",
-   "handheld"
+   "handheld",
+   "square",
+   "white"
   ]
  },
  {
@@ -2127,14 +3031,30 @@
    "home",
    "legs",
    "every_home",
-   "daily"
+   "daily",
+   "firm",
+   "furniture",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "wood",
    "plastic",
    "metal",
    "soft",
-   "outdoor"
+   "outdoor",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2155,13 +3075,30 @@
    "legs",
    "bedroom",
    "every_home",
-   "daily"
+   "daily",
+   "square",
+   "furniture",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "wood",
    "fabric",
    "metal",
-   "expensive"
+   "expensive",
+   "firm",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2183,11 +3120,27 @@
    "handheld",
    "bedroom",
    "every_home",
-   "daily"
+   "daily",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
-   "travel"
+   "travel",
+   "mall",
+   "square",
+   "furniture",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2208,12 +3161,29 @@
    "heavy",
    "soft",
    "fabric",
-   "legs"
+   "legs",
+   "furniture",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "expensive",
    "every_home",
-   "daily"
+   "daily",
+   "firm",
+   "mall",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2232,7 +3202,12 @@
    "legs",
    "every_home",
    "big",
-   "daily"
+   "daily",
+   "firm",
+   "furniture",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "wood",
@@ -2240,7 +3215,19 @@
    "metal",
    "glass",
    "heavy",
-   "kitchen"
+   "kitchen",
+   "mall",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2263,10 +3250,18 @@
    "opens",
    "container",
    "bedroom",
-   "every_home"
+   "every_home",
+   "firm",
+   "square",
+   "furniture",
+   "men",
+   "women"
   ],
   "sometimes": [
-   "metal"
+   "metal",
+   "brown",
+   "white",
+   "kids_use"
   ]
  },
  {
@@ -2283,14 +3278,22 @@
    "opens",
    "every_home",
    "daily",
-   "home"
+   "home",
+   "firm",
+   "square",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "wood",
    "metal",
    "glass",
    "heavy",
-   "outdoor"
+   "outdoor",
+   "moves",
+   "brown",
+   "white"
   ]
  },
  {
@@ -2310,11 +3313,20 @@
    "opens",
    "breakable",
    "every_home",
-   "home"
+   "home",
+   "firm",
+   "square",
+   "men",
+   "women"
   ],
   "sometimes": [
    "outdoor",
-   "big"
+   "big",
+   "shiny",
+   "moves",
+   "white",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -2333,13 +3345,31 @@
    "soft",
    "home",
    "every_home",
-   "many_colors"
+   "many_colors",
+   "men",
+   "women"
   ],
   "sometimes": [
    "big",
    "heavy",
    "expensive",
-   "daily"
+   "daily",
+   "rough",
+   "mall",
+   "changes_color",
+   "square",
+   "furniture",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -2357,14 +3387,23 @@
    "glass",
    "breakable",
    "home",
-   "every_home"
+   "every_home",
+   "firm",
+   "shiny",
+   "men",
+   "women"
   ],
   "sometimes": [
    "bathroom",
    "bedroom",
    "handheld",
    "big",
-   "daily"
+   "daily",
+   "mall",
+   "square",
+   "furniture",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -2386,13 +3425,22 @@
    "every_home",
    "daily",
    "breakable",
-   "light"
+   "light",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "small",
    "handheld",
    "hot",
-   "round"
+   "round",
+   "mall",
+   "shiny",
+   "changes_color",
+   "white",
+   "yellow",
+   "kids_use"
   ]
  },
  {
@@ -2410,12 +3458,28 @@
    "fabric",
    "home",
    "soft",
-   "long"
+   "long",
+   "men",
+   "women"
   ],
   "sometimes": [
    "many_colors",
    "bedroom",
-   "big"
+   "big",
+   "mall",
+   "changes_color",
+   "moves",
+   "furniture",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2438,12 +3502,30 @@
    "every_home",
    "cleaning",
    "long",
-   "home"
+   "home",
+   "firm",
+   "supermarket",
+   "pharmacy",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
    "electric",
-   "health"
+   "health",
+   "rough",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2463,11 +3545,19 @@
    "every_home",
    "smell",
    "cleaning",
-   "home"
+   "home",
+   "supermarket",
+   "pharmacy",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "plastic",
-   "soft"
+   "soft",
+   "taste",
+   "blue",
+   "white"
   ]
  },
  {
@@ -2488,12 +3578,29 @@
    "light",
    "every_home",
    "daily",
-   "home"
+   "home",
+   "supermarket",
+   "pharmacy",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
    "liquid",
-   "small"
+   "small",
+   "firm",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2514,12 +3621,30 @@
    "personal",
    "every_home",
    "daily",
-   "home"
+   "home",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
    "travel",
-   "cleaning"
+   "cleaning",
+   "rough",
+   "supermarket",
+   "mall",
+   "changes_color",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2541,11 +3666,27 @@
    "handheld",
    "personal",
    "every_home",
-   "home"
+   "home",
+   "supermarket",
+   "pharmacy",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "daily",
-   "opens"
+   "opens",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2561,13 +3702,29 @@
    "man_made",
    "cleaning",
    "home",
-   "long"
+   "long",
+   "rough",
+   "firm",
+   "supermarket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "wood",
    "plastic",
    "handheld",
-   "every_home"
+   "every_home",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -2584,14 +3741,32 @@
    "plastic",
    "personal",
    "handheld",
-   "light"
+   "light",
+   "firm",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "small",
    "bathroom",
    "bedroom",
    "many_colors",
-   "daily"
+   "daily",
+   "supermarket",
+   "pharmacy",
+   "mall",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2604,7 +3779,11 @@
   "icon": "⌚",
   "category": "ملابس وإكسسوارات",
   "yes": [
-   "man_made"
+   "man_made",
+   "firm",
+   "mall",
+   "men",
+   "women"
   ],
   "sometimes": [
    "round",
@@ -2622,7 +3801,22 @@
    "buttons",
    "screen",
    "light",
-   "handheld"
+   "handheld",
+   "shiny",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "gold",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -2640,7 +3834,11 @@
    "personal",
    "handheld",
    "light",
-   "breakable"
+   "breakable",
+   "firm",
+   "mall",
+   "men",
+   "women"
   ],
   "sometimes": [
    "glass",
@@ -2649,7 +3847,23 @@
    "small",
    "expensive",
    "transparent",
-   "daily"
+   "daily",
+   "pharmacy",
+   "shiny",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "gold",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -2672,9 +3886,25 @@
    "every_home",
    "daily",
    "many_colors",
-   "home"
+   "home",
+   "mall",
+   "men",
+   "women",
+   "kids_use"
   ],
-  "sometimes": []
+  "sometimes": [
+   "changes_color",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
+  ]
  },
  {
   "id": "shoe",
@@ -2697,14 +3927,31 @@
    "every_home",
    "many_colors",
    "multi_part",
-   "home"
+   "home",
+   "mall",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "fabric",
    "plastic",
    "expensive",
    "sport",
-   "travel"
+   "travel",
+   "rough",
+   "firm",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2722,13 +3969,18 @@
    "wearable",
    "soft",
    "light",
-   "personal"
+   "personal",
+   "mall",
+   "red",
+   "white",
+   "men"
   ],
   "sometimes": [
    "many_colors",
    "daily",
    "gift",
-   "every_home"
+   "every_home",
+   "kids_use"
   ]
  },
  {
@@ -2747,13 +3999,17 @@
    "wearable",
    "soft",
    "personal",
-   "long"
+   "long",
+   "mall",
+   "black",
+   "women"
   ],
   "sometimes": [
    "expensive",
    "daily",
    "every_home",
-   "light"
+   "light",
+   "kids_use"
   ]
  },
  {
@@ -2772,13 +4028,28 @@
    "wearable",
    "light",
    "personal",
-   "handheld"
+   "handheld",
+   "mall",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
    "outdoor",
    "sport",
-   "soft"
+   "soft",
+   "firm",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2798,11 +4069,21 @@
    "light",
    "personal",
    "round",
-   "handheld"
+   "handheld",
+   "firm",
+   "mall",
+   "shiny",
+   "women"
   ],
   "sometimes": [
    "expensive",
-   "gift"
+   "gift",
+   "changes_color",
+   "pocket",
+   "gold",
+   "silver",
+   "men",
+   "kids_use"
   ]
  },
  {
@@ -2820,7 +4101,9 @@
    "container",
    "opens",
    "personal",
-   "handheld"
+   "handheld",
+   "mall",
+   "women"
   ],
   "sometimes": [
    "fabric",
@@ -2829,7 +4112,22 @@
    "travel",
    "school",
    "light",
-   "wearable"
+   "wearable",
+   "rough",
+   "firm",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "men",
+   "kids_use"
   ]
  },
  {
@@ -2848,12 +4146,28 @@
    "personal",
    "handheld",
    "light",
-   "daily"
+   "daily",
+   "mall",
+   "square",
+   "pocket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "fabric",
    "expensive",
-   "small"
+   "small",
+   "firm",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2872,7 +4186,10 @@
    "smell",
    "personal",
    "handheld",
-   "container"
+   "container",
+   "mall",
+   "men",
+   "women"
   ],
   "sometimes": [
    "glass",
@@ -2881,7 +4198,23 @@
    "transparent",
    "opens",
    "breakable",
-   "travel"
+   "travel",
+   "firm",
+   "pharmacy",
+   "shiny",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "gold",
+   "kids_use"
   ]
  },
  {
@@ -2903,12 +4236,27 @@
    "personal",
    "daily",
    "multi_part",
-   "every_home"
+   "every_home",
+   "mall",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
    "small",
-   "sport"
+   "sport",
+   "supermarket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2928,7 +4276,12 @@
    "school",
    "long",
    "daily",
-   "every_home"
+   "every_home",
+   "firm",
+   "pocket",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "small",
@@ -2936,7 +4289,19 @@
    "metal",
    "wood",
    "many_colors",
-   "personal"
+   "personal",
+   "supermarket",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2953,7 +4318,11 @@
    "paper",
    "handheld",
    "opens",
-   "school"
+   "school",
+   "square",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "home",
@@ -2961,7 +4330,19 @@
    "play",
    "every_home",
    "light",
-   "heavy"
+   "heavy",
+   "firm",
+   "mall",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -2979,13 +4360,31 @@
    "handheld",
    "opens",
    "school",
-   "light"
+   "light",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "plastic",
    "every_home",
    "dangerous",
-   "kitchen"
+   "kitchen",
+   "supermarket",
+   "shiny",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -3001,12 +4400,28 @@
    "school",
    "long",
    "handheld",
-   "light"
+   "light",
+   "firm",
+   "square",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "plastic",
    "wood",
-   "metal"
+   "metal",
+   "supermarket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -3026,11 +4441,28 @@
    "light",
    "handheld",
    "school",
-   "soft"
+   "soft",
+   "square",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
-   "kids"
+   "kids",
+   "firm",
+   "supermarket",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "men",
+   "women"
   ]
  },
  {
@@ -3049,10 +4481,28 @@
    "light",
    "handheld",
    "school",
-   "opens"
+   "opens",
+   "square",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
-   "many_colors"
+   "many_colors",
+   "firm",
+   "supermarket",
+   "mall",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -3073,10 +4523,27 @@
    "handheld",
    "school",
    "light",
-   "plastic"
+   "plastic",
+   "firm",
+   "square",
+   "men",
+   "women"
   ],
   "sometimes": [
-   "small"
+   "small",
+   "mall",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -3097,11 +4564,27 @@
    "kids",
    "wearable",
    "many_colors",
-   "personal"
+   "personal",
+   "mall",
+   "kids_use"
   ],
   "sometimes": [
    "travel",
-   "handheld"
+   "handheld",
+   "rough",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "men",
+   "women"
   ]
  },
  {
@@ -3123,13 +4606,31 @@
    "outdoor",
    "light",
    "kids",
-   "handheld"
+   "handheld",
+   "mall",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "soft",
    "plastic",
    "home",
-   "many_colors"
+   "many_colors",
+   "rough",
+   "firm",
+   "supermarket",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -3149,13 +4650,28 @@
    "kids",
    "soft",
    "handheld",
-   "light"
+   "light",
+   "mall",
+   "kids_use"
   ],
   "sometimes": [
    "plastic",
    "fabric",
    "gift",
-   "many_colors"
+   "many_colors",
+   "firm",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "women"
   ]
  },
  {
@@ -3175,12 +4691,29 @@
    "play",
    "kids",
    "breakable",
-   "many_colors"
+   "many_colors",
+   "mall",
+   "kids_use"
   ],
   "sometimes": [
    "gift",
    "sound",
-   "flies"
+   "flies",
+   "supermarket",
+   "shiny",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "men",
+   "women"
   ]
  },
  {
@@ -3198,12 +4731,30 @@
    "play",
    "outdoor",
    "light",
-   "kids"
+   "kids",
+   "mall",
+   "moves",
+   "kids_use"
   ],
   "sometimes": [
    "paper",
    "fabric",
-   "many_colors"
+   "many_colors",
+   "firm",
+   "wings",
+   "tail",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "men",
+   "women"
   ]
  },
  {
@@ -3222,12 +4773,28 @@
    "kids",
    "multi_part",
    "many_colors",
-   "plastic"
+   "plastic",
+   "firm",
+   "mall",
+   "square",
+   "kids_use"
   ],
   "sometimes": [
    "small",
    "home",
-   "wood"
+   "wood",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "men",
+   "women"
   ]
  },
  {
@@ -3247,11 +4814,22 @@
    "play",
    "multi_part",
    "light",
-   "handheld"
+   "handheld",
+   "mall",
+   "square",
+   "white",
+   "men",
+   "women"
   ],
   "sometimes": [
    "home",
-   "travel"
+   "travel",
+   "firm",
+   "supermarket",
+   "pocket",
+   "red",
+   "black",
+   "kids_use"
   ]
  },
  {
@@ -3269,10 +4847,26 @@
    "play",
    "handheld",
    "long",
-   "light"
+   "light",
+   "firm",
+   "mall",
+   "men",
+   "women"
   ],
   "sometimes": [
-   "outdoor"
+   "outdoor",
+   "rough",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -3300,12 +4894,29 @@
    "buttons",
    "glass",
    "light_source",
-   "opens"
+   "opens",
+   "firm",
+   "moves",
+   "men",
+   "women"
   ],
   "sometimes": [
    "electric",
    "many_colors",
-   "screen"
+   "screen",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -3324,11 +4935,28 @@
    "wheels",
    "outdoor",
    "metal",
-   "sport"
+   "sport",
+   "firm",
+   "moves",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "play",
-   "kids"
+   "kids",
+   "mall",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -3352,10 +4980,20 @@
    "expensive",
    "travel",
    "wheels",
-   "long"
+   "long",
+   "firm",
+   "moves",
+   "wings",
+   "tail",
+   "white",
+   "men",
+   "women"
   ],
   "sometimes": [
-   "glass"
+   "glass",
+   "shiny",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -3377,10 +5015,25 @@
    "metal",
    "expensive",
    "travel",
-   "long"
+   "long",
+   "firm",
+   "moves",
+   "men",
+   "women"
   ],
   "sometimes": [
-   "sound"
+   "sound",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -3402,11 +5055,29 @@
    "travel",
    "wheels",
    "long",
-   "expensive"
+   "expensive",
+   "firm",
+   "moves",
+   "men",
+   "women"
   ],
   "sometimes": [
    "electric",
-   "glass"
+   "glass",
+   "shiny",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -3430,11 +5101,28 @@
    "outdoor",
    "travel",
    "glass",
-   "long"
+   "long",
+   "firm",
+   "moves",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "school",
-   "daily"
+   "daily",
+   "shiny",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -3457,11 +5145,26 @@
    "sound",
    "heavy",
    "expensive",
-   "light_source"
+   "light_source",
+   "firm",
+   "moves",
+   "men"
   ],
   "sometimes": [
    "dangerous",
-   "sport"
+   "sport",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "women"
   ]
  },
  {
@@ -3481,9 +5184,19 @@
    "personal",
    "every_home",
    "daily",
-   "home"
+   "home",
+   "firm",
+   "shiny",
+   "pocket",
+   "silver",
+   "men",
+   "women"
   ],
-  "sometimes": []
+  "sometimes": [
+   "rough",
+   "gold",
+   "kids_use"
+  ]
  },
  {
   "id": "hammer",
@@ -3497,13 +5210,21 @@
   "yes": [
    "man_made",
    "metal",
-   "handheld"
+   "handheld",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "wood",
    "dangerous",
    "every_home",
-   "heavy"
+   "heavy",
+   "rough",
+   "shiny",
+   "brown",
+   "black",
+   "silver"
   ]
  },
  {
@@ -3519,13 +5240,18 @@
    "man_made",
    "metal",
    "handheld",
-   "long"
+   "long",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "plastic",
    "every_home",
    "sharp",
-   "dangerous"
+   "dangerous",
+   "shiny",
+   "silver"
   ]
  },
  {
@@ -3542,14 +5268,31 @@
    "light_source",
    "hot",
    "handheld",
-   "light"
+   "light",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "smell",
    "gift",
    "many_colors",
    "long",
-   "home"
+   "home",
+   "supermarket",
+   "mall",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -3568,12 +5311,28 @@
    "handheld",
    "outdoor",
    "long",
-   "fabric"
+   "fabric",
+   "men",
+   "women"
   ],
   "sometimes": [
    "many_colors",
    "travel",
-   "metal"
+   "metal",
+   "firm",
+   "mall",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -3587,14 +5346,30 @@
   "yes": [
    "man_made",
    "long",
-   "light"
+   "light",
+   "rough",
+   "men",
+   "women"
   ],
   "sometimes": [
    "fabric",
    "outdoor",
    "play",
    "sport",
-   "plastic"
+   "plastic",
+   "supermarket",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ]
  },
  {
@@ -3611,14 +5386,32 @@
    "electric",
    "light_source",
    "handheld",
-   "buttons"
+   "buttons",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "travel",
    "outdoor",
    "plastic",
    "metal",
-   "every_home"
+   "every_home",
+   "supermarket",
+   "mall",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -3637,11 +5430,27 @@
    "handheld",
    "small",
    "light",
-   "dangerous"
+   "dangerous",
+   "firm",
+   "supermarket",
+   "pocket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "plastic",
-   "metal"
+   "metal",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ]
  },
  {
@@ -3657,11 +5466,21 @@
    "electric",
    "small",
    "light",
-   "handheld"
+   "handheld",
+   "firm",
+   "supermarket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "metal",
-   "every_home"
+   "every_home",
+   "shiny",
+   "pocket",
+   "black",
+   "gold",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -3676,13 +5495,22 @@
    "man_made",
    "long",
    "big",
-   "heavy"
+   "heavy",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "metal",
    "wood",
    "outdoor",
-   "home"
+   "home",
+   "rough",
+   "shiny",
+   "brown",
+   "white",
+   "silver",
+   "kids_use"
   ]
  },
  {
@@ -3700,7 +5528,10 @@
    "multi_part",
    "handheld",
    "light",
-   "personal"
+   "personal",
+   "firm",
+   "pocket",
+   "men"
   ],
   "sometimes": [
    "expensive",
@@ -3708,7 +5539,20 @@
    "many_colors",
    "daily",
    "wood",
-   "plastic"
+   "plastic",
+   "mall",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "women"
   ]
  },
  {
@@ -3726,14 +5570,25 @@
    "smell",
    "hot",
    "handheld",
-   "home"
+   "home",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "wood",
    "metal",
    "gift",
    "expensive",
-   "every_home"
+   "every_home",
+   "rough",
+   "mall",
+   "shiny",
+   "square",
+   "brown",
+   "black",
+   "gold",
+   "silver"
   ]
  },
  {
@@ -3748,7 +5603,10 @@
   "yes": [
    "man_made",
    "light_source",
-   "handheld"
+   "handheld",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "glass",
@@ -3758,7 +5616,22 @@
    "home",
    "outdoor",
    "hot",
-   "electric"
+   "electric",
+   "mall",
+   "shiny",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "gold",
+   "silver"
   ]
  },
  {
@@ -3777,13 +5650,25 @@
    "small",
    "light",
    "handheld",
-   "multi_part"
+   "multi_part",
+   "firm",
+   "salty",
+   "seeds",
+   "peeled",
+   "supermarket",
+   "black",
+   "men",
+   "women"
   ],
   "sometimes": [
    "edible",
    "kitchen",
    "home",
-   "living"
+   "living",
+   "taste",
+   "pocket",
+   "brown",
+   "kids_use"
   ],
   "hard": true
  },
@@ -3808,11 +5693,28 @@
    "round",
    "every_home",
    "daily",
-   "home"
+   "home",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "kitchen",
-   "many_colors"
+   "many_colors",
+   "rough",
+   "supermarket",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ],
   "hard": true
  },
@@ -3836,7 +5738,11 @@
    "personal",
    "health",
    "every_home",
-   "home"
+   "home",
+   "pharmacy",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "soft",
@@ -3844,7 +5750,21 @@
    "plastic",
    "kids",
    "travel",
-   "bathroom"
+   "bathroom",
+   "rough",
+   "supermarket",
+   "square",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ],
   "hard": true
  },
@@ -3868,13 +5788,23 @@
    "health",
    "multi_part",
    "every_home",
-   "home"
+   "home",
+   "firm",
+   "pharmacy",
+   "white",
+   "men",
+   "women"
   ],
   "sometimes": [
    "edible",
    "bathroom",
    "kitchen",
-   "personal"
+   "personal",
+   "taste",
+   "supermarket",
+   "square",
+   "pocket",
+   "kids_use"
   ],
   "hard": true
  },
@@ -3894,12 +5824,19 @@
    "sport",
    "light",
    "handheld",
-   "outdoor"
+   "outdoor",
+   "yellow",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "soft",
    "small",
-   "kids"
+   "kids",
+   "rough",
+   "firm",
+   "green"
   ],
   "hard": true
  },
@@ -3924,7 +5861,23 @@
    "plastic",
    "sport",
    "sea",
-   "health"
+   "health",
+   "firm",
+   "pharmacy",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "men",
+   "women",
+   "kids_use"
   ],
   "hard": true
  },
@@ -3945,12 +5898,20 @@
    "light",
    "personal",
    "handheld",
-   "round"
+   "round",
+   "firm",
+   "mall",
+   "shiny",
+   "women"
   ],
   "sometimes": [
    "expensive",
    "gift",
-   "sound"
+   "sound",
+   "changes_color",
+   "gold",
+   "silver",
+   "kids_use"
   ],
   "hard": true
  },
@@ -3969,12 +5930,29 @@
    "paper",
    "light",
    "many_colors",
-   "gift"
+   "gift",
+   "mall",
+   "men",
+   "women"
   ],
   "sometimes": [
    "handheld",
    "home",
-   "long"
+   "long",
+   "supermarket",
+   "shiny",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ],
   "hard": true
  },
@@ -3998,11 +5976,28 @@
    "plastic",
    "every_home",
    "daily",
-   "home"
+   "home",
+   "mall",
+   "men",
+   "women"
   ],
   "sometimes": [
    "travel",
-   "personal"
+   "personal",
+   "firm",
+   "supermarket",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4021,11 +6016,15 @@
    "light",
    "handheld",
    "kitchen",
-   "home"
+   "home",
+   "changes_color",
+   "yellow"
   ],
   "sometimes": [
    "smell",
-   "grown"
+   "grown",
+   "brown",
+   "black"
   ],
   "hard": true
  },
@@ -4050,11 +6049,21 @@
    "personal",
    "bathroom",
    "every_home",
-   "home"
+   "home",
+   "firm",
+   "pharmacy",
+   "shiny",
+   "pocket",
+   "silver",
+   "men",
+   "women"
   ],
   "sometimes": [
    "travel",
-   "health"
+   "health",
+   "rough",
+   "mall",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4075,13 +6084,29 @@
    "round",
    "multi_part",
    "buttons",
-   "handheld"
+   "handheld",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "wearable",
    "plastic",
    "metal",
-   "many_colors"
+   "many_colors",
+   "shiny",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4101,12 +6126,31 @@
    "metal",
    "long",
    "wearable",
-   "light"
+   "light",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "plastic",
    "small",
-   "fabric"
+   "fabric",
+   "rough",
+   "shiny",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "gold",
+   "silver",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4129,7 +6173,10 @@
    "handheld",
    "home",
    "every_home",
-   "buttons"
+   "buttons",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "heavy",
@@ -4137,7 +6184,19 @@
    "metal",
    "sound",
    "container",
-   "dangerous"
+   "dangerous",
+   "mall",
+   "moves",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ],
   "hard": true
  },
@@ -4159,12 +6218,27 @@
    "plastic",
    "every_home",
    "multi_part",
-   "home"
+   "home",
+   "firm",
+   "supermarket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "wood",
    "many_colors",
-   "outdoor"
+   "outdoor",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4187,10 +6261,18 @@
    "handheld",
    "sharp",
    "long",
-   "personal"
+   "personal",
+   "firm",
+   "supermarket",
+   "men",
+   "women"
   ],
   "sometimes": [
-   "kitchen"
+   "kitchen",
+   "pocket",
+   "brown",
+   "white",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4209,13 +6291,29 @@
    "light",
    "handheld",
    "kitchen",
-   "home"
+   "home",
+   "firm",
+   "men",
+   "women"
   ],
   "sometimes": [
    "many_colors",
    "metal",
    "gift",
-   "travel"
+   "travel",
+   "shiny",
+   "square",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4238,11 +6336,29 @@
    "light",
    "handheld",
    "personal",
-   "daily"
+   "daily",
+   "firm",
+   "square",
+   "pocket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "metal",
-   "travel"
+   "travel",
+   "shiny",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "gold",
+   "silver"
   ],
   "hard": true
  },
@@ -4263,7 +6379,12 @@
    "small",
    "light",
    "long",
-   "handheld"
+   "handheld",
+   "firm",
+   "shiny",
+   "silver",
+   "men",
+   "women"
   ],
   "sometimes": [
    "every_home",
@@ -4288,13 +6409,20 @@
    "round",
    "light",
    "handheld",
-   "school"
+   "school",
+   "men",
+   "women"
   ],
   "sometimes": [
    "transparent",
    "plastic",
    "many_colors",
-   "every_home"
+   "every_home",
+   "firm",
+   "supermarket",
+   "brown",
+   "white",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4314,11 +6442,19 @@
    "light",
    "handheld",
    "opens",
-   "container"
+   "container",
+   "square",
+   "white",
+   "men",
+   "women"
   ],
   "sometimes": [
    "gift",
-   "school"
+   "school",
+   "supermarket",
+   "pocket",
+   "brown",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4341,11 +6477,19 @@
    "home",
    "every_home",
    "smell",
-   "paper"
+   "paper",
+   "supermarket",
+   "men",
+   "women"
   ],
   "sometimes": [
    "drinkable",
-   "grown"
+   "grown",
+   "taste",
+   "square",
+   "pocket",
+   "brown",
+   "white"
   ],
   "hard": true
  },
@@ -4365,12 +6509,19 @@
    "small",
    "light",
    "handheld",
-   "personal"
+   "personal",
+   "firm",
+   "pharmacy",
+   "shiny",
+   "silver",
+   "women"
   ],
   "sometimes": [
    "bathroom",
    "sharp",
-   "health"
+   "health",
+   "pocket",
+   "men"
   ],
   "hard": true
  },
@@ -4392,13 +6543,21 @@
    "handheld",
    "plastic",
    "personal",
-   "health"
+   "health",
+   "pharmacy",
+   "men",
+   "women"
   ],
   "sometimes": [
    "bathroom",
    "container",
    "transparent",
-   "opens"
+   "opens",
+   "firm",
+   "pocket",
+   "blue",
+   "white",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4420,12 +6579,29 @@
    "small",
    "light",
    "handheld",
-   "soft"
+   "soft",
+   "taste",
+   "supermarket",
+   "pocket",
+   "men",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "kids",
    "many_colors",
-   "smell"
+   "smell",
+   "pharmacy",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ],
   "hard": true
  },
@@ -4443,11 +6619,20 @@
    "home",
    "every_home",
    "daily",
-   "light"
+   "light",
+   "rough",
+   "taste",
+   "salty",
+   "supermarket",
+   "white",
+   "men",
+   "women"
   ],
   "sometimes": [
    "small",
-   "cooked"
+   "cooked",
+   "firm",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4466,7 +6651,12 @@
    "transparent",
    "small",
    "light",
-   "handheld"
+   "handheld",
+   "firm",
+   "cold",
+   "square",
+   "men",
+   "women"
   ],
   "sometimes": [
    "drinkable",
@@ -4474,7 +6664,11 @@
    "home",
    "breakable",
    "liquid",
-   "man_made"
+   "man_made",
+   "supermarket",
+   "shiny",
+   "white",
+   "kids_use"
   ],
   "hard": true
  },
@@ -4496,12 +6690,30 @@
    "light",
    "handheld",
    "personal",
-   "wearable"
+   "wearable",
+   "firm",
+   "mall",
+   "women",
+   "kids_use"
   ],
   "sometimes": [
    "metal",
    "plastic",
-   "many_colors"
+   "many_colors",
+   "supermarket",
+   "pharmacy",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple",
+   "men"
   ],
   "hard": true
  },
@@ -4523,11 +6735,26 @@
    "light",
    "handheld",
    "kids",
-   "personal"
+   "personal",
+   "pharmacy",
+   "kids_use"
   ],
   "sometimes": [
    "many_colors",
-   "soft"
+   "soft",
+   "firm",
+   "supermarket",
+   "pocket",
+   "green",
+   "red",
+   "blue",
+   "brown",
+   "black",
+   "white",
+   "pink",
+   "orange",
+   "yellow",
+   "purple"
   ],
   "hard": true
  },
@@ -4550,11 +6777,22 @@
    "kitchen",
    "home",
    "smell",
-   "every_home"
+   "every_home",
+   "firm",
+   "taste",
+   "seeds",
+   "supermarket",
+   "green",
+   "men",
+   "women"
   ],
   "sometimes": [
    "drinkable",
-   "multi_part"
+   "multi_part",
+   "rough",
+   "peeled",
+   "pocket",
+   "brown"
   ],
   "hard": true
  }

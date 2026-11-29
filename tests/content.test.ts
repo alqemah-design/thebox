@@ -114,6 +114,25 @@ describe('merging corrections of the built-in answers into saved content', () =>
     expect(merged.items.find((i: { id: string }) => i.id === 'mine')!.yes).toEqual(['home']);
     expect(merged.baseRevision).toBe(CONTENT_REVISION);
   });
+  it('adds new built-in questions, retires moved wordings, keeps the owner\'s text', async () => {
+    const { DEFAULT_CONTENT, mergeBuiltInFixes } = await import('../src/shared/content');
+    const pack = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
+    delete pack.baseRevision;
+    pack.questions = pack.questions.filter((q: { attr: string }) => q.attr !== 'wings');
+    pack.attributes = pack.attributes.filter((a: { id: string }) => a.id !== 'wings');
+    const flies = pack.questions.find((q: { id: string }) => q.id === 'q_flies');
+    flies.variants.push('له جناح', 'يحلق عاليا');
+    const kids = pack.questions.find((q: { id: string }) => q.id === 'q_kids');
+    kids.text = 'هل هو للأطفال؟';
+    const { pack: merged, addedQuestions } = mergeBuiltInFixes(pack);
+    expect(addedQuestions).toBe(1);
+    expect(merged.attributes.some((a) => a.id === 'wings')).toBe(true);
+    const mf = merged.questions.find((q) => q.id === 'q_flies')!;
+    expect(mf.variants).not.toContain('له جناح');
+    expect(mf.variants).toContain('يحلق عاليا');
+    expect(merged.questions.find((q) => q.id === 'q_kids')!.text).toBe('هل هو خاص بالأطفال؟');
+  });
+
   it('built-in bathroom items are inside the house', async () => {
     const { DEFAULT_CONTENT } = await import('../src/shared/content');
     for (const id of ['toothbrush', 'toothpaste', 'soap', 'towel', 'shampoo', 'nail_clipper']) {

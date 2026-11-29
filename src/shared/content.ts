@@ -24,8 +24,24 @@ export interface ContentPack {
  * Raised whenever the built-in answers are corrected. Content saved from the admin panel keeps the
  * revision it started from, so the panel can offer to merge newer corrections into it.
  * 2: review of all answers (bathroom items are "inside the house", glass in phones and cars, …).
+ * 3: 34 new questions (texture, colours, taste, shops, who uses it, moves, wings, tail, …) answered
+ *    for every built-in item; some wordings moved to the new, more precise questions.
  */
-export const CONTENT_REVISION = 2;
+export const CONTENT_REVISION = 3;
+
+/** Wordings that now belong to a newer, more precise question (removed from the old one on merge). */
+const RETIRED_WORDINGS: Record<string, string[]> = {
+  q_legs: ['يمشي'],
+  q_flies: ['له جناح', 'اجنحة'],
+  q_health: ['صيدلية'],
+  q_fridge: ['بارد'],
+  q_small: ['ينحط في الجيب', 'يدخل الجيب', 'في الجيب'],
+  q_kids: ['يحبونه الأطفال'],
+};
+/** Built-in question texts that were reworded: replaced only if the owner kept the old text. */
+const REWORDED: Record<string, [string, string]> = {
+  q_kids: ['هل هو للأطفال؟', 'هل هو خاص بالأطفال؟'],
+};
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -44,7 +60,7 @@ export const DEFAULT_CONTENT: ContentPack = Object.freeze({
  * corrected answers; their names, icons, other names, category and deletion are kept, and so are
  * the owner's own items and the answers to questions the owner added.
  */
-export function mergeBuiltInFixes(pack: ContentPack): { pack: ContentPack; changed: string[] } {
+export function mergeBuiltInFixes(pack: ContentPack): { pack: ContentPack; changed: string[]; addedQuestions: number; ownItems: number } {
   const builtIn = new Map(DEFAULT_CONTENT.items.map((i) => [i.id, i]));
   const builtInAttrs = new Set(DEFAULT_CONTENT.attributes.map((a) => a.id));
   const changed: string[] = [];
@@ -59,14 +75,28 @@ export function mergeBuiltInFixes(pack: ContentPack): { pack: ContentPack; chang
     changed.push(item.name);
     return { ...item, yes, sometimes };
   });
-  // Built-in questions also gain the new ways of asking them (the owner's own wordings stay).
+  // Built-in questions gain the new ways of asking them (the owner's own wordings stay), lose the
+  // wordings that moved to a more precise question, and new built-in questions are added.
   const builtInQuestions = new Map(DEFAULT_CONTENT.questions.map((q) => [q.id, q]));
   const questions = pack.questions.map((q) => {
     const def = builtInQuestions.get(q.id);
-    const missing = def ? def.variants.filter((v) => !q.variants.includes(v)) : [];
-    return missing.length ? { ...q, variants: [...q.variants, ...missing] } : q;
+    if (!def) return q;
+    const retired = RETIRED_WORDINGS[q.id] ?? [];
+    const variants = [...q.variants.filter((v) => !retired.includes(v)), ...def.variants.filter((v) => !q.variants.includes(v))];
+    const reworded = REWORDED[q.id];
+    const text = reworded && q.text === reworded[0] ? reworded[1] : q.text;
+    return { ...q, text, variants };
   });
-  return { pack: { ...pack, items, questions, baseRevision: CONTENT_REVISION }, changed };
+  const haveQ = new Set(questions.map((q) => q.id));
+  const newQuestions = DEFAULT_CONTENT.questions.filter((q) => !haveQ.has(q.id));
+  const haveA = new Set(pack.attributes.map((a) => a.id));
+  const attributes = [...pack.attributes, ...DEFAULT_CONTENT.attributes.filter((a) => !haveA.has(a.id))];
+  return {
+    pack: { ...pack, attributes, items, questions: [...questions, ...newQuestions], baseRevision: CONTENT_REVISION },
+    changed,
+    addedQuestions: newQuestions.length,
+    ownItems: pack.items.filter((i) => !builtIn.has(i.id)).length,
+  };
 }
 
 export const ATTRIBUTES: Attribute[] = clone(DEFAULT_CONTENT.attributes);
