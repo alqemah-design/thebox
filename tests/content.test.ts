@@ -133,6 +133,21 @@ describe('merging corrections of the built-in answers into saved content', () =>
     expect(merged.questions.find((q) => q.id === 'q_kids')!.text).toBe('هل هو خاص بالأطفال؟');
   });
 
+  it('adds new built-in items, frees moved names, and skips items whose names the owner uses', async () => {
+    const { DEFAULT_CONTENT, mergeBuiltInFixes } = await import('../src/shared/content');
+    const pack = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
+    delete pack.baseRevision;
+    pack.items = pack.items.filter((i: { id: string }) => !['goat', 'finjan', 'kabsa'].includes(i.id));
+    pack.items.find((i: { id: string }) => i.id === 'cup').aliases.push('فنجان');
+    pack.items.push({ id: 'my_goat', name: 'ماعز', aliases: [], icon: '🐐', category: 'x', yes: ['animal'], sometimes: [] });
+    const { pack: merged, addedItems, skippedItems } = mergeBuiltInFixes(pack);
+    expect(addedItems).toBe(2);
+    expect(skippedItems).toEqual(['ماعز']);
+    expect(merged.items.some((i) => i.id === 'finjan')).toBe(true);
+    expect(merged.items.find((i) => i.id === 'cup')!.aliases).not.toContain('فنجان');
+    expect(merged.items.some((i) => i.id === 'goat')).toBe(false);
+  });
+
   it('built-in bathroom items are inside the house', async () => {
     const { DEFAULT_CONTENT } = await import('../src/shared/content');
     for (const id of ['toothbrush', 'toothpaste', 'soap', 'towel', 'shampoo', 'nail_clipper']) {

@@ -136,13 +136,15 @@ export function ContentTab() {
   // Content saved before the latest corrections of the built-in answers: offer to merge them.
   const fixesWaiting = (draft.baseRevision ?? 1) < CONTENT_REVISION;
   const mergeFixes = () => {
-    const { pack, changed, addedQuestions, ownItems } = mergeBuiltInFixes(draft);
+    const { pack, changed, addedQuestions, addedItems, skippedItems, ownItems } = mergeBuiltInFixes(draft);
     setDraft(pack);
     const parts = [
       addedQuestions ? `أُضيف ${addedQuestions} سؤالاً جديداً` : '',
+      addedItems ? `و${addedItems} شيئاً جديداً` : '',
       changed.length ? `وحُدّثت إجابات ${changed.length} شيئاً` : '',
-    ].filter(Boolean).join(' ');
-    setMsg(`🛠️ ${parts || 'لا يوجد ما يحتاج تحديثاً'}. راجعها ثم اضغط «حفظ ونشر للاعبين».${
+    ].filter(Boolean).join(' ').replace(/^و/, '');
+    const skipped = skippedItems.length ? ` لم تُضف (اسمها مستخدم في أشياء عندك): ${skippedItems.join('، ')}.` : '';
+    setMsg(`🛠️ ${parts || 'لا يوجد ما يحتاج تحديثاً'}. راجعها ثم اضغط «حفظ ونشر للاعبين».${skipped}${
       ownItems ? ` الأشياء التي أضفتها بنفسك (${ownItems}) إجابتها «لا» على الأسئلة الجديدة: عدّلها من «الأشياء المخفية» إن لزم.` : ''}`);
   };
 
@@ -150,10 +152,11 @@ export function ContentTab() {
     <section className="admin-section">
       {fixesWaiting && (
         <div className="fixes-banner" data-testid="content-fixes">
-          <strong>🛠️ أسئلة جديدة وتصحيحات للمحتوى الأصلي</strong>
+          <strong>🛠️ أشياء وأسئلة جديدة وتصحيحات للمحتوى الأصلي</strong>
           <small>
-            أُضيف ١٠٠ سؤال جديد (الألوان، الملمس، الطعم، المادة والشكل والحجم، الاستخدام، الحيوانات، الأكل، الأماكن: السوبرماركت
-            والصيدلية والمول والمسجد والشاطئ…، ومن يستخدمه) مع إجاباتها لكل الأشياء، وصُحّحت إجابات قديمة.
+            أُضيف ١٠٠ شيء جديد للإخفاء (حيوانات، فواكه وخضار، أكلات مثل الكبسة واللقيمات، ملابس مثل البشت والعقال، أجهزة،
+            ألعاب…) و١٠٠ سؤال جديد (الألوان، الملمس، الطعم، المادة والشكل والحجم، الاستخدام، الأماكن، ومن يستخدمه) مع
+            إجاباتها، وصُحّحت إجابات قديمة.
             محتواك المحفوظ أقدم منها. الدمج يضيفها ويحدّث الإجابات، ويبقي أسماءك وأيقوناتك والأشياء والأسئلة التي أضفتها.
           </small>
           <button className="btn small primary" onClick={mergeFixes}>دمج التحديثات</button>
