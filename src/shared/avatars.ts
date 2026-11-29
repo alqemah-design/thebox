@@ -12,7 +12,7 @@ export const IMAGE_AVATARS: Record<string, string> = {
   box09: 'الشيخ',
   box10: 'الهربان',
   box11: 'المقفّل',
-  box12: 'القوي',
+  box12: 'أبو عضلات',
 };
 
 export const isImageAvatar = (a: string | undefined): a is string => !!a && Object.prototype.hasOwnProperty.call(IMAGE_AVATARS, a);
