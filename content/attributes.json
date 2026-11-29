@@ -418,5 +418,269 @@
  {
   "id": "furniture",
   "label": "أثاث"
+ },
+ {
+  "id": "rubber",
+  "label": "مطاط"
+ },
+ {
+  "id": "leather",
+  "label": "جلد"
+ },
+ {
+  "id": "ceramic",
+  "label": "خزف أو فخار"
+ },
+ {
+  "id": "battery",
+  "label": "بطارية أو شحن"
+ },
+ {
+  "id": "flat",
+  "label": "مسطّح"
+ },
+ {
+  "id": "hollow",
+  "label": "مجوّف"
+ },
+ {
+  "id": "cylinder",
+  "label": "أسطواني"
+ },
+ {
+  "id": "thin",
+  "label": "رفيع"
+ },
+ {
+  "id": "foldable",
+  "label": "يُطوى"
+ },
+ {
+  "id": "bigger_than_person",
+  "label": "أكبر من الإنسان"
+ },
+ {
+  "id": "bigger_than_car",
+  "label": "أكبر من السيارة"
+ },
+ {
+  "id": "tiny",
+  "label": "أصغر من العملة"
+ },
+ {
+  "id": "utensil",
+  "label": "نأكل أو نشرب به"
+ },
+ {
+  "id": "for_cooking",
+  "label": "للطبخ"
+ },
+ {
+  "id": "writing",
+  "label": "للكتابة"
+ },
+ {
+  "id": "cuts",
+  "label": "يقطع"
+ },
+ {
+  "id": "sleep",
+  "label": "للنوم"
+ },
+ {
+  "id": "sit",
+  "label": "نجلس عليه"
+ },
+ {
+  "id": "communication",
+  "label": "للتواصل"
+ },
+ {
+  "id": "decoration",
+  "label": "للزينة"
+ },
+ {
+  "id": "measure",
+  "label": "للقياس والعد"
+ },
+ {
+  "id": "repair",
+  "label": "أدوات تصليح"
+ },
+ {
+  "id": "music",
+  "label": "موسيقى"
+ },
+ {
+  "id": "photo",
+  "label": "يصوّر"
+ },
+ {
+  "id": "disposable",
+  "label": "نرميه بعد استخدامه"
+ },
+ {
+  "id": "washable",
+  "label": "يُغسل"
+ },
+ {
+  "id": "vibrates",
+  "label": "يهتز"
+ },
+ {
+  "id": "melts",
+  "label": "يذوب"
+ },
+ {
+  "id": "floats",
+  "label": "يطفو"
+ },
+ {
+  "id": "flammable",
+  "label": "يحترق بسهولة"
+ },
+ {
+  "id": "loud",
+  "label": "صوته عالٍ"
+ },
+ {
+  "id": "needs_water",
+  "label": "يحتاج ماء"
+ },
+ {
+  "id": "four_legs",
+  "label": "أربع أرجل"
+ },
+ {
+  "id": "two_legs",
+  "label": "رجلين"
+ },
+ {
+  "id": "horns",
+  "label": "قرون"
+ },
+ {
+  "id": "shell",
+  "label": "صدفة أو غلاف صلب"
+ },
+ {
+  "id": "scales",
+  "label": "حراشف"
+ },
+ {
+  "id": "swims",
+  "label": "يسبح"
+ },
+ {
+  "id": "jumps",
+  "label": "يقفز"
+ },
+ {
+  "id": "climbs",
+  "label": "يتسلق"
+ },
+ {
+  "id": "carnivore",
+  "label": "يأكل اللحم"
+ },
+ {
+  "id": "wild",
+  "label": "حيوان بري"
+ },
+ {
+  "id": "fast",
+  "label": "سريع"
+ },
+ {
+  "id": "breakfast",
+  "label": "للفطور"
+ },
+ {
+  "id": "raw",
+  "label": "يؤكل بدون طبخ"
+ },
+ {
+  "id": "fried",
+  "label": "يُقلى"
+ },
+ {
+  "id": "packaged",
+  "label": "في علبة أو كيس"
+ },
+ {
+  "id": "ramadan_eid",
+  "label": "رمضان والعيد"
+ },
+ {
+  "id": "dairy",
+  "label": "من الحليب"
+ },
+ {
+  "id": "flour",
+  "label": "من الطحين"
+ },
+ {
+  "id": "in_car",
+  "label": "في السيارة"
+ },
+ {
+  "id": "office",
+  "label": "للعمل والمكتب"
+ },
+ {
+  "id": "mosque",
+  "label": "في المسجد"
+ },
+ {
+  "id": "beach",
+  "label": "للبحر والشاطئ"
+ },
+ {
+  "id": "party",
+  "label": "الأعراس والحفلات"
+ },
+ {
+  "id": "sky",
+  "label": "في السماء"
+ },
+ {
+  "id": "underground",
+  "label": "تحت الأرض"
+ },
+ {
+  "id": "numbers",
+  "label": "فيه أرقام"
+ },
+ {
+  "id": "part_of",
+  "label": "جزء من شيء أكبر"
+ },
+ {
+  "id": "pair",
+  "label": "يأتي زوجاً"
+ },
+ {
+  "id": "fragrant",
+  "label": "رائحته طيبة"
+ },
+ {
+  "id": "traditional",
+  "label": "من التراث"
+ },
+ {
+  "id": "handle",
+  "label": "له مقبض"
+ },
+ {
+  "id": "lid",
+  "label": "له غطاء"
+ },
+ {
+  "id": "holes",
+  "label": "فيه ثقوب"
+ },
+ {
+  "id": "sticky",
+  "label": "يلصق"
  }
 ]
