@@ -64,11 +64,12 @@ const spy = () => {
   const code = (await a.getByTestId('room-code').textContent()).trim();
   const tv = await open({ viewport: { width: 1280, height: 720 } });
   await tv.goto(`${URL}/tv`);
+  await tv.getByText('أو اكتب كود الروم بنفسك').click(); // typing the code is the fallback to the pairing number
   await tv.getByLabel('كود الروم').fill(code);
   await tv.getByRole('button', { name: 'اعرض' }).click();
   await tv.getByText('انضموا للعبة!').waitFor();
   await tv.locator('.qr-card img').waitFor();
-  await a.getByText('الروم معروض على شاشة').waitFor();
+  await a.getByTestId('tv-cast').getByText(/معروض على شاشة/).waitFor(); // the host's TV button shows the status
   const b = await phone(), c = await phone();
   for (const [p, n] of [[b, 'فهد'], [c, 'نورة']]) {
     await p.goto(`${URL}/?room=${code}`);

@@ -8,7 +8,7 @@ import { createSession, handleAdmin } from './admin';
 import { AdminAuth, AuthError } from './adminAuth';
 import type { Env } from './env';
 import { clientIp, json, SECURITY_HEADERS } from './http';
-import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, randomInt } from './stores';
+import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Screens, D1Settings, PairError, randomInt } from './stores';
 import { createMailer, mailEnvFrom, MailError } from './mailer';
 import { ensureSchema } from './schema';
 import { Updates } from './updates';
@@ -245,6 +245,27 @@ export default {
       return json({ received: true });
     }
 
+    // ---- TV pairing: the TV shows a number, the room's host links it from the game ----
+    if (path === '/api/screens' && req.method === 'POST') {
+      if (!(await s.limits.take(`screen-pair:${ip}`, 30, 10 * 60_000))) return json({ ok: false, error: 'طلبات كثيرة، انتظر قليلاً' }, 429);
+      try {
+        return json({ ok: true, ...(await new D1Screens(env.DB).create()) }, 200, { 'Cache-Control': 'no-store' });
+      } catch (err) {
+        if (err instanceof PairError) return json({ ok: false, error: err.message }, 503);
+        throw err;
+      }
+    }
+    const pairPoll = path.match(/^\/api\/screens\/(\d{4})$/);
+    if (pairPoll && req.method === 'GET') {
+      try {
+        const room = await new D1Screens(env.DB).poll(pairPoll[1], url.searchParams.get('key') ?? '');
+        return json({ ok: true, room }, 200, { 'Cache-Control': 'no-store' });
+      } catch (err) {
+        if (err instanceof PairError) return json({ ok: false, expired: true }, 410, { 'Cache-Control': 'no-store' });
+        throw err;
+      }
+    }
+
     // ---- First-run set-up wizard (/setup), like a CMS installer ----
     if (path === '/api/setup/status' && req.method === 'GET') {
       const [mode, version, st] = await Promise.all([s.auth.mode(), appVersion(env), s.settings.get()]);
@@ -322,6 +343,7 @@ export default {
     await new D1RateLimit(env.DB).sweep();
     await env.DB.prepare('DELETE FROM admin_sessions WHERE expires < ?').bind(Date.now()).run();
     await env.DB.prepare('DELETE FROM login_codes WHERE expires < ?').bind(Date.now()).run();
+    await new D1Screens(env.DB).sweep();
     await env.DB.prepare('DELETE FROM rooms WHERE updated_at < ?').bind(Date.now() - 4 * 60 * 60 * 1000).run();
   },
 } satisfies ExportedHandler<Env>;

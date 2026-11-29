@@ -12,7 +12,7 @@ import { EVENT_LIMITS, MAX_MESSAGE_BYTES, RateLimiter } from '../server/limits';
 import type { Env } from './env';
 import { timingsFrom } from '../server/settingsCore';
 import { ensureSchema } from './schema';
-import { D1Accounts, D1Live, D1Settings, ensureContent, randomToken } from './stores';
+import { D1Accounts, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken } from './stores';
 
 /** Rooms with no activity for this long are deleted (same as the Node server). */
 export const IDLE_MS = 3 * 60 * 60 * 1000;
@@ -319,6 +319,25 @@ export class GameRoom extends DurableObject<Env> {
         this.attach(ws, att, { screen: true });
         reply({ ok: true, code: d.code });
         await this.broadcast();
+        return;
+      }
+      case 'screen:link': {
+        // The host sends the room to a TV showing a pairing number (albox.fun/tv).
+        const s = state();
+        if (s.hostId !== me()) throw new engine.GameError('منشئ الروم فقط يستطيع عرض الروم على التلفزيون');
+        if ((await this.perks()).presenterLocked) throw new AccountError('شاشة العرض متاحة للمشتركين', 'payment_required');
+        const pair = clean(p.pair, 8).replace(/\D/g, '');
+        if (!/^\d{4}$/.test(pair)) throw new engine.GameError('اكتب الرقم الظاهر على التلفزيون (٤ أرقام)');
+        if (!(await new D1RateLimit(this.env.DB).take(`screen-link:${d.code}`, 10, 10 * 60_000))) {
+          throw new engine.GameError('محاولات كثيرة، انتظر قليلاً');
+        }
+        try {
+          await new D1Screens(this.env.DB).link(pair, d.code);
+        } catch (err) {
+          if (err instanceof PairError) throw new engine.GameError(err.message);
+          throw err;
+        }
+        reply({ ok: true });
         return;
       }
       case 'screen:stop': {

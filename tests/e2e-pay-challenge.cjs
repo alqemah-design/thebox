@@ -137,8 +137,7 @@ const mock = http.createServer(async (req, res) => {
   const room = (await a.getByTestId('room-code').textContent()).trim();
   await a.getByRole('radio', { name: /تحدي الصندوق الواحد/ }).click();
   const tv = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'ar' })).newPage();
-  await tv.goto(`${URL}/tv?room=${room}`);
-  await tv.getByRole('button', { name: 'اعرض' }).click();
+  await tv.goto(`${URL}/tv?room=${room}`); // a /tv?room= link starts showing the room by itself
   const b = await phone(), c = await phone();
   for (const [p, n] of [[b, 'فهد'], [c, 'نورة']]) {
     await p.goto(`${URL}/?room=${room}`);
