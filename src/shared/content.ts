@@ -5,6 +5,7 @@
 import attributesJson from '../../content/attributes.json';
 import itemsJson from '../../content/items.json';
 import questionsJson from '../../content/questions.json';
+import { normalizeArabic } from './arabicNormalize';
 import { AVATARS, DEFAULT_AVATARS } from './sanitize';
 import type { Answer, Attribute, Item, Question } from './types';
 
@@ -27,8 +28,19 @@ export interface ContentPack {
  * 3: 34 new questions (texture, colours, taste, shops, who uses it, moves, wings, tail, …) answered
  *    for every built-in item; some wordings moved to the new, more precise questions.
  * 4: 66 more questions (materials, shapes, sizes, uses, animals, food, places, …): 171 in all.
+ * 5: 100 more hidden items (281 in all), answered on every question; a few names moved to their own item.
  */
-export const CONTENT_REVISION = 4;
+export const CONTENT_REVISION = 5;
+
+/** Other names that now belong to their own built-in item (e.g. «فنجان» is no longer the cup). */
+const RETIRED_ALIASES: Record<string, string[]> = {
+  cup: ['فنجان'],
+  kettle: ['سخان ماء'],
+  abaya: ['بشت'],
+  shoe: ['نعال'],
+  ship: ['قارب'],
+  mabkhara: ['بخور'],
+};
 
 /** Wordings that now belong to a newer, more precise question (removed from the old one on merge). */
 const RETIRED_WORDINGS: Record<string, string[]> = {
@@ -70,13 +82,17 @@ export const DEFAULT_CONTENT: ContentPack = Object.freeze({
  * corrected answers; their names, icons, other names, category and deletion are kept, and so are
  * the owner's own items and the answers to questions the owner added.
  */
-export function mergeBuiltInFixes(pack: ContentPack): { pack: ContentPack; changed: string[]; addedQuestions: number; ownItems: number } {
+export function mergeBuiltInFixes(pack: ContentPack): {
+  pack: ContentPack; changed: string[]; addedQuestions: number; addedItems: number; skippedItems: string[]; ownItems: number;
+} {
   const builtIn = new Map(DEFAULT_CONTENT.items.map((i) => [i.id, i]));
   const builtInAttrs = new Set(DEFAULT_CONTENT.attributes.map((a) => a.id));
   const changed: string[] = [];
   const items = pack.items.map((item) => {
     const def = builtIn.get(item.id);
     if (!def) return item;
+    const retiredNames = RETIRED_ALIASES[item.id] ?? [];
+    if (item.aliases.some((a) => retiredNames.includes(a))) item = { ...item, aliases: item.aliases.filter((a) => !retiredNames.includes(a)) };
     const own = (list: string[]) => list.filter((a) => !builtInAttrs.has(a));
     const yes = [...def.yes, ...own(item.yes)];
     const sometimes = [...def.sometimes, ...own(item.sometimes)];
@@ -101,10 +117,25 @@ export function mergeBuiltInFixes(pack: ContentPack): { pack: ContentPack; chang
   const newQuestions = DEFAULT_CONTENT.questions.filter((q) => !haveQ.has(q.id));
   const haveA = new Set(pack.attributes.map((a) => a.id));
   const attributes = [...pack.attributes, ...DEFAULT_CONTENT.attributes.filter((a) => !haveA.has(a.id))];
+  // New built-in items are added, unless one of their names is already used by an item the owner
+  // has (two items answering to the same name would be ambiguous).
+  const taken = new Set(items.filter((i) => !i.disabled).flatMap((i) => [i.name, ...i.aliases].map(normalizeArabic)));
+  const haveI = new Set(items.map((i) => i.id));
+  const skippedItems: string[] = [];
+  const newItems = DEFAULT_CONTENT.items.filter((i) => {
+    if (haveI.has(i.id)) return false;
+    if ([i.name, ...i.aliases].some((n) => taken.has(normalizeArabic(n)))) {
+      skippedItems.push(i.name);
+      return false;
+    }
+    return true;
+  });
   return {
-    pack: { ...pack, attributes, items, questions: [...questions, ...newQuestions], baseRevision: CONTENT_REVISION },
+    pack: { ...pack, attributes, items: [...items, ...newItems], questions: [...questions, ...newQuestions], baseRevision: CONTENT_REVISION },
     changed,
     addedQuestions: newQuestions.length,
+    addedItems: newItems.length,
+    skippedItems,
     ownItems: pack.items.filter((i) => !builtIn.has(i.id)).length,
   };
 }

@@ -12,6 +12,12 @@ GROUPS = [
     ("الحجم والشكل", ["big", "small", "handheld", "light", "heavy", "long", "round", "multi_part", "many_colors", "expensive", "opens", "container"]),
     ("المكان", ["kitchen", "bathroom", "bedroom", "home", "home_only", "every_home", "outdoor"]),
     ("الاستخدام", ["school", "cleaning", "personal", "daily", "wearable", "play", "sport", "kids", "sound", "sharp", "soft", "breakable", "travel", "health", "gift"]),
+    ("الملمس والألوان", ["rough", "firm", "shiny", "changes_color", "green", "red", "blue", "brown", "black", "white", "pink", "orange", "yellow", "purple", "gold", "silver"]),
+    ("الطعم والأكل", ["taste", "salty", "sour", "seeds", "cold", "peeled", "breakfast", "raw", "fried", "packaged", "dairy", "flour", "ramadan_eid"]),
+    ("المادة والشكل والحجم", ["rubber", "leather", "ceramic", "battery", "flat", "hollow", "cylinder", "thin", "foldable", "square", "bigger_than_person", "bigger_than_car", "tiny", "pocket", "handle", "lid", "holes", "sticky", "part_of", "pair", "numbers"]),
+    ("من يستخدمه وكيف", ["men", "women", "kids_use", "utensil", "for_cooking", "writing", "cuts", "sleep", "sit", "communication", "decoration", "measure", "repair", "music", "photo", "disposable", "washable", "fragrant", "traditional", "furniture"]),
+    ("السلوك والحيوانات", ["moves", "vibrates", "melts", "floats", "flammable", "loud", "needs_water", "wings", "tail", "four_legs", "two_legs", "horns", "shell", "scales", "swims", "jumps", "climbs", "carnivore", "wild", "fast"]),
+    ("أين نجده", ["supermarket", "pharmacy", "mall", "in_car", "office", "mosque", "beach", "party", "sky", "underground"]),
 ]
 by_attr = {x["attr"]: x for x in q}
 grouped = [a for _, attrs in GROUPS for a in attrs]
@@ -23,7 +29,7 @@ hard = sum(1 for i in items if i.get("hard"))
 out = [
     "# محتوى لعبة الصندوق", "",
     f"**{len(q)} سؤالاً** و**{len(items)} صنفاً** (منها {hard} صنفاً صعباً). كل سؤال له صياغات بديلة يتعرف عليها التطبيق ({phrasings} صياغة).", "",
-    "> يُعدَّل المحتوى من `scripts/content_source.py`، ثم: `python3 scripts/content_source.py && python3 scripts/content_doc.py`", "",
+    "> المصدر هو ملفات `content/*.json` (وتُعدَّل أيضاً من لوحة التحكم ← المحتوى). بعد تعديلها: `npm run validate-content && npm test && python3 scripts/content_doc.py`", "",
     "## الأسئلة", "",
 ]
 n = 1

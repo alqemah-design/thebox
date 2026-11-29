@@ -121,7 +121,7 @@ npm run dev
 | `npm test` | اختبارات منطق اللعبة والتعرّف والحسابات والإعدادات والدفع |
 | `npm run typecheck` | فحص الأنواع (الواجهة والخادم القديم وWorker) |
 | `npm run validate-content` | فحص ملفات المحتوى |
-| `python3 scripts/content_source.py && python3 scripts/content_doc.py` | توليد ملفات المحتوى وقائمة `docs/content.md` |
+| `python3 scripts/content_doc.py` | توليد قائمة الأسئلة والأشياء `docs/content.md` من ملفات المحتوى |
 | `node scripts/make-icons.cjs` | توليد أيقونات التطبيق من `client/public/icons/icon.svg` |
 | `node scripts/screenshots.cjs docs/screenshots` | صور لكل شاشات اللعبة |
 
@@ -147,13 +147,13 @@ npm run dev
 
 ## المحتوى
 
-قائمة الأسئلة والأصناف كاملة في `docs/content.md`، وصور اللعبة في `docs/screenshots`. مصدر المحتوى هو `scripts/content_source.py`، ويُولّد ملفات JSON بالأمر `python3 scripts/content_source.py`.
+قائمة الأسئلة والأصناف كاملة في `docs/content.md`، وصور اللعبة في `docs/screenshots`. مصدر المحتوى هو ملفات `content/*.json` نفسها (والمالك يعدّله أيضاً من لوحة التحكم ← المحتوى).
 
 - `content/attributes.json`: الصفات (معدن، يؤكل، حيوان…).
 - `content/questions.json`: كل سؤال يشير لصفة، ومعه صياغات بديلة تحسّن التعرّف.
 - `content/items.json`: كل صنف له اسم ومرادفات وقائمة صفات `yes` و`sometimes`. كل صفة غير مذكورة تُعتبر "لا".
 
-لإضافة صنف أو سؤال: عدّل `scripts/content_source.py` وشغّله، ثم شغّل `npm run validate-content` و`npm test`.
+لإضافة صنف أو سؤال: عدّل ملفات `content/*.json` مباشرة (لكل صنف إجابة على كل سؤال: `yes` أو `sometimes`، وما عداهما «لا»)، ثم شغّل `npm run validate-content` و`npm test` و`python3 scripts/content_doc.py`. وعند تغيير المحتوى المدمج، ارفع `CONTENT_REVISION` في `src/shared/content.ts` حتى تعرض لوحة التحكم «دمج التحديثات» لمن حفظ محتواه منها.
 
 الأسئلة التي يكتبها اللاعبون والسؤال الذي اختاروه تُحفظ في جدول `question_log` في D1. هذا السجل مفيد لإضافة صياغات بديلة جديدة. لتصديره بنفس صيغة الملف القديم (JSONL): `npm run export-questions -- --remote > question-log.jsonl` (أو بدون `--remote` للنسخة المحلية).
 
