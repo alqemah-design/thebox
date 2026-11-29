@@ -1,5 +1,7 @@
 // Owner's control panel at /admin: live numbers, monetisation settings, and subscriptions.
 import { useEffect, useState } from 'react';
+import type { CardId } from '../../src/shared/types';
+import { CardsTab } from './AdminCards';
 import { ContentTab } from './AdminContent';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
 import { StatsTab } from './AdminStats';
@@ -14,6 +16,9 @@ export interface Settings {
   freeMaxPlayers: number;
   hardItemsPaidOnly: boolean;
   presenterPaidOnly: boolean;
+  cardsEnabled: boolean;
+  cardsPaidOnly: boolean;
+  disabledCards: CardId[];
   announcement: string;
   maintenance: boolean;
   paymentProvider: 'none' | 'moyasar' | 'tap' | 'stripe';
@@ -84,11 +89,12 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'stats' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'stats' | 'cards' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
   ['content', 'المحتوى'],
+  ['cards', 'الكروت'],
   ['timers', 'المؤقتات'],
   ['rooms', 'الرومات'],
   ['log', 'سجل الأسئلة'],
@@ -150,6 +156,7 @@ export function AdminPanel() {
           {tab === 'overview' && <OverviewTab d={data} onSaved={load} goTo={setTab} />}
           {tab === 'stats' && <StatsTab />}
           {tab === 'content' && <ContentTab />}
+          {tab === 'cards' && <CardsTab settings={data.settings} onSaved={load} />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
           {tab === 'log' && <LogTab />}
@@ -341,15 +348,15 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
   const warnings = [
     form.requireAccount && !form.paymentUrl && form.paymentProvider === 'none' && 'لا توجد بوابة دفع ولا رابط دفع: اللاعب يرى «الاشتراك سيتوفر قريباً» بعد انتهاء المجاني.',
     form.requireAccount && mailerReady === false && 'البريد غير مربوط: رموز الدخول لن تصل للاعبين، فلن يستطيعوا إنشاء رومات. اربطه من «البريد والأمان».',
-    !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.freeMaxPlayers < 12) &&
+    !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.cardsPaidOnly || form.freeMaxPlayers < 12) &&
       'قيود المشتركين لا تعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً».',
   ].filter(Boolean) as string[];
 
   const save = async () => {
     setBusy(true);
     // Only this tab's fields: payment gateway fields (and the masked key) are saved from their own tab.
-    const { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, announcement, maintenance, contactEmail } = form;
-    const patch = { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, announcement, maintenance, contactEmail };
+    const { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, cardsPaidOnly, announcement, maintenance, contactEmail } = form;
+    const patch = { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, cardsPaidOnly, announcement, maintenance, contactEmail };
     const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
     setBusy(false);
     if (!res.ok) return setMsg(`❌ ${res.error}`);
@@ -385,6 +392,7 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
       </Field>
       <Toggle label="الأشياء الصعبة 🔥 للمشتركين" help="٣٠ شيئاً صعباً مثل بذور البطيخ والخلخال" checked={form.hardItemsPaidOnly} onChange={(v) => set('hardItemsPaidOnly', v)} />
       <Toggle label="شاشة العرض 📺 للمشتركين" help="عرض اللعبة على التلفزيون أو اللابتوب" checked={form.presenterPaidOnly} onChange={(v) => set('presenterPaidOnly', v)} />
+      <Toggle label="كروت المساعدة 🃏 للمشتركين" help="كرت سري لكل لاعب قبل كل جولة. اختيار الكروت نفسها من تبويب «الكروت»" checked={form.cardsPaidOnly} onChange={(v) => set('cardsPaidOnly', v)} />
 
       <h2>التواصل والتشغيل</h2>
       <Field label="إعلان في الصفحة الرئيسية" help="عرض أو خبر يراه كل اللاعبين. اتركه فارغاً لإخفائه.">

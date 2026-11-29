@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { Stats, dayKey, newRoomStats, onPhaseChange, periodStart } from '../src/worker/stats';
 import { fakeD1 } from './helpers/fakeD1';
 
-const MIGRATION = readFileSync(new URL('../migrations/0006_stats.sql', import.meta.url), 'utf8');
+const MIGRATION = ['0006_stats.sql', '0007_cards.sql'].map((f) => readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8')).join('\n');
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 // 30 Nov 2026, 09:00 in Riyadh (06:00 UTC).
@@ -75,6 +75,14 @@ describe('Stats', () => {
 
     const all = await stats.report(NOW, 0);
     expect(all.totals.roomsCreated).toBe(4);
+
+    // Power cards used, most used first.
+    await stats.cardUsed('lock', NOW);
+    await stats.cardUsed('lock', NOW);
+    await stats.cardUsed('shield', NOW);
+    await stats.cardUsed('silence', NOW - 3 * DAY);
+    expect((await stats.report(NOW, 1)).cards).toEqual([{ card: 'lock', uses: 2 }, { card: 'shield', uses: 1 }]);
+    expect((await stats.report(NOW, 7)).cards).toHaveLength(3);
 
     const rooms = await stats.recentRooms();
     expect(rooms.map((r) => r.code)).toEqual(['CCCC', 'BBBB', 'AAAA', 'DDDD']);

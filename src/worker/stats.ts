@@ -120,6 +120,15 @@ export class Stats {
       .run();
   }
 
+  /* ---------------- Power cards ---------------- */
+
+  async cardUsed(card: string, now: number) {
+    await this.db
+      .prepare('INSERT INTO card_uses (day, card, uses) VALUES (?, ?, 1) ON CONFLICT(day, card) DO UPDATE SET uses = uses + 1')
+      .bind(dayKey(now), card)
+      .run();
+  }
+
   /* ---------------- Questions the game did not understand ---------------- */
 
   async logUnmatched(typed: string, guessId: string | undefined, now: number) {
@@ -205,6 +214,11 @@ export class Stats {
       .bind(dayKey(dailySince))
       .all<{ day: string; visitors: number; newVisitors: number }>();
 
+    const { results: cards } = await this.db
+      .prepare('SELECT card, SUM(uses) AS uses FROM card_uses WHERE day >= ? GROUP BY card ORDER BY uses DESC')
+      .bind(sinceDay)
+      .all<{ card: string; uses: number }>();
+
     const empty = (day: string): DayRow => ({
       day, visitors: 0, newVisitors: 0, roomsCreated: 0, roomsPlayed: 0, games: 0, gamesFinished: 0, players: 0, playMs: 0, questions: 0, tvRooms: 0,
     });
@@ -242,6 +256,7 @@ export class Stats {
         avgPlayMs: played ? Math.round(playMs / played) : 0,
         avgGames: played ? Math.round((games / played) * 10) / 10 : 0,
       },
+      cards: cards.map((c) => ({ card: c.card, uses: num(c.uses) })),
       daily,
     };
   }
@@ -266,6 +281,7 @@ export class Stats {
   async sweep(now: number) {
     await this.db.prepare('DELETE FROM room_history WHERE created_at < ?').bind(now - 400 * DAY_MS).run();
     await this.db.prepare('DELETE FROM daily_visits WHERE day < ?').bind(dayKey(now - 400 * DAY_MS)).run();
+    await this.db.prepare('DELETE FROM card_uses WHERE day < ?').bind(dayKey(now - 400 * DAY_MS)).run();
     await this.db.prepare("DELETE FROM unmatched_questions WHERE status != 'new' AND last_at < ?").bind(now - 90 * DAY_MS).run();
     await this.db
       .prepare(

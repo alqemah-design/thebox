@@ -26,6 +26,7 @@ export function useGameFeedback(s: PublicState | null) {
     }
 
     if (s.asked.length > p.asked.length) sounds.answer();
+    if ((s.cardLog?.length ?? 0) > (p.cardLog?.length ?? 0)) sounds.card();
 
     const opened = s.players.filter((x) => x.eliminated && !x.left && !p.players.find((o) => o.id === x.id)?.eliminated);
     if (opened.length) {

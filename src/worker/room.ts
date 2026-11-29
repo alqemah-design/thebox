@@ -5,6 +5,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { ITEMS_BY_ID, contentVersion, enabledQuestions } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { normalizeArabic } from '../shared/arabicNormalize';
+import { CARD_IDS } from '../shared/cards';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
 import type { GameState, Perks } from '../shared/types';
@@ -238,6 +239,31 @@ export class GameRoom extends DurableObject<Env> {
         reply({ ok: true });
         return;
       }
+      case 'room:cards': {
+        const on = p.on === true;
+        if (on) {
+          const perks = await this.perks();
+          if (!perks.cardsAvailable) throw new engine.GameError('كروت المساعدة غير متاحة الآن');
+          if (perks.cardsLocked) throw new AccountError('كروت المساعدة 🔒 متاحة للمشتركين', 'payment_required');
+        }
+        await this.commit(engine.setCards(state(), me(), on));
+        reply({ ok: true });
+        return;
+      }
+      case 'card:draw': {
+        await this.commit(engine.drawCard(state(), me(), Date.now()));
+        reply({ ok: true });
+        return;
+      }
+      case 'card:use': {
+        const pid = me();
+        const { state: next, secret } = engine.useCard(state(), pid, { targetId: clean(p.targetId, 64) || undefined, questionId: clean(p.questionId, 40) || undefined }, Date.now());
+        const card = next.cardLog![next.cardLog!.length - 1].card;
+        await this.commit(next);
+        reply({ ok: true, card, secret: secret ? { text: secret.text, answer: secret.answer } : null });
+        this.background(this.stats.cardUsed(card, Date.now()));
+        return;
+      }
       case 'player:avatar': {
         await this.commit(engine.setAvatar(state(), me(), clean(p.avatar, 8)));
         reply({ ok: true });
@@ -253,6 +279,7 @@ export class GameRoom extends DurableObject<Env> {
         const perks = await this.perks();
         const next = engine.startGame(s, me(), Date.now(), {
           allowHard: !perks.hardItemsLocked,
+          cards: await this.cardDeck(perks),
           // Automated tests only (needs both variables): a known item in the challenge box.
           forceItemId: this.env.ALLOW_TEST_HOOKS === '1' ? this.env.TEST_MYSTERY_ITEM : undefined,
         });
@@ -283,7 +310,8 @@ export class GameRoom extends DurableObject<Env> {
       case 'question:match': {
         const pid = me();
         const text = clean(p.text, 120);
-        const result = matchQuestion(text, enabledQuestions(), engine.askedAttrs(state()));
+        // 🔍 secret question: any question, even one already asked out loud.
+        const result = matchQuestion(text, enabledQuestions(), p.secret === true ? [] : engine.askedAttrs(state()));
         // Not understood: keep it for the owner's review list (to add as a wording later).
         if (!result.understood) {
           this.lastUnmatched.set(pid, normalizeArabic(text));
@@ -440,6 +468,13 @@ export class GameRoom extends DurableObject<Env> {
     if (!next.players.some((x) => x.connected && !x.left)) await this.destroy();
   }
 
+  /** Cards that can be drawn this round: the ones the owner enabled, if this room may use them. */
+  private async cardDeck(perks: Perks) {
+    if (!perks.cardsAvailable || perks.cardsLocked) return [];
+    const s = await this.settings.get();
+    return CARD_IDS.filter((c) => !s.disabledCards.includes(c));
+  }
+
   /** What the room's owner has unlocked. With accounts off, everything is free and unlimited. */
   private async perks(): Promise<Perks> {
     const s = await this.settings.get();
@@ -449,6 +484,8 @@ export class GameRoom extends DurableObject<Env> {
       maxPlayers: paid ? engine.MAX_PLAYERS : s.freeMaxPlayers,
       hardItemsLocked: !paid && s.hardItemsPaidOnly,
       presenterLocked: !paid && s.presenterPaidOnly,
+      cardsLocked: !paid && s.cardsPaidOnly,
+      cardsAvailable: s.cardsEnabled && CARD_IDS.some((c) => !s.disabledCards.includes(c)),
       screens: this.screenSockets().length,
       contentVersion: contentVersion(),
     };

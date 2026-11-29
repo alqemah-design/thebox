@@ -1,4 +1,9 @@
 export type Answer = 'yes' | 'no' | 'sometimes';
+/** What players see: an answer, or "masked" while the box's owner hides it with the 🙈 card. */
+export type ShownAnswer = Answer | 'masked';
+
+/** Power cards (see cards.ts). */
+export type CardId = 'shield' | 'silence' | 'secret' | 'hint' | 'lock' | 'extra' | 'safe';
 
 export interface Attribute {
   id: string;
@@ -52,6 +57,19 @@ export interface Player {
   eliminatedBy?: string;
   /** Left the game on purpose: out of the round, box shown, no more turns. */
   left?: boolean;
+  /** Power card drawn this round (other players only see it once it is used). */
+  card?: CardId | null;
+  cardUsed?: boolean;
+  /** 🙈: answers on this box are hidden for this many more questions asked by others. */
+  shield?: number;
+  /** 🔒: nobody can guess this box until this player's turn comes back. */
+  locked?: boolean;
+  /** Turns to skip after the one in skipNext (🤐 on top of a wrong guess). */
+  skipMore?: number;
+  /** ➕: this turn has a second question. */
+  extraAsk?: boolean;
+  /** 🛟: a wrong guess this turn costs nothing. */
+  safeGuess?: boolean;
 }
 
 export interface AskedQuestion {
@@ -60,6 +78,27 @@ export interface AskedQuestion {
   questionId: string;
   text: string;
   answers: Record<string, Answer>;
+  /** Boxes whose answer is hidden (🙈) until the round ends. */
+  masked?: string[];
+}
+
+/** A power card someone used: everyone sees this. */
+export interface CardUse {
+  turn: number;
+  playerId: string;
+  card: CardId;
+  targetId?: string;
+}
+
+/** What 🔍 or 💡 revealed: only the player who used the card receives it. */
+export interface CardSecret {
+  turn: number;
+  byId: string;
+  targetId: string;
+  card: 'secret' | 'hint';
+  /** The question asked (🔍) or the hint (💡). */
+  text: string;
+  answer?: Answer;
 }
 
 export interface GuessRecord {
@@ -90,6 +129,12 @@ export interface GameState {
   winnerIds: string[];
   /** Running totals for every game played in this room. */
   series: Series;
+  /** The host's choice in the lobby: play with power cards (kept between rounds; default on). */
+  cardsOn?: boolean;
+  /** Cards that can be drawn this round (empty or missing: no cards this round). */
+  cardDeck?: CardId[];
+  cardLog?: CardUse[];
+  cardSecrets?: CardSecret[];
 }
 
 export interface SeriesTotals {
@@ -110,9 +155,11 @@ export interface Series {
 }
 
 /** A view of the state safe to send to one player: other players' items are hidden. */
-export type PublicPlayer = Omit<Player, 'itemId'> & { itemId: string | null; hasHidden: boolean };
-export interface PublicState extends Omit<GameState, 'players'> {
+export type PublicPlayer = Omit<Player, 'itemId'> & { itemId: string | null; hasHidden: boolean; hasCard?: boolean };
+export type PublicAsked = Omit<AskedQuestion, 'answers'> & { answers: Record<string, ShownAnswer> };
+export interface PublicState extends Omit<GameState, 'players' | 'asked'> {
   players: PublicPlayer[];
+  asked: PublicAsked[];
   you: string;
   /** Added by the server: what the room's owner has unlocked. */
   perks?: Perks;
@@ -129,6 +176,10 @@ export interface Perks {
   maxPlayers: number;
   hardItemsLocked: boolean;
   presenterLocked: boolean;
+  /** Power cards are only for rooms owned by paid accounts, and this one is not. */
+  cardsLocked?: boolean;
+  /** The owner turned power cards on (at least one card is enabled in the admin panel). */
+  cardsAvailable?: boolean;
   /** TV/presenter screens currently showing this room. */
   screens: number;
   /** Content version the server uses; the client reloads its content when this changes. */

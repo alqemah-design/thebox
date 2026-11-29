@@ -6,7 +6,8 @@ import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
 import { avatarLabel, avatarText } from '../../src/shared/avatars';
 import { Avatar, AvatarChoice } from './Avatar';
 import { TvCastButton, usePendingTv } from './TvCast';
-import type { Answer, GameMode, Item, PublicPlayer, PublicState } from '../../src/shared/types';
+import { BoxBadges, CardBanner, CardDraw, CardReminder, CardSecrets, CardUseButton, CardsToggle } from './Cards';
+import type { Answer, GameMode, Item, PublicPlayer, PublicState, ShownAnswer } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
 import { sounds, useMuted, useWakeLock } from './feedback';
@@ -20,8 +21,8 @@ import { UpdateBanner } from './update';
 
 type State = PublicState & { serverNow: number };
 
-const ANSWER_ICON: Record<Answer, string> = { yes: '✅', no: '❌', sometimes: '🤷' };
-const ANSWER_TEXT: Record<Answer, string> = { yes: 'نعم', no: 'لا', sometimes: 'أحياناً' };
+const ANSWER_ICON: Record<ShownAnswer, string> = { yes: '✅', no: '❌', sometimes: '🤷', masked: '🙈' };
+const ANSWER_TEXT: Record<ShownAnswer, string> = { yes: 'نعم', no: 'لا', sometimes: 'أحياناً', masked: 'محجوب' };
 
 export function App() {
   const [state, setState] = useState<State | null>(null);
@@ -410,6 +411,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       {paywall && <Paywall config={config} onClose={() => setPaywall(false)} />}
       <AvatarSwitcher s={s} notify={notify} />
       <ModePicker s={s} notify={notify} />
+      <CardsToggle s={s} notify={notify} />
       {isHost && !s.perks?.presenterLocked ? (
         <TvCastButton s={s} notify={notify} />
       ) : (
@@ -510,7 +512,10 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
     const res = await call('item:hide', { itemId: item.id });
     if (!res.ok) notify(res.error);
   };
-  const waiting = s.players.filter((p) => !p.hasHidden).length;
+  // With cards, a player is done once they have hidden an item and drawn a card.
+  const cards = !!s.cardDeck?.length;
+  const done = (p: PublicPlayer) => p.hasHidden && (!cards || !!p.hasCard);
+  const waiting = s.players.filter((p) => !done(p)).length;
 
   return (
     <main className="screen">
@@ -526,8 +531,10 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
         <div className="hidden-card">
           <GiftBox theme={myIndex} size={120} />
           <p className="muted">اكتب اسم الشيء، ولا تخلي أحد يشوف شاشتك 🤫</p>
+          {cards && <p className="muted small">بعدها تسحب كرت مساعدة 🃏</p>}
         </div>
       )}
+      {hidden && <CardDraw s={s} notify={notify} />}
       <ItemPicker onPick={pick} placeholder="مثلاً: ملعقة، سيارة، قطة…" actionLabel="خبّئه" />
       {s.perks?.hardItemsLocked ? (
         <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الروم مشتركاً</span></div>
@@ -541,7 +548,7 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
         </div>
       )}
       <div className="mini-players">
-        {s.players.map((p) => <span key={p.id} className={p.hasHidden ? 'done' : ''}><Avatar a={p.avatar} /> {p.hasHidden ? '✔' : '…'}</span>)}
+        {s.players.map((p) => <span key={p.id} className={done(p) ? 'done' : ''}><Avatar a={p.avatar} /> {done(p) ? '✔' : '…'}</span>)}
       </div>
     </main>
   );
@@ -560,7 +567,7 @@ function BoxCard({ p, index, s, selected, onOpen }: {
   p: PublicPlayer; index: number; s: PublicState; selected: boolean; onOpen: () => void;
 }) {
   const last = s.asked[s.asked.length - 1];
-  const showLatest = last && s.phase === 'guessing';
+  const showLatest = last && (s.phase === 'guessing' || (s.phase === 'asking' && last.turn === s.turnNumber));
   const isTurn = s.players[s.turnIndex]?.id === p.id && (s.phase === 'asking' || s.phase === 'guessing');
   const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
   const history = s.asked.filter((a) => a.answers[p.id] !== undefined);
@@ -584,7 +591,8 @@ function BoxCard({ p, index, s, selected, onOpen }: {
       </div>
       {p.eliminated && item && <div className="revealed">{item.name}</div>}
       {p.id === s.you && !p.eliminated && item && <div className="mine">صندوقك: {item.icon} {item.name}</div>}
-      {p.skipNext && !p.eliminated && <div className="tag warn">يخسر دوره القادم</div>}
+      {p.skipNext && !p.eliminated && <div className="tag warn">{(p.skipMore ?? 0) > 0 ? 'يخسر دوريه القادمين' : 'يخسر دوره القادم'}</div>}
+      <BoxBadges p={p} />
       {recent.length > 0 && (
         <div className="chips">
           {recent.map((a) => (
@@ -677,11 +685,13 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
                     <span className="chip yes">✅ {count('yes')}</span>
                     <span className="chip no">❌ {count('no')}</span>
                     <span className="chip sometimes">🤷 {count('sometimes')}</span>
+                    {s.asked.some((q) => q.answers[p.id] === 'masked') && <span className="chip masked">🙈 {s.asked.filter((q) => q.answers[p.id] === 'masked').length}</span>}
                   </div>
                 )}
                 {canGuess(p) && (
                   <button className="btn primary" onClick={() => onGuess(p.id)}>🎯 خمّن هذا الصندوق</button>
                 )}
+                {p.locked && !p.eliminated && <p className="hint">🔒 مقفل: لا أحد يستطيع تخمينه حتى يرجع الدور لـ{p.name}</p>}
               </div>
               {rows.length === 0 ? (
                 <p className="muted center">لم يُسأل أي سؤال بعد</p>
@@ -744,7 +754,9 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
     if (myTurn && s.phase === 'asking' && viewing !== null) history.back();
   }, [myTurn, s.phase, s.turnNumber]);
 
-  const canGuess = (p: PublicPlayer) => guessable && p.id !== s.you && !p.eliminated;
+  const canGuess = (p: PublicPlayer) => guessable && p.id !== s.you && !p.eliminated && !p.locked;
+  // ➕: the first of two questions this turn stays on screen while the second is asked.
+  const showQuestion = last && (s.phase === 'guessing' || (s.phase === 'asking' && last.turn === s.turnNumber));
 
   return (
     <main className="screen game">
@@ -756,7 +768,8 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
         <Timer deadline={s.deadline} offset={offset} tick={myTurn} />
       </div>
 
-      {s.phase === 'guessing' && last && (
+      <CardBanner s={s} />
+      {showQuestion && (
         <div className="question-banner" data-testid="last-question">❓ {last.text}</div>
       )}
 
@@ -767,8 +780,11 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
       </div>
       <p className="muted small center">اضغط على أي صندوق لعرض كل إجاباته</p>
 
-      {myTurn && s.phase === 'asking' && <AskPanel s={s} notify={notify} />}
+      {myTurn && <CardUseButton s={s} notify={notify} />}
+      {myTurn && s.phase === 'asking' && <AskPanel key={s.asked.length} s={s} notify={notify} />}
       {guessable && <GuessPanel s={s} target={target} notify={notify} />}
+      {!myTurn && <CardReminder s={s} />}
+      <CardSecrets s={s} />
       {!myTurn && (
         <div className="react-bar">
           {REACTIONS.map((r) => <button key={r} disabled={reactBusy} onClick={() => react(r)} aria-label={`تفاعل ${r}`}>{r}</button>)}
@@ -817,8 +833,11 @@ function AskPanel({ s, notify }: { s: PublicState; notify: Notify }) {
     if (!res.ok) notify(res.error);
   };
 
+  // ➕: the second question of this turn.
+  const second = s.asked.some((a) => a.turn === s.turnNumber && a.askerId === s.you);
   return (
     <div className="panel">
+      {second && <p className="hint">➕ اسأل سؤالك الإضافي</p>}
       <form onSubmit={match} className="ask-form">
         <input
           autoFocus
@@ -1143,7 +1162,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
         ))}
       </ol>
 
-      {myTurn && s.phase === 'asking' && <AskPanel s={s} notify={notify} />}
+      {myTurn && s.phase === 'asking' && <AskPanel key={s.asked.length} s={s} notify={notify} />}
       {myTurn && s.phase === 'guessing' && (
         <div className="panel">
           <p className="hint">عرفت وش في الصندوق؟ خمّن الآن، أو مرّر الدور. التخمين الخاطئ يخسّرك دورك القادم.</p>
