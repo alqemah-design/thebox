@@ -141,7 +141,7 @@ export function LogTab() {
     <section className="admin-section">
       <UnmatchedList questions={questions} onAdded={load} />
       <h2>ما كتبه اللاعبون واختاروا بعده سؤالاً</h2>
-      <p className="hint">ما كتبه اللاعبون، والسؤال الذي اختاروه بعدها. أضف الصياغات المتكررة كصياغات بديلة ليفهمها التطبيق مباشرة في المرات القادمة.</p>
+      <p className="hint">صياغات جديدة كتبها اللاعبون، والسؤال الذي اختاروه بعدها. الصياغات التي تعرفها اللعبة لا تُحفظ. أضف المتكررة منها كصياغات بديلة ليفهمها التطبيق مباشرة في المرات القادمة.</p>
       {msg && <p role="status">{msg}</p>}
       {!log ? <p className="muted">جارٍ التحميل…</p> : rows.length === 0 ? <p className="muted">لا يوجد شيء بعد. يمتلئ السجل مع اللعب.</p> : (
         <div className="table-wrap">
