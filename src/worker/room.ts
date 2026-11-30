@@ -2,7 +2,7 @@
 // WebSockets (Hibernation API) and its timers (one storage alarm). This is the Cloudflare
 // counterpart of the room handling in src/server/index.ts and keeps the same event contract.
 import { DurableObject } from 'cloudflare:workers';
-import { ITEMS_BY_ID, contentVersion, enabledQuestions } from '../shared/content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, contentVersion, enabledQuestions } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { CARD_IDS } from '../shared/cards';
@@ -25,6 +25,10 @@ const RESERVATION_MS = 10 * 60 * 1000;
 const HOST_GRACE_MS = 20_000;
 const LOBBY_GRACE_MS = 60_000;
 const MAX_SCREENS_PER_ROOM = 3;
+/** The admin panel's live row: players going on/off line are written at most this often… */
+const LIVE_ROW_MS = 30_000;
+/** …and a busy room refreshes its row this often (its «last activity»). */
+const LIVE_ROW_REFRESH_MS = 10 * 60_000;
 const NOT_FOUND = 'الروم غير موجود، تأكد من الكود';
 
 /** What survives hibernation and redeploys. */
@@ -63,6 +67,8 @@ export class GameRoom extends DurableObject<Env> {
   private stats: Stats;
   /** Per player: the last question the game did not understand (to note what they picked next). */
   private lastUnmatched = new Map<string, string>();
+  /** The admin panel's live row as last written (in memory: after hibernation the next update writes). */
+  private liveRow: { key: string; online: number; at: number } | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -333,9 +339,12 @@ export class GameRoom extends DurableObject<Env> {
         if (d.stats) d.stats.questions++;
         await this.commit(next);
         reply({ ok: true });
-        // Typed text + the question the player confirmed: used later to add new variants.
+        // Typed text + the question the player confirmed, to add new wordings later. Only wordings the
+        // game does not know yet: «هل يؤكل؟» a thousand times teaches nothing and costs a write each.
         const typed = clean(p.typed, 120);
-        if (typed) this.background(this.live.logQuestion(typed, questionId));
+        const q = QUESTIONS_BY_ID.get(questionId);
+        const known = !!q && [q.text, ...q.variants].some((v) => normalizeArabic(v) === normalizeArabic(typed));
+        if (typed && !known) this.background(this.live.logQuestion(typed, questionId));
         // They picked a question after "not understood": note it on the review list.
         if (typed && this.lastUnmatched.get(pid) === normalizeArabic(typed)) {
           this.background(this.stats.unmatchedPicked(typed, questionId));
@@ -505,7 +514,7 @@ export class GameRoom extends DurableObject<Env> {
         this.send(ws, { event: 'screen:update', data: { ...engine.spectatorView(s), ...extra } });
       }
     }
-    this.background(this.live.upsertRoom(this.data!.code, s.phase, s.players.filter((x) => x.connected).length, extra.perks.screens));
+    this.writeLiveRow(s.phase, s.players.length, s.players.filter((x) => x.connected).length, extra.perks.screens);
     const st = this.data!.stats;
     if (st && extra.perks.screens > st.screens) {
       st.screens = extra.perks.screens;
@@ -524,6 +533,22 @@ export class GameRoom extends DurableObject<Env> {
     await this.save();
     await this.broadcast();
     if (roundEnded) this.recordRoom();
+  }
+
+  /**
+   * The admin panel's «الرومات» row. Written when something the owner sees changes (stage of the
+   * round, players in the room, TV screens), and at most every 30 s for players going on and off
+   * line, instead of on every move: a round used to write about a hundred times.
+   */
+  private writeLiveRow(phase: string, players: number, online: number, screens: number) {
+    const stage = phase === 'asking' || phase === 'guessing' ? 'playing' : phase;
+    const key = `${stage}|${players}|${screens}`;
+    const now = Date.now();
+    const last = this.liveRow;
+    const due = !last || last.key !== key || (last.online !== online && now - last.at >= LIVE_ROW_MS) || now - last.at >= LIVE_ROW_REFRESH_MS;
+    if (!due) return;
+    this.liveRow = { key, online, at: now };
+    this.background(this.live.upsertRoom(this.data!.code, phase, online, screens));
   }
 
   /** Write the room's statistics row (never blocks the game). */

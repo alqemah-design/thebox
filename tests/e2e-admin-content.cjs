@@ -173,12 +173,7 @@ const errors = [];
   step(`new question understood from "فيه اوتار؟" and answered on the boxes (asking timer ${askSecs}s)`);
 
   // ---- Question log → add as a wording ----
-  await adm.getByRole('tab', { name: 'سجل الأسئلة' }).click();
-  await adm.getByRole('cell', { name: 'فيه اوتار؟' }).first().waitFor();
-  await adm.getByRole('tab', { name: 'الرومات' }).click();
-  await adm.getByRole('tab', { name: 'سجل الأسئلة' }).click();
-  step('question log shows what players typed');
-  // "فيه اوتار؟" is already a wording; type one that is not, then add it
+  // "فيه اوتار؟" is already a wording, so it is not logged; type one that is not, then add it
   await a.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
   await b.getByText('دورك!').waitFor();
   await b.getByLabel('سؤالك').fill('ممكن نلقاه في المزرعه');
@@ -187,6 +182,9 @@ const errors = [];
   await adm.getByRole('tab', { name: 'الرومات' }).click();
   await adm.getByRole('tab', { name: 'سجل الأسئلة' }).click();
   const row = adm.getByRole('row', { name: /ممكن نلقاه في المزرعه/ });
+  await row.waitFor();
+  if (await adm.getByRole('cell', { name: 'فيه اوتار؟' }).count()) throw new Error('a known wording was logged');
+  step('question log keeps only new wordings');
   await row.getByRole('button', { name: 'أضف كصياغة' }).click();
   await adm.getByText(/أُضيفت «ممكن نلقاه في المزرعه» كصياغة/).waitFor();
   await row.getByText('✓ معروفة').waitFor();
