@@ -807,6 +807,8 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .fb-tools { display: flex; gap: 8px; flex-wrap: wrap; }
 .fb-tools input { flex: 1 1 180px; min-width: 0; }
 .fb-form { display: flex; flex-direction: column; gap: 10px; }
+.fb-form select { width: 100%; padding: 13px 14px; border-radius: 14px; border: 2px solid transparent; background: var(--card); color: inherit; font: inherit; font-size: 1.05rem; }
+.fb-form select:focus { border-color: var(--accent); outline: none; }
 .fb-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
 .fb-row > * { flex: 1 1 140px; min-width: 0; }
 .fb-row > .btn { flex: 0 0 auto; }
