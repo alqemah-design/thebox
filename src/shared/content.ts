@@ -5,9 +5,11 @@
 import attributesJson from '../../content/attributes.json';
 import itemsJson from '../../content/items.json';
 import questionsJson from '../../content/questions.json';
+import playersJson from '../../content/football/players.json';
 import { normalizeArabic } from './arabicNormalize';
+import { footballContent, playerItem, withFootballAnswers, type PlayerFacts } from './football';
 import { AVATARS, DEFAULT_AVATARS } from './sanitize';
-import type { Answer, Attribute, Item, Question } from './types';
+import type { Answer, Attribute, Item, Question, SectionId } from './types';
 
 /** Everything the admin panel can edit, as one versioned pack. */
 export interface ContentPack {
@@ -29,8 +31,10 @@ export interface ContentPack {
  *    for every built-in item; some wordings moved to the new, more precise questions.
  * 4: 66 more questions (materials, shapes, sizes, uses, animals, food, places, …): 171 in all.
  * 5: 100 more hidden items (281 in all), answered on every question; a few names moved to their own item.
+ * 6: the football section: footballers, and questions about nationality, clubs, leagues, position,
+ *    age and trophies.
  */
-export const CONTENT_REVISION = 5;
+export const CONTENT_REVISION = 6;
 
 /** Other names that now belong to their own built-in item (e.g. «فنجان» is no longer the cup). */
 const RETIRED_ALIASES: Record<string, string[]> = {
@@ -67,15 +71,39 @@ const REWORDED: Record<string, [string, string]> = {
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
-/** The built-in content shipped with the game. */
+const FOOTBALL_CONTENT = footballContent();
+type PlayerJson = { id: string; name: string; aliases: string[]; facts: PlayerFacts; hard?: boolean };
+
+/** The built-in content shipped with the game: everyday things, and the football section. */
 export const DEFAULT_CONTENT: ContentPack = Object.freeze({
   version: 0,
-  attributes: attributesJson as Attribute[],
-  items: itemsJson as Item[],
-  questions: questionsJson as Question[],
+  attributes: [...(attributesJson as Attribute[]), ...FOOTBALL_CONTENT.attributes],
+  items: [...(itemsJson as Item[]), ...(playersJson as PlayerJson[]).map((p) => playerItem(p))],
+  questions: [...(questionsJson as Question[]), ...FOOTBALL_CONTENT.questions],
   avatars: DEFAULT_AVATARS,
   baseRevision: CONTENT_REVISION,
 }) as ContentPack;
+
+/** Which section a property, item or question belongs to. */
+export const sectionOf = (x: { section?: SectionId }): SectionId => x.section ?? 'general';
+
+/**
+ * Content saved from the admin panel before the football section existed has none of it: it gets
+ * the built-in section as it is (nothing of the owner's is changed). Packs that have it are returned
+ * unchanged, so the owner's own football edits are kept.
+ */
+export function withBuiltInSections(pack: ContentPack): ContentPack {
+  const has = (list: { section?: SectionId }[]) => list.some((x) => x.section === 'football');
+  if (has(pack.questions) || has(pack.items)) return pack;
+  const football = <T extends { section?: SectionId }>(list: T[]) => list.filter((x) => x.section === 'football');
+  const haveA = new Set(pack.attributes.map((a) => a.id));
+  return {
+    ...pack,
+    attributes: [...pack.attributes, ...football(DEFAULT_CONTENT.attributes).filter((a) => !haveA.has(a.id))],
+    items: [...pack.items, ...football(DEFAULT_CONTENT.items)],
+    questions: [...pack.questions, ...football(DEFAULT_CONTENT.questions)],
+  };
+}
 
 /**
  * Bring the built-in corrections into content saved from the admin panel: built-in items get the
@@ -90,7 +118,8 @@ export function mergeBuiltInFixes(pack: ContentPack): {
   const changed: string[] = [];
   const items = pack.items.map((item) => {
     const def = builtIn.get(item.id);
-    if (!def) return item;
+    // Footballers: their answers come from their facts, which the owner keeps up to date.
+    if (!def || item.facts) return item;
     const retiredNames = RETIRED_ALIASES[item.id] ?? [];
     if (item.aliases.some((a) => retiredNames.includes(a))) item = { ...item, aliases: item.aliases.filter((a) => !retiredNames.includes(a)) };
     const own = (list: string[]) => list.filter((a) => !builtInAttrs.has(a));
@@ -118,13 +147,14 @@ export function mergeBuiltInFixes(pack: ContentPack): {
   const haveA = new Set(pack.attributes.map((a) => a.id));
   const attributes = [...pack.attributes, ...DEFAULT_CONTENT.attributes.filter((a) => !haveA.has(a.id))];
   // New built-in items are added, unless one of their names is already used by an item the owner
-  // has (two items answering to the same name would be ambiguous).
-  const taken = new Set(items.filter((i) => !i.disabled).flatMap((i) => [i.name, ...i.aliases].map(normalizeArabic)));
+  // has in the same section (two items answering to the same name would be ambiguous).
+  const nameKey = (i: Item, n: string) => `${sectionOf(i)}|${normalizeArabic(n)}`;
+  const taken = new Set(items.filter((i) => !i.disabled).flatMap((i) => [i.name, ...i.aliases].map((n) => nameKey(i, n))));
   const haveI = new Set(items.map((i) => i.id));
   const skippedItems: string[] = [];
   const newItems = DEFAULT_CONTENT.items.filter((i) => {
     if (haveI.has(i.id)) return false;
-    if ([i.name, ...i.aliases].some((n) => taken.has(normalizeArabic(n)))) {
+    if ([i.name, ...i.aliases].some((n) => taken.has(nameKey(i, n)))) {
       skippedItems.push(i.name);
       return false;
     }
@@ -155,7 +185,8 @@ export const contentVersion = () => version;
 export function setContent(pack: ContentPack) {
   const c = clone(pack);
   ATTRIBUTES.splice(0, ATTRIBUTES.length, ...c.attributes);
-  ITEMS.splice(0, ITEMS.length, ...c.items);
+  // Footballers' answers are worked out again from their facts (the age changes every year).
+  ITEMS.splice(0, ITEMS.length, ...withFootballAnswers(c.items));
   QUESTIONS.splice(0, QUESTIONS.length, ...c.questions);
   ITEMS_BY_ID.clear();
   for (const i of ITEMS) ITEMS_BY_ID.set(i.id, i);
@@ -170,9 +201,16 @@ export function currentContent(): ContentPack {
   return clone({ version, attributes: ATTRIBUTES, items: ITEMS, questions: QUESTIONS, avatars: AVATARS });
 }
 
-/** Items players can hide, pick or be dealt (archived items are kept only for games in progress). */
-export const enabledItems = () => ITEMS.filter((i) => !i.disabled);
-export const enabledQuestions = () => QUESTIONS.filter((q) => !q.disabled);
+/** Items players can hide, pick or be dealt in a section (archived items stay for games in progress). */
+export const enabledItems = (section: SectionId = 'general') => ITEMS.filter((i) => !i.disabled && sectionOf(i) === section);
+/** Questions that can be asked in a section. */
+export const enabledQuestions = (section: SectionId = 'general') => QUESTIONS.filter((q) => !q.disabled && sectionOf(q) === section);
+
+/** A section can be played once it has enough items and questions. */
+export const MIN_SECTION_ITEMS = 6;
+export const MIN_SECTION_QUESTIONS = 5;
+export const sectionPlayable = (section: SectionId) =>
+  enabledItems(section).length >= MIN_SECTION_ITEMS && enabledQuestions(section).length >= MIN_SECTION_QUESTIONS;
 
 /** Short label of a property, e.g. "معدن" (used on the answer chips). */
 export const attrLabel = (id: string) => ATTRIBUTES.find((a) => a.id === id)?.label ?? id;

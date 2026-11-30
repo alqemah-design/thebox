@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeArabic, tokenize } from '../src/shared/arabicNormalize';
-import { ITEMS, QUESTIONS } from '../src/shared/content';
+import { enabledItems, enabledQuestions } from '../src/shared/content';
+
+// The everyday section (the football section has its own tests).
+const ITEMS = enabledItems('general');
+const QUESTIONS = enabledQuestions('general');
 import { matchItems, matchQuestion } from '../src/shared/matcher';
 
 describe('normalizeArabic', () => {

@@ -5,9 +5,14 @@ export type ShownAnswer = Answer | 'masked';
 /** Power cards (see cards.ts). */
 export type CardId = 'shield' | 'silence' | 'secret' | 'hint' | 'lock' | 'extra' | 'safe' | 'luck';
 
+/** Content sections: the everyday things (default) and footballers. */
+export type SectionId = 'general' | 'football';
+
 export interface Attribute {
   id: string;
   label: string;
+  /** Absent for the general section. */
+  section?: SectionId;
 }
 
 export interface Item {
@@ -23,6 +28,10 @@ export interface Item {
   hard?: boolean;
   /** Archived from the admin panel: not offered to players, kept so games in progress still work. */
   disabled?: boolean;
+  /** Absent for the general section. */
+  section?: SectionId;
+  /** Football: the facts its answers are worked out from (yes/sometimes are derived, see football.ts). */
+  facts?: import('./football').PlayerFacts;
 }
 
 export interface Question {
@@ -32,6 +41,8 @@ export interface Question {
   variants: string[];
   /** Archived from the admin panel: no longer offered or matched. */
   disabled?: boolean;
+  /** Absent for the general section. */
+  section?: SectionId;
 }
 
 export type Phase = 'lobby' | 'hiding' | 'asking' | 'guessing' | 'finished';
@@ -129,6 +140,8 @@ export interface GameState {
   winnerIds: string[];
   /** Running totals for every game played in this room. */
   series: Series;
+  /** What the hidden things are: everyday things (default) or footballers. Chosen by the host. */
+  section?: SectionId;
   /** The host's choice in the lobby: play with power cards (kept between rounds; default on). */
   cardsOn?: boolean;
   /** Cards that can be drawn this round (empty or missing: no cards this round). */
@@ -180,6 +193,10 @@ export interface Perks {
   cardsLocked?: boolean;
   /** The owner turned power cards on (at least one card is enabled in the admin panel). */
   cardsAvailable?: boolean;
+  /** The football section is on (and has enough players and questions). */
+  footballAvailable?: boolean;
+  /** The football section is only for rooms owned by paid accounts, and this one is not. */
+  footballLocked?: boolean;
   /** TV/presenter screens currently showing this room. */
   screens: number;
   /** Content version the server uses; the client reloads its content when this changes. */

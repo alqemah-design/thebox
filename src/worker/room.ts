@@ -2,7 +2,7 @@
 // WebSockets (Hibernation API) and its timers (one storage alarm). This is the Cloudflare
 // counterpart of the room handling in src/server/index.ts and keeps the same event contract.
 import { DurableObject } from 'cloudflare:workers';
-import { ITEMS_BY_ID, QUESTIONS_BY_ID, contentVersion, enabledQuestions } from '../shared/content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, contentVersion, enabledQuestions, sectionPlayable } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { CARD_IDS } from '../shared/cards';
@@ -245,6 +245,17 @@ export class GameRoom extends DurableObject<Env> {
         reply({ ok: true });
         return;
       }
+      case 'room:section': {
+        const section = clean(p.section, 20) === 'football' ? 'football' : 'general';
+        if (section === 'football') {
+          const perks = await this.perks();
+          if (!perks.footballAvailable) throw new engine.GameError('قسم كرة القدم غير متاح الآن');
+          if (perks.footballLocked) throw new AccountError('قسم كرة القدم ⚽ متاح للمشتركين', 'payment_required');
+        }
+        await this.commit(engine.setSection(state(), me(), section));
+        reply({ ok: true });
+        return;
+      }
       case 'room:cards': {
         const on = p.on === true;
         if (on) {
@@ -283,6 +294,11 @@ export class GameRoom extends DurableObject<Env> {
       case 'game:start': {
         const s = state();
         const perks = await this.perks();
+        // The owner may have turned the football section off (or made it paid) since it was chosen.
+        if (engine.sectionOfGame(s) === 'football' && (!perks.footballAvailable || perks.footballLocked)) {
+          await this.commit(engine.setSection(s, me(), 'general'));
+          throw new engine.GameError('قسم كرة القدم لم يعد متاحاً لهذا الروم، فرجعنا للقسم العام');
+        }
         const next = engine.startGame(s, me(), Date.now(), {
           allowHard: !perks.hardItemsLocked,
           cards: await this.cardDeck(perks),
@@ -317,7 +333,7 @@ export class GameRoom extends DurableObject<Env> {
         const pid = me();
         const text = clean(p.text, 120);
         // 🔍 secret question: any question, even one already asked out loud.
-        const result = matchQuestion(text, enabledQuestions(), p.secret === true ? [] : engine.askedAttrs(state()));
+        const result = matchQuestion(text, enabledQuestions(engine.sectionOfGame(state())), p.secret === true ? [] : engine.askedAttrs(state()));
         // Not understood: keep it for the owner's review list (to add as a wording later).
         if (!result.understood) {
           this.lastUnmatched.set(pid, normalizeArabic(text));
@@ -494,6 +510,8 @@ export class GameRoom extends DurableObject<Env> {
       hardItemsLocked: !paid && s.hardItemsPaidOnly,
       presenterLocked: !paid && s.presenterPaidOnly,
       cardsLocked: !paid && s.cardsPaidOnly,
+      footballAvailable: s.footballEnabled && sectionPlayable('football'),
+      footballLocked: !paid && s.footballPaidOnly,
       cardsAvailable: s.cardsEnabled && CARD_IDS.some((c) => !s.disabledCards.includes(c)),
       screens: this.screenSockets().length,
       contentVersion: contentVersion(),

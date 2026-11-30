@@ -1,6 +1,6 @@
 // Checks the content files for mistakes. Exits with code 1 on errors; warnings don't fail.
 import { normalizeArabic } from '../src/shared/arabicNormalize';
-import { ATTRIBUTES, ITEMS, QUESTIONS, answerFor } from '../src/shared/content';
+import { ATTRIBUTES, ITEMS, QUESTIONS, answerFor, sectionOf } from '../src/shared/content';
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -11,10 +11,10 @@ for (const d of dupes(ITEMS.map((i) => i.id))) errors.push(`معرّف صنف م
 for (const d of dupes(QUESTIONS.map((q) => q.id))) errors.push(`معرّف سؤال مكرر: ${d}`);
 for (const d of dupes(ATTRIBUTES.map((a) => a.id))) errors.push(`معرّف صفة مكرر: ${d}`);
 
-// Every name/alias should point to exactly one item.
+// Every name/alias should point to exactly one item of its section.
 const nameOwner = new Map<string, string>();
 for (const item of ITEMS) {
-  for (const n of new Set([item.name, ...item.aliases].map(normalizeArabic))) {
+  for (const n of new Set([item.name, ...item.aliases].map((x) => `${sectionOf(item)}|${normalizeArabic(x)}`))) {
     const owner = nameOwner.get(n);
     if (owner && owner !== item.id) errors.push(`الاسم "${n}" مستخدم في ${owner} و ${item.id}`);
     else if (owner === item.id) warnings.push(`اسم مكرر داخل ${item.id}: ${n}`);
@@ -33,21 +33,25 @@ for (const q of QUESTIONS) {
 // Two items with identical answers on every attribute can never be told apart.
 const signatures = new Map<string, string>();
 for (const item of ITEMS) {
-  const sig = ATTRIBUTES.map((a) => answerFor(item, a.id)[0]).join('');
+  const sig = sectionOf(item) + ATTRIBUTES.map((a) => answerFor(item, a.id)[0]).join('');
   const other = signatures.get(sig);
   if (other) errors.push(`الصنفان ${other} و ${item.id} متطابقان في كل الصفات`);
   signatures.set(sig, item.id);
 }
 
+// Balance warnings for the everyday section (football has a question for every club and league,
+// most of them true for few players).
+const GENERAL = ITEMS.filter((i) => sectionOf(i) === 'general');
 const askedAttrs = new Set(QUESTIONS.map((q) => q.attr));
-for (const a of ATTRIBUTES) {
+for (const a of ATTRIBUTES.filter((x) => sectionOf(x) === 'general')) {
   if (!askedAttrs.has(a.id)) warnings.push(`الصفة ${a.id} لا يوجد سؤال عنها`);
-  const yes = ITEMS.filter((i) => answerFor(i, a.id) !== 'no').length;
+  const yes = GENERAL.filter((i) => answerFor(i, a.id) !== 'no').length;
   if (yes < 2) warnings.push(`الصفة ${a.id} صحيحة لعدد قليل من الأصناف (${yes})`);
-  if (yes > ITEMS.length * 0.8) warnings.push(`الصفة ${a.id} صحيحة لأغلب الأصناف (${yes}/${ITEMS.length})`);
+  if (yes > GENERAL.length * 0.8) warnings.push(`الصفة ${a.id} صحيحة لأغلب الأصناف (${yes}/${GENERAL.length})`);
 }
 
-console.log(`الأصناف: ${ITEMS.length} | الأسئلة: ${QUESTIONS.length} | الصفات: ${ATTRIBUTES.length}`);
+const count = (list: { section?: string }[], sec: string) => list.filter((x) => sectionOf(x as never) === sec).length;
+console.log(`الأصناف: ${count(ITEMS, 'general')} | الأسئلة: ${count(QUESTIONS, 'general')} | لاعبو كرة القدم: ${count(ITEMS, 'football')} | أسئلة كرة القدم: ${count(QUESTIONS, 'football')}`);
 for (const w of warnings) console.log(`⚠️  ${w}`);
 for (const e of errors) console.log(`❌ ${e}`);
 if (errors.length) process.exit(1);

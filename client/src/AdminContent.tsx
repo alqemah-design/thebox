@@ -10,6 +10,9 @@ import { checkContent } from '../../src/shared/contentCheck';
 import type { Answer, Item, Question } from '../../src/shared/types';
 import { api, Field, Toggle } from './Admin';
 
+/** This tab edits the everyday section; footballers have their own tab. */
+const isGeneral = (x: { section?: string }) => !x.section || x.section === 'general';
+
 /**
  * Bottom sheet for editing. Rendered at the end of <body> (outside the page layout) and locks the page
  * behind it, so nothing on the page can push, clip or scroll it on phones.
@@ -163,7 +166,7 @@ export function ContentTab() {
         </div>
       )}
       <nav className="tabs sub-tabs" role="tablist" aria-label="أقسام المحتوى">
-        {([['items', `الأشياء المخفية (${draft.items.filter((i) => !i.disabled).length})`], ['questions', `الأسئلة (${draft.questions.filter((q) => !q.disabled).length})`], ['avatars', 'أيقونات اللاعبين'], ['backup', 'نسخ احتياطي']] as const).map(([k, label]) => (
+        {([['items', `الأشياء المخفية (${draft.items.filter((i) => !i.disabled && isGeneral(i)).length})`], ['questions', `الأسئلة (${draft.questions.filter((q) => !q.disabled && isGeneral(q)).length})`], ['avatars', 'أيقونات اللاعبين'], ['backup', 'نسخ احتياطي']] as const).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={sub === k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{label}</button>
         ))}
       </nav>
@@ -205,9 +208,10 @@ function ItemsEditor({ pack, onChange }: { pack: ContentPack; onChange: (p: Part
   const [archived, setArchived] = useState(false);
   const [editing, setEditing] = useState<Item | null>(null);
   const [isNew, setIsNew] = useState(false);
-  const categories = useMemo(() => [...new Set(pack.items.map((i) => i.category))], [pack.items]);
+  const categories = useMemo(() => [...new Set(pack.items.filter(isGeneral).map((i) => i.category))], [pack.items]);
   const n = normalizeArabic(q);
   const shown = pack.items.filter((i) =>
+    isGeneral(i) &&
     (archived ? i.disabled : !i.disabled) &&
     (!cat || i.category === cat) &&
     (!n || [i.name, ...i.aliases].some((x) => normalizeArabic(x).includes(n))),
@@ -268,7 +272,7 @@ function ItemSheet({ item, isNew, pack, categories, onSave, onCancel }: {
   const [aliases, setAliases] = useState(item.aliases.join('، '));
   const [filter, setFilter] = useState('');
   const questionFor = (attr: string) => pack.questions.find((q) => q.attr === attr && !q.disabled)?.text;
-  const attrs = pack.attributes.filter((a) => !filter || a.label.includes(filter) || (questionFor(a.id) ?? '').includes(filter));
+  const attrs = pack.attributes.filter((a) => isGeneral(a) && (!filter || a.label.includes(filter) || (questionFor(a.id) ?? '').includes(filter)));
   const done = (patch: Partial<Item> = {}) => onSave({ ...f, aliases: lines(aliases), ...patch });
 
   return (
@@ -322,7 +326,7 @@ function QuestionsEditor({ pack, onChange }: { pack: ContentPack; onChange: (p: 
   const label = (attr: string) => pack.attributes.find((a) => a.id === attr)?.label ?? attr;
   const n = normalizeArabic(q);
   const shown = pack.questions.filter((x) =>
-    (archived ? x.disabled : !x.disabled) && (!n || [x.text, ...x.variants].some((v) => normalizeArabic(v).includes(n))),
+    isGeneral(x) && (archived ? x.disabled : !x.disabled) && (!n || [x.text, ...x.variants].some((v) => normalizeArabic(v).includes(n))),
   );
 
   const put = (question: Question, newLabel: string, items: Item[]) => {
@@ -378,9 +382,9 @@ function QuestionSheet({ question, label, isNew, pack, onSave, onCancel }: {
   const [items, setItems] = useState(pack.items);
   const [filter, setFilter] = useState('');
   const n = normalizeArabic(filter);
-  const shown = items.filter((i) => !i.disabled && (!n || normalizeArabic(i.name).includes(n)));
+  const shown = items.filter((i) => !i.disabled && isGeneral(i) && (!n || normalizeArabic(i.name).includes(n)));
   const done = (patch: Partial<Question> = {}) => onSave({ ...f, variants: variants.split('\n').map((v) => v.trim()).filter(Boolean), ...patch }, lab.trim(), items);
-  const setAll = (a: Answer) => setItems(items.map((i) => (i.disabled ? i : withAnswer(i, f.attr, a))));
+  const setAll = (a: Answer) => setItems(items.map((i) => (i.disabled || !isGeneral(i) ? i : withAnswer(i, f.attr, a))));
 
   return (
     <Sheet label={isNew ? 'إضافة سؤال' : 'تعديل سؤال'}>

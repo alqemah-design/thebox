@@ -1,6 +1,8 @@
 // Players type the hidden item in their own words: the new items must come first.
 import { describe, expect, it } from 'vitest';
-import { ITEMS } from '../src/shared/content';
+import { enabledItems } from '../src/shared/content';
+
+const ITEMS = enabledItems('general');
 import { ITEM_EXACT_SCORE, matchItems } from '../src/shared/matcher';
 
 const CASES: [string, string][] = [

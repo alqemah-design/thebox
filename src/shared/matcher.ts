@@ -1,4 +1,4 @@
-import { normalizeArabic, stringSimilarity, tokenize, tokenOverlap } from './arabicNormalize';
+import { letterDistance, normalizeArabic, stringSimilarity, tokenize, tokenOverlap, tokenSimilarity } from './arabicNormalize';
 import type { Candidate, Item, Question } from './types';
 
 /** Score above which an item match is shown as "found" instead of "did you mean". */
@@ -31,23 +31,52 @@ function preparedPhrase(phrase: string): Prepared {
   return p;
 }
 
-function phraseScore(input: Prepared, phrase: string): number {
+/**
+ * The score of one wording, or `floor` when it can't beat it (the caller keeps the best of several
+ * wordings, so a lower score changes nothing). The edit distance of the whole text is the slow part:
+ * it is skipped when the difference in length alone keeps it at or under what is already known.
+ */
+function phraseScore(input: Prepared, phrase: string, sim: TokenSim, floor = 0): number {
   const p = preparedPhrase(phrase);
-  return Math.max(stringSimilarity(input.whole, p.whole), tokenOverlap(input.tokens, p.tokens));
+  const known = Math.max(floor, tokenOverlap(input.tokens, p.tokens, sim));
+  const a = input.whole;
+  const b = p.whole;
+  if (a === b) return 1;
+  const longest = Math.max(a.length, b.length);
+  if (!a || !b || 1 - Math.abs(a.length - b.length) / longest <= known) return known;
+  if (1 - letterDistance(a, b) / longest <= known) return known;
+  return Math.max(known, stringSimilarity(a, b));
 }
 
-function bestScore(input: Prepared, phrases: string[]): number {
-  let best = 0;
-  for (const phrase of phrases) best = Math.max(best, phraseScore(input, phrase));
+function bestScore(input: Prepared, phrases: string[], sim: TokenSim, floor = 0): number {
+  let best = floor;
+  for (const phrase of phrases) best = phraseScore(input, phrase, sim, best);
   return best;
+}
+
+type TokenSim = (a: string, b: string) => number;
+
+/** Token similarity remembered for one search: the same words come up in hundreds of wordings. */
+function cachedTokenSimilarity(): TokenSim {
+  const cache = new Map<string, number>();
+  return (a, b) => {
+    const key = `${a}\u0001${b}`;
+    let v = cache.get(key);
+    if (v === undefined) {
+      v = tokenSimilarity(a, b);
+      cache.set(key, v);
+    }
+    return v;
+  };
 }
 
 /** Best matching items for what a player typed, highest score first. */
 export function matchItems(input: string, items: Item[], limit = 5): Candidate<Item>[] {
   if (!normalizeArabic(input)) return [];
   const typed = prepare(input);
+  const sim = cachedTokenSimilarity();
   return items
-    .map((item) => ({ value: item, score: Math.max(phraseScore(typed, item.name), bestScore(typed, item.aliases)) }))
+    .map((item) => ({ value: item, score: bestScore(typed, item.aliases, sim, phraseScore(typed, item.name, sim)) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 }
@@ -64,9 +93,10 @@ export interface QuestionMatch {
 export function matchQuestion(input: string, questions: Question[], askedAttrs: string[] = [], limit = 3): QuestionMatch {
   const asked = new Set(askedAttrs);
   const typed = prepare(input);
+  const sim = cachedTokenSimilarity();
   const scored = questions
     .filter((q) => !asked.has(q.attr))
-    .map((q) => ({ value: q, score: Math.max(phraseScore(typed, q.text), bestScore(typed, q.variants)) }))
+    .map((q) => ({ value: q, score: bestScore(typed, q.variants, sim, phraseScore(typed, q.text, sim)) }))
     .sort((a, b) => b.score - a.score);
 
   // Keep only the best question per attribute, since they give the same answers.

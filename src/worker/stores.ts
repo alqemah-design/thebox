@@ -8,7 +8,7 @@ import {
   normalizeEmail,
   type AccountView,
 } from '../server/accountsCore';
-import { DEFAULT_CONTENT, contentVersion, setContent, type ContentPack } from '../shared/content';
+import { DEFAULT_CONTENT, contentVersion, setContent, withBuiltInSections, type ContentPack } from '../shared/content';
 import type { Order, OrderRepo } from '../server/payments/service';
 import { envDefaults, validate, type Settings } from '../server/settingsCore';
 
@@ -407,7 +407,7 @@ export class D1Content {
       throw err;
     }
     if (!r) return DEFAULT_CONTENT;
-    return { ...(JSON.parse(r.json) as ContentPack), version: r.version };
+    return withBuiltInSections({ ...(JSON.parse(r.json) as ContentPack), version: r.version });
   }
 
   /** Save a new pack; returns its version (always one more than the previous). */
