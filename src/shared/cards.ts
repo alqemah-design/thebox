@@ -25,10 +25,19 @@ export const CARDS: CardDef[] = [
   { id: 'lock', icon: '🔒', title: 'اقفل صندوقي', text: 'لا أحد يستطيع تخمين صندوقك حتى يرجع لك الدور', target: false, announce: '{p} قفل صندوقه حتى يرجع له الدور' },
   { id: 'extra', icon: '➕', title: 'سؤال إضافي', text: 'اسأل سؤالين في هذا الدور', target: false, announce: '{p} سيسأل سؤالين في هذا الدور' },
   { id: 'safe', icon: '🛟', title: 'تخمين آمن', text: 'إذا خمّنت خطأ في هذا الدور لا تخسر دورك القادم', target: false, announce: '{p} يخمّن بأمان: الخطأ لا يكلّفه دوره' },
+  // A blank: it does nothing, but nobody else knows (the 🃏 stays on your box all round).
+  { id: 'luck', icon: '🍀', title: 'حظ أوفر', text: 'كرت فاضي ما يسوي شيء… حظ أوفر في الجولة الجاية! ولا أحد يعرف، فخلّهم يحسبون معك كرت 😉', target: false, announce: '' },
 ];
 
 export const CARD_IDS: CardId[] = CARDS.map((c) => c.id);
 export const CARDS_BY_ID = new Map(CARDS.map((c) => [c.id, c]));
+
+/** Card pictures (client/public/cards/): one per card, and the back every card shows face down. */
+export const cardImage = (card: CardId) => `/cards/${card}.webp`;
+export const CARD_BACK = '/cards/back.webp';
+
+/** Cards that do something when used (not 🍀). */
+export const usableCard = (card: CardId) => card !== 'luck';
 
 export const isCardId = (v: unknown): v is CardId => typeof v === 'string' && (CARD_IDS as string[]).includes(v);
 

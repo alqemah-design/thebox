@@ -2,7 +2,7 @@
 // turn, what 🔍/💡 told you, the badges on boxes, and the announcement everyone sees.
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CARDS_BY_ID, cardAnnouncement } from '../../src/shared/cards';
+import { CARDS_BY_ID, CARD_BACK, cardAnnouncement, cardImage, usableCard } from '../../src/shared/cards';
 import type { CardId, PublicPlayer, PublicState } from '../../src/shared/types';
 import { Avatar } from './Avatar';
 import { call } from './socket';
@@ -17,18 +17,19 @@ const ANSWER_LABEL = { yes: '✅ نعم', no: '❌ لا', sometimes: '🤷 أح�
 export const cardsWillPlay = (s: PublicState) =>
   s.mode === 'classic' && s.cardsOn !== false && !!s.perks?.cardsAvailable && !s.perks?.cardsLocked;
 
-/** One card, face up. */
-export function CardFace({ card, small = false }: { card: CardId; small?: boolean }) {
+/** One card, face up: its picture (which shows its name) and what it does. */
+export function CardFace({ card }: { card: CardId }) {
   const def = CARDS_BY_ID.get(card);
   if (!def) return null;
   return (
-    <div className={`power-card face ${small ? 'small' : ''}`} data-testid="my-card">
-      <span className="power-card-icon" aria-hidden>{def.icon}</span>
-      <strong>{def.title}</strong>
-      {!small && <small>{def.text}</small>}
+    <div className="power-card face" data-testid="my-card">
+      <img src={cardImage(card)} alt={def.title} width={360} height={490} />
+      <small>{def.text}</small>
     </div>
   );
 }
+
+const shuffle = <T,>(list: T[]) => [...list].sort(() => Math.random() - 0.5);
 
 /* ---------------- Lobby ---------------- */
 
@@ -61,12 +62,33 @@ export function CardsToggle({ s, notify }: { s: PublicState; notify: Notify }) {
   );
 }
 
-/* ---------------- Hiding: draw one face-down card ---------------- */
+/* ---------------- Hiding: pick one of the face-down cards ---------------- */
 
+/**
+ * Every card in the deck lies face down (one of each). Tapping one turns it over; the others then
+ * turn over too, dimmed, so you see what you could have had.
+ */
 export function CardDraw({ s, notify }: { s: PublicState; notify: Notify }) {
   const me = mine(s);
+  const deck = s.cardDeck ?? [];
   const [picked, setPicked] = useState<number | null>(null);
-  if (!me || !s.cardDeck?.length) return null;
+  const others = useMemo(() => {
+    if (!me?.card) return [];
+    const rest = [...deck];
+    rest.splice(rest.indexOf(me.card), 1);
+    return shuffle(rest);
+  }, [me?.card, deck.join()]);
+  if (!me || !deck.length) return null;
+
+  // Already drawn before this screen opened (a reload): just the card.
+  if (me.card && picked === null) {
+    return (
+      <div className="card-draw done">
+        <p className="small">🃏 كرتك لهذه الجولة (سري، تستخدمه مرة في دورك):</p>
+        <CardFace card={me.card} />
+      </div>
+    );
+  }
   const draw = async (slot: number) => {
     if (picked !== null || me.card) return;
     setPicked(slot);
@@ -76,30 +98,28 @@ export function CardDraw({ s, notify }: { s: PublicState; notify: Notify }) {
       notify(res.error);
     }
   };
-  if (me.card && picked === null) {
-    return (
-      <div className="card-draw done">
-        <p className="small">🃏 كرتك لهذه الجولة (سري، تستخدمه مرة في دورك):</p>
-        <CardFace card={me.card} />
-      </div>
-    );
-  }
+  const faceOf = (slot: number) => {
+    if (!me.card || picked === null) return null;
+    if (slot === picked) return me.card;
+    return others[slot < picked ? slot : slot - 1] ?? null;
+  };
   return (
     <div className="card-draw">
-      <p className="small">{me.card ? '🃏 كرتك لهذه الجولة (سري، تستخدمه مرة في دورك):' : '🃏 اختر كرت مساعدة مقلوباً:'}</p>
-      <div className="card-row">
-        {[0, 1, 2].map((slot) => {
-          const flipped = picked === slot && !!me.card;
+      <p className="small">{me.card ? '🃏 كرتك لهذه الجولة (سري، تستخدمه مرة في دورك):' : `🃏 اختر كرتاً من ${deck.length} كروت مقلوبة:`}</p>
+      <div className="card-grid">
+        {deck.map((_, slot) => {
+          const face = faceOf(slot);
           return (
             <button
               key={slot}
-              className={`power-card back ${flipped ? 'flipped' : ''} ${picked !== null && picked !== slot ? 'gone' : ''}`}
+              className={`card-slot ${face ? 'turned' : ''} ${face && slot !== picked ? 'other' : ''} ${slot === picked ? 'picked' : ''}`}
               onClick={() => draw(slot)}
               disabled={picked !== null}
               aria-label={`الكرت ${slot + 1}`}
               data-testid={`card-slot-${slot}`}
+              style={{ ['--delay' as string]: face && slot !== picked ? `${0.35 + slot * 0.06}s` : '0s' }}
             >
-              {flipped ? <CardFace card={me.card!} small /> : <span className="power-card-back" aria-hidden>🃏</span>}
+              <img key={face ?? 'back'} src={face ? cardImage(face) : CARD_BACK} alt={face ? CARDS_BY_ID.get(face)?.title : ''} width={360} height={490} />
             </button>
           );
         })}
@@ -120,7 +140,7 @@ export function CardUseButton({ s, notify }: { s: PublicState; notify: Notify })
   const usable = myTurn && (s.phase === 'asking' || (s.phase === 'guessing' && me.card === 'safe'));
   // Once a question of this turn is asked, cards other than 🛟 wait for your next turn.
   const askedThisTurn = s.asked.some((a) => a.turn === s.turnNumber && a.askerId === s.you);
-  if (!usable || (askedThisTurn && me.card !== 'safe')) return null;
+  if (!usable || !usableCard(me.card) || (askedThisTurn && me.card !== 'safe')) return null;
   const def = CARDS_BY_ID.get(me.card)!;
   return (
     <>
@@ -140,6 +160,8 @@ export function CardReminder({ s }: { s: PublicState }) {
   const me = mine(s);
   if (!me?.card || me.cardUsed || me.eliminated) return null;
   const def = CARDS_BY_ID.get(me.card)!;
+  // 🍀 has nothing to use later, so it only shows during the first turn.
+  if (s.turnNumber > 1 && !usableCard(me.card)) return null;
   if (s.turnNumber <= 1) {
     return (
       <div className="card-draw done">
@@ -265,7 +287,7 @@ export function BoxBadges({ p }: { p: PublicPlayer }) {
   return (
     <>
       {badges.map((b) => <div key={b.k} className={`tag card-tag ${b.k}`}>{b.t}</div>)}
-      {p.hasCard && <span className="card-held" title="معه كرت لم يستخدمه" aria-label="معه كرت">🃏</span>}
+      {p.hasCard && <img className="card-held" src={CARD_BACK} alt="معه كرت" title="معه كرت لم يستخدمه" width={36} height={49} />}
     </>
   );
 }

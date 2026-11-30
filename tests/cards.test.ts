@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CARD_IDS, cardAnnouncement } from '../src/shared/cards';
 import { ITEMS_BY_ID } from '../src/shared/content';
 import {
-  CARD_TIME_MS, GameError, addPlayer, askQuestion, createGame, currentPlayer, drawCard, finishHiding, guess, hideItem, hintFor,
+  CARD_REVEAL_MS, CARD_TIME_MS, GameError, timeout, addPlayer, askQuestion, createGame, currentPlayer, drawCard, finishHiding, guess, hideItem, hintFor,
   resetToLobby, setCards, setMode, skipGuess, spectatorView, startGame, useCard, viewFor,
 } from '../src/shared/gameEngine';
 import type { CardId, GameState } from '../src/shared/types';
@@ -33,9 +33,26 @@ describe('drawing cards', () => {
     expect(s.phase).toBe('hiding');
     for (const id of ['a', 'b', 'c']) s = drawCard(s, id, 0, () => 0.5);
     expect(() => drawCard(s, 'a', 0)).toThrow(GameError);
-    s = drawCard(s, 'd', 0, () => 0);
-    expect(s.phase).toBe('asking');
+    s = drawCard(s, 'd', 1_000, () => 0);
     expect(s.players.every((p) => p.card && !p.cardUsed)).toBe(true);
+    // A short pause so the last player sees their card turn over, then play starts.
+    expect(s.phase).toBe('hiding');
+    expect(s.deadline).toBe(1_000 + CARD_REVEAL_MS);
+    s = timeout(s, s.deadline!);
+    expect(s.phase).toBe('asking');
+    expect(s.players.map((p) => p.card)).toEqual(['lock', 'lock', 'lock', 'shield']);
+  });
+
+  it('deals from all eight cards, one of them a blank', () => {
+    expect(CARD_IDS).toHaveLength(8);
+    const seen = new Set(Array.from({ length: 8 }, (_, i) => drawCard(hiding(), 'a', 0, () => i / 8).players[0].card));
+    expect(seen).toEqual(new Set(CARD_IDS));
+  });
+
+  it('🍀 does nothing, and others still see a card in hand', () => {
+    const s = playing({ a: 'luck' });
+    expect(() => useCard(s, 'a', {}, 0)).toThrow(/حظ أوفر/);
+    expect(viewFor(s, 'b').players[0]).toMatchObject({ card: null, hasCard: true });
   });
 
   it('deals a random card to whoever ran out of time', () => {

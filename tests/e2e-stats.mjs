@@ -38,7 +38,7 @@ for (const [i, item] of ['cat', 'car', 'spoon'].entries()) {
   await players[i].call('item:hide', { itemId: item });
   await players[i].call('card:draw'); // power cards are on by default
 }
-await sleep(400);
+await sleep(3200); // the round starts 2.5 s after the last card is drawn
 const askerIdx = states.findIndex((s) => s?.phase === 'asking' && s.players[s.turnIndex]?.id === s.you);
 check('a player has the turn', askerIdx >= 0, states.map((s) => s?.phase));
 const asker = players[askerIdx];
@@ -84,7 +84,7 @@ for (const [i, item] of ['dog', 'cup', 'pen'].entries()) {
   await players[i].call('item:hide', { itemId: item });
   await players[i].call('card:draw');
 }
-await sleep(400);
+await sleep(3200);
 const asker2 = players[states.findIndex((s) => s?.phase === 'asking' && s.players[s.turnIndex]?.id === s.you)];
 const m2 = await asker2.call('question:match', { text: NONSENSE });
 check('the game now understands it', m2.ok && m2.understood && m2.candidates[0].id === pickedId, m2);

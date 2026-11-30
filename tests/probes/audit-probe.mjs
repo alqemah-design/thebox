@@ -28,7 +28,7 @@ async function started(n, items = ['cat', 'car', 'spoon', 'pen', 'dog', 'cup', '
     await r.all[i].call('item:hide', { itemId: items[i] });
     await r.all[i].call('card:draw'); // power cards are on by default
   }
-  await sleep(150);
+  await sleep(2800); // the round starts 2.5 s after the last card is drawn
   return r;
 }
 

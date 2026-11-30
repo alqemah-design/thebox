@@ -68,7 +68,7 @@ check('TV screen allowed once the owner is subscribed', watch.ok);
 let screen = null; tv.on('screen:update', (x) => (screen = x));
 check('hard item allowed once subscribed', (await call(p2, 'item:hide', { itemId: 'zipper' })).ok);
 await call(p2, 'card:draw');
-await sleep(200);
+await sleep(2800); // the round starts 2.5 s after the last card is drawn
 check('TV screen receives the game', screen && screen.phase === 'asking' && screen.you === '');
 check('TV screen never receives hidden items', screen.players.every((p) => p.itemId === null) && !JSON.stringify(screen).includes('"zipper"') && !JSON.stringify(screen).includes('"cat"'));
 check('players are told a screen is watching', st.perks.screens === 1);

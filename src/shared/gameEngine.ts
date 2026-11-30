@@ -21,6 +21,8 @@ export const GUESS_MS = 25_000;
 export const OFFLINE_TURN_MS = 8_000;
 /** After using a card, the player has at least this long left to ask their question. */
 export const CARD_TIME_MS = 20_000;
+/** With cards, the round starts this long after the last player turned a card over (to see it flip). */
+export const CARD_REVEAL_MS = 2_500;
 
 /** Timers and turn limits in use. Defaults above; the admin panel can change them (setTimings). */
 export const TIMINGS = {
@@ -152,7 +154,7 @@ export function leave(s: GameState, id: string, now: number): GameState {
       // Not enough players left to play: back to the lobby.
       return { ...next, phase: 'lobby', deadline: null, players: next.players.map((p) => ({ ...p, itemId: null })) };
     }
-    return hidingDone(next) ? beginPlay(next, now) : next;
+    return hidingDone(next) ? whenAllHidden(next, now) : next;
   }
   let next: GameState = { ...s, players: updatePlayer(s, id, { connected: false, left: true }) };
   if (inPlay(s)) {
@@ -249,13 +251,17 @@ const cardsInPlay = (s: GameState) => (s.cardDeck?.length ?? 0) > 0;
 /** Hiding ends early once everyone has hidden an item (and drawn a card, when cards are on). */
 const hidingDone = (s: GameState) => s.players.every((p) => p.itemId && (!cardsInPlay(s) || p.card));
 
+/** Everyone is ready: play starts now, or (with cards) after a short pause to see the cards turn over. */
+const whenAllHidden = (s: GameState, now: number): GameState =>
+  cardsInPlay(s) ? { ...s, deadline: Math.min(s.deadline ?? Infinity, now + CARD_REVEAL_MS) } : beginPlay(s, now);
+
 /** Hiding: the player turns over one of the face-down cards (the card itself is random). */
 export function drawCard(s: GameState, playerId: string, now: number, rng: () => number = Math.random): GameState {
   if (s.phase !== 'hiding') fail('ليس وقت سحب الكروت');
   if (!cardsInPlay(s)) fail('الكروت غير مفعّلة في هذه الجولة');
   if (getPlayer(s, playerId).card) fail('سحبت كرتك');
   const next = { ...s, players: updatePlayer(s, playerId, { card: pickCard(s, rng), cardUsed: false }) };
-  return hidingDone(next) ? beginPlay(next, now) : next;
+  return hidingDone(next) ? whenAllHidden(next, now) : next;
 }
 
 const pickCard = (s: GameState, rng: () => number): CardId => {
@@ -268,7 +274,7 @@ export function hideItem(s: GameState, playerId: string, itemId: string, now: nu
   if (!ITEMS_BY_ID.has(itemId) || ITEMS_BY_ID.get(itemId)!.disabled) fail('صنف غير معروف');
   getPlayer(s, playerId);
   const next = { ...s, players: updatePlayer(s, playerId, { itemId }) };
-  return hidingDone(next) ? beginPlay(next, now) : next;
+  return hidingDone(next) ? whenAllHidden(next, now) : next;
 }
 
 /** End of the hiding timer: anyone who did not choose gets a random item. */
@@ -350,6 +356,7 @@ export function useCard(s: GameState, playerId: string, choice: CardChoice, now:
   const me = getPlayer(s, playerId);
   const card = me.card ?? fail('ليس معك كرت');
   if (me.cardUsed) fail('استخدمت كرتك في هذه الجولة');
+  if (card === 'luck') fail('كرت «حظ أوفر» ما يسوي شيء 🍀');
   // Every card is used before asking, except 🛟 which also works while deciding to guess.
   if (s.phase !== 'asking' && card !== 'safe') fail('استخدم هذا الكرت قبل أن تسأل');
 
