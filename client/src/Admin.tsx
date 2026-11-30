@@ -19,6 +19,8 @@ export interface Settings {
   cardsEnabled: boolean;
   cardsPaidOnly: boolean;
   disabledCards: CardId[];
+  footballEnabled: boolean;
+  footballPaidOnly: boolean;
   announcement: string;
   maintenance: boolean;
   paymentProvider: 'none' | 'moyasar' | 'tap' | 'stripe';
@@ -348,15 +350,15 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
   const warnings = [
     form.requireAccount && !form.paymentUrl && form.paymentProvider === 'none' && 'لا توجد بوابة دفع ولا رابط دفع: اللاعب يرى «الاشتراك سيتوفر قريباً» بعد انتهاء المجاني.',
     form.requireAccount && mailerReady === false && 'البريد غير مربوط: رموز الدخول لن تصل للاعبين، فلن يستطيعوا إنشاء رومات. اربطه من «البريد والأمان».',
-    !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.cardsPaidOnly || form.freeMaxPlayers < 12) &&
+    !form.requireAccount && (form.hardItemsPaidOnly || form.presenterPaidOnly || form.cardsPaidOnly || form.footballPaidOnly || form.freeMaxPlayers < 12) &&
       'قيود المشتركين لا تعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً».',
   ].filter(Boolean) as string[];
 
   const save = async () => {
     setBusy(true);
     // Only this tab's fields: payment gateway fields (and the masked key) are saved from their own tab.
-    const { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, cardsPaidOnly, announcement, maintenance, contactEmail } = form;
-    const patch = { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, cardsPaidOnly, announcement, maintenance, contactEmail };
+    const { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, cardsPaidOnly, footballPaidOnly, announcement, maintenance, contactEmail } = form;
+    const patch = { requireAccount, freeGames, subscriptionDays, priceLabel, paymentUrl, freeMaxPlayers, hardItemsPaidOnly, presenterPaidOnly, cardsPaidOnly, footballPaidOnly, announcement, maintenance, contactEmail };
     const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
     setBusy(false);
     if (!res.ok) return setMsg(`❌ ${res.error}`);
@@ -393,6 +395,7 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
       <Toggle label="الأشياء الصعبة 🔥 للمشتركين" help="٣٠ شيئاً صعباً مثل بذور البطيخ والخلخال" checked={form.hardItemsPaidOnly} onChange={(v) => set('hardItemsPaidOnly', v)} />
       <Toggle label="شاشة العرض 📺 للمشتركين" help="عرض اللعبة على التلفزيون أو اللابتوب" checked={form.presenterPaidOnly} onChange={(v) => set('presenterPaidOnly', v)} />
       <Toggle label="كروت المساعدة 🃏 للمشتركين" help="كرت سري لكل لاعب قبل كل جولة. اختيار الكروت نفسها من تبويب «الكروت»" checked={form.cardsPaidOnly} onChange={(v) => set('cardsPaidOnly', v)} />
+      <Toggle label="قسم كرة القدم ⚽ للمشتركين" help="إخفاء لاعب كرة قدم حالي أو معتزل. إدارة اللاعبين من تبويب «كرة القدم»" checked={form.footballPaidOnly} onChange={(v) => set('footballPaidOnly', v)} />
 
       <h2>التواصل والتشغيل</h2>
       <Field label="إعلان في الصفحة الرئيسية" help="عرض أو خبر يراه كل اللاعبين. اتركه فارغاً لإخفائه.">

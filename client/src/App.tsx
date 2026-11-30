@@ -7,7 +7,7 @@ import { avatarLabel, avatarText } from '../../src/shared/avatars';
 import { Avatar, AvatarChoice } from './Avatar';
 import { TvCastButton, usePendingTv } from './TvCast';
 import { BoxBadges, CardBanner, CardDraw, CardReminder, CardSecrets, CardUseButton, CardsToggle } from './Cards';
-import type { Answer, GameMode, Item, PublicPlayer, PublicState, ShownAnswer } from '../../src/shared/types';
+import type { Answer, GameMode, Item, PublicPlayer, PublicState, SectionId, ShownAnswer } from '../../src/shared/types';
 import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
 import { sounds, useMuted, useWakeLock } from './feedback';
@@ -410,6 +410,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
       {paywall && <Paywall config={config} onClose={() => setPaywall(false)} />}
       <AvatarSwitcher s={s} notify={notify} />
+      <SectionPicker s={s} notify={notify} />
       <ModePicker s={s} notify={notify} />
       <CardsToggle s={s} notify={notify} />
       {isHost && !s.perks?.presenterLocked ? (
@@ -454,13 +455,13 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
 /* ---------------- Item picker (used for hiding and guessing) ---------------- */
 
-function ItemPicker({ onPick, placeholder, actionLabel }: { onPick: (item: Item) => void; placeholder: string; actionLabel: string }) {
+function ItemPicker({ onPick, placeholder, actionLabel, section }: { onPick: (item: Item) => void; placeholder: string; actionLabel: string; section: SectionId }) {
   const [text, setText] = useState('');
   const [browse, setBrowse] = useState(false);
   const cv = useContentVersion();
-  const results = useMemo(() => matchItems(text, enabledItems()), [text, cv]);
+  const results = useMemo(() => matchItems(text, enabledItems(section)), [text, cv, section]);
   const exact = results[0] && results[0].score >= ITEM_EXACT_SCORE ? results[0].value : null;
-  const categories = useMemo(() => [...new Set(enabledItems().map((i) => i.category))], [cv]);
+  const categories = useMemo(() => [...new Set(enabledItems(section).map((i) => i.category))], [cv, section]);
 
   return (
     <div className="picker">
@@ -482,12 +483,12 @@ function ItemPicker({ onPick, placeholder, actionLabel }: { onPick: (item: Item)
           </div>
         </>
       )}
-      <button className="link" onClick={() => setBrowse((b) => !b)}>{browse ? 'إخفاء القائمة' : 'تصفح كل الأصناف'}</button>
+      <button className="link" onClick={() => setBrowse((b) => !b)}>{browse ? 'إخفاء القائمة' : section === 'football' ? 'تصفح كل اللاعبين' : 'تصفح كل الأصناف'}</button>
       {browse && categories.map((c) => (
         <div key={c}>
           <h4>{c}</h4>
           <div className="choices">
-            {enabledItems().filter((i) => i.category === c).map((item) => (
+            {enabledItems(section).filter((i) => i.category === c).map((item) => (
               <button key={item.id} className="choice" onClick={() => onPick(item)}>
                 <span className="icon">{item.icon}</span> {item.name}
               </button>
@@ -501,13 +502,16 @@ function ItemPicker({ onPick, placeholder, actionLabel }: { onPick: (item: Item)
 
 /* ---------------- Hiding ---------------- */
 
-const hardItems = () => enabledItems().filter((i) => i.hard);
+const hardItems = (section: SectionId) => enabledItems(section).filter((i) => i.hard);
+const sectionOfState = (s: PublicState): SectionId => s.section ?? 'general';
 
 function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: Notify }) {
   const mine = me(s);
   const hidden = mine.itemId ? ITEMS_BY_ID.get(mine.itemId) : null;
   const myIndex = s.players.findIndex((p) => p.id === s.you);
-  const [ideas, setIdeas] = useState(() => shuffle(hardItems()).slice(0, 4));
+  const section = sectionOfState(s);
+  const football = section === 'football';
+  const [ideas, setIdeas] = useState(() => shuffle(hardItems(section)).slice(0, 4));
   const pick = async (item: Item) => {
     const res = await call('item:hide', { itemId: item.id });
     if (!res.ok) notify(res.error);
@@ -519,7 +523,7 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
 
   return (
     <main className="screen">
-      <div className="top"><h2>خبّئ شيئاً في صندوقك</h2><Timer deadline={s.deadline} offset={offset} /></div>
+      <div className="top"><h2>{football ? 'خبّئ لاعباً في صندوقك ⚽' : 'خبّئ شيئاً في صندوقك'}</h2><Timer deadline={s.deadline} offset={offset} /></div>
       {hidden ? (
         <div className="hidden-card">
           <GiftBox theme={myIndex} open icon={hidden.icon} size={120} />
@@ -530,12 +534,12 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
       ) : (
         <div className="hidden-card">
           <GiftBox theme={myIndex} size={120} />
-          <p className="muted">اكتب اسم الشيء، ولا تخلي أحد يشوف شاشتك 🤫</p>
+          <p className="muted">{football ? 'اكتب اسم لاعب حالي أو معتزل' : 'اكتب اسم الشيء'}، ولا تخلي أحد يشوف شاشتك 🤫</p>
           {cards && <p className="muted small">بعدها تسحب كرت مساعدة 🃏</p>}
         </div>
       )}
       {hidden && <CardDraw s={s} notify={notify} />}
-      <ItemPicker onPick={pick} placeholder="مثلاً: ملعقة، سيارة، قطة…" actionLabel="خبّئه" />
+      <ItemPicker onPick={pick} section={section} placeholder={football ? 'مثلاً: ميسي، سالم الدوسري، صلاح…' : 'مثلاً: ملعقة، سيارة، قطة…'} actionLabel="خبّئه" />
       {s.perks?.hardItemsLocked ? (
         <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الروم مشتركاً</span></div>
       ) : (
@@ -544,7 +548,7 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
           {ideas.map((item) => (
             <button key={item.id} className="idea" onClick={() => pick(item)}>{item.icon} {item.name}</button>
           ))}
-          <button className="idea more" onClick={() => setIdeas(shuffle(hardItems()).slice(0, 4))} aria-label="أفكار أخرى">🔄</button>
+          <button className="idea more" onClick={() => setIdeas(shuffle(hardItems(section)).slice(0, 4))} aria-label="أفكار أخرى">🔄</button>
         </div>
       )}
       <div className="mini-players">
@@ -812,7 +816,7 @@ function AskPanel({ s, notify }: { s: PublicState; notify: Notify }) {
   // A few random questions not asked yet, as ideas for players who are stuck.
   const ideas = useMemo(() => {
     const asked = new Set(askedAttrs(s as never));
-    return enabledQuestions().filter((q) => !asked.has(q.attr)).sort(() => Math.random() - 0.5).slice(0, 4);
+    return enabledQuestions(sectionOfState(s)).filter((q) => !asked.has(q.attr)).sort(() => Math.random() - 0.5).slice(0, 4);
   }, [s.turnNumber]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ understood: boolean; candidates: { id: string; text: string }[] } | null>(null);
@@ -893,7 +897,7 @@ function GuessPanel({ s, target, notify }: { s: PublicState; target: string | nu
       ) : (
         <>
           <p className="hint">ماذا يوجد في صندوق <Avatar a={targetPlayer.avatar} /> {targetPlayer.name}؟</p>
-          <ItemPicker onPick={submit} placeholder="اكتب تخمينك…" actionLabel="خمّن" key={target} />
+          <ItemPicker onPick={submit} section={sectionOfState(s)} placeholder="اكتب تخمينك…" actionLabel="خمّن" key={target} />
         </>
       )}
       <button className="btn ghost" onClick={skip}>تمرير الدور بدون تخمين</button>
@@ -1107,6 +1111,45 @@ function ModePicker({ s, notify }: { s: PublicState; notify: Notify }) {
   );
 }
 
+const SECTIONS: { id: SectionId; icon: string; title: string; text: string }[] = [
+  { id: 'general', icon: '📦', title: 'أشياء عامة', text: 'من البيت والمطبخ والحيوانات والأكل' },
+  { id: 'football', icon: '⚽', title: 'كرة القدم', text: 'لاعبون حاليون ومعتزلون: الجنسية والنادي والمركز والبطولات' },
+];
+
+/** Lobby: what is hidden this round. Shown when the owner has the football section on. */
+function SectionPicker({ s, notify }: { s: PublicState; notify: Notify }) {
+  if (!s.perks?.footballAvailable) return null;
+  const isHost = s.hostId === s.you;
+  const current = sectionOfState(s);
+  const pick = async (section: SectionId) => {
+    if (!isHost || section === current) return;
+    const res = await call('room:section', { section });
+    if (!res.ok) notify(res.error);
+  };
+  return (
+    <div className="modes sections" role="radiogroup" aria-label="القسم">
+      {SECTIONS.map((x) => {
+        const locked = x.id === 'football' && !!s.perks?.footballLocked;
+        return (
+          <button
+            key={x.id}
+            role="radio"
+            aria-checked={current === x.id}
+            className={`mode ${current === x.id ? 'on' : ''}`}
+            disabled={!isHost || locked}
+            onClick={() => pick(x.id)}
+          >
+            <span className="mode-icon">{x.icon}</span>
+            <strong>{x.title}{locked && ' 🔒'}</strong>
+            <small>{locked ? 'متاح عندما يكون صاحب الروم مشتركاً' : x.text}</small>
+          </button>
+        );
+      })}
+      {!isHost && <p className="muted small center">المضيف يختار القسم</p>}
+    </div>
+  );
+}
+
 /* ---------------- Challenge mode: one shared box ---------------- */
 
 function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset: number; notify: Notify; onLeave: () => void }) {
@@ -1166,7 +1209,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
       {myTurn && s.phase === 'guessing' && (
         <div className="panel">
           <p className="hint">عرفت وش في الصندوق؟ خمّن الآن، أو مرّر الدور. التخمين الخاطئ يخسّرك دورك القادم.</p>
-          <ItemPicker onPick={submit} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
+          <ItemPicker onPick={submit} section={sectionOfState(s)} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
           <button className="btn ghost" onClick={skip}>تمرير الدور بدون تخمين</button>
         </div>
       )}

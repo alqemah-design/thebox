@@ -1,6 +1,9 @@
 // How players really type questions (Gulf dialect, short forms, typos) → the stored question meant.
 import { describe, expect, it } from 'vitest';
-import { QUESTIONS } from '../src/shared/content';
+import { enabledQuestions } from '../src/shared/content';
+
+// The everyday section (the football section has its own phrasing tests).
+const QUESTIONS = enabledQuestions('general');
 import { matchQuestion } from '../src/shared/matcher';
 
 const CASES: [string, string][] = [

@@ -1,9 +1,10 @@
 // Pure game logic: every function takes a state and returns a new state (or throws GameError).
 import { SHIELD_QUESTIONS } from './cards';
-import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, enabledItems, enabledQuestions } from './content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, enabledItems, enabledQuestions, sectionOf } from './content';
+import { footballHint } from './football';
 import { AVATARS, cleanAvatar, cleanName, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
-import type { Answer, CardId, CardSecret, GameMode, GameState, Item, Player, PublicState, ShownAnswer } from './types';
+import type { Answer, CardId, CardSecret, GameMode, GameState, Item, Player, PublicState, SectionId, ShownAnswer } from './types';
 
 /** Key used for the shared box in challenge mode (in answers and guesses). */
 export const MYSTERY_ID = '__box';
@@ -177,6 +178,24 @@ export function setMode(s: GameState, byId: string, mode: GameMode): GameState {
   return { ...s, mode };
 }
 
+/** The section a game is played in. */
+export const sectionOfGame = (s: Pick<GameState, 'section'>): SectionId => s.section ?? 'general';
+
+/** Lobby: the host picks what is hidden: everyday things or footballers. */
+export function setSection(s: GameState, byId: string, section: SectionId): GameState {
+  if (byId !== s.hostId) fail('فقط المضيف يختار القسم');
+  if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
+  if (section !== 'general' && section !== 'football') fail('قسم غير معروف');
+  return { ...s, section };
+}
+
+/** An item of this game's section (archived items are kept for games already started). */
+const sectionItem = (s: GameState, itemId: string): Item => {
+  const item = ITEMS_BY_ID.get(itemId);
+  if (!item || sectionOf(item) !== sectionOfGame(s)) fail(sectionOfGame(s) === 'football' ? 'لاعب غير معروف' : 'صنف غير معروف');
+  return item!;
+};
+
 /** Lobby: the host turns power cards on or off for the room. */
 export function setCards(s: GameState, byId: string, on: boolean): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يختار كروت المساعدة');
@@ -238,7 +257,7 @@ export function startGame(s: GameState, byId: string, now: number, opts: StartOp
   // The host may start before everyone is ready: they choose to start now or wait.
   if (s.mode === 'challenge') {
     // No hiding: the game puts one random item in the shared box and play starts at once.
-    const pool: Item[] = enabledItems().filter((i) => opts.allowHard || !i.hard);
+    const pool: Item[] = enabledItems(sectionOfGame(s)).filter((i) => opts.allowHard || !i.hard);
     const forced = opts.forceItemId ? ITEMS_BY_ID.get(opts.forceItemId) : undefined;
     const item = forced ?? pool[Math.floor((opts.rng ?? Math.random)() * pool.length)];
     return beginPlay({ ...fresh, mysteryItemId: item.id }, now);
@@ -271,7 +290,7 @@ const pickCard = (s: GameState, rng: () => number): CardId => {
 
 export function hideItem(s: GameState, playerId: string, itemId: string, now: number): GameState {
   if (s.phase !== 'hiding') fail('ليس وقت الإخفاء');
-  if (!ITEMS_BY_ID.has(itemId) || ITEMS_BY_ID.get(itemId)!.disabled) fail('صنف غير معروف');
+  if (sectionItem(s, itemId).disabled) fail('صنف غير معروف');
   getPlayer(s, playerId);
   const next = { ...s, players: updatePlayer(s, playerId, { itemId }) };
   return hidingDone(next) ? whenAllHidden(next, now) : next;
@@ -280,7 +299,7 @@ export function hideItem(s: GameState, playerId: string, itemId: string, now: nu
 /** End of the hiding timer: anyone who did not choose gets a random item. */
 export function finishHiding(s: GameState, now: number, rng: () => number = Math.random): GameState {
   if (s.phase !== 'hiding') return s;
-  const pool = enabledItems();
+  const pool = enabledItems(sectionOfGame(s));
   const players = s.players.map((p) => ({
     ...p,
     itemId: p.itemId ?? pool[Math.floor(rng() * pool.length)].id,
@@ -291,7 +310,7 @@ export function finishHiding(s: GameState, now: number, rng: () => number = Math
 }
 
 function beginPlay(s: GameState, now: number): GameState {
-  const maxTurns = Math.min(enabledQuestions().length, Math.max(TIMINGS.minTurns, s.players.length * TIMINGS.turnsPerPlayer));
+  const maxTurns = Math.min(enabledQuestions(sectionOfGame(s)).length, Math.max(TIMINGS.minTurns, s.players.length * TIMINGS.turnsPerPlayer));
   const turnMs = s.players[0].connected ? TIMINGS.askMs : TIMINGS.offlineMs;
   return { ...s, phase: 'asking', turnIndex: 0, turnNumber: 1, maxTurns, deadline: now + turnMs };
 }
@@ -304,7 +323,7 @@ const assertTurn = (s: GameState, playerId: string, phase: GameState['phase']) =
 export function askQuestion(s: GameState, playerId: string, questionId: string, now: number): GameState {
   assertTurn(s, playerId, 'asking');
   const q = QUESTIONS_BY_ID.get(questionId) ?? fail('سؤال غير معروف');
-  if (q.disabled) fail('سؤال غير معروف');
+  if (q.disabled || sectionOf(q) !== sectionOfGame(s)) fail('سؤال غير معروف');
   if (askedAttrs(s).includes(q.attr)) fail('هذا السؤال سُئل من قبل');
   const answers =
     s.mode === 'challenge'
@@ -337,8 +356,9 @@ const GENERIC_CATEGORIES = new Set(['متفرقات', 'أشياء صعبة 🔥'
 
 /** 💡: the item's category, or (when that says nothing) one thing that is true about it. */
 export function hintFor(item: Item, rng: () => number = Math.random): string {
+  if (item.facts) return footballHint(item.facts, rng);
   if (item.category && !GENERIC_CATEGORIES.has(item.category)) return `من فئة «${item.category}»`;
-  const facts = item.yes.map((attr) => enabledQuestions().find((q) => q.attr === attr)).filter((q): q is NonNullable<typeof q> => !!q);
+  const facts = item.yes.map((attr) => enabledQuestions(sectionOf(item)).find((q) => q.attr === attr)).filter((q): q is NonNullable<typeof q> => !!q);
   const fact = facts[Math.floor(rng() * facts.length)];
   return fact ? `${fact.text} ✅ نعم` : `من فئة «${item.category}»`;
 }
@@ -387,7 +407,7 @@ export function useCard(s: GameState, playerId: string, choice: CardChoice, now:
     case 'secret': {
       const t = cardTarget(s, playerId, choice.targetId);
       const q = QUESTIONS_BY_ID.get(String(choice.questionId ?? ''));
-      if (!q || q.disabled) fail('اختر سؤالاً');
+      if (!q || q.disabled || sectionOf(q) !== sectionOfGame(s)) fail('اختر سؤالاً');
       const answer: Answer = answerFor(ITEMS_BY_ID.get(t.itemId!)!, q!.attr);
       targetId = t.id;
       secret = { turn: s.turnNumber, byId: playerId, targetId, card: 'secret', text: q!.text, answer };
@@ -416,7 +436,7 @@ export function guess(s: GameState, guesserId: string, targetId: string, itemId:
   assertTurn(s, guesserId, 'guessing');
   if (s.mode === 'challenge') {
     // One shared box: the first correct guess wins; a wrong guess skips the guesser's next turn.
-    if (!ITEMS_BY_ID.has(itemId)) fail('صنف غير معروف');
+    sectionItem(s, itemId);
     const correct = s.mysteryItemId === itemId;
     const guesses = [...s.guesses, { turn: s.turnNumber, guesserId, targetId: MYSTERY_ID, itemId, correct }];
     if (correct) return finish({ ...s, guesses }, [getPlayer(s, guesserId)]);
@@ -426,7 +446,7 @@ export function guess(s: GameState, guesserId: string, targetId: string, itemId:
   const target = getPlayer(s, targetId);
   if (target.eliminated) fail('هذا الصندوق مكشوف');
   if (target.locked) fail(`🔒 صندوق ${target.name} مقفل حتى يرجع له الدور`);
-  if (!ITEMS_BY_ID.has(itemId)) fail('صنف غير معروف');
+  sectionItem(s, itemId);
   const correct = target.itemId === itemId;
   const guesses = [...s.guesses, { turn: s.turnNumber, guesserId, targetId, itemId, correct }];
   const guesser = getPlayer(s, guesserId);
@@ -458,7 +478,7 @@ function finish(s: GameState, winners: Player[]): GameState {
 function nextTurn(s: GameState, now: number): GameState {
   const active = activePlayers(s);
   // Challenge: nobody guessed in time, so the box wins (no winner).
-  const outOfTurns = s.turnNumber >= s.maxTurns || askedAttrs(s).length >= enabledQuestions().length;
+  const outOfTurns = s.turnNumber >= s.maxTurns || askedAttrs(s).length >= enabledQuestions(sectionOfGame(s)).length;
   if (s.mode === 'challenge') {
     if (active.length === 0 || outOfTurns) return finish(s, []);
   } else {
@@ -499,6 +519,7 @@ export function resetToLobby(s: GameState, byId: string): GameState {
     players: players.map((p) => (p.id === hostId ? { ...p, ready: true } : p)),
     series: s.series,
     mode: s.mode,
+    ...(s.section ? { section: s.section } : {}),
     cardsOn: s.cardsOn !== false,
   };
 }

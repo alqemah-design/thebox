@@ -1,7 +1,9 @@
 // Checks a content pack before it is saved from the admin panel.
 // Errors block saving (the game would misbehave); warnings are shown but allowed.
 import { normalizeArabic } from './arabicNormalize';
-import { answerFor, type ContentPack } from './content';
+import { answerFor, sectionOf, type ContentPack } from './content';
+import { cleanFacts, playerItem } from './football';
+import type { Item, SectionId } from './types';
 import { truncate } from './sanitize';
 
 export interface ContentReport {
@@ -21,29 +23,31 @@ export function tidyContent(pack: ContentPack): ContentPack {
     [...new Set((Array.isArray(xs) ? xs : []).map((x) => t(x, each)).filter(Boolean))].slice(0, max);
   return {
     version: Number(pack.version) || 0,
-    attributes: (pack.attributes ?? []).map((a) => ({ id: t(a.id, 40), label: t(a.label, 30) })),
-    items: (pack.items ?? []).map((i) => ({
-      id: t(i.id, 40),
-      name: t(i.name, 40),
-      aliases: list(i.aliases, 20, 40),
-      icon: t(i.icon, 8),
-      category: t(i.category, 30),
-      yes: list(i.yes, 200, 40),
-      sometimes: list(i.sometimes, 200, 40),
-      ...(i.hard ? { hard: true } : {}),
-      ...(i.disabled ? { disabled: true } : {}),
-    })),
+    attributes: (pack.attributes ?? []).map((a) => ({ id: t(a.id, 40), label: t(a.label, 30), ...section(a) })),
+    items: (pack.items ?? []).map((i): Item => {
+      const base = { id: t(i.id, 40), name: t(i.name, 40), aliases: list(i.aliases, 20, 40), ...(i.hard ? { hard: true } : {}), ...(i.disabled ? { disabled: true } : {}) };
+      // A footballer: kept as facts, its answers worked out from them. Invalid facts are dropped,
+      // and checkContent then reports the item.
+      if (sectionOf(i) === 'football') {
+        const facts = cleanFacts(i.facts);
+        return facts ? playerItem({ ...base, facts }) : { ...base, icon: '⚽', category: 'لاعبون', yes: [], sometimes: [], section: 'football' };
+      }
+      return { ...base, icon: t(i.icon, 8), category: t(i.category, 30), yes: list(i.yes, 200, 40), sometimes: list(i.sometimes, 200, 40) };
+    }),
     questions: (pack.questions ?? []).map((q) => ({
       id: t(q.id, 40),
       text: t(q.text, 120),
       attr: t(q.attr, 40),
-      variants: list(q.variants, 40, 80),
+      variants: list(q.variants, 60, 80),
       ...(q.disabled ? { disabled: true } : {}),
+      ...section(q),
     })),
     avatars: list(pack.avatars, 40, 8),
     ...(Number(pack.baseRevision) > 0 ? { baseRevision: Math.floor(Number(pack.baseRevision)) } : {}),
   };
 }
+
+const section = (x: { section?: unknown }) => (x.section === 'football' ? { section: 'football' as SectionId } : {});
 
 export function checkContent(pack: ContentPack): ContentReport {
   const errors: string[] = [];
@@ -58,54 +62,62 @@ export function checkContent(pack: ContentPack): ContentReport {
   }
 
   const itemIds = new Set<string>();
-  /** normalized name → the active item (id and name) that uses it */
+  /** section|normalized name → the active item (id and name) that uses it */
   const nameOwner = new Map<string, { id: string; name: string }>();
   for (const i of pack.items) {
     if (!ID_RE.test(i.id)) errors.push(`معرّف شيء غير صالح: «${i.id}»`);
     if (itemIds.has(i.id)) errors.push(`شيء مكرر: ${i.id}`);
     itemIds.add(i.id);
     if (!i.name) errors.push(`الشيء ${i.id} بدون اسم`);
+    if (sectionOf(i) === 'football' && !cleanFacts(i.facts)) errors.push(`اللاعب «${i.name}»: معلوماته ناقصة أو غير صحيحة (الميلاد والجنسية والمركز مطلوبة)`);
     if (!i.icon) errors.push(`«${i.name}» بدون أيقونة`);
     if (!i.category) errors.push(`«${i.name}» بدون تصنيف`);
     for (const a of [...i.yes, ...i.sometimes]) if (!attrIds.has(a)) errors.push(`«${i.name}» يستخدم صفة غير موجودة: ${a}`);
     for (const a of i.yes) if (i.sometimes.includes(a)) errors.push(`«${i.name}»: الصفة ${a} نعم وأحياناً في نفس الوقت`);
     if (i.disabled) continue;
-    // Every name and alias must point to one active item, or typing it would be ambiguous.
+    // Every name and alias must point to one active item of its section, or typing it would be ambiguous.
     for (const n of new Set([i.name, ...i.aliases].map(normalizeArabic).filter(Boolean))) {
-      const owner = nameOwner.get(n);
+      const key = `${sectionOf(i)}|${n}`;
+      const owner = nameOwner.get(key);
       if (owner && owner.id !== i.id) errors.push(`الاسم «${n}» مستخدم في «${owner.name}» و«${i.name}»`);
-      nameOwner.set(n, { id: i.id, name: i.name });
+      nameOwner.set(key, { id: i.id, name: i.name });
     }
   }
 
   const qIds = new Set<string>();
-  const askedAttrs = new Set<string>();
+  const askedAttrs: Record<SectionId, Set<string>> = { general: new Set(), football: new Set() };
   for (const q of pack.questions) {
     if (!ID_RE.test(q.id)) errors.push(`معرّف سؤال غير صالح: «${q.id}»`);
     if (qIds.has(q.id)) errors.push(`سؤال مكرر: ${q.id}`);
     qIds.add(q.id);
     if (!q.text) errors.push(`السؤال ${q.id} بدون نص`);
     if (!attrIds.has(q.attr)) errors.push(`السؤال «${q.text}» يشير لصفة غير موجودة: ${q.attr}`);
-    if (!q.disabled) askedAttrs.add(q.attr);
+    if (!q.disabled) askedAttrs[sectionOf(q)].add(q.attr);
   }
 
-  const active = pack.items.filter((i) => !i.disabled);
-  if (active.length < MIN_ENABLED_ITEMS) errors.push(`يجب أن يبقى ${MIN_ENABLED_ITEMS} أشياء مفعّلة على الأقل`);
-  if (pack.questions.filter((q) => !q.disabled).length < MIN_ENABLED_QUESTIONS) errors.push(`يجب أن يبقى ${MIN_ENABLED_QUESTIONS} أسئلة مفعّلة على الأقل`);
+  // The everyday section is the game's main content: it must stay playable.
+  const general = pack.items.filter((i) => !i.disabled && sectionOf(i) === 'general');
+  if (general.length < MIN_ENABLED_ITEMS) errors.push(`يجب أن يبقى ${MIN_ENABLED_ITEMS} أشياء مفعّلة على الأقل`);
+  if (askedAttrs.general.size < MIN_ENABLED_QUESTIONS) errors.push(`يجب أن يبقى ${MIN_ENABLED_QUESTIONS} أسئلة مفعّلة على الأقل`);
   if (pack.avatars.length < MIN_AVATARS) errors.push(`يجب أن تبقى ${MIN_AVATARS} أيقونات لاعبين على الأقل`);
 
-  // Two active items with the same answers to every active question cannot be told apart.
-  const seen = new Map<string, string>();
-  for (const i of active) {
-    const sig = [...askedAttrs].map((a) => answerFor(i, a)[0]).join('');
-    const other = seen.get(sig);
-    if (other) warnings.push(`«${other}» و«${i.name}» لهما نفس الإجابات على كل الأسئلة، فلا يمكن التفريق بينهما`);
-    seen.set(sig, i.name);
-  }
-  for (const a of pack.attributes) {
-    if (!askedAttrs.has(a.id)) continue;
-    const yes = active.filter((i) => answerFor(i, a.id) !== 'no').length;
-    if (yes === 0) warnings.push(`لا يوجد أي شيء إجابته «نعم» على سؤال «${a.label}»`);
+  for (const sec of ['general', 'football'] as const) {
+    const active = pack.items.filter((i) => !i.disabled && sectionOf(i) === sec);
+    // Two active items with the same answers to every active question cannot be told apart.
+    const seen = new Map<string, string>();
+    for (const i of active) {
+      const sig = [...askedAttrs[sec]].map((a) => answerFor(i, a)[0]).join('');
+      const other = seen.get(sig);
+      if (other) warnings.push(`«${other}» و«${i.name}» لهما نفس الإجابات على كل الأسئلة، فلا يمكن التفريق بينهما`);
+      seen.set(sig, i.name);
+    }
+    // (Football has a question for every club and league, most of them true for nobody yet.)
+    if (sec === 'football') continue;
+    for (const a of pack.attributes) {
+      if (!askedAttrs[sec].has(a.id)) continue;
+      const yes = active.filter((i) => answerFor(i, a.id) !== 'no').length;
+      if (yes === 0) warnings.push(`لا يوجد أي شيء إجابته «نعم» على سؤال «${a.label}»`);
+    }
   }
   return { errors: [...new Set(errors)], warnings: [...new Set(warnings)] };
 }

@@ -27,6 +27,8 @@ const STOPWORDS = new Set(
     'هل', 'هو', 'هي', 'يكون', 'تكون', 'كان', 'شي', 'شيء', 'الشي', 'الشيء', 'عن', 'في', 'فيه', 'من', 'على', 'علي',
     'ممكن', 'انه', 'انها', 'اذا', 'يعني', 'ايش', 'وش', 'شو', 'اللي', 'الي', 'ذا', 'هذا', 'هذه', 'هاذا', 'او', 'و',
     'يوجد', 'موجود', 'له', 'لها', 'عنده', 'مصنوع', 'مصنوعه', 'ب', 'ما', 'يا', 'لو', 'سمحت', 'الصندوق', 'صندوق',
+    // «هل اللاعب برازيلي؟» = «هل هو برازيلي؟» (football section)
+    'اللاعب', 'لاعب',
   ].map(normalizeArabic),
 );
 
@@ -48,14 +50,16 @@ export function tokenize(input: string): string[] {
     .filter((t) => t && !STOPWORDS.has(t));
 }
 
+// Rows reused between calls (this runs thousands of times for each typed question).
+let rows = [new Int32Array(64), new Int32Array(64), new Int32Array(64)];
+
 /** Optimal string alignment distance (Levenshtein + adjacent swaps). */
 export function editDistance(a: string, b: string): number {
-  // Three rolling rows (i-2, i-1, i) instead of the whole table: this runs about 100,000 times
-  // for each typed question.
+  // Three rolling rows (i-2, i-1, i) instead of the whole table.
   const n = b.length;
-  let prev2 = new Int32Array(n + 1);
-  let prev = new Int32Array(n + 1);
-  let cur = new Int32Array(n + 1);
+  if (rows[0].length < n + 1) rows = [0, 1, 2].map(() => new Int32Array(2 * (n + 1)));
+  let [prev2, prev, cur] = rows;
+  prev2.fill(0, 0, n + 1);
   for (let j = 0; j <= n; j++) prev[j] = j;
   for (let i = 1; i <= a.length; i++) {
     cur[0] = i;
@@ -72,6 +76,31 @@ export function editDistance(a: string, b: string): number {
   return prev[n];
 }
 
+const bag = new Int16Array(0x10000);
+
+/**
+ * A quick lower bound of the edit distance: letters one text has more of than the other (each needs
+ * at least one edit). Used to skip the full edit distance when it can't change a result.
+ */
+export function letterDistance(a: string, b: string): number {
+  for (let i = 0; i < a.length; i++) bag[a.charCodeAt(i)]++;
+  for (let i = 0; i < b.length; i++) bag[b.charCodeAt(i)]--;
+  let more = 0;
+  let fewer = 0;
+  for (let i = 0; i < a.length; i++) {
+    const c = a.charCodeAt(i);
+    if (bag[c] > 0) more += bag[c];
+    else if (bag[c] < 0) fewer -= bag[c];
+    bag[c] = 0;
+  }
+  for (let i = 0; i < b.length; i++) {
+    const c = b.charCodeAt(i);
+    if (bag[c] < 0) fewer -= bag[c];
+    bag[c] = 0;
+  }
+  return Math.max(more, fewer);
+}
+
 /** Similarity of two normalized strings in [0, 1]. */
 export function stringSimilarity(a: string, b: string): number {
   if (a === b) return 1;
@@ -84,29 +113,38 @@ export function tokenSimilarity(a: string, b: string): number {
   if (a === b) return 1;
   const shorter = a.length <= b.length ? a : b;
   const longer = a.length <= b.length ? b : a;
-  if (shorter.length >= 3 && longer.startsWith(shorter) && longer.length - shorter.length <= 2) return 0.85;
+  // Both rules below need 3 letters, and the similarity can't beat shorter/longer: skip the
+  // edit distance when it can't reach 0.7 (same results, much less work).
+  if (shorter.length < 3) return 0;
+  if (longer.startsWith(shorter) && longer.length - shorter.length <= 2) return 0.85;
+  if (shorter.length / longer.length < 0.7) return 0;
   const sim = stringSimilarity(a, b);
   if (shorter.length >= 3 && sim >= 0.7) return sim;
   return 0;
 }
 
-/** Dice-like overlap between two token lists, using fuzzy token similarity. */
-export function tokenOverlap(a: string[], b: string[]): number {
+/** Dice-like overlap between two token lists, using fuzzy token similarity (or `sim`, e.g. cached). */
+export function tokenOverlap(a: string[], b: string[], sim: (x: string, y: string) => number = tokenSimilarity): number {
   if (!a.length || !b.length) return 0;
-  const used = new Set<number>();
+  // Each token of b can be matched once (plain loops and a bit mask: this runs for every wording).
+  const used: boolean[] = b.length > 31 ? new Array(b.length).fill(false) : [];
+  let mask = 0;
   let total = 0;
-  for (const ta of a) {
+  for (let i = 0; i < a.length; i++) {
     let best = 0;
     let bestIdx = -1;
-    b.forEach((tb, idx) => {
-      if (used.has(idx)) return;
-      const s = tokenSimilarity(ta, tb);
+    for (let j = 0; j < b.length; j++) {
+      if (b.length > 31 ? used[j] : mask & (1 << j)) continue;
+      const s = sim(a[i], b[j]);
       if (s > best) {
         best = s;
-        bestIdx = idx;
+        bestIdx = j;
       }
-    });
-    if (bestIdx >= 0) used.add(bestIdx);
+    }
+    if (bestIdx >= 0) {
+      if (b.length > 31) used[bestIdx] = true;
+      else mask |= 1 << bestIdx;
+    }
     total += best;
   }
   return (2 * total) / (a.length + b.length);

@@ -27,6 +27,10 @@ export interface Settings {
   cardsPaidOnly: boolean;
   /** Cards the owner took out of the deck. */
   disabledCards: CardId[];
+  /** The football section (hide a footballer) can be chosen in the lobby. */
+  footballEnabled: boolean;
+  /** The football section is only for rooms owned by paid accounts. */
+  footballPaidOnly: boolean;
   /** Short message shown on the home screen (offers, news). Empty = hidden. */
   announcement: string;
   /** Stop new rooms from being created (rooms in progress continue). */
@@ -88,6 +92,8 @@ export const DEFAULTS: Settings = {
   cardsEnabled: true,
   cardsPaidOnly: false,
   disabledCards: [],
+  footballEnabled: true,
+  footballPaidOnly: false,
   announcement: '',
   maintenance: false,
   paymentProvider: 'none',
@@ -165,6 +171,8 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('presenterPaidOnly' in patch) next.presenterPaidOnly = patch.presenterPaidOnly === true;
   if ('cardsEnabled' in patch) next.cardsEnabled = patch.cardsEnabled === true;
   if ('cardsPaidOnly' in patch) next.cardsPaidOnly = patch.cardsPaidOnly === true;
+  if ('footballEnabled' in patch) next.footballEnabled = patch.footballEnabled === true;
+  if ('footballPaidOnly' in patch) next.footballPaidOnly = patch.footballPaidOnly === true;
   if ('disabledCards' in patch) {
     if (!Array.isArray(patch.disabledCards)) throw new SettingsError('قائمة الكروت غير صالحة');
     next.disabledCards = CARD_IDS.filter((id) => (patch.disabledCards as unknown[]).includes(id));
