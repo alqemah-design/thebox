@@ -8,6 +8,7 @@ import type { Payments } from '../server/payments/service';
 import { SettingsError, masked } from '../server/settingsCore';
 import { DEFAULT_CONTENT, type ContentPack } from '../shared/content';
 import { checkContent, tidyContent } from '../shared/contentCheck';
+import { PlayerError, keepServerFootball, setPlayerDisabled, upsertPlayer, type PlayerInput } from '../shared/footballAdmin';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { json } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
@@ -136,12 +137,50 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         return reply({ ok: false, error: 'طلب غير صالح' }, 400);
       }
       if (!raw?.content) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
-      const pack = tidyContent(raw.content);
+      // Footballers are edited in their own tab: keep the server's copy of them.
+      const pack = tidyContent(keepServerFootball(raw.content, await d.content.get()));
       const report = checkContent(pack);
       if (report.errors.length) return reply({ ok: false, error: 'لم يُحفظ: صحّح الأخطاء أولاً', ...report }, 400);
       const version = await d.content.put(pack);
       invalidateContent();
       return reply({ ok: true, version, warnings: report.warnings });
+    }
+    // ----- Football section: one player at a time -----
+    if (path === '/football/player' && req.method === 'PUT') {
+      if (Number(req.headers.get('content-length') ?? 0) > 32_000) return reply({ ok: false, error: 'طلب كبير جداً' }, 413);
+      let raw: { player?: PlayerInput };
+      try {
+        raw = await req.json();
+      } catch {
+        return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      }
+      if (!raw?.player || typeof raw.player !== 'object') return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      try {
+        const { pack, item } = upsertPlayer(await d.content.get(), raw.player);
+        const tidy = tidyContent(pack);
+        const report = checkContent(tidy);
+        if (report.errors.length) return reply({ ok: false, error: report.errors[0] }, 400);
+        const version = await d.content.put(tidy);
+        invalidateContent();
+        return reply({ ok: true, version, player: item });
+      } catch (err) {
+        if (err instanceof PlayerError) return reply({ ok: false, error: err.message }, 400);
+        throw err;
+      }
+    }
+    if (path === '/football/player/disabled' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      try {
+        const pack = tidyContent(setPlayerDisabled(await d.content.get(), String(b.id ?? ''), b.disabled === true));
+        const report = checkContent(pack);
+        if (report.errors.length) return reply({ ok: false, error: report.errors[0] }, 400);
+        const version = await d.content.put(pack);
+        invalidateContent();
+        return reply({ ok: true, version });
+      } catch (err) {
+        if (err instanceof PlayerError) return reply({ ok: false, error: err.message }, 400);
+        throw err;
+      }
     }
     if (path === '/content/reset' && req.method === 'POST') {
       const version = await d.content.put(DEFAULT_CONTENT);
