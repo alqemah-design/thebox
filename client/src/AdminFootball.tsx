@@ -5,8 +5,9 @@ import { normalizeArabic } from '../../src/shared/arabicNormalize';
 import {
   AWARDS, CLUBS, LEAGUES, NATIONS, POSITIONS, deriveAnswers, playerGroup, type AwardId, type LeagueId, type PlayerFacts, type Pos,
 } from '../../src/shared/football';
+import type { Draft, Suggestion } from '../../src/shared/footballAi';
 import type { Attribute, Item } from '../../src/shared/types';
-import { api, Toggle, type Settings } from './Admin';
+import { api, Field, Toggle, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
 
 const TARGET = { world: 60, saudi: 30, arab: 10 } as const;
@@ -112,6 +113,14 @@ export function FootballTab({ settings, onSaved }: { settings: Settings; onSaved
               );
             })}
           </div>
+          <AiHelper
+            settings={settings}
+            neediest={(Object.keys(TARGET) as Group[]).sort((a, b) => counts[a] / Math.max(1, active.length) - TARGET[a] / 100 - (counts[b] / Math.max(1, active.length) - TARGET[b] / 100))[0]}
+            items={items}
+            attributes={attributes}
+            onSettings={onSaved}
+            onAdded={(text) => { setMsg(text); load(); }}
+          />
           {toCheck > 0 && (
             <p className="hint">🔎 {toCheck} لاعباً يلعبون حالياً لم تُراجع معلوماتهم منذ ٦ أشهر أو أكثر: تأكد من ناديهم الحالي بعد فترات الانتقالات (فلتر «يحتاج تحقق»).</p>
           )}
@@ -164,15 +173,20 @@ const sortedClubs = Object.entries(CLUBS).sort((a, b) => a[1].name.localeCompare
 const sortedNations = Object.entries(NATIONS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ar'));
 
 /** Add or edit one player's facts. */
-export function PlayerSheet({ player, attributes, onClose, onSaved, initial }: {
+export function PlayerSheet({ player, attributes, onClose, onSaved, initial, notes }: {
   player: Item | null;
   attributes: Attribute[];
   onClose: () => void;
   onSaved: (msg: string) => void;
   /** For the AI tool: facts to start from. */
-  initial?: { name: string; aliases: string[]; facts: PlayerFacts };
+  initial?: Draft;
+  /** What the AI asked the owner to check (shown above the form). */
+  notes?: string[];
 }) {
-  const start = player ? { name: player.name, aliases: player.aliases, facts: player.facts! } : initial ?? { name: '', aliases: [], facts: EMPTY };
+  // With both, the AI's facts update an existing player (who keeps their name and adds aliases).
+  const start = player
+    ? { name: player.name, aliases: [...new Set([...player.aliases, ...(initial ? [initial.name, ...initial.aliases] : [])])].filter((a) => a !== player.name), facts: initial?.facts ?? player.facts! }
+    : initial ?? { name: '', aliases: [], facts: EMPTY };
   const [name, setName] = useState(start.name);
   const [aliases, setAliases] = useState(start.aliases.join('، '));
   const [f, setF] = useState<PlayerFacts>({ ...start.facts });
@@ -182,7 +196,25 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial }: {
   const [customClub, setCustomClub] = useState<boolean>(!!start.facts.club && !CLUBS[start.facts.club]);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [aiNotes, setAiNotes] = useState<string[]>(notes ?? []);
+  const [aiBusy, setAiBusy] = useState(false);
   const set = (patch: Partial<PlayerFacts>) => setF((x) => ({ ...x, ...patch }));
+
+  // Fill (or refresh) the form from the AI, then the owner checks it and saves.
+  const fillFromAi = async () => {
+    setAiBusy(true);
+    setErr('');
+    const res = await api<AiFacts>('/football/ai/facts', { method: 'POST', body: JSON.stringify({ name, nation: player ? f.nation : '', id: player?.id }) });
+    setAiBusy(false);
+    if (!res.ok) return setErr(res.error ?? 'تعذّر الجلب');
+    if (res.exists && !player) return setErr(`«${res.exists.name}» موجود في اللعبة: افتحه من القائمة لتحديثه`);
+    const d = res.draft!;
+    if (!player) setName(d.name);
+    setAliases([...new Set([...lines(aliases), ...(player ? [d.name] : []), ...d.aliases])].filter((a) => a !== (player?.name ?? d.name)).join('، '));
+    setF({ ...d.facts });
+    setCustomClub(!!d.facts.club && !CLUBS[d.facts.club]);
+    setAiNotes([...res.warnings, ...(res.notes ? [`ملاحظة: ${res.notes}`] : [])]);
+  };
   const retired = !!f.retired;
   const year = new Date().getUTCFullYear();
 
@@ -223,6 +255,18 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial }: {
     <Sheet label={player ? `تعديل ${player.name}` : 'إضافة لاعب'}>
       <h3>{player ? `تعديل ${player.name}` : initial ? `مراجعة ${initial.name}` : 'إضافة لاعب'}</h3>
       <div className="fb-form">
+        <div className="fb-ai-fill">
+          <button type="button" className="btn small" disabled={aiBusy || !name.trim()} onClick={fillFromAi}>
+            {aiBusy ? '⏳ جارٍ الجلب…' : player ? '🤖 حدّث المعلومات بالذكاء الاصطناعي' : '🤖 املأ المعلومات بالذكاء الاصطناعي'}
+          </button>
+          {!player && !name.trim() && <small className="muted">اكتب الاسم أولاً</small>}
+        </div>
+        {aiNotes.length > 0 && (
+          <ul className="fb-warns" aria-label="ملاحظات الذكاء الاصطناعي">
+            {aiNotes.map((n) => <li key={n}>⚠️ {n}</li>)}
+            <li className="muted">راجع المعلومات قبل الحفظ: الذكاء الاصطناعي قد يخطئ.</li>
+          </ul>
+        )}
         <label className="field"><span>الاسم</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً: سالم الدوسري" aria-label="اسم اللاعب" /></label>
         <label className="field"><span>أسماء بديلة (يكتبها اللاعبون)</span><input value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="سالم، التورنيدو" aria-label="أسماء بديلة" /></label>
         <div className="fb-row">
@@ -329,6 +373,261 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial }: {
         <button className="btn primary" disabled={busy || !name.trim()} onClick={() => save()} data-testid="player-save">{player ? 'حفظ' : 'إضافة اللاعب'}</button>
         {player && !player.disabled && <button className="btn ghost" disabled={busy} onClick={() => confirm(`أرشفة «${player.name}»؟ لن يظهر في الجولات الجديدة.`) && save({ disabled: true })}>أرشفة</button>}
         {player?.disabled && <button className="btn ghost" disabled={busy} onClick={() => save({ disabled: false })}>إرجاع اللاعب</button>}
+        <button className="btn ghost" onClick={onClose}>إلغاء</button>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ---------------- The AI helper ---------------- */
+
+interface AiFacts {
+  draft: Draft | null;
+  warnings: string[];
+  confidence: 'high' | 'medium' | 'low';
+  notes: string;
+  exists: { id: string; name: string } | null;
+}
+
+type Fetched =
+  | { state: 'waiting' }
+  | { state: 'loading' }
+  | { state: 'error'; error: string }
+  | ({ state: 'ready' } & AiFacts)
+  | { state: 'added' };
+
+const COUNTS = [5, 8, 10, 15];
+
+/** Suggest names the game lacks, then fetch the facts of the picked ones for review. */
+function AiHelper({ settings, neediest, items, attributes, onSettings, onAdded }: {
+  settings: Settings;
+  neediest: Group;
+  items: Item[];
+  attributes: Attribute[];
+  onSettings: () => void;
+  onAdded: (msg: string) => void;
+}) {
+  const [group, setGroup] = useState<Group>(neediest);
+  const [count, setCount] = useState(8);
+  const [hint, setHint] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [list, setList] = useState<Suggestion[]>([]);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [fetched, setFetched] = useState<Record<string, Fetched>>({});
+  const [review, setReview] = useState<{ name: string; draft: Draft; notes: string[]; player: Item | null } | null>(null);
+  const [engineOpen, setEngineOpen] = useState(false);
+  const fetching = Object.values(fetched).some((x) => x.state === 'loading' || x.state === 'waiting');
+  // Not fetched yet, or failed (worth another try).
+  const toFetch = (name: string) => !fetched[name] || fetched[name].state === 'error';
+
+  const suggest = async () => {
+    setBusy(true);
+    setErr('');
+    const res = await api<{ players: Suggestion[] }>('/football/ai/suggest', { method: 'POST', body: JSON.stringify({ group, count, hint }) });
+    setBusy(false);
+    if (!res.ok) return setErr(res.error ?? 'تعذّر الاقتراح');
+    setList(res.players);
+    setPicked(new Set(res.players.filter((p) => !p.maybe).map((p) => p.name)));
+    setFetched({});
+  };
+
+  const fetchPicked = async () => {
+    const names = list.filter((p) => picked.has(p.name) && toFetch(p.name)).map((p) => p.name);
+    setFetched((x) => ({ ...x, ...Object.fromEntries(names.map((n) => [n, { state: 'waiting' as const }])) }));
+    // One at a time: the engine's limits, and the owner can start reviewing the first ones.
+    for (const n of names) {
+      setFetched((x) => ({ ...x, [n]: { state: 'loading' } }));
+      const nation = list.find((p) => p.name === n)?.nation ?? '';
+      const res = await api<AiFacts>('/football/ai/facts', { method: 'POST', body: JSON.stringify({ name: n, nation }) });
+      setFetched((x) => ({ ...x, [n]: res.ok ? { state: 'ready', draft: res.draft, warnings: res.warnings, confidence: res.confidence, notes: res.notes, exists: res.exists } : { state: 'error', error: res.error ?? 'تعذّر الجلب' } }));
+    }
+  };
+
+  const approve = async (n: string, d: Draft) => {
+    const res = await api('/football/player', { method: 'PUT', body: JSON.stringify({ player: { name: d.name, aliases: d.aliases, facts: d.facts } }) });
+    if (!res.ok) return setFetched((x) => ({ ...x, [n]: { state: 'error', error: res.error ?? 'تعذّر الحفظ' } }));
+    setFetched((x) => ({ ...x, [n]: { state: 'added' } }));
+    onAdded(`✅ أُضيف «${d.name}»: يصل للرومات خلال ثوانٍ`);
+  };
+
+  const engineName = settings.footballAiEngine === 'claude' ? 'Claude' : 'Cloudflare (مجاني)';
+  const pickedCount = list.filter((p) => picked.has(p.name) && toFetch(p.name)).length;
+
+  return (
+    <div className="fb-ai" aria-label="الإضافة بالذكاء الاصطناعي">
+      <div className="fb-ai-head">
+        <strong>🤖 أضف لاعبين بالذكاء الاصطناعي</strong>
+        <button type="button" className="btn small ghost" onClick={() => setEngineOpen(true)} aria-label="إعدادات المحرك">⚙️ {engineName}</button>
+      </div>
+      <p className="hint">يقترح أسماء ليست في اللعبة، ثم يجلب معلومات من تختارهم، وتراجعها أنت قبل إضافتها.</p>
+      <div className="fb-chips" role="radiogroup" aria-label="المجموعة">
+        {(Object.keys(TARGET) as Group[]).map((g) => (
+          <button key={g} type="button" role="radio" aria-checked={group === g} className={`fb-chip ${group === g ? 'on' : ''}`} onClick={() => setGroup(g)}>
+            {GROUP_LABEL[g]}{g === neediest ? ' · الأقل' : ''}
+          </button>
+        ))}
+      </div>
+      <div className="fb-row">
+        <input value={hint} onChange={(e) => setHint(e.target.value)} maxLength={120} placeholder="ملاحظة (اختياري): لاعبو دوري روشن الحاليون، أساطير التسعينات…" aria-label="ملاحظة للذكاء الاصطناعي" />
+        <select value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="عدد الأسماء">
+          {COUNTS.map((c) => <option key={c} value={c}>{c} أسماء</option>)}
+        </select>
+        <button type="button" className="btn primary" disabled={busy || fetching} onClick={suggest}>{busy ? '⏳ يفكّر…' : '✨ اقترح أسماء'}</button>
+      </div>
+      {err && <p className="error-text" role="alert">{err}</p>}
+
+      {list.length > 0 && (
+        <>
+          <ul className="fb-ai-list" aria-label="الأسماء المقترحة">
+            {list.map((p) => {
+              const x = fetched[p.name];
+              return (
+                <li key={p.name}>
+                  <label className="fb-ai-pick">
+                    <input type="checkbox" checked={picked.has(p.name)} disabled={!!x && x.state !== 'error'} onChange={(e) => setPicked((s) => { const n = new Set(s); if (e.target.checked) n.add(p.name); else n.delete(p.name); return n; })} aria-label={`اختيار ${p.name}`} />
+                    <span>
+                      {NATIONS[p.nation]?.flag} <b>{p.name}</b> <small className="muted">· {POSITIONS[p.pos].name} · {p.active ? 'يلعب حالياً' : 'معتزل'}{p.why ? ` · ${p.why}` : ''}</small>
+                      {p.maybe && <small className="warn-text"> · قد يكون موجوداً باسم «{p.maybe}»</small>}
+                    </span>
+                  </label>
+                  {x && <FetchedRow name={p.name} x={x} onReview={(d, notes) => setReview({ name: p.name, draft: d, notes, player: null })}
+                    onUpdate={(d, notes, id) => setReview({ name: p.name, draft: d, notes, player: items.find((i) => i.id === id) ?? null })}
+                    onApprove={(d) => approve(p.name, d)} />}
+                </li>
+              );
+            })}
+          </ul>
+          <button type="button" className="btn" disabled={fetching || pickedCount === 0} onClick={fetchPicked}>
+            {fetching ? '⏳ جارٍ جلب المعلومات…' : `📥 اجلب معلومات المختارين (${pickedCount})`}
+          </button>
+        </>
+      )}
+      {review && (
+        <PlayerSheet
+          player={review.player}
+          initial={review.draft}
+          notes={review.notes}
+          attributes={attributes}
+          onClose={() => setReview(null)}
+          onSaved={(text) => { setFetched((x) => ({ ...x, [review.name]: { state: 'added' } })); setReview(null); onAdded(text); }}
+        />
+      )}
+      {engineOpen && <EngineSheet settings={settings} onClose={() => setEngineOpen(false)} onSaved={() => { setEngineOpen(false); onSettings(); }} />}
+    </div>
+  );
+}
+
+function FetchedRow({ name, x, onReview, onUpdate, onApprove }: {
+  name: string;
+  x: Fetched;
+  onReview: (d: Draft, notes: string[]) => void;
+  onUpdate: (d: Draft, notes: string[], id: string) => void;
+  onApprove: (d: Draft) => void;
+}) {
+  if (x.state === 'waiting') return <p className="fb-ai-state muted">بالانتظار…</p>;
+  if (x.state === 'loading') return <p className="fb-ai-state">⏳ جارٍ جلب المعلومات…</p>;
+  if (x.state === 'error') return <p className="fb-ai-state error-text">⚠️ {x.error}</p>;
+  if (x.state === 'added') return <p className="fb-ai-state ok-text">✔ أُضيف إلى اللعبة</p>;
+  const d = x.draft!;
+  const f = d.facts;
+  const notes = [...x.warnings, ...(x.notes ? [`ملاحظة: ${x.notes}`] : [])];
+  return (
+    <div className="fb-ai-state" data-testid={`draft-${name}`}>
+      <small>
+        {POSITIONS[f.pos[0]].name} · مواليد {f.born} · {f.retired ? `معتزل ${f.retired}` : clubName(f.club) || 'بدون نادٍ'} · {f.clubs.length} أندية{f.awards?.length ? ` · ${f.awards.length} بطولات` : ''}
+      </small>
+      {notes.length > 0 && <ul className="fb-warns">{notes.map((n) => <li key={n}>⚠️ {n}</li>)}</ul>}
+      {x.exists ? (
+        <div className="fb-ai-actions">
+          <span className="warn-text">موجود في اللعبة باسم «{x.exists.name}»</span>
+          <button type="button" className="btn small" onClick={() => onUpdate(d, notes, x.exists!.id)}>حدّثه بهذه المعلومات</button>
+        </div>
+      ) : (
+        <div className="fb-ai-actions">
+          <button type="button" className="btn small" onClick={() => onReview(d, notes)}>👀 راجِع</button>
+          <button type="button" className="btn small primary" onClick={() => onApprove(d)}>✔ اعتمد</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const WORKERS_MODELS: [string, string][] = [
+  ['@cf/openai/gpt-oss-120b', 'GPT-OSS 120B (الافتراضي)'],
+  ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'Llama 3.3 70B (سريع، معلوماته أقدم)'],
+  ['@cf/moonshotai/kimi-k2.6', 'Kimi K2.6 (أكبر، يستهلك الحصة أسرع)'],
+  ['@cf/deepseek-ai/deepseek-v4-pro-0813', 'DeepSeek V4 Pro (أكبر، يستهلك الحصة أسرع)'],
+  ['@cf/zai-org/glm-5.3', 'GLM 5.3'],
+];
+
+const CLAUDE_MODELS: [string, string][] = [
+  ['claude-opus-5-5', 'Claude Opus 5.5 (الأدق، الافتراضي)'],
+  ['claude-sonnet-5-5', 'Claude Sonnet 5.5 (أرخص)'],
+  ['claude-haiku-5-5', 'Claude Haiku 5.5 (الأرخص والأسرع)'],
+];
+
+/** Which AI answers: Cloudflare's free models, or Claude with the owner's key. */
+function EngineSheet({ settings, onClose, onSaved }: { settings: Settings; onClose: () => void; onSaved: () => void }) {
+  const [engine, setEngine] = useState(settings.footballAiEngine);
+  const known = WORKERS_MODELS.some(([id]) => id === settings.footballAiModel);
+  const [model, setModel] = useState(known ? settings.footballAiModel : '__other');
+  const [otherModel, setOtherModel] = useState(known ? '' : settings.footballAiModel);
+  const knownClaude = CLAUDE_MODELS.some(([id]) => id === settings.claudeModel);
+  const [claudeModel, setClaudeModel] = useState(knownClaude ? settings.claudeModel : '__other');
+  const [otherClaude, setOtherClaude] = useState(knownClaude ? '' : settings.claudeModel);
+  const [key, setKey] = useState('');
+  const [err, setErr] = useState('');
+
+  const save = async (patch: Record<string, unknown> = {}) => {
+    setErr('');
+    const res = await api('/settings', {
+      method: 'PUT',
+      body: JSON.stringify({ footballAiEngine: engine, footballAiModel: model === '__other' ? otherModel : model, claudeModel: claudeModel === '__other' ? otherClaude : claudeModel, claudeApiKey: key, ...patch }),
+    });
+    if (!res.ok) return setErr(res.error ?? 'تعذّر الحفظ');
+    onSaved();
+  };
+
+  return (
+    <Sheet label="محرك الذكاء الاصطناعي">
+      <h3>محرك الذكاء الاصطناعي</h3>
+      <div className="choice-cards" role="radiogroup" aria-label="المحرك">
+        <button type="button" role="radio" aria-checked={engine === 'workers'} className={`choice-card ${engine === 'workers' ? 'on' : ''}`} onClick={() => setEngine('workers')}>
+          <strong>☁️ Cloudflare · مجاني</strong>
+          <small>حصة يومية مجانية من Workers AI بدون مفتاح. معلوماته قد تكون قديمة: راجع النادي الحالي.</small>
+        </button>
+        <button type="button" role="radio" aria-checked={engine === 'claude'} className={`choice-card ${engine === 'claude' ? 'on' : ''}`} onClick={() => setEngine('claude')}>
+          <strong>🧠 Claude · أدق</strong>
+          <small>يبحث في الإنترنت عن النادي الحالي والبطولات. يحتاج مفتاح API (مدفوع حسب الاستخدام).</small>
+        </button>
+      </div>
+      {engine === 'workers' ? (
+        <Field label="النموذج" help="النماذج الأكبر أدق عادةً وتستهلك الحصة المجانية أسرع">
+          <select value={model} onChange={(e) => setModel(e.target.value)} aria-label="نموذج Cloudflare">
+            {WORKERS_MODELS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            <option value="__other">نموذج آخر…</option>
+          </select>
+          {model === '__other' && <input dir="ltr" value={otherModel} onChange={(e) => setOtherModel(e.target.value)} placeholder="@cf/…" aria-label="اسم النموذج" />}
+        </Field>
+      ) : (
+        <>
+          <Field label="مفتاح Claude API" help={settings.hasClaudeKey ? `محفوظ (${settings.claudeApiKey}). اتركه فارغاً للإبقاء عليه.` : 'من console.anthropic.com ← API Keys. يُحفظ في الخادم فقط ولا يصل للاعبين.'}>
+            <input dir="ltr" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk-ant-…" aria-label="مفتاح Claude" />
+          </Field>
+          <Field label="نموذج Claude" help="الأدق أغلى. الرسوم على حسابك في Anthropic حسب الاستخدام">
+            <select value={claudeModel} onChange={(e) => setClaudeModel(e.target.value)} aria-label="نموذج Claude">
+              {CLAUDE_MODELS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              <option value="__other">نموذج آخر…</option>
+            </select>
+            {claudeModel === '__other' && <input dir="ltr" value={otherClaude} onChange={(e) => setOtherClaude(e.target.value)} placeholder="claude-…" aria-label="اسم نموذج Claude" />}
+          </Field>
+        </>
+      )}
+      {err && <p className="error-text" role="alert">{err}</p>}
+      <div className="sheet-actions">
+        <button className="btn primary" onClick={() => save()} data-testid="engine-save">حفظ</button>
+        {engine === 'claude' && settings.hasClaudeKey && <button className="btn ghost" onClick={() => confirm('حذف مفتاح Claude من الخادم؟') && save({ claudeApiKey: null })}>حذف المفتاح</button>}
         <button className="btn ghost" onClick={onClose}>إلغاء</button>
       </div>
     </Sheet>
