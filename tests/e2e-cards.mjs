@@ -3,7 +3,7 @@
 // Each round the admin leaves one card in the deck so everyone draws a known card.
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
-const CARD_IDS = ['shield', 'silence', 'secret', 'hint', 'lock', 'extra', 'safe'];
+const CARD_IDS = ['shield', 'silence', 'secret', 'hint', 'lock', 'extra', 'safe', 'luck'];
 import { Client, sleep, URL_BASE } from './probes/wsclient.mjs';
 
 let failures = 0;
@@ -51,6 +51,32 @@ await page.getByText('كل لاعب يسحب كرتاً سرياً').waitFor();
 check('only the host may switch', !(await C.call('room:cards', { on: false })).ok);
 await shot('cards-lobby');
 
+// --- Round 0: all 8 cards lie face down; B picks first and sees them all turn over ---
+await admin('/settings', { method: 'PUT', body: { disabledCards: [] } });
+await sleep(3500); // settings are cached for 3 s
+check('round with all cards started', (await A.call('game:start')).ok);
+await page.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill('مسطرة');
+await page.getByRole('button', { name: /مسطرة.*خبّئه/ }).first().click();
+await page.getByText('اختر كرتاً من 8 كروت مقلوبة').waitFor();
+check('8 face-down cards', (await page.locator('.card-slot').count()) === 8);
+await shot('cards-deck');
+await page.getByTestId('card-slot-5').click();
+await page.getByTestId('my-card').waitFor();
+await page.waitForTimeout(1200); // the others turn over too
+const faces = await page.locator('.card-slot img').evaluateAll((imgs) => imgs.map((i) => i.alt));
+const TITLES = ['احجب صندوقي', 'اسكت لاعباً', 'سؤال سري', 'تلميح', 'اقفل صندوقي', 'سؤال إضافي', 'تخمين آمن', 'حظ أوفر'];
+check('all 8 cards turn over, each once', faces.length === 8 && new Set(faces).size === 8 && faces.every((f) => TITLES.includes(f)), faces);
+await shot('cards-deck-turned');
+await A.call('item:hide', { itemId: 'cat' });
+await C.call('item:hide', { itemId: 'spoon' });
+await A.call('card:draw');
+await C.call('card:draw');
+await page.getByText('الكل جاهز، تبدأ الجولة').waitFor();
+await page.getByText('الدور 1').waitFor();
+check('the round starts after the short pause', true);
+A.call('room:reset');
+await page.getByText('غرفة الانتظار').waitFor();
+
 /** Start a round where everyone draws `card`; B hides and draws in the browser. */
 async function round(card, item) {
   await onlyCard(card);
@@ -62,7 +88,7 @@ async function round(card, item) {
   await C.call('card:draw');
   await page.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill(item);
   await page.getByRole('button', { name: new RegExp(`${item}.*خبّئه`) }).first().click();
-  await page.getByTestId('card-slot-1').click();
+  await page.getByTestId('card-slot-0').click(); // one card left in the deck: one face-down card
   // B drew last, so the round starts at once and shows B's card in full during the first turn.
   await page.getByText('الدور 1').waitFor();
   await page.getByTestId('my-card').first().waitFor();
@@ -72,7 +98,7 @@ const pass = async (client, q) => { await client.call('question:confirm', { ques
 
 // --- Round 1: 🔍 secret question, from the browser ---
 await round('secret', 'سيارة');
-check('B drew the secret card', (await page.getByTestId('my-card').first().textContent()).includes('سؤال سري'));
+check('B drew the secret card', (await page.getByTestId('my-card').first().getByRole('img', { name: 'سؤال سري' }).count()) === 1);
 check('others cannot see B\'s card', sa.players.find((p) => p.name === 'بدر').card === null && sa.players.find((p) => p.name === 'بدر').hasCard === true);
 await page.getByText('🃏 كرتك لهذه الجولة').waitFor(); // shown while it is A's turn
 await pass(A, 'q_living');

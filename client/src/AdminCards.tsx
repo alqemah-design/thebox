@@ -1,6 +1,6 @@
 // Admin panel: power cards. On or off, free or for subscribers, which cards are in the deck.
 import { useEffect, useState } from 'react';
-import { CARDS } from '../../src/shared/cards';
+import { CARDS, cardImage } from '../../src/shared/cards';
 import type { CardId } from '../../src/shared/types';
 import { api, Toggle, type Settings } from './Admin';
 
@@ -31,7 +31,7 @@ export function CardsTab({ settings, onSaved }: { settings: Settings; onSaved: (
   return (
     <section className="admin-section">
       <p className="hint">
-        قبل كل جولة يسحب كل لاعب كرتاً مقلوباً، ويستخدمه مرة واحدة في دوره. الكروت للعب الكلاسيكي فقط، ومنشئ الروم يستطيع إيقافها لروم من اللوبي.
+        قبل كل جولة تظهر الكروت المفعّلة مقلوبة، فيختار كل لاعب واحداً ويستخدمه مرة في دوره. كرت «حظ أوفر» فاضي لا يفعل شيئاً. الكروت للعب الكلاسيكي فقط، ومنشئ الروم يستطيع إيقافها لروم من اللوبي.
       </p>
       <Toggle label="كروت المساعدة في اللعبة" help="عند الإيقاف تُلعب كل الجولات بدون كروت" checked={f.cardsEnabled} onChange={(v) => setF({ ...f, cardsEnabled: v })} />
 
@@ -59,7 +59,7 @@ export function CardsTab({ settings, onSaved }: { settings: Settings; onSaved: (
               return (
                 <li key={c.id} className={on ? '' : 'off'}>
                   <label className="setting toggle">
-                    <span className="card-settings-icon" aria-hidden>{c.icon}</span>
+                    <img className="card-settings-img" src={cardImage(c.id)} alt="" width={360} height={490} />
                     <span className="setting-text">
                       <strong>{c.title}</strong>
                       <small>{c.text}</small>

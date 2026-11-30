@@ -524,7 +524,7 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
         <div className="hidden-card">
           <GiftBox theme={myIndex} open icon={hidden.icon} size={120} />
           <p>خبّأت: <strong>{hidden.icon} {hidden.name}</strong></p>
-          <p className="muted">بانتظار {waiting} لاعب…</p>
+          <p className="muted">{waiting ? `بانتظار ${waiting} لاعب…` : '✅ الكل جاهز، تبدأ الجولة…'}</p>
           <p className="muted small">يمكنك تغييره قبل انتهاء الوقت:</p>
         </div>
       ) : (

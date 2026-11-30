@@ -3,7 +3,7 @@ export type Answer = 'yes' | 'no' | 'sometimes';
 export type ShownAnswer = Answer | 'masked';
 
 /** Power cards (see cards.ts). */
-export type CardId = 'shield' | 'silence' | 'secret' | 'hint' | 'lock' | 'extra' | 'safe';
+export type CardId = 'shield' | 'silence' | 'secret' | 'hint' | 'lock' | 'extra' | 'safe' | 'luck';
 
 export interface Attribute {
   id: string;
