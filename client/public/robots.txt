@@ -1,0 +1,9 @@
+# الصندوق: لعبة جماعية للعائلة والأصدقاء
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /setup
+Disallow: /api/
+Disallow: /pay/
+
+Sitemap: https://albox.fun/sitemap.xml
