@@ -17,7 +17,7 @@ const isGeneral = (x: { section?: string }) => !x.section || x.section === 'gene
  * Bottom sheet for editing. Rendered at the end of <body> (outside the page layout) and locks the page
  * behind it, so nothing on the page can push, clip or scroll it on phones.
  */
-function Sheet({ label, children }: { label: string; children: ReactNode }) {
+export function Sheet({ label, children }: { label: string; children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add('sheet-open');
