@@ -793,4 +793,5 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .faq-item summary { font-weight: 700; cursor: pointer; list-style-position: inside; }
 .faq-item p { margin: 8px 0 0; color: var(--muted); line-height: 1.7; }
 /* Prerendered page (scripts/prerender.mjs): room for the start card until the app draws it. */
-.start-placeholder { min-height: 330px; }
+.start-placeholder { min-height: 880px; }
+@media (min-width: 700px) { .start-placeholder { min-height: 810px; } }
