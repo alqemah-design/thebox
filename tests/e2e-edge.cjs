@@ -60,6 +60,7 @@ const errors = [];
   for (const [p, t] of [[a, 'قلم'], [b, 'خلخال'], [c, 'بنادول']]) {
     await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill(t);
     await p.getByRole('button', { name: /خبّئه/ }).click();
+    await p.getByTestId('card-slot-0').click(); // power cards are on by default
   }
   await a.getByText('دورك!').waitFor();
   await check('game');

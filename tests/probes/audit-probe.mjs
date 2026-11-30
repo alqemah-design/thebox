@@ -24,7 +24,10 @@ async function room(n) {
 async function started(n, items = ['cat', 'car', 'spoon', 'pen', 'dog', 'cup', 'key', 'bed']) {
   const r = await room(n);
   await r.host.call('game:start');
-  for (let i = 0; i < n; i++) await r.all[i].call('item:hide', { itemId: items[i] });
+  for (let i = 0; i < n; i++) {
+    await r.all[i].call('item:hide', { itemId: items[i] });
+    await r.all[i].call('card:draw'); // power cards are on by default
+  }
   await sleep(150);
   return r;
 }

@@ -67,6 +67,8 @@ export const sounds = {
   join: () => play([[660, 0, 0.12], [880, 0.1, 0.18]]),
   /** Round won. */
   win: () => play([[523, 0, 0.15], [659, 0.15, 0.15], [784, 0.3, 0.15], [1047, 0.45, 0.6, 'sine', 0.24]]),
+  /** A power card is used. */
+  card: () => play([[880, 0, 0.08, 'triangle', 0.1], [1320, 0.08, 0.08, 'triangle', 0.1], [1760, 0.16, 0.18, 'sine', 0.12]]),
   /** A reaction pops up. */
   pop: () => play([[900, 0, 0.06, 'sine', 0.08]]),
   /** Last seconds of a timer. */

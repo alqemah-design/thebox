@@ -24,6 +24,7 @@ const AVATARS = { سارة: 'الغامض', فهد: 'أبو شماغ', نورة:
   const hide = async (p, typed) => {
     await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill(typed);
     await p.getByRole('button', { name: /خبّئه/ }).click();
+    await p.getByTestId('card-slot-0').click(); // power cards are on by default
   };
   const ask = async (p, q) => {
     await p.getByText('دورك!').waitFor();

@@ -1,5 +1,7 @@
 // Admin panel: statistics (visitors, rooms played, players per room, time played).
 import { useEffect, useState } from 'react';
+import { CARDS_BY_ID } from '../../src/shared/cards';
+import type { CardId } from '../../src/shared/types';
 import { api, Stat } from './Admin';
 
 interface Totals {
@@ -14,7 +16,7 @@ interface RoomRow {
   code: string; createdAt: number; lastAt: number; endedAt: number | null; players: number; maxPlayers: number; games: number;
   gamesFinished: number; playMs: number; questions: number; screens: number;
 }
-interface Report { days: number; totals: Totals; daily: DayRow[]; rooms: RoomRow[] }
+interface Report { days: number; totals: Totals; daily: DayRow[]; rooms: RoomRow[]; cards: { card: string; uses: number }[] }
 
 const PERIODS: [number, string][] = [[1, 'اليوم'], [7, '٧ أيام'], [30, '٣٠ يوماً'], [0, 'الكل']];
 const OPEN_MS = 3 * 60 * 60 * 1000;
@@ -88,6 +90,16 @@ export function StatsTab() {
             مدة اللعب: من بدء الجولة إلى النتائج، بدون وقت الانتظار في اللوبي. الأيام بتوقيت السعودية.
             بدأ تسجيل هذه الأرقام مع هذا التحديث، فما لُعب قبله لا يظهر هنا.
           </p>
+
+          <h2>كروت المساعدة</h2>
+          {r.cards.length === 0 ? <p className="muted">لم يُستخدم أي كرت في هذه الفترة.</p> : (
+            <div className="stat-grid">
+              {r.cards.map((c) => {
+                const def = CARDS_BY_ID.get(c.card as CardId);
+                return <Stat key={c.card} label={def ? `${def.icon} ${def.title}` : c.card} value={c.uses} hint="مرة استُخدم" />;
+              })}
+            </div>
+          )}
 
           {r.daily.length > 0 && (
             <>

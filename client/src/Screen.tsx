@@ -6,17 +6,18 @@ import { useEffect, useState } from 'react';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel } from '../../src/shared/content';
 import { MYSTERY_ID } from '../../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../../src/shared/stats';
-import type { Answer, Perks, PublicPlayer, PublicState } from '../../src/shared/types';
+import type { Answer, Perks, PublicPlayer, PublicState, ShownAnswer } from '../../src/shared/types';
 import { sounds, useMuted, useWakeLock } from './feedback';
 import { GiftBox } from './GiftBox';
+import { BoxBadges, CardBanner } from './Cards';
 import { call, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
 import { syncContent, useContentVersion } from './contentSync';
 
 type ScreenState = PublicState & { perks: Perks; serverNow: number };
 
-const ANSWER_ICON: Record<Answer, string> = { yes: '✅', no: '❌', sometimes: '🤷' };
-const ANSWER_TEXT: Record<Answer, string> = { yes: 'نعم', no: 'لا', sometimes: 'أحياناً' };
+const ANSWER_ICON: Record<ShownAnswer, string> = { yes: '✅', no: '❌', sometimes: '🤷', masked: '🙈' };
+const ANSWER_TEXT: Record<ShownAnswer, string> = { yes: 'نعم', no: 'لا', sometimes: 'أحياناً', masked: 'محجوب' };
 const MEDALS = ['🥇', '🥈', '🥉'];
 const WATCH_KEY = 'alsundooq:screen';
 
@@ -198,15 +199,16 @@ function TvLobby({ s }: { s: ScreenState }) {
 }
 
 function TvHiding({ s }: { s: ScreenState }) {
+  const cards = !!s.cardDeck?.length;
   return (
     <section className="tv-center">
-      <h2 className="tv-title">كل لاعب يخبّئ شيئاً في صندوقه 🤫</h2>
+      <h2 className="tv-title">كل لاعب يخبّئ شيئاً في صندوقه 🤫{cards && ' ويسحب كرت مساعدة 🃏'}</h2>
       <ul className="tv-players">
         {s.players.map((p, i) => (
-          <li key={p.id} className={p.hasHidden ? 'ready' : ''}>
+          <li key={p.id} className={p.hasHidden && (!cards || p.hasCard) ? 'ready' : ''}>
             <GiftBox theme={i} size={90} tag={p.avatar} shake={p.hasHidden} />
             <span><Avatar a={p.avatar} size={34} /> {p.name}</span>
-            <small>{p.hasHidden ? '✅ خبّأ' : '… يفكّر'}</small>
+            <small>{p.hasHidden ? '✅ خبّأ' : '… يفكّر'}{cards && p.hasCard ? ' · 🃏' : ''}</small>
           </li>
         ))}
       </ul>
@@ -216,7 +218,7 @@ function TvHiding({ s }: { s: ScreenState }) {
 
 function TvBox({ p, i, s }: { p: PublicPlayer; i: number; s: ScreenState }) {
   const last = s.asked[s.asked.length - 1];
-  const showLatest = last && s.phase === 'guessing';
+  const showLatest = last && (s.phase === 'guessing' || (s.phase === 'asking' && last.turn === s.turnNumber));
   const isTurn = s.players[s.turnIndex]?.id === p.id;
   const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
   const history = s.asked.filter((a) => a.answers[p.id]).slice(-6).reverse();
@@ -226,6 +228,7 @@ function TvBox({ p, i, s }: { p: PublicPlayer; i: number; s: ScreenState }) {
       <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} shake={!!showLatest} size={120} key={`${p.id}-${s.asked.length}`} />
       <strong className="tv-name"><Avatar a={p.avatar} size={40} /> {p.name}{!p.connected && ' 📴'}</strong>
       {p.eliminated && item && <span className="revealed">{p.left ? 'غادر · ' : ''}{item.name}</span>}
+      <BoxBadges p={p} />
       <div className="chips">
         {history.map((a) => (
           <span key={a.questionId} className={`chip ${a.answers[p.id]}`}>{ANSWER_ICON[a.answers[p.id]]} {attrLabel(QUESTIONS_BY_ID.get(a.questionId)?.attr ?? '')}</span>
@@ -248,7 +251,8 @@ function TvPlay({ s }: { s: ScreenState }) {
         {s.phase === 'asking' && <span className="muted">يكتب سؤاله…</span>}
         {s.phase === 'guessing' && <span className="muted">يقرر هل يخمّن صندوقاً…</span>}
       </div>
-      {s.phase === 'guessing' && last ? (
+      <CardBanner s={s} tv />
+      {last && (s.phase === 'guessing' || (s.phase === 'asking' && last.turn === s.turnNumber)) ? (
         <div className="question-banner tv-question">❓ {last.text}</div>
       ) : lastGuess && lastGuess.turn === s.turnNumber - 1 ? (
         <div className={`tv-guess ${lastGuess.correct ? 'yes' : 'no'}`}>

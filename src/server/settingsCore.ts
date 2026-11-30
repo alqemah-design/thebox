@@ -1,5 +1,7 @@
 // Business settings that the owner changes from the admin panel while the game is running.
 // Pure part (types, defaults, validation): shared by the Node server and the Cloudflare Worker.
+import { CARD_IDS } from '../shared/cards';
+import type { CardId } from '../shared/types';
 import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
 
 export interface Settings {
@@ -19,6 +21,12 @@ export interface Settings {
   hardItemsPaidOnly: boolean;
   /** The TV/presenter screen is only for rooms owned by paid accounts. */
   presenterPaidOnly: boolean;
+  /** Power cards in the game (each room's host can still turn them off). */
+  cardsEnabled: boolean;
+  /** Power cards are only for rooms owned by paid accounts. */
+  cardsPaidOnly: boolean;
+  /** Cards the owner took out of the deck. */
+  disabledCards: CardId[];
   /** Short message shown on the home screen (offers, news). Empty = hidden. */
   announcement: string;
   /** Stop new rooms from being created (rooms in progress continue). */
@@ -77,6 +85,9 @@ export const DEFAULTS: Settings = {
   freeMaxPlayers: 12,
   hardItemsPaidOnly: false,
   presenterPaidOnly: false,
+  cardsEnabled: true,
+  cardsPaidOnly: false,
+  disabledCards: [],
   announcement: '',
   maintenance: false,
   paymentProvider: 'none',
@@ -152,6 +163,12 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('freeMaxPlayers' in patch) next.freeMaxPlayers = int(patch.freeMaxPlayers, 2, 12, 'حد اللاعبين للمجاني');
   if ('hardItemsPaidOnly' in patch) next.hardItemsPaidOnly = patch.hardItemsPaidOnly === true;
   if ('presenterPaidOnly' in patch) next.presenterPaidOnly = patch.presenterPaidOnly === true;
+  if ('cardsEnabled' in patch) next.cardsEnabled = patch.cardsEnabled === true;
+  if ('cardsPaidOnly' in patch) next.cardsPaidOnly = patch.cardsPaidOnly === true;
+  if ('disabledCards' in patch) {
+    if (!Array.isArray(patch.disabledCards)) throw new SettingsError('قائمة الكروت غير صالحة');
+    next.disabledCards = CARD_IDS.filter((id) => (patch.disabledCards as unknown[]).includes(id));
+  }
   if ('announcement' in patch) next.announcement = text(patch.announcement, 200, 'الإعلان');
   if ('maintenance' in patch) next.maintenance = patch.maintenance === true;
   if ('paymentProvider' in patch) {

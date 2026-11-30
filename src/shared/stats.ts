@@ -27,7 +27,7 @@ export function emptySeries(): Series {
 }
 
 /** Stats for one finished game, best player first. */
-export function gameStats(s: Pick<GameState, 'players' | 'asked' | 'guesses' | 'winnerIds'> & { players: { left?: boolean }[] }): PlayerGameStats[] {
+export function gameStats(s: Pick<GameState, 'players' | 'guesses' | 'winnerIds'> & { asked: { askerId: string }[]; players: { left?: boolean }[] }): PlayerGameStats[] {
   const rows = s.players.map((p) => {
     const mine = s.guesses.filter((g) => g.guesserId === p.id);
     const correctGuesses = mine.filter((g) => g.correct).length;

@@ -1,8 +1,9 @@
 // Pure game logic: every function takes a state and returns a new state (or throws GameError).
+import { SHIELD_QUESTIONS } from './cards';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, enabledItems, enabledQuestions } from './content';
 import { AVATARS, cleanAvatar, cleanName, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
-import type { GameMode, GameState, Item, Player, PublicState } from './types';
+import type { Answer, CardId, CardSecret, GameMode, GameState, Item, Player, PublicState, ShownAnswer } from './types';
 
 /** Key used for the shared box in challenge mode (in answers and guesses). */
 export const MYSTERY_ID = '__box';
@@ -18,6 +19,8 @@ export const ASK_MS = 45_000;
 export const GUESS_MS = 25_000;
 /** An offline player's turn is skipped after this long instead of the full timer. */
 export const OFFLINE_TURN_MS = 8_000;
+/** After using a card, the player has at least this long left to ask their question. */
+export const CARD_TIME_MS = 20_000;
 
 /** Timers and turn limits in use. Defaults above; the admin panel can change them (setTimings). */
 export const TIMINGS = {
@@ -57,6 +60,7 @@ export function createGame(code: string, host: NewPlayer): GameState {
     deadline: null,
     winnerIds: [],
     series: emptySeries(),
+    cardsOn: true,
   };
 }
 
@@ -148,7 +152,7 @@ export function leave(s: GameState, id: string, now: number): GameState {
       // Not enough players left to play: back to the lobby.
       return { ...next, phase: 'lobby', deadline: null, players: next.players.map((p) => ({ ...p, itemId: null })) };
     }
-    return next.players.every((p) => p.itemId) ? beginPlay(next, now) : next;
+    return hidingDone(next) ? beginPlay(next, now) : next;
   }
   let next: GameState = { ...s, players: updatePlayer(s, id, { connected: false, left: true }) };
   if (inPlay(s)) {
@@ -169,6 +173,13 @@ export function setMode(s: GameState, byId: string, mode: GameMode): GameState {
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
   if (mode !== 'classic' && mode !== 'challenge') fail('نوع لعب غير معروف');
   return { ...s, mode };
+}
+
+/** Lobby: the host turns power cards on or off for the room. */
+export function setCards(s: GameState, byId: string, on: boolean): GameState {
+  if (byId !== s.hostId) fail('فقط المضيف يختار كروت المساعدة');
+  if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
+  return { ...s, cardsOn: on };
 }
 
 /** Remove a player from the lobby (host only). */
@@ -206,7 +217,12 @@ export interface StartOptions {
   allowHard?: boolean;
   /** Tests only: put this item in the challenge box instead of a random one. */
   forceItemId?: string;
+  /** Power cards the owner allows (empty or missing: no cards). Used when the host has cards on. */
+  cards?: CardId[];
 }
+
+/** A player's per-round card fields, cleared. */
+const NO_CARD: Partial<Player> = { card: null, cardUsed: false, shield: 0, locked: false, skipMore: 0, extraAsk: false, safeGuess: false };
 
 export function startGame(s: GameState, byId: string, now: number, opts: StartOptions = {}): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ اللعبة');
@@ -214,32 +230,57 @@ export function startGame(s: GameState, byId: string, now: number, opts: StartOp
   // Players who went offline in the lobby are not dealt in.
   const players = s.players.filter((p) => p.connected);
   if (players.length < MIN_PLAYERS) fail(`تحتاج ${MIN_PLAYERS} لاعبين متصلين على الأقل`);
+  // Power cards: classic mode only (in challenge mode nobody has a box of their own).
+  const cardDeck = s.mode === 'classic' && s.cardsOn !== false ? [...(opts.cards ?? [])] : [];
+  const fresh = { ...s, players: players.map((p) => ({ ...p, ...NO_CARD })), cardDeck, cardLog: [], cardSecrets: [] };
   // The host may start before everyone is ready: they choose to start now or wait.
   if (s.mode === 'challenge') {
     // No hiding: the game puts one random item in the shared box and play starts at once.
     const pool: Item[] = enabledItems().filter((i) => opts.allowHard || !i.hard);
     const forced = opts.forceItemId ? ITEMS_BY_ID.get(opts.forceItemId) : undefined;
     const item = forced ?? pool[Math.floor((opts.rng ?? Math.random)() * pool.length)];
-    return beginPlay({ ...s, players, mysteryItemId: item.id }, now);
+    return beginPlay({ ...fresh, mysteryItemId: item.id }, now);
   }
-  return { ...s, players, phase: 'hiding', deadline: now + TIMINGS.hideMs };
+  return { ...fresh, phase: 'hiding', deadline: now + TIMINGS.hideMs };
 }
+
+const cardsInPlay = (s: GameState) => (s.cardDeck?.length ?? 0) > 0;
+
+/** Hiding ends early once everyone has hidden an item (and drawn a card, when cards are on). */
+const hidingDone = (s: GameState) => s.players.every((p) => p.itemId && (!cardsInPlay(s) || p.card));
+
+/** Hiding: the player turns over one of the face-down cards (the card itself is random). */
+export function drawCard(s: GameState, playerId: string, now: number, rng: () => number = Math.random): GameState {
+  if (s.phase !== 'hiding') fail('ليس وقت سحب الكروت');
+  if (!cardsInPlay(s)) fail('الكروت غير مفعّلة في هذه الجولة');
+  if (getPlayer(s, playerId).card) fail('سحبت كرتك');
+  const next = { ...s, players: updatePlayer(s, playerId, { card: pickCard(s, rng), cardUsed: false }) };
+  return hidingDone(next) ? beginPlay(next, now) : next;
+}
+
+const pickCard = (s: GameState, rng: () => number): CardId => {
+  const deck = s.cardDeck!;
+  return deck[Math.floor(rng() * deck.length)] ?? deck[0];
+};
 
 export function hideItem(s: GameState, playerId: string, itemId: string, now: number): GameState {
   if (s.phase !== 'hiding') fail('ليس وقت الإخفاء');
   if (!ITEMS_BY_ID.has(itemId) || ITEMS_BY_ID.get(itemId)!.disabled) fail('صنف غير معروف');
   getPlayer(s, playerId);
   const next = { ...s, players: updatePlayer(s, playerId, { itemId }) };
-  return next.players.every((p) => p.itemId) ? beginPlay(next, now) : next;
+  return hidingDone(next) ? beginPlay(next, now) : next;
 }
 
 /** End of the hiding timer: anyone who did not choose gets a random item. */
 export function finishHiding(s: GameState, now: number, rng: () => number = Math.random): GameState {
   if (s.phase !== 'hiding') return s;
   const pool = enabledItems();
-  const players = s.players.map((p) =>
-    p.itemId ? p : { ...p, itemId: pool[Math.floor(rng() * pool.length)].id },
-  );
+  const players = s.players.map((p) => ({
+    ...p,
+    itemId: p.itemId ?? pool[Math.floor(rng() * pool.length)].id,
+    // Anyone who did not turn a card over gets one at random.
+    card: cardsInPlay(s) ? p.card ?? pickCard(s, rng) : p.card,
+  }));
   return beginPlay({ ...s, players }, now);
 }
 
@@ -263,8 +304,105 @@ export function askQuestion(s: GameState, playerId: string, questionId: string, 
     s.mode === 'challenge'
       ? { [MYSTERY_ID]: answerFor(ITEMS_BY_ID.get(s.mysteryItemId!)!, q.attr) }
       : Object.fromEntries(s.players.map((p) => [p.id, answerFor(ITEMS_BY_ID.get(p.itemId!)!, q.attr)]));
-  const asked = [...s.asked, { turn: s.turnNumber, askerId: playerId, questionId, text: q.text, answers }];
-  return { ...s, asked, phase: 'guessing', deadline: now + TIMINGS.guessMs };
+  // 🙈: boxes whose owners hide them from other players' questions.
+  const masked = s.players.filter((p) => p.id !== playerId && !p.eliminated && (p.shield ?? 0) > 0).map((p) => p.id);
+  const players = masked.length ? s.players.map((p) => (masked.includes(p.id) ? { ...p, shield: (p.shield ?? 0) - 1 } : p)) : s.players;
+  const asked = [...s.asked, { turn: s.turnNumber, askerId: playerId, questionId, text: q.text, answers, ...(masked.length ? { masked } : {}) }];
+  // ➕: a second question this turn (answers to the first are shown meanwhile).
+  if (getPlayer(s, playerId).extraAsk) {
+    return { ...s, asked, players: players.map((p) => (p.id === playerId ? { ...p, extraAsk: false } : p)), phase: 'asking', deadline: now + TIMINGS.askMs };
+  }
+  return { ...s, asked, players, phase: 'guessing', deadline: now + TIMINGS.guessMs };
+}
+
+/** A turn to skip: a second one stacks after the first (🤐 on top of a wrong guess). */
+const addSkip = (p: Player): Partial<Player> => (p.skipNext ? { skipMore: (p.skipMore ?? 0) + 1 } : { skipNext: true });
+
+/** Who can be picked for 🤐, 🔍 and 💡: another player still in the round. */
+function cardTarget(s: GameState, playerId: string, targetId: string | undefined): Player {
+  if (!targetId) fail('اختر لاعباً');
+  if (targetId === playerId) fail('اختر لاعباً غيرك');
+  const t = getPlayer(s, targetId!);
+  if (t.eliminated || t.left) fail('هذا اللاعب خرج من الجولة');
+  return t;
+}
+
+const GENERIC_CATEGORIES = new Set(['متفرقات', 'أشياء صعبة 🔥']);
+
+/** 💡: the item's category, or (when that says nothing) one thing that is true about it. */
+export function hintFor(item: Item, rng: () => number = Math.random): string {
+  if (item.category && !GENERIC_CATEGORIES.has(item.category)) return `من فئة «${item.category}»`;
+  const facts = item.yes.map((attr) => enabledQuestions().find((q) => q.attr === attr)).filter((q): q is NonNullable<typeof q> => !!q);
+  const fact = facts[Math.floor(rng() * facts.length)];
+  return fact ? `${fact.text} ✅ نعم` : `من فئة «${item.category}»`;
+}
+
+export interface CardChoice {
+  targetId?: string;
+  /** 🔍: the question to ask about the target's box. */
+  questionId?: string;
+}
+
+/** Use your power card, on your own turn. Returns the new state and, for 🔍/💡, what you learn. */
+export function useCard(s: GameState, playerId: string, choice: CardChoice, now: number, rng: () => number = Math.random): { state: GameState; secret?: CardSecret } {
+  if (s.phase !== 'asking' && s.phase !== 'guessing') fail('ليس هذا وقت الكروت');
+  if (currentPlayer(s).id !== playerId) fail('تستخدم كرتك في دورك');
+  const me = getPlayer(s, playerId);
+  const card = me.card ?? fail('ليس معك كرت');
+  if (me.cardUsed) fail('استخدمت كرتك في هذه الجولة');
+  // Every card is used before asking, except 🛟 which also works while deciding to guess.
+  if (s.phase !== 'asking' && card !== 'safe') fail('استخدم هذا الكرت قبل أن تسأل');
+
+  let players = updatePlayer(s, playerId, { cardUsed: true });
+  const set = (id: string, patch: Partial<Player>) => (players = players.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  let targetId: string | undefined;
+  let secret: CardSecret | undefined;
+
+  switch (card) {
+    case 'shield':
+      set(playerId, { shield: SHIELD_QUESTIONS });
+      break;
+    case 'lock':
+      set(playerId, { locked: true });
+      break;
+    case 'extra':
+      set(playerId, { extraAsk: true });
+      break;
+    case 'safe':
+      set(playerId, { safeGuess: true });
+      break;
+    case 'silence': {
+      const t = cardTarget(s, playerId, choice.targetId);
+      targetId = t.id;
+      set(t.id, addSkip(t));
+      break;
+    }
+    case 'secret': {
+      const t = cardTarget(s, playerId, choice.targetId);
+      const q = QUESTIONS_BY_ID.get(String(choice.questionId ?? ''));
+      if (!q || q.disabled) fail('اختر سؤالاً');
+      const answer: Answer = answerFor(ITEMS_BY_ID.get(t.itemId!)!, q!.attr);
+      targetId = t.id;
+      secret = { turn: s.turnNumber, byId: playerId, targetId, card: 'secret', text: q!.text, answer };
+      break;
+    }
+    case 'hint': {
+      const t = cardTarget(s, playerId, choice.targetId);
+      targetId = t.id;
+      secret = { turn: s.turnNumber, byId: playerId, targetId, card: 'hint', text: hintFor(ITEMS_BY_ID.get(t.itemId!)!, rng) };
+      break;
+    }
+  }
+
+  const state: GameState = {
+    ...s,
+    players,
+    cardLog: [...(s.cardLog ?? []), { turn: s.turnNumber, playerId, card, ...(targetId ? { targetId } : {}) }],
+    cardSecrets: secret ? [...(s.cardSecrets ?? []), secret] : s.cardSecrets ?? [],
+    // Time to use the card does not eat the whole turn.
+    deadline: s.phase === 'asking' && s.deadline ? Math.max(s.deadline, now + CARD_TIME_MS) : s.deadline,
+  };
+  return { state, secret };
 }
 
 export function guess(s: GameState, guesserId: string, targetId: string, itemId: string, now: number): GameState {
@@ -280,12 +418,16 @@ export function guess(s: GameState, guesserId: string, targetId: string, itemId:
   if (targetId === guesserId) fail('لا يمكنك تخمين صندوقك');
   const target = getPlayer(s, targetId);
   if (target.eliminated) fail('هذا الصندوق مكشوف');
+  if (target.locked) fail(`🔒 صندوق ${target.name} مقفل حتى يرجع له الدور`);
   if (!ITEMS_BY_ID.has(itemId)) fail('صنف غير معروف');
   const correct = target.itemId === itemId;
   const guesses = [...s.guesses, { turn: s.turnNumber, guesserId, targetId, itemId, correct }];
+  const guesser = getPlayer(s, guesserId);
   const players = correct
     ? updatePlayer(s, targetId, { eliminated: true, eliminatedBy: guesserId })
-    : updatePlayer(s, guesserId, { skipNext: true });
+    : guesser.safeGuess
+      ? s.players // 🛟: a wrong guess costs nothing this turn
+      : updatePlayer(s, guesserId, addSkip(guesser));
   return nextTurn({ ...s, guesses, players }, now);
 }
 
@@ -317,15 +459,19 @@ function nextTurn(s: GameState, now: number): GameState {
     if (outOfTurns) return finish(s, active);
   }
 
-  let players = s.players;
+  // This turn's ➕ and 🛟 end with it.
+  let players = s.players.map((p) => (p.extraAsk || p.safeGuess ? { ...p, extraAsk: false, safeGuess: false } : p));
   let idx = s.turnIndex;
   // Walk to the next active player, consuming skip penalties. Bounded so it always ends.
-  for (let steps = 0; steps < players.length * 2; steps++) {
+  for (let steps = 0; steps < players.length * 3; steps++) {
     idx = (idx + 1) % players.length;
     const p = players[idx];
     if (p.eliminated) continue;
+    // 🔒 lasts until the turn comes back to its owner (played or skipped).
+    if (p.locked) players = players.map((x) => (x.id === p.id ? { ...x, locked: false } : x));
     if (p.skipNext) {
-      players = players.map((x) => (x.id === p.id ? { ...x, skipNext: false } : x));
+      const more = p.skipMore ?? 0;
+      players = players.map((x) => (x.id === p.id ? { ...x, locked: false, skipNext: more > 0, skipMore: Math.max(0, more - 1) } : x));
       continue;
     }
     break;
@@ -338,7 +484,7 @@ export function resetToLobby(s: GameState, byId: string): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ جولة جديدة');
   const players = s.players
     .filter((p) => p.connected && !p.left)
-    .map((p) => ({ ...p, itemId: null, eliminated: false, skipNext: false, eliminatedBy: undefined, ready: false }));
+    .map((p) => ({ ...p, ...NO_CARD, itemId: null, eliminated: false, skipNext: false, eliminatedBy: undefined, ready: false }));
   const hostId = players.some((p) => p.id === s.hostId) ? s.hostId : players[0]?.id ?? s.hostId;
   return {
     ...createGame(s.code, players[0] ?? s.players[0]),
@@ -346,33 +492,37 @@ export function resetToLobby(s: GameState, byId: string): GameState {
     players: players.map((p) => (p.id === hostId ? { ...p, ready: true } : p)),
     series: s.series,
     mode: s.mode,
+    cardsOn: s.cardsOn !== false,
   };
 }
 
-/** What a TV/presenter screen may see: nobody's hidden item until it is revealed. */
+/** What a TV/presenter screen may see: nobody's hidden item or card until it is revealed. */
 export function spectatorView(s: GameState): PublicState {
-  return {
-    ...s,
-    mysteryItemId: s.phase === 'finished' ? s.mysteryItemId : null,
-    you: '',
-    players: s.players.map((p) => ({
-      ...p,
-      hasHidden: !!p.itemId,
-      itemId: p.eliminated || s.phase === 'finished' ? p.itemId : null,
-    })),
-  };
+  return { ...viewFor(s, ''), you: '' };
 }
 
-/** What one player is allowed to see. Other players' items stay hidden until revealed. */
+/**
+ * What one player is allowed to see. Other players' items stay hidden until revealed; so do their
+ * cards until used, answers hidden with 🙈 (until the round ends) and what others learned with 🔍/💡.
+ */
 export function viewFor(s: GameState, playerId: string): PublicState {
+  const done = s.phase === 'finished';
   return {
     ...s,
-    mysteryItemId: s.phase === 'finished' ? s.mysteryItemId : null,
+    mysteryItemId: done ? s.mysteryItemId : null,
     you: playerId,
     players: s.players.map((p) => ({
       ...p,
       hasHidden: !!p.itemId,
-      itemId: p.id === playerId || p.eliminated || s.phase === 'finished' ? p.itemId : null,
+      itemId: (playerId && p.id === playerId) || p.eliminated || done ? p.itemId : null,
+      card: (playerId && p.id === playerId) || p.cardUsed || done ? p.card ?? null : null,
+      hasCard: !!p.card && !p.cardUsed,
     })),
+    asked: s.asked.map((a) =>
+      !a.masked?.length || done
+        ? a
+        : { ...a, answers: Object.fromEntries(Object.entries(a.answers).map(([id, ans]) => [id, a.masked!.includes(id) ? 'masked' : ans])) as Record<string, ShownAnswer> },
+    ),
+    cardSecrets: (s.cardSecrets ?? []).filter((x) => playerId && x.byId === playerId),
   };
 }

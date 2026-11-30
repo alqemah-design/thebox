@@ -34,7 +34,10 @@ const code = made.code;
 await players[1].call('room:join', { code, name: 'سارة', avatar: 'box02' });
 await players[2].call('room:join', { code, name: 'خالد', avatar: 'box03' });
 check('round started', (await players[0].call('game:start')).ok);
-for (const [i, item] of ['cat', 'car', 'spoon'].entries()) await players[i].call('item:hide', { itemId: item });
+for (const [i, item] of ['cat', 'car', 'spoon'].entries()) {
+  await players[i].call('item:hide', { itemId: item });
+  await players[i].call('card:draw'); // power cards are on by default
+}
 await sleep(400);
 const askerIdx = states.findIndex((s) => s?.phase === 'asking' && s.players[s.turnIndex]?.id === s.you);
 check('a player has the turn', askerIdx >= 0, states.map((s) => s?.phase));
@@ -77,7 +80,10 @@ un = await api('/unmatched?status=new', { token });
 check('off the review list once added', !un.rows.some((r) => r.norm === row.norm) && un.counts.added === 1, un.counts);
 await sleep(1500); // content reaches the room
 check('round restarted', (await players[0].call('game:start')).ok);
-for (const [i, item] of ['dog', 'cup', 'pen'].entries()) await players[i].call('item:hide', { itemId: item });
+for (const [i, item] of ['dog', 'cup', 'pen'].entries()) {
+  await players[i].call('item:hide', { itemId: item });
+  await players[i].call('card:draw');
+}
 await sleep(400);
 const asker2 = players[states.findIndex((s) => s?.phase === 'asking' && s.players[s.turnIndex]?.id === s.you)];
 const m2 = await asker2.call('question:match', { text: NONSENSE });

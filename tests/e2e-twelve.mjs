@@ -86,11 +86,15 @@ await shot(tv, '72-tv-lobby-12');
 // Start and hide
 await p.getByRole('button', { name: /ابدأ الآن|ابدأ اللعبة/ }).first().click();
 await sleep(500);
-for (let i = 0; i < 11; i++) await bots[i].call('item:hide', { itemId: ITEMS[i + 1] });
+for (let i = 0; i < 11; i++) {
+  await bots[i].call('item:hide', { itemId: ITEMS[i + 1] });
+  await bots[i].call('card:draw'); // power cards are on by default
+}
 const all12 = bots[0].st.players.map((x) => x.avatar);
 if (new Set(all12).size !== 12) throw new Error(`12 players should have 12 different characters: ${all12}`);
 await p.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill('قطة');
 await p.getByRole('button', { name: /خبّئه/ }).click();
+await p.getByTestId('card-slot-0').click();
 await p.locator('.boxes.many').waitFor({ timeout: 15000 });
 const boxes = await p.locator('.boxes.many > *').count();
 if (boxes !== 12) throw new Error(`expected 12 boxes on the board, got ${boxes}`);
