@@ -31,6 +31,14 @@ export interface Settings {
   footballEnabled: boolean;
   /** The football section is only for rooms owned by paid accounts. */
   footballPaidOnly: boolean;
+  /** Engine of the football tab's AI helper: Cloudflare Workers AI (free daily allowance) or Claude (API key). */
+  footballAiEngine: 'workers' | 'claude';
+  /** Workers AI model, e.g. "@cf/openai/gpt-oss-120b". */
+  footballAiModel: string;
+  /** Claude API key (console.anthropic.com). Server only; shown masked in the panel. */
+  claudeApiKey: string;
+  /** Claude model for the AI helper. */
+  claudeModel: string;
   /** Short message shown on the home screen (offers, news). Empty = hidden. */
   announcement: string;
   /** Stop new rooms from being created (rooms in progress continue). */
@@ -94,6 +102,10 @@ export const DEFAULTS: Settings = {
   disabledCards: [],
   footballEnabled: true,
   footballPaidOnly: false,
+  footballAiEngine: 'workers',
+  footballAiModel: '@cf/openai/gpt-oss-120b',
+  claudeApiKey: '',
+  claudeModel: 'claude-opus-5-5',
   announcement: '',
   maintenance: false,
   paymentProvider: 'none',
@@ -173,6 +185,32 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('cardsPaidOnly' in patch) next.cardsPaidOnly = patch.cardsPaidOnly === true;
   if ('footballEnabled' in patch) next.footballEnabled = patch.footballEnabled === true;
   if ('footballPaidOnly' in patch) next.footballPaidOnly = patch.footballPaidOnly === true;
+  if ('footballAiEngine' in patch) {
+    const e = String(patch.footballAiEngine);
+    if (!['workers', 'claude'].includes(e)) throw new SettingsError('محرك الذكاء الاصطناعي غير معروف');
+    next.footballAiEngine = e as Settings['footballAiEngine'];
+  }
+  if ('footballAiModel' in patch) {
+    const m = String(patch.footballAiModel ?? '').trim() || DEFAULTS.footballAiModel;
+    if (!/^@(cf|hf)\/[\w.-]+\/[\w.:-]+$/.test(m) || m.length > 120) throw new SettingsError('اسم نموذج Cloudflare غير صالح (مثل @cf/openai/gpt-oss-120b)');
+    next.footballAiModel = m;
+  }
+  if ('claudeModel' in patch) {
+    const m = String(patch.claudeModel ?? '').trim() || DEFAULTS.claudeModel;
+    if (!/^claude-[a-z0-9.-]{1,60}$/.test(m)) throw new SettingsError('اسم نموذج Claude غير صالح (مثل claude-opus-5-5)');
+    next.claudeModel = m;
+  }
+  // Secret key: empty or missing = keep the saved one; null = remove it; a masked key = unchanged.
+  if ('claudeApiKey' in patch) {
+    if (patch.claudeApiKey === null) next.claudeApiKey = '';
+    else {
+      const key = String(patch.claudeApiKey ?? '').trim();
+      if (key && !key.includes('•')) {
+        if (key.length > 300 || /\s/.test(key)) throw new SettingsError('مفتاح Claude غير صالح');
+        next.claudeApiKey = key;
+      }
+    }
+  }
   if ('disabledCards' in patch) {
     if (!Array.isArray(patch.disabledCards)) throw new SettingsError('قائمة الكروت غير صالحة');
     next.disabledCards = CARD_IDS.filter((id) => (patch.disabledCards as unknown[]).includes(id));
@@ -327,6 +365,8 @@ export function masked(s: Settings) {
     hasSecretKey: !!k,
     mailApiKey: s.mailApiKey ? `${s.mailApiKey.slice(0, 3)}••••${s.mailApiKey.slice(-4)}` : '',
     hasMailKey: !!s.mailApiKey,
+    claudeApiKey: s.claudeApiKey ? `${s.claudeApiKey.slice(0, 7)}••••${s.claudeApiKey.slice(-4)}` : '',
+    hasClaudeKey: !!s.claudeApiKey,
     deployHookUrl: s.deployHookUrl ? `${s.deployHookUrl.slice(0, 40)}…` : '',
     hasDeployHook: !!s.deployHookUrl,
     githubToken: s.githubToken ? `${s.githubToken.slice(0, 6)}••••${s.githubToken.slice(-4)}` : '',

@@ -818,3 +818,17 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .fb-chip.on { background: var(--accent); color: #2a1600; border-color: var(--accent); font-weight: 700; }
 .fb-preview summary { cursor: pointer; font-weight: 700; }
 .fb-preview p { color: var(--muted); line-height: 1.8; }
+/* Football tab: the AI helper */
+.fb-ai { display: flex; flex-direction: column; gap: 10px; background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid var(--card2); }
+.fb-ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fb-ai .fb-row input, .fb-ai .fb-row select { background: var(--bg2); }
+.fb-ai .fb-row select { padding: 12px; border-radius: 12px; border: 2px solid transparent; color: inherit; font: inherit; flex: 0 0 auto; }
+.fb-ai-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fb-ai-list > li { background: var(--bg2); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.fb-ai-pick { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; line-height: 1.6; }
+.fb-ai-pick input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 4px; accent-color: var(--accent); }
+.fb-ai-state { margin: 0; display: flex; flex-direction: column; gap: 6px; padding-inline-start: 28px; }
+.fb-ai-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fb-ai-fill { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fb-warns { list-style: none; margin: 0; padding: 8px 10px; border-radius: 10px; background: #ffc94d14; font-size: 0.85rem; line-height: 1.7; display: flex; flex-direction: column; gap: 2px; }
+.ok-text { color: var(--yes); font-weight: 700; }
