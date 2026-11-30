@@ -46,13 +46,16 @@ async function workersJson(model: string, task: AiTask, ai?: WorkersAi): Promise
     { role: 'system', content: task.prompt.system },
     { role: 'user', content: `${task.prompt.user}\nReply with one JSON object only, no other text.` },
   ];
-  const base = { messages, max_tokens: 4096, ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}) };
+  // Reasoning models think before answering: keep it short where the model lets us choose (the
+  // levels differ by model; others ignore the setting or reject it, hence the plain retry below).
+  const reasoning = /gpt-oss|deepseek|qwen/.test(model) ? { reasoning_effort: 'low' } : {};
+  const base = { messages, max_tokens: 8192 };
   const run = async (inputs: Record<string, unknown>) => aiOutputValue(await ai.run(model, inputs));
   let value: unknown;
   try {
-    value = await run({ ...base, response_format: { type: 'json_schema', json_schema: { name: task.tool, schema: task.schema, strict: true } } });
+    value = await run({ ...base, ...reasoning, response_format: { type: 'json_schema', json_schema: { name: task.tool, schema: task.schema, strict: true } } });
   } catch {
-    // Some models refuse JSON mode: ask again with the instructions alone.
+    // Some models refuse JSON mode (or an option): ask again with the instructions alone.
     try {
       value = await run(base);
     } catch (err) {

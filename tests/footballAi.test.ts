@@ -212,7 +212,8 @@ describe('Cloudflare Workers AI engine', () => {
     };
     expect(await makeFootballAi({ ...cfg, workersModel: '@cf/meta/llama-3.3-70b-instruct-fp8-fast' }, { ai })(task())).toEqual({ ok: 1 });
     expect(calls).toHaveLength(2);
-    expect(calls[0].reasoning_effort).toBeUndefined();
+    expect(calls[0].reasoning_effort).toBeUndefined(); // only for models that take it
+    expect(calls[1]).toEqual({ messages: calls[0].messages, max_tokens: 8192 }); // the retry is plain
   });
 
   it('explains what went wrong', async () => {
