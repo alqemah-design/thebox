@@ -164,6 +164,39 @@ https://developers.cloudflare.com/workers/platform/pricing/
 
 الاستهلاك تجده في **Workers & Pages ← thebox ← Metrics**.
 
+## الظهور في محركات البحث
+
+اللعبة جاهزة تقنياً للبحث:
+- الصفحة الرئيسية تُبنى كـ HTML كامل وقت البناء (`scripts/prerender.mjs`)، مع عنوان ووصف وبيانات منظمة (WebSite وWebApplication وأسئلة شائعة).
+- `robots.txt` و`sitemap.xml` موجودان.
+- صفحات `/admin` و`/setup` و`/tv` لا تُفهرس.
+- النطاق في هذه الملفات `https://albox.fun`. لنطاق آخر ابنِ بالمتغير `SITE_URL`، وعدّل `client/index.html` و`client/public/robots.txt`.
+
+بقي عليك تسجيل الموقع، مرة واحدة:
+
+1. **Google Search Console:** افتح الرابط، واختر **Domain**، واكتب `albox.fun`:
+
+   ```
+   https://search.google.com/search-console
+   ```
+
+   يعطيك Google سجل **TXT** للتحقق، فأضفه في Cloudflare من **DNS ← Records ← Add record**، نوعه TXT واسمه `@`، ثم اضغط **Verify**.
+2. **أرسل خريطة الموقع:** من **Sitemaps** في Search Console، اكتب `sitemap.xml` واضغط **Submit**.
+3. **اطلب الفهرسة:** من **URL Inspection**، اكتب `https://albox.fun/` ثم **Request indexing**.
+4. **Bing:** يتيح استيراد الموقع من Google Search Console بضغطة:
+
+   ```
+   https://www.bing.com/webmasters
+   ```
+
+5. **افحص البيانات المنظمة** في أداة Google:
+
+   ```
+   https://search.google.com/test/rich-results
+   ```
+
+يظهر الموقع في البحث عادة بعد أيام إلى أسابيع. Search Console يبيّن لك الكلمات التي يبحث بها الناس قبل أن يصلوا لموقعك.
+
 ## نسيت كلمة مرور اللوحة؟
 
 في Cloudflare افتح **Workers & Pages ← thebox ← Settings ← Variables and Secrets ← Add**، ثم أضف **Secret** اسمه `ADMIN_PASSWORD` بكلمة جديدة. هذا السر يتقدّم دائماً على كلمة المرور التي اخترتها في المعالج، وتستطيع حذفه لاحقاً.

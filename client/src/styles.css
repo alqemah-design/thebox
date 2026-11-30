@@ -786,3 +786,11 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .card-held { position: absolute; top: 6px; inset-inline-start: 8px; width: 18px; height: auto; transform: rotate(-8deg); filter: drop-shadow(0 1px 2px #0008); }
 .card-banner { background: linear-gradient(90deg, #fff3d6, #ffd27a); color: #2a1600; border-radius: 14px; padding: 8px 12px; font-weight: 800; text-align: center; animation: pop 0.3s ease-out; display: flex; flex-direction: column; gap: 2px; }
 .card-banner.tv { font-size: 1.5em; padding: 1vh 2vw; }
+
+/* Landing: common questions */
+.faq { display: flex; flex-direction: column; gap: 8px; text-align: start; }
+.faq-item { background: var(--card); border-radius: 14px; padding: 12px 14px; }
+.faq-item summary { font-weight: 700; cursor: pointer; list-style-position: inside; }
+.faq-item p { margin: 8px 0 0; color: var(--muted); line-height: 1.7; }
+/* Prerendered page (scripts/prerender.mjs): room for the start card until the app draws it. */
+.start-placeholder { min-height: 330px; }

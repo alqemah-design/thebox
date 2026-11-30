@@ -9,7 +9,7 @@ export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: 
       <h1 className="hero-logo">
         <img src="/brand/logo-512.webp" alt="الصندوق" width={220} height={220} fetchPriority="high" />
       </h1>
-      <p className="hero-tagline">لعبة الجمعات العائلية: خبّئ شيئاً في صندوقك، اسأل بكلامك، واكشف صناديق الآخرين قبل أن يكشفوا صندوقك!</p>
+      <p className="hero-tagline">لعبة أسئلة وتخمين جماعية للعائلة والأصدقاء: خبّئ شيئاً في صندوقك، اسأل بكلامك، واكشف صناديق الآخرين قبل أن يكشفوا صندوقك!</p>
       <ul className="hero-badges" aria-label="مزايا سريعة">
         <li>👨‍👩‍👧‍👦 من ٢ إلى ١٢ لاعباً</li>
         <li>📱 من الجوال بدون تحميل</li>
@@ -42,7 +42,21 @@ const FEATURES = [
   { icon: '🏆', title: 'إحصائيات الجولات', text: 'ترتيب ونقاط لكل جولة، ومجموع لكل السهرة.' },
 ];
 
-/** Sections below the start card: how to play, modes, features, final call to action. */
+/**
+ * Common questions: shown on the page and, word for word, as FAQ structured data for search engines
+ * (scripts/prerender.mjs). Keep the answers true whatever the owner sets in the admin panel.
+ */
+export const FAQ: { q: string; a: string }[] = [
+  { q: 'ما هي لعبة الصندوق؟', a: 'لعبة أسئلة وتخمين جماعية بالعربي: كل لاعب يخبّئ شيئاً في صندوقه، وبالدور يسأل الجميع أسئلة بكلامهم، والإجابة تظهر فوق كل صندوق. من يُكشف صندوقه يخرج، وآخر صندوق مغلق يفوز.' },
+  { q: 'كم عدد اللاعبين؟', a: 'من لاعبَين إلى ١٢ لاعباً في الروم الواحد، كل واحد من جواله.' },
+  { q: 'هل أحتاج تحميل تطبيق؟', a: 'لا، اللعبة تعمل في متصفح الجوال مباشرة. ويمكنك تثبيتها على الشاشة الرئيسية لتفتحها بلمسة مثل أي تطبيق.' },
+  { q: 'هل اللعب مجاني؟', a: 'تبدأ اللعب مجاناً من المتصفح، ومن تدعوهم لا يحتاجون أي تسجيل.' },
+  { q: 'هل يمكن عرض اللعبة على التلفزيون؟', a: 'نعم، افتح albox.fun/tv على متصفح التلفزيون واكتب الرقم الظاهر من داخل اللعبة، فتظهر الصناديق والأسئلة على الشاشة الكبيرة والكل يلعب من جواله.' },
+  { q: 'كم تستغرق الجولة؟', a: 'بين ١٠ و٢٥ دقيقة تقريباً حسب عدد اللاعبين، ويمكن لعب جولات متتالية في نفس الروم مع ترتيب ونقاط لكل السهرة.' },
+  { q: 'هل تناسب الأطفال؟', a: 'نعم، هي لعبة عائلية: الأشياء من البيت والمطبخ والحيوانات والأكل، والأسئلة بسيطة، واللعبة تفهم السؤال بالفصحى أو باللهجة.' },
+];
+
+/** Sections below the start card: how to play, modes, features, FAQ, final call to action. */
 export function LandingSections({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
   return (
     <div className="landing-sections">
@@ -85,6 +99,18 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
               <strong>{f.title}</strong>
               <p>{f.text}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="landing-section" aria-labelledby="faq">
+        <h2 id="faq">أسئلة شائعة</h2>
+        <div className="faq">
+          {FAQ.map((f) => (
+            <details key={f.q} className="faq-item">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
           ))}
         </div>
       </section>
