@@ -2,7 +2,7 @@
 // a time, on top of the saved content.
 import type { ContentPack } from './content';
 import { normalizeArabic } from './arabicNormalize';
-import { cleanFacts, playerItem, type PlayerFacts } from './football';
+import { cleanFacts, playerItem, today, type PlayerFacts } from './football';
 import type { Item } from './types';
 
 export interface PlayerInput {
@@ -31,7 +31,7 @@ export const monthOf = (d: Date) => d.toISOString().slice(0, 7);
  * Put one player into the content (new or replacing the one with the same id). Throws PlayerError
  * with a message for the owner when something is missing or a name is already another player's.
  */
-export function upsertPlayer(pack: ContentPack, input: PlayerInput, now = new Date(), rand?: () => number): { pack: ContentPack; item: Item } {
+export function upsertPlayer(pack: ContentPack, input: PlayerInput, now = today(), rand?: () => number): { pack: ContentPack; item: Item } {
   const name = clean(input.name, 40);
   if (!name) throw new PlayerError('اكتب اسم اللاعب');
   const facts = cleanFacts({ ...input.facts, checked: monthOf(now) }, now);

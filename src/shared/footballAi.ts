@@ -10,7 +10,7 @@
 import { editDistance, letterDistance, normalizeArabic } from './arabicNormalize';
 import type { ContentPack } from './content';
 import {
-  AWARDS, CLUBS, LEAGUES, NATIONS, POSITIONS, cleanFacts, playerGroup,
+  AWARDS, CLUBS, LEAGUES, NATIONS, POSITIONS, cleanFacts, playerGroup, today,
   type AwardId, type LeagueId, type PlayerFacts, type Pos,
 } from './football';
 
@@ -73,7 +73,7 @@ export function factsSchema() {
   return {
     type: 'object',
     additionalProperties: false,
-    required: ['found', 'name', 'aliases', 'born', 'nation', 'positions', 'foot', 'retired_year', 'coach', 'current_club', 'current_league', 'clubs', 'awards', 'world_cup', 'confidence', 'notes'],
+    required: ['found', 'name', 'aliases', 'born', 'nation', 'positions', 'foot', 'retired_year', 'died_year', 'coach', 'current_club', 'current_league', 'clubs', 'awards', 'world_cup', 'confidence', 'notes'],
     properties: {
       found: { type: 'boolean', description: 'false when no professional footballer of this name is known' },
       name: { type: 'string', description: 'The name Arabic-speaking fans use, in Arabic letters, e.g. "ليونيل ميسي"' },
@@ -83,6 +83,7 @@ export function factsSchema() {
       positions: { type: 'array', items: { type: 'string', enum: POS_IDS }, description: 'Main position first, then others they also play' },
       foot: { type: 'string', enum: ['L', 'R', 'unknown'], description: 'Stronger foot' },
       retired_year: { type: 'integer', description: 'Year they stopped playing; 0 if still playing' },
+      died_year: { type: 'integer', description: 'Year they died; 0 if alive' },
       coach: { type: 'boolean', description: 'Became a football coach or manager' },
       current_club: { type: 'string', description: 'Club id from the list, else the club name in Arabic; "" if retired or without a club' },
       current_league: { type: 'string', enum: [...LEAGUE_IDS, 'other', 'none'], description: 'League id of the current club; "none" if retired or without a club' },
@@ -289,7 +290,7 @@ export interface DraftResult {
 }
 
 /** The AI's facts → a draft for the owner to review (null with the reason when unusable). */
-export function draftFromAi(raw: unknown, now = new Date()): DraftResult {
+export function draftFromAi(raw: unknown, now = today()): DraftResult {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const confidence = (['high', 'medium', 'low'] as const).find((c) => c === r.confidence) ?? 'low';
   const notes = cleanText(r.notes, 300);
@@ -301,7 +302,8 @@ export function draftFromAi(raw: unknown, now = new Date()): DraftResult {
   const nation = String(r.nation ?? '').toLowerCase();
   if (!NATIONS[nation]) return fail('جنسيته ليست في جدول الدول');
 
-  const retired = Math.floor(Number(r.retired_year)) > 0 ? Math.floor(Number(r.retired_year)) : undefined;
+  const died = Math.floor(Number(r.died_year)) > 0 ? Math.floor(Number(r.died_year)) : undefined;
+  const retired = Math.floor(Number(r.retired_year)) > 0 ? Math.floor(Number(r.retired_year)) : died;
   const clubs: string[] = [];
   const leagues = new Set<LeagueId>();
   const addClub = (text: unknown, league: unknown): string | undefined => {
@@ -338,6 +340,7 @@ export function draftFromAi(raw: unknown, now = new Date()): DraftResult {
       awards: Array.isArray(r.awards) ? r.awards : [],
       wc: r.world_cup === true,
       retired,
+      died,
       coach: r.coach === true,
     },
     now,

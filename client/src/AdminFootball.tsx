@@ -297,7 +297,7 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial, not
           </select>
         </label>
 
-        <Toggle label="معتزل" help="اللاعب المعتزل ليس له نادٍ حالي" checked={retired} onChange={(v) => set({ retired: v ? Math.min(year, f.born + 35) : undefined, ...(v ? { club: undefined, league: undefined } : {}) })} />
+        <Toggle label="معتزل" help="اللاعب المعتزل ليس له نادٍ حالي" checked={retired} onChange={(v) => set({ retired: v ? Math.min(year, f.born + 35) : undefined, ...(v ? { club: undefined, league: undefined } : { died: undefined }) })} />
         {retired ? (
           <label className="field"><span>سنة الاعتزال</span>
             <input type="number" inputMode="numeric" min={f.born + 15} max={year} value={f.retired} onChange={(e) => set({ retired: Number(e.target.value) })} aria-label="سنة الاعتزال" />
@@ -359,6 +359,16 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial, not
         </div>
         <Toggle label="لعب في كأس العالم" help="شارك مع منتخبه في نهائيات كأس العالم" checked={!!f.wc} onChange={(v) => set({ wc: v || undefined })} />
         <Toggle label="أصبح مدرباً" help="" checked={!!f.coach} onChange={(v) => set({ coach: v || undefined })} />
+        {retired && (
+          <>
+            <Toggle label="توفي (رحمه الله)" help="يجيب «نعم» على «هل توفي؟»، وعمره في الأسئلة هو عمره عند وفاته" checked={!!f.died} onChange={(v) => set({ died: v ? Math.max(f.retired ?? year, year - 1) : undefined })} />
+            {f.died && (
+              <label className="field"><span>سنة الوفاة</span>
+                <input type="number" inputMode="numeric" min={f.born + 15} max={year} value={f.died} onChange={(e) => set({ died: Number(e.target.value) })} aria-label="سنة الوفاة" />
+              </label>
+            )}
+          </>
+        )}
         <Toggle label="🔥 لاعب صعب" help="أقل شهرة: يظهر في اقتراحات «تبي تصعّبها؟» وبين الأشياء الصعبة" checked={hard} onChange={setHard} />
 
         {preview.length > 0 && (

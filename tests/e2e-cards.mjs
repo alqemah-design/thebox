@@ -48,6 +48,21 @@ await page.getByText('الجولة بدون كروت').waitFor();
 check('host turned the cards off', true);
 await A.call('room:cards', { on: true });
 await page.getByText('كل لاعب يسحب كرتاً سرياً').waitFor();
+// The host's switch is a small switch: the base text-field style once made it full width and
+// squeezed the text to one word a line.
+{
+  const hostCtx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ar' });
+  const host = await hostCtx.newPage();
+  await host.goto(URL_BASE);
+  await host.getByRole('button', { name: /أنشئ|ابدأ|العب/ }).first().click().catch(() => {});
+  await host.getByLabel('اسمك').fill('مضيف');
+  await host.getByRole('button', { name: /إنشاء|أنشئ/ }).first().click();
+  await host.locator('.cards-toggle input').waitFor();
+  const text = await host.locator('.cards-toggle-text').boundingBox();
+  const sw = await host.locator('.cards-toggle input').boundingBox();
+  check('the host\'s cards switch is small and the text has room', sw.width <= 60 && text.width >= 180, { text: text.width, switch: sw.width });
+  await hostCtx.close();
+}
 check('only the host may switch', !(await C.call('room:cards', { on: false })).ok);
 await shot('cards-lobby');
 

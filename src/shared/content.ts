@@ -7,7 +7,7 @@ import itemsJson from '../../content/items.json';
 import questionsJson from '../../content/questions.json';
 import playersJson from '../../content/football/players.json';
 import { normalizeArabic } from './arabicNormalize';
-import { footballContent, playerItem, withFootballAnswers, type PlayerFacts } from './football';
+import { deriveAnswers, footballContent, playerItem, withFootballAnswers, type PlayerFacts } from './football';
 import { AVATARS, DEFAULT_AVATARS } from './sanitize';
 import type { Answer, Attribute, Item, Question, SectionId } from './types';
 
@@ -93,15 +93,29 @@ export const sectionOf = (x: { section?: SectionId }): SectionId => x.section ??
  * unchanged, so the owner's own football edits are kept.
  */
 export function withBuiltInSections(pack: ContentPack): ContentPack {
-  const has = (list: { section?: SectionId }[]) => list.some((x) => x.section === 'football');
-  if (has(pack.questions) || has(pack.items)) return pack;
-  const football = <T extends { section?: SectionId }>(list: T[]) => list.filter((x) => x.section === 'football');
-  const haveA = new Set(pack.attributes.map((a) => a.id));
+  const isFootball = (x: { section?: SectionId }) => x.section === 'football';
+  const builtIn = <T extends { section?: SectionId }>(list: T[]) => list.filter(isFootball);
+  // The football properties and questions are generated from the code's tables (the owner does not
+  // edit them): always the code's, with wordings added from the panel kept.
+  const saved = new Map(pack.questions.filter(isFootball).map((q) => [q.id, q]));
+  const questions = builtIn(DEFAULT_CONTENT.questions).map((q) => {
+    const s = saved.get(q.id);
+    return s ? { ...q, variants: [...new Set([...q.variants, ...s.variants])], ...(s.disabled ? { disabled: true } : {}) } : q;
+  });
+  // Players: the saved ones (the owner's), or the built-in list in content saved before the section.
+  // A built-in player the owner never checked or edited takes the code's corrections.
+  const code = new Map(builtIn(DEFAULT_CONTENT.items).map((i) => [i.id, i]));
+  const items = pack.items.some(isFootball)
+    ? pack.items.map((i) => {
+        const def = i.facts && !i.facts.checked ? code.get(i.id) : undefined;
+        return def ? { ...def, ...(i.disabled ? { disabled: true } : {}) } : i;
+      })
+    : [...pack.items, ...builtIn(DEFAULT_CONTENT.items)];
   return {
     ...pack,
-    attributes: [...pack.attributes, ...football(DEFAULT_CONTENT.attributes).filter((a) => !haveA.has(a.id))],
-    items: [...pack.items, ...football(DEFAULT_CONTENT.items)],
-    questions: [...pack.questions, ...football(DEFAULT_CONTENT.questions)],
+    attributes: [...pack.attributes.filter((a) => !isFootball(a)), ...builtIn(DEFAULT_CONTENT.attributes)],
+    items,
+    questions: [...pack.questions.filter((q) => !isFootball(q)), ...questions],
   };
 }
 
@@ -181,6 +195,22 @@ let version = 0;
 /** Version of the content currently loaded (0 = built-in). */
 export const contentVersion = () => version;
 
+// Day (UTC) the footballers' answers were last worked out with a running clock.
+let answersDay = '';
+
+/**
+ * Work the footballers' answers out again for today (their age changes), at most once a day.
+ * Call it while handling a request: a Worker's clock is not running while its code loads, so the
+ * answers computed then must not stay (they made every player «under 25»). Items change in place.
+ */
+export function refreshDatedAnswers(now = new Date()) {
+  if (now.getUTCFullYear() < 2020) return; // the clock is not running yet
+  const day = now.toISOString().slice(0, 10);
+  if (day === answersDay) return;
+  for (const item of ITEMS) if (item.facts) Object.assign(item, deriveAnswers(item.facts, now));
+  answersDay = day;
+}
+
 /** Replace the content in place (arrays and maps keep their identity). */
 export function setContent(pack: ContentPack) {
   const c = clone(pack);
@@ -194,6 +224,8 @@ export function setContent(pack: ContentPack) {
   for (const q of QUESTIONS) QUESTIONS_BY_ID.set(q.id, q);
   if (c.avatars?.length) AVATARS.splice(0, AVATARS.length, ...c.avatars);
   version = c.version;
+  answersDay = '';
+  refreshDatedAnswers();
 }
 
 /** The content currently loaded, as a pack (for the admin panel). */

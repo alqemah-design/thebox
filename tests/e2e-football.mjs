@@ -79,6 +79,35 @@ check('guessing Salem opens his box and ends the round', sa.phase === 'finished'
 await shot('football-results');
 check('no page errors', errors.length === 0, errors);
 
+// --- Ages on the Worker: its clock reads 1970 while the code loads, which once made every
+// footballer «under 25». A retired star is over 40; a legend who died answers «هل توفي؟» ---
+{
+  const C = new Client(); const D = new Client();
+  let sc = null; C.on('state:update', (x) => (sc = x));
+  const r = await C.call('room:create', { name: 'جود', avatar: 'box04' });
+  await D.call('room:join', { code: r.code, name: 'ريم', avatar: 'box05' });
+  await C.call('room:section', { section: 'football' });
+  await C.call('game:start');
+  await C.call('item:hide', { itemId: 'fb_torres' });
+  await D.call('item:hide', { itemId: 'fb_pele' });
+  await sleep(600);
+  const ask = async (q) => {
+    let who = C;
+    if (!(await C.call('question:confirm', { questionId: q, typed: '' })).ok) { who = D; await D.call('question:confirm', { questionId: q, typed: '' }); }
+    await sleep(300);
+    const a = sc.asked.at(-1).answers;
+    await who.call('guess:skip');
+    return { torres: a[sc.you], pele: a[sc.players.find((p) => p.id !== sc.you).id] };
+  };
+  const u25 = await ask('fq_age_u25');
+  check('a retired star is not «under 25» on the Worker', u25.torres === 'no' && u25.pele === 'no', u25);
+  const o40 = await ask('fq_age_o40');
+  check('…and is over 40', o40.torres === 'yes' && o40.pele === 'yes', o40);
+  const dead = await ask('fq_dead');
+  check('a legend who died answers «هل توفي؟»', dead.pele === 'yes' && dead.torres === 'no', dead);
+  await C.call('room:leave'); await D.call('room:leave'); C.close(); D.close();
+}
+
 // --- The owner turns the section off: it disappears, and a room left on it goes back to everyday things ---
 await A.call('room:reset');
 await settings({ footballEnabled: false });

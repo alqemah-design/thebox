@@ -365,17 +365,17 @@ input:focus { border-color: var(--accent); }
 .admin-table th, .admin-table td { padding: 8px; text-align: start; border-bottom: 1px solid var(--card2); white-space: nowrap; }
 .admin-table th { color: var(--muted); font-weight: 600; }
 @media (max-width: 520px) { .grant-form { grid-template-columns: 1fr 80px; } .grant-form .btn { grid-column: 1 / -1; } }
-.setting input[type='checkbox'][role='switch'] {
+:is(.setting, .cards-toggle) input[type='checkbox'][role='switch'] {
   appearance: none; -webkit-appearance: none; position: relative; width: 54px; height: 30px; border-radius: 99px;
   background: var(--bg2); border: 2px solid var(--card2); cursor: pointer; transition: background 0.2s;
 }
-.setting input[type='checkbox'][role='switch']::after {
+:is(.setting, .cards-toggle) input[type='checkbox'][role='switch']::after {
   content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%;
   background: var(--muted); transition: transform 0.2s, background 0.2s;
 }
-.setting input[type='checkbox'][role='switch']:checked { background: var(--yes); border-color: var(--yes); }
-.setting input[type='checkbox'][role='switch']:checked::after { background: #fff; transform: translateX(-24px); }
-[dir='ltr'] .setting input[type='checkbox'][role='switch']:checked::after { transform: translateX(24px); }
+:is(.setting, .cards-toggle) input[type='checkbox'][role='switch']:checked { background: var(--yes); border-color: var(--yes); }
+:is(.setting, .cards-toggle) input[type='checkbox'][role='switch']:checked::after { background: #fff; transform: translateX(-24px); }
+[dir='ltr'] :is(.setting, .cards-toggle) input[type='checkbox'][role='switch']:checked::after { transform: translateX(24px); }
 
 /* ---------- Game modes ---------- */
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -768,6 +768,8 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .cards-toggle-icon { font-size: 1.8rem; }
 .cards-toggle-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .cards-toggle-text small { color: var(--muted); }
+/* Not a text field: the base input rule (full width, padding) must not reach the switch. */
+.cards-toggle input[type='checkbox'] { width: 54px; min-width: 54px; height: 30px; padding: 0; flex-shrink: 0; margin: 0; }
 
 .card-use-btn { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #2a1600; font-weight: 800; }
 .card-reminder { text-align: center; color: var(--muted); margin: 0; }

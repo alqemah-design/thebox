@@ -67,7 +67,8 @@
    ],
    "wc": true,
    "retired": 1997,
-   "coach": true
+   "coach": true,
+   "died": 2020
   }
  },
  {
@@ -381,7 +382,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 1977
+   "retired": 1977,
+   "died": 2022
   }
  },
  {
@@ -1585,7 +1587,8 @@
     "golden_shoe"
    ],
    "wc": true,
-   "retired": 1979
+   "retired": 1979,
+   "died": 2014
   },
   "hard": true
  },
@@ -1877,7 +1880,8 @@
    ],
    "wc": true,
    "retired": 2015,
-   "coach": true
+   "coach": true,
+   "foot": "L"
   }
  },
  {
@@ -2083,7 +2087,8 @@
    ],
    "wc": true,
    "retired": 2017,
-   "coach": true
+   "coach": true,
+   "foot": "L"
   }
  },
  {
@@ -2451,7 +2456,8 @@
    ],
    "wc": true,
    "retired": 1983,
-   "coach": true
+   "coach": true,
+   "died": 2024
   }
  },
  {
@@ -2921,7 +2927,8 @@
    ],
    "wc": true,
    "retired": 1984,
-   "coach": true
+   "coach": true,
+   "died": 2016
   }
  },
  {
@@ -4158,7 +4165,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2001
+   "retired": 2001,
+   "died": 2013
   },
   "hard": true
  },
