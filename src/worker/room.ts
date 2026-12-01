@@ -2,7 +2,7 @@
 // WebSockets (Hibernation API) and its timers (one storage alarm). This is the Cloudflare
 // counterpart of the room handling in src/server/index.ts and keeps the same event contract.
 import { DurableObject } from 'cloudflare:workers';
-import { ITEMS_BY_ID, QUESTIONS_BY_ID, contentVersion, enabledQuestions, sectionPlayable } from '../shared/content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, contentVersion, enabledQuestions, refreshDatedAnswers, sectionPlayable } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { CARD_IDS } from '../shared/cards';
@@ -444,6 +444,7 @@ export class GameRoom extends DurableObject<Env> {
   private async prepare() {
     await ensureSchema(this.env.DB);
     await ensureContent(this.env.DB);
+    refreshDatedAnswers();
     engine.setTimings(timingsFrom(await this.settings.get()));
   }
 

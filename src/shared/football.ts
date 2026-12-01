@@ -202,6 +202,22 @@ export const AWARDS: Record<AwardId, { name: string; q: string; label: string; v
   league: { name: 'الدوري', label: 'بطل دوري', q: 'هل فاز ببطولة الدوري؟', variants: ['حصل على الدوري', 'بطل الدوري', 'فاز بالدوري', 'حقق الدوري'] },
 };
 
+/* ---------------- Today ---------------- */
+
+/** Stands in for today while the clock is not running yet (see today()). */
+export const CLOCK_FALLBACK = Date.UTC(2026, 11, 1);
+
+/**
+ * Today, for ages and checks. A Cloudflare Worker's clock reads 1970 while its code loads (outside
+ * any request): an age worked out then is negative, and every player would be «under 25». Until
+ * the clock runs, a recent date stands in; the game then works the answers out again with the real
+ * date on the first request of each day (refreshDatedAnswers in content.ts).
+ */
+export function today(): Date {
+  const now = new Date();
+  return now.getUTCFullYear() < 2020 ? new Date(CLOCK_FALLBACK) : now;
+}
+
 /* ---------------- A player's facts ---------------- */
 
 export interface PlayerFacts {
@@ -228,6 +244,8 @@ export interface PlayerFacts {
   retired?: number;
   /** Became a coach. */
   coach?: boolean;
+  /** Year they died (legends): their age is the age they reached. */
+  died?: number;
   /** When the facts were last checked, "YYYY-MM". */
   checked?: string;
 }
@@ -237,7 +255,7 @@ const AWARD_IDS = Object.keys(AWARDS) as AwardId[];
 const LEAGUE_IDS = Object.keys(LEAGUES) as LeagueId[];
 
 /** Keep only well-formed facts (from the admin panel or an AI answer). Null when unusable. */
-export function cleanFacts(raw: unknown, now = new Date()): PlayerFacts | null {
+export function cleanFacts(raw: unknown, now = today()): PlayerFacts | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const year = now.getUTCFullYear();
@@ -254,7 +272,10 @@ export function cleanFacts(raw: unknown, now = new Date()): PlayerFacts | null {
   const leagues = (Array.isArray(r.leagues) ? r.leagues : []).map(String).filter((l): l is LeagueId => LEAGUE_IDS.includes(l as LeagueId));
   const league = LEAGUE_IDS.includes(r.league as LeagueId) ? (r.league as LeagueId) : undefined;
   const awards = [...new Set((Array.isArray(r.awards) ? r.awards : []).map(String))].filter((a): a is AwardId => AWARD_IDS.includes(a as AwardId));
-  const retired = Math.floor(Number(r.retired));
+  const died = Math.floor(Number(r.died));
+  const isDead = died >= born + 15 && died <= year;
+  // A player who died stopped playing (by that year at the latest).
+  const retired = isDead ? Math.min(Math.floor(Number(r.retired)) || died, died) : Math.floor(Number(r.retired));
   const checked = /^\d{4}-\d{2}$/.test(String(r.checked ?? '')) ? String(r.checked) : undefined;
   return {
     born,
@@ -269,6 +290,7 @@ export function cleanFacts(raw: unknown, now = new Date()): PlayerFacts | null {
     ...(r.wc === true ? { wc: true } : {}),
     ...(retired >= born + 15 && retired <= year ? { retired } : {}),
     ...(r.coach === true ? { coach: true } : {}),
+    ...(isDead ? { died } : {}),
     ...(checked ? { checked } : {}),
   };
 }
@@ -294,6 +316,7 @@ export function footballContent(): { attributes: Attribute[]; questions: Questio
   // Status and age
   add('fb_active', 'يلعب حالياً', 'هل ما زال يلعب حالياً؟', ['يلعب حاليا', 'لسه يلعب', 'لسه ما اعتزل', 'لاعب حالي', 'ما زال يلعب الكورة']);
   add('fb_retired', 'معتزل', 'هل هو معتزل؟', ['اعتزل', 'لاعب معتزل', 'ترك الكورة', 'هل اعتزل اللعب', 'لاعب قديم']);
+  add('fb_dead', 'متوفى', 'هل توفي؟', ['متوفى', 'مات', 'هل مات', 'الله يرحمه', 'توفى', 'ميت', 'انتقل الى رحمة الله']);
   add('fb_age_u25', 'أقل من 25 سنة', 'هل عمره أقل من 25 سنة؟', ['تحت 25', 'عمره تحت 25', 'أصغر من 25', 'لاعب صغير في السن', 'شاب']);
   add('fb_age_25_30', 'بين 25 و30', 'هل عمره بين 25 و30 سنة؟', ['عمره بين 25 و 30', 'بين ال25 وال30', 'في العشرينات المتأخرة']);
   add('fb_age_o30', 'أكبر من 30', 'هل عمره أكبر من 30 سنة؟', ['فوق 30', 'عمره فوق الثلاثين', 'أكبر من 30', 'كبير في السن']);
@@ -344,17 +367,19 @@ export function footballContent(): { attributes: Attribute[]; questions: Questio
 
 /* ---------------- Facts → answers ---------------- */
 
+/** This year's age, or the age a player who died reached. */
 export function ageOf(f: PlayerFacts, now: Date): number {
-  return now.getUTCFullYear() - f.born;
+  return (f.died && f.died < now.getUTCFullYear() ? f.died : now.getUTCFullYear()) - f.born;
 }
 
 /** The properties that are true ("yes") or partly true ("sometimes") for a player, today. */
-export function deriveAnswers(f: PlayerFacts, now = new Date()): { yes: string[]; sometimes: string[] } {
+export function deriveAnswers(f: PlayerFacts, now = today()): { yes: string[]; sometimes: string[] } {
   const yes = new Set<string>();
   const sometimes = new Set<string>();
   const nation = NATIONS[f.nation];
   const active = !f.retired;
   yes.add(active ? 'fb_active' : 'fb_retired');
+  if (f.died) yes.add('fb_dead');
 
   // Only the year of birth is known: this year's age is one of two numbers. A bracket that holds
   // only one of them answers «أحياناً».
@@ -409,7 +434,7 @@ export function deriveAnswers(f: PlayerFacts, now = new Date()): { yes: string[]
 }
 
 /** A player as a hidden item, with today's answers. */
-export function playerItem(p: { id: string; name: string; aliases: string[]; facts: PlayerFacts; hard?: boolean; disabled?: boolean }, now = new Date()): Item {
+export function playerItem(p: { id: string; name: string; aliases: string[]; facts: PlayerFacts; hard?: boolean; disabled?: boolean }, now = today()): Item {
   const { yes, sometimes } = deriveAnswers(p.facts, now);
   return {
     id: p.id,
@@ -427,18 +452,18 @@ export function playerItem(p: { id: string; name: string; aliases: string[]; fac
 }
 
 /** Recompute the answers of football items (the age changes every year). Other items as they are. */
-export function withFootballAnswers(items: Item[], now = new Date()): Item[] {
+export function withFootballAnswers(items: Item[], now = today()): Item[] {
   return items.map((i) => (i.facts ? { ...i, ...deriveAnswers(i.facts, now), icon: NATIONS[i.facts.nation]?.flag ?? i.icon } : i));
 }
 
 /** 💡 card for a player: one fact about them, chosen at random. */
-export function footballHint(f: PlayerFacts, rng: () => number = Math.random, now = new Date()): string {
+export function footballHint(f: PlayerFacts, rng: () => number = Math.random, now = today()): string {
   const nation = NATIONS[f.nation];
   const age = ageOf(f, now);
   const options = [
     nation && `قارته: ${CONTINENTS[nation.cont].name}`,
     `مركزه: ${POSITIONS[f.pos[0]].name}`,
-    f.retired ? 'لاعب معتزل' : age < 25 ? 'لاعب حالي وعمره أقل من 25' : 'لاعب حالي',
+    f.died ? 'أسطورة رحل عن عالمنا' : f.retired ? 'لاعب معتزل' : age < 25 ? 'لاعب حالي وعمره أقل من 25' : 'لاعب حالي',
   ].filter(Boolean) as string[];
   return options[Math.floor(rng() * options.length)];
 }

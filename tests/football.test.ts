@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  DEFAULT_CONTENT, ITEMS_BY_ID, enabledItems, enabledQuestions, sectionPlayable, setContent, withBuiltInSections, type ContentPack,
+  DEFAULT_CONTENT, ITEMS_BY_ID, enabledItems, enabledQuestions, refreshDatedAnswers, sectionPlayable, setContent, withBuiltInSections, type ContentPack,
 } from '../src/shared/content';
 import { checkContent, tidyContent } from '../src/shared/contentCheck';
 import {
-  CLUBS, NATIONS, cleanFacts, deriveAnswers, footballContent, footballHint, playerGroup, type PlayerFacts,
+  CLUBS, NATIONS, ageOf, cleanFacts, deriveAnswers, footballContent, footballHint, playerGroup, type PlayerFacts,
 } from '../src/shared/football';
 import {
   GameError, addPlayer, askQuestion, createGame, drawCard, finishHiding, guess, hideItem, hintFor, resetToLobby, setMode, setSection, startGame,
@@ -115,8 +115,46 @@ describe('the built-in football section', () => {
     const upgraded = withBuiltInSections(old);
     expect(upgraded.items.filter((i) => i.section === 'football').length).toBe(DEFAULT_CONTENT.items.filter((i) => i.section === 'football').length);
     expect(upgraded.version).toBe(7);
+    // The owner's football list is theirs: a removed player stays removed.
     const own = { ...upgraded, items: upgraded.items.filter((i) => i.id !== 'fb_messi') };
-    expect(withBuiltInSections(own)).toBe(own);
+    expect(withBuiltInSections(own).items.some((i) => i.id === 'fb_messi')).toBe(false);
+  });
+
+  it('keeps the football questions in step with the code, and the wordings the owner added', () => {
+    const fq = (id: string) => DEFAULT_CONTENT.questions.find((q) => q.id === id)!;
+    const saved: ContentPack = {
+      ...DEFAULT_CONTENT,
+      version: 9,
+      // An old copy: no «هل توفي؟», and a wording added from the statistics tab.
+      questions: DEFAULT_CONTENT.questions.filter((q) => q.id !== 'fq_dead').map((q) => (q.id === 'fq_left' ? { ...q, variants: [...q.variants, 'يشوت باليسار'] } : q)),
+      attributes: DEFAULT_CONTENT.attributes.filter((a) => a.id !== 'fb_dead'),
+    };
+    const up = withBuiltInSections(saved);
+    expect(up.questions.find((q) => q.id === 'fq_dead')).toEqual(fq('fq_dead'));
+    expect(up.attributes.some((a) => a.id === 'fb_dead')).toBe(true);
+    expect(up.questions.find((q) => q.id === 'fq_left')!.variants).toEqual([...fq('fq_left').variants, 'يشوت باليسار']);
+    expect(up.questions.filter((q) => q.section === 'football')).toHaveLength(DEFAULT_CONTENT.questions.filter((q) => q.section === 'football').length);
+  });
+
+  it('gives built-in players the code\'s corrections until the owner checks them', () => {
+    const torres = DEFAULT_CONTENT.items.find((i) => i.id === 'fb_torres')!;
+    const pele = DEFAULT_CONTENT.items.find((i) => i.id === 'fb_pele')!;
+    const saved: ContentPack = {
+      ...DEFAULT_CONTENT,
+      version: 9,
+      items: DEFAULT_CONTENT.items.map((i) =>
+        i.id === 'fb_pele' ? { ...i, facts: { ...i.facts!, died: undefined }, disabled: true } // an old copy, archived by the owner
+          : i.id === 'fb_torres' ? { ...i, name: 'توريس', facts: { ...i.facts!, club: 'atletico', retired: undefined, checked: '2026-11' } } // edited by the owner
+            : i),
+    };
+    const up = withBuiltInSections(saved);
+    const upPele = up.items.find((i) => i.id === 'fb_pele')!;
+    expect(upPele.facts!.died).toBe(pele.facts!.died);
+    expect(upPele.disabled).toBe(true);
+    const upTorres = up.items.find((i) => i.id === 'fb_torres')!;
+    expect(upTorres.name).toBe('توريس');
+    expect(upTorres.facts!.club).toBe('atletico');
+    expect(torres.facts!.club).toBeUndefined();
   });
 
   it('works out the age again when content is loaded', () => {
@@ -219,4 +257,50 @@ describe('player names typed the way fans write them', () => {
       expect(best.score).toBeGreaterThanOrEqual(ITEM_EXACT_SCORE);
     });
   }
+});
+
+describe('ages and the Workers clock', () => {
+  afterEach(() => vi.useRealTimers());
+  const torres = () => DEFAULT_CONTENT.items.find((i) => i.id === 'fb_torres')!.facts!;
+
+  it('never takes a stopped clock (1970) for today: a retired star is not «under 25»', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0); // what a Worker's clock reads while its code loads
+    const { yes } = deriveAnswers(torres());
+    expect(yes).toContain('fb_age_o30');
+    expect(yes).toContain('fb_age_o40');
+    expect(yes).not.toContain('fb_age_u25');
+    expect(cleanFacts(torres())).not.toBeNull(); // born 1984 is not "in the future"
+  });
+
+  it('works the answers out again with the real date on the first request of a day', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    setContent({ ...DEFAULT_CONTENT, version: 5 });
+    const item = () => ITEMS_BY_ID.get('fb_yamal')!; // born 2007
+    vi.setSystemTime(Date.UTC(2031, 5, 1)); // years later: 23 or 24
+    refreshDatedAnswers();
+    expect(item().yes).toContain('fb_age_u25');
+    vi.setSystemTime(Date.UTC(2038, 5, 1)); // 30 or 31
+    refreshDatedAnswers();
+    expect(item().yes).not.toContain('fb_age_u25');
+    expect(item().sometimes).toEqual(expect.arrayContaining(['fb_age_25_30', 'fb_age_o30']));
+    vi.useRealTimers();
+    setContent(DEFAULT_CONTENT);
+  });
+
+  it('knows the legends who died: «هل توفي؟», and the age they reached', () => {
+    const now = new Date(Date.UTC(2026, 11, 1));
+    const pele = DEFAULT_CONTENT.items.find((i) => i.id === 'fb_pele')!.facts!;
+    expect(pele.died).toBe(2022);
+    expect(ageOf(pele, now)).toBe(82);
+    const { yes } = deriveAnswers(pele, now);
+    expect(yes).toEqual(expect.arrayContaining(['fb_dead', 'fb_retired', 'fb_age_o40']));
+    expect(deriveAnswers(DEFAULT_CONTENT.items.find((i) => i.id === 'fb_messi')!.facts!, now).yes).not.toContain('fb_dead');
+    expect(matchQuestion('هل اللاعب متوفى', enabledQuestions('football')).candidates[0].value.id).toBe('fq_dead');
+    expect(matchQuestion('مات؟', enabledQuestions('football')).candidates[0].value.id).toBe('fq_dead');
+    // A death year makes the player retired; an impossible one is dropped.
+    expect(cleanFacts({ born: 1940, nation: 'br', pos: ['fw'], clubs: ['santos'], died: 2022 }, now)).toMatchObject({ retired: 2022, died: 2022 });
+    expect(cleanFacts({ born: 1990, nation: 'br', pos: ['fw'], clubs: [], died: 2050 }, now)!.died).toBeUndefined();
+  });
 });

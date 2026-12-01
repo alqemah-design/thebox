@@ -9,6 +9,7 @@ import {
   type AccountView,
 } from '../server/accountsCore';
 import { DEFAULT_CONTENT, contentVersion, setContent, withBuiltInSections, type ContentPack } from '../shared/content';
+import { withFootballAnswers } from '../shared/football';
 import type { Order, OrderRepo } from '../server/payments/service';
 import { envDefaults, validate, type Settings } from '../server/settingsCore';
 
@@ -399,6 +400,12 @@ export class D1Content {
 
   /** The saved pack, or the built-in content (version 0) when nothing was saved. */
   async get(): Promise<ContentPack> {
+    const pack = await this.read();
+    // Footballers' answers for today (the built-in pack's were worked out while the code loaded).
+    return { ...pack, items: withFootballAnswers(pack.items) };
+  }
+
+  private async read(): Promise<ContentPack> {
     let r: { json: string; version: number } | null;
     try {
       r = await this.db.prepare('SELECT json, version FROM content WHERE id = 1').first<{ json: string; version: number }>();

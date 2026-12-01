@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server, type Socket } from 'socket.io';
-import { ITEMS_BY_ID, QUESTIONS } from '../shared/content';
+import { ITEMS_BY_ID, QUESTIONS, refreshDatedAnswers } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
@@ -306,7 +306,8 @@ function handle<T>(socket: Socket, event: string, fn: (payload: T, ack: Ack) => 
 
 io.on('connection', (socket) => {
   const data = socket.data as SocketData;
-  const on = <T>(event: string, fn: (payload: T, ack: Ack) => void) => socket.on(event, handle<T>(socket, event, fn));
+  const on = <T>(event: string, fn: (payload: T, ack: Ack) => void) =>
+    socket.on(event, handle<T>(socket, event, (p: T, ack: Ack) => (refreshDatedAnswers(), fn(p, ack))));
   const myRoom = () => {
     if (!data.code || !data.playerId) throw new engine.GameError('لست داخل روم');
     const room = getRoom(data.code);
