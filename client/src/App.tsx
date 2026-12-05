@@ -17,7 +17,7 @@ import { InstallButton } from './install';
 import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
 import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
-import { syncContent, useContentVersion } from './contentSync';
+import { sectionLoaded, syncSection, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
 
 type State = PublicState & { serverNow: number };
@@ -33,10 +33,11 @@ export function App() {
   const [clockOffset, setClockOffset] = useState(0);
   const [muted, setMuted] = useMuted();
   useContentVersion();
-  // The room tells us which content version it plays with: fetch it if ours is older.
+  // The room says which section it plays and its content version: load that section (in the lobby
+  // already, so it is there when hiding starts), and again whenever the owner changes it.
   useEffect(() => {
-    if (state?.perks?.contentVersion !== undefined) syncContent(state.perks.contentVersion);
-  }, [state?.perks?.contentVersion]);
+    if (state) syncSection(state.section ?? 'general', state.perks?.contentVersion);
+  }, [state?.section, state?.perks?.contentVersion, !!state]);
   // Keep the phone's screen on while the game is open (power saving would otherwise dim and lock it).
   useWakeLock(true);
   useGameFeedback(state);
@@ -124,6 +125,8 @@ export function App() {
 
   return (
     <div className="app">
+      {/* One main heading for screen readers (each screen's visible title is an h2). */}
+      {state && <header><h1 className="sr-only">لعبة الصندوق، روم {state.code}</h1></header>}
       {!connected && <div className="banner">جارٍ إعادة الاتصال…</div>}
       <UpdateBanner inGame={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
       <button className="mute-btn" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'} title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
@@ -237,6 +240,7 @@ function Home({ notify }: { notify: Notify }) {
     <main className={`screen home ${initialCode ? 'invite' : 'landing'}`}>
       {initialCode ? (
         <header className="invite-head">
+          <h1 className="sr-only">دعوة للعب في الصندوق</h1>
           <img className="brand-logo" src="/brand/logo-256.webp" alt="الصندوق" width={150} height={150} />
           <p className="muted">أنت مدعو للعب! اكتب اسمك واضغط «دخول».</p>
         </header>
@@ -570,6 +574,11 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
   const section = sectionOfState(s);
   const football = section === 'football';
   const [ideas, setIdeas] = useState(() => shuffle(hardItems(section)).slice(0, 4));
+  const cv = useContentVersion();
+  // The section arrived after this screen opened: offer its ideas.
+  useEffect(() => {
+    if (!ideas.length) setIdeas(shuffle(hardItems(section)).slice(0, 4));
+  }, [cv]);
   const hideSuggest = s.perks?.hideSuggestions !== false;
   const pick = async (item: Item) => {
     const res = await call('item:hide', { itemId: item.id });
@@ -598,6 +607,7 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
         </div>
       )}
       {hidden && <CardDraw s={s} notify={notify} />}
+      {!sectionLoaded(section) && <p className="hint" role="status">⏳ جارٍ تحميل {football ? 'اللاعبين' : 'الأشياء'}…</p>}
       <ItemPicker onPick={pick} section={section} suggest={hideSuggest} placeholder={football ? 'مثلاً: ميسي، سالم الدوسري، صلاح…' : 'مثلاً: ملعقة، سيارة، قطة…'} actionLabel="خبّئه" />
       {!hideSuggest ? null : s.perks?.hardItemsLocked ? (
         <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الروم مشتركاً</span></div>

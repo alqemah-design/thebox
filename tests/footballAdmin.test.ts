@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONTENT, type ContentPack } from '../src/shared/content';
+import { type ContentPack } from '../src/shared/content';
+import { DEFAULT_CONTENT } from '../src/shared/builtinContent';
 import { checkContent, tidyContent } from '../src/shared/contentCheck';
 import { PlayerError, keepServerFootball, monthOf, newPlayerId, setPlayerDisabled, upsertPlayer } from '../src/shared/footballAdmin';
 import { needsCheck } from '../client/src/AdminFootball';

@@ -6,12 +6,15 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  // Browsers stay on HTTPS for a year (ignored over plain HTTP, so local runs are not affected).
+  'Strict-Transport-Security': 'max-age=31536000',
 };
 
 export function json(data: unknown, status = 200, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...SECURITY_HEADERS, ...extra },
+    // JSON is data, never a page: nothing in it may load or run.
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", ...SECURITY_HEADERS, ...extra },
   });
 }
 

@@ -4,7 +4,13 @@ import { createServer, type IncomingMessage } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server, type Socket } from 'socket.io';
-import { ITEMS_BY_ID, QUESTIONS, refreshDatedAnswers } from '../shared/content';
+import { useBuiltInContent } from '../shared/builtinContent';
+import { ATTRIBUTES, ITEMS, ITEMS_BY_ID, QUESTIONS, currentContent, refreshDatedAnswers, sectionOf } from '../shared/content';
+import { isSectionName, sectionBundle } from '../shared/contentParts';
+import { AVATARS } from '../shared/sanitize';
+
+// This server plays with the built-in content (the admin panel's content editor is the Cloudflare version's).
+useBuiltInContent();
 import * as engine from '../shared/gameEngine';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
@@ -69,6 +75,7 @@ app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'DENY');
+  if (TRUST_PROXY || PROD) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader(
     'Content-Security-Policy',
@@ -89,6 +96,19 @@ app.use((_req, res, next) => {
   next();
 });
 app.get('/health', (_req, res) => res.json({ ok: true, rooms: rooms.size }));
+
+// Game content for phones: one section at a time (version 0: the built-in content), or all of it.
+app.get('/api/content/:section', (req, res) => {
+  const section = req.params.section;
+  if (!isSectionName(section) || (section !== 'meta' && !ITEMS.some((i) => sectionOf(i) === section))) return res.status(404).json({ ok: false });
+  refreshDatedAnswers();
+  res.set('Cache-Control', req.query.v === '0' ? 'public, max-age=31536000, immutable' : 'no-store');
+  res.json(sectionBundle({ attributes: ATTRIBUTES, items: ITEMS, questions: QUESTIONS, avatars: AVATARS }, req.params.section, 0));
+});
+app.get('/api/content', (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.json(currentContent());
+});
 // ----- Online payments: return page and provider notifications -----
 
 /** The player comes back from the payment page: confirm with the provider, then show the result. */
@@ -138,7 +158,12 @@ if (PROD) {
   }
   app.use(express.static(dist, { maxAge: '1h', index: false }));
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
-  app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html'), { headers: { 'Cache-Control': 'no-cache' } }));
+  // The pages (as Cloudflare serves them: /admin → admin.html), and a real 404 for anything else.
+  const pages: Record<string, string> = { '/': 'index.html', '/admin': 'admin.html', '/setup': 'setup.html', '/tv': 'tv.html', '/privacy': 'privacy.html' };
+  app.get('*', (req, res) => {
+    const file = pages[req.path.replace(/(.)\/+$/, '$1')];
+    res.status(file ? 200 : 404).sendFile(path.join(dist, file ?? '404.html'), { headers: { 'Cache-Control': 'no-cache' } });
+  });
 }
 
 const httpServer = createServer(app);
@@ -216,6 +241,7 @@ function perks(room: Room): Perks {
     hideSuggestions: s.hideSuggestions,
     guessSuggestions: s.guessSuggestions,
     screens: screenCount(room.state.code),
+    contentVersion: 0,
   };
 }
 

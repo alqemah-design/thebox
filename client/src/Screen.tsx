@@ -13,7 +13,7 @@ import { GiftBox } from './GiftBox';
 import { BoxBadges, CardBanner } from './Cards';
 import { call, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
-import { syncContent, useContentVersion } from './contentSync';
+import { syncSection, useContentVersion } from './contentSync';
 
 type ScreenState = PublicState & { perks: Perks; serverNow: number };
 
@@ -33,9 +33,10 @@ export function PresenterScreen() {
   useWakeLock(true);
   useGameFeedback(s);
   useContentVersion();
+  // The TV loads the section the room plays, like the phones.
   useEffect(() => {
-    if (s?.perks?.contentVersion !== undefined) syncContent(s.perks.contentVersion);
-  }, [s?.perks?.contentVersion]);
+    if (s) syncSection(s.section ?? 'general', s.perks?.contentVersion);
+  }, [s?.section, s?.perks?.contentVersion, !!s]);
 
   const watch = async (c: string) => {
     setError('');
@@ -118,6 +119,7 @@ export function PresenterScreen() {
 
   return (
     <main className={`tv tv-phase-${s.phase}`}>
+      <h1 className="sr-only">شاشة العرض، لعبة الصندوق</h1>
       <header className="tv-bar">
         <div className="tv-brand"><img src="/brand/logo-256.webp" alt="" width={52} height={52} /> <strong>الصندوق</strong></div>
         <div className="tv-code">الكود <strong dir="ltr">{s.code}</strong></div>

@@ -79,7 +79,9 @@ interface Order {
 }
 interface AccountRow { email: string; gamesStarted: number; freeLeft: number; paid: boolean; createdAt: number; paidUntil: number | null }
 
-export const TOKEN_KEY = 'alsundooq:admin';
+import { TOKEN_KEY } from './adminToken';
+
+export { TOKEN_KEY };
 export const fmtDate = (t: number) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' });
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T & { ok: boolean; error?: string }> {

@@ -2,7 +2,7 @@
 // WebSockets (Hibernation API) and its timers (one storage alarm). This is the Cloudflare
 // counterpart of the room handling in src/server/index.ts and keeps the same event contract.
 import { DurableObject } from 'cloudflare:workers';
-import { ITEMS_BY_ID, QUESTIONS_BY_ID, contentVersion, enabledQuestions, refreshDatedAnswers, sectionPlayable } from '../shared/content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, enabledQuestions, refreshDatedAnswers, sectionPlayable } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { CARD_IDS } from '../shared/cards';
@@ -15,7 +15,7 @@ import type { Env } from './env';
 import { timingsFrom } from '../server/settingsCore';
 import { ensureSchema } from './schema';
 import { Stats, newRoomStats, onPhaseChange, type RoomStats } from './stats';
-import { D1Accounts, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken } from './stores';
+import { D1Accounts, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken, sectionContentVersion } from './stores';
 
 /** Rooms with no activity for this long are deleted (same as the Node server). */
 export const IDLE_MS = 3 * 60 * 60 * 1000;
@@ -554,7 +554,8 @@ export class GameRoom extends DurableObject<Env> {
       guessSuggestions: s.guessSuggestions,
       cardsAvailable: s.cardsEnabled && CARD_IDS.some((c) => !s.disabledCards.includes(c)),
       screens: this.screenSockets().length,
-      contentVersion: contentVersion(),
+      // What phones need for this room's section (its things and the questions): /api/content/<section>.
+      contentVersion: sectionContentVersion(engine.sectionOfGame(this.data?.state ?? {})),
     };
   }
 

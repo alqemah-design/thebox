@@ -8,7 +8,7 @@ import { createSession, handleAdmin } from './admin';
 import { AdminAuth, AuthError } from './adminAuth';
 import type { Env } from './env';
 import { clientIp, json, SECURITY_HEADERS } from './http';
-import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Screens, D1Settings, PairError, randomInt } from './stores';
+import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, knownSection, randomInt, sectionBundleJson } from './stores';
 import { createMailer, mailEnvFrom, MailError } from './mailer';
 import { ensureSchema } from './schema';
 import { Stats } from './stats';
@@ -106,11 +106,32 @@ export default {
     await ensureSchema(env.DB);
     const s = services(env);
 
-    // ---- Game content (items, questions, avatars) as edited in the admin panel ----
+    // ---- One section of the game content, for phones: its things, properties and questions, and
+    // the avatars («meta»: the avatars alone). Cached for good only when ?v= is the version served
+    // now (the URL then names that exact content); anything else is not cached at all.
+    const sectionPath = /^\/api\/content\/([a-z][a-z0-9_-]{0,30})$/.exec(path);
+    if (sectionPath && req.method === 'GET') {
+      await ensureContent(env.DB);
+      if (!knownSection(sectionPath[1])) return json({ ok: false, error: 'قسم غير موجود' }, 404, { 'Cache-Control': 'no-store' });
+      const { version, json: body } = sectionBundleJson(sectionPath[1]);
+      const exact = url.searchParams.get('v') === String(version);
+      return new Response(body, {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': exact ? 'public, max-age=31536000, immutable' : 'no-store',
+          'X-Content-Version': String(version),
+          'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+          ...SECURITY_HEADERS,
+        },
+      });
+    }
+
+    // ---- The whole game content (phones of older app versions) ----
     if (path === '/api/content' && req.method === 'GET') {
-      const pack = await s.content.get();
-      const etag = `"c${pack.version}"`;
+      // The version first (no JSON read): a phone that has it gets a 304 without the whole content being read.
+      const etag = `"c${await s.content.version()}"`;
       if (req.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag, ...SECURITY_HEADERS } });
+      const pack = await s.content.get();
       return json(pack, 200, { ETag: etag, 'Cache-Control': 'no-cache' });
     }
 

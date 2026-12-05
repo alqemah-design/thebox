@@ -23,7 +23,7 @@ export function tidyContent(pack: ContentPack): ContentPack {
     [...new Set((Array.isArray(xs) ? xs : []).map((x) => t(x, each)).filter(Boolean))].slice(0, max);
   return {
     version: Number(pack.version) || 0,
-    attributes: (pack.attributes ?? []).map((a) => ({ id: t(a.id, 40), label: t(a.label, 30), ...section(a) })),
+    attributes: (pack.attributes ?? []).map((a) => ({ id: t(a.id, 40), label: t(a.label, 40), ...section(a) })),
     items: (pack.items ?? []).map((i): Item => {
       const base = { id: t(i.id, 40), name: t(i.name, 40), aliases: list(i.aliases, 20, 40), ...(i.hard ? { hard: true } : {}), ...(i.disabled ? { disabled: true } : {}) };
       // A footballer: kept as facts, its answers worked out from them. Invalid facts are dropped,

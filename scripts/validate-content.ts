@@ -1,6 +1,9 @@
 // Checks the content files for mistakes. Exits with code 1 on errors; warnings don't fail.
 import { normalizeArabic } from '../src/shared/arabicNormalize';
 import { ATTRIBUTES, ITEMS, QUESTIONS, answerFor, sectionOf } from '../src/shared/content';
+import { useBuiltInContent } from '../src/shared/builtinContent';
+
+useBuiltInContent();
 
 const errors: string[] = [];
 const warnings: string[] = [];

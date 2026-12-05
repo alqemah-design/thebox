@@ -6,7 +6,8 @@ import { AdminAuth, AuthError } from './adminAuth';
 import { MailError, type Mailer } from './mailer';
 import type { Payments } from '../server/payments/service';
 import { SettingsError, masked } from '../server/settingsCore';
-import { DEFAULT_CONTENT, type ContentPack } from '../shared/content';
+import { DEFAULT_CONTENT } from '../shared/builtinContent';
+import type { ContentPack } from '../shared/content';
 import { checkContent, tidyContent } from '../shared/contentCheck';
 import { PlayerError, keepServerFootball, setPlayerDisabled, upsertPlayer, type PlayerInput } from '../shared/footballAdmin';
 import { normalizeArabic } from '../shared/arabicNormalize';
@@ -138,7 +139,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       return reply({ ok: true, content: pack, report: checkContent(pack), builtIn: pack.version === 0 });
     }
     if (path === '/content' && req.method === 'PUT') {
-      if (Number(req.headers.get('content-length') ?? 0) > 1_500_000) return reply({ ok: false, error: 'المحتوى كبير جداً' }, 413);
+      if (Number(req.headers.get('content-length') ?? 0) > 8_000_000) return reply({ ok: false, error: 'المحتوى كبير جداً' }, 413);
       let raw: { content?: ContentPack };
       try {
         raw = await req.json();
