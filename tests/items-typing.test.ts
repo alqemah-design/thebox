@@ -7,6 +7,15 @@ import { ITEM_EXACT_SCORE, matchItems } from '../src/shared/matcher';
 
 const CASES: [string, string][] = [
   // The newer things.
+  ['عود', 'oud'], ['طبل', 'drum'], ['دف', 'drum'], ['قيتار', 'guitar'], ['بيانو', 'piano'], ['كمنجة', 'violin'], ['سكر', 'sugar'],
+  ['دقيق', 'flour'], ['زعفران', 'saffron'], ['كمون', 'cumin'], ['فلفل اسود', 'black_pepper'], ['دارسين', 'cinnamon'],
+  ['قنفذ', 'hedgehog'], ['زيبرا', 'zebra'], ['خرتيت', 'rhino'], ['سنجاب', 'squirrel'], ['جراد', 'locust'], ['ذبابه', 'fly'],
+  ['سماعة الدكتور', 'stethoscope'], ['ترمومتر', 'thermometer'], ['كرسي متحرك', 'wheelchair'], ['ابرة طبيه', 'syringe'],
+  ['عملة ورقية', 'banknote'], ['حصاله', 'piggy_bank'], ['مدفأة', 'heater'], ['درون', 'drone'], ['نظارة في ار', 'vr_headset'],
+  ['لي ماء', 'hose'], ['حوض زرع', 'plant_pot'], ['نجيل', 'grass'], ['تراكتور', 'tractor'], ['دراجة رباعية', 'quad_bike'],
+  ['غواصه', 'submarine'], ['مبشره', 'grater'], ['قنينة ماء', 'water_bottle'], ['جرس', 'bell'], ['تلسكوب', 'telescope'],
+  ['دربيل', 'binoculars'], ['بوصله', 'nav_compass'], ['مطبق', 'mutabbaq'], ['سليق', 'saleeg'], ['كليجا', 'kleija'],
+  ['بليله', 'baleela'], ['شبس', 'chips'], ['طبلة', 'padlock'], ['دباب', 'motorcycle'],
   ['دب', 'bear'], ['بطريق', 'penguin'], ['اخطبوط', 'octopus'], ['حلزون', 'snail'], ['كنغر', 'kangaroo'], ['وطواط', 'bat'],
   ['نعامه', 'ostrich'], ['رمان', 'pomegranate'], ['تين', 'fig'], ['مشمش', 'apricot'], ['باميه', 'okra'], ['كرنب', 'cabbage'],
   ['مندي', 'mandi'], ['جريش', 'jareesh'], ['معصوب', 'masoub'], ['كنافه', 'kunafa'], ['فول', 'foul'], ['حساء', 'soup'],
