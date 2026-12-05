@@ -26,6 +26,13 @@ export function useGameFeedback(s: PublicState | null) {
     }
 
     if (s.asked.length > p.asked.length) sounds.answer();
+    // Free play: a question about my box is waiting for my answer, or a guess for my word.
+    const mustAnswer = (x: PublicState) => x.phase === 'answering' && !!x.asked[x.asked.length - 1]?.awaiting?.includes(x.you);
+    const mustJudge = (x: PublicState) => x.phase === 'judging' && x.pendingGuess?.targetId === x.you;
+    if (s.you && ((mustAnswer(s) && !mustAnswer(p)) || (mustJudge(s) && !mustJudge(p)))) {
+      sounds.yourTurn();
+      vibrate([120, 60, 120]);
+    }
     if ((s.cardLog?.length ?? 0) > (p.cardLog?.length ?? 0)) sounds.card();
 
     const opened = s.players.filter((x) => x.eliminated && !x.left && !p.players.find((o) => o.id === x.id)?.eliminated);

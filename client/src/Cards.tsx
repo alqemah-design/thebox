@@ -34,7 +34,8 @@ const shuffle = <T,>(list: T[]) => [...list].sort(() => Math.random() - 0.5);
 /* ---------------- Lobby ---------------- */
 
 export function CardsToggle({ s, notify }: { s: PublicState; notify: Notify }) {
-  if (s.mode !== 'classic' || !s.perks?.cardsAvailable) return null;
+  // Not in free play: 🔍 and 💡 need the game to know what is in the box.
+  if (s.mode !== 'classic' || s.section === 'free' || !s.perks?.cardsAvailable) return null;
   const isHost = s.hostId === s.you;
   const locked = !!s.perks.cardsLocked;
   const on = s.cardsOn !== false && !locked;

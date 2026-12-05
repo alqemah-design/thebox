@@ -5,8 +5,11 @@ export type ShownAnswer = Answer | 'masked';
 /** Power cards (see cards.ts). */
 export type CardId = 'shield' | 'silence' | 'secret' | 'hint' | 'lock' | 'extra' | 'safe' | 'luck';
 
-/** Content sections: the everyday things (default) and footballers. */
-export type SectionId = 'general' | 'football';
+/**
+ * Content sections: the everyday things (default), footballers, and free play (players hide
+ * anything they like, ask any question, and answer for their own box: nothing comes from the game).
+ */
+export type SectionId = 'general' | 'football' | 'free';
 
 export interface Attribute {
   id: string;
@@ -45,7 +48,8 @@ export interface Question {
   section?: SectionId;
 }
 
-export type Phase = 'lobby' | 'hiding' | 'asking' | 'guessing' | 'finished';
+/** answering and judging: free play only (players answer the question / say if a guess is right). */
+export type Phase = 'lobby' | 'hiding' | 'asking' | 'answering' | 'guessing' | 'judging' | 'finished';
 
 /**
  * classic: every player hides an item, last closed box wins.
@@ -59,6 +63,8 @@ export interface Player {
   name: string;
   avatar: string;
   itemId: string | null;
+  /** Free play: what the player hid, as they typed it. */
+  freeItem?: string | null;
   eliminated: boolean;
   /** Wrong guess penalty: skip the next turn. */
   skipNext: boolean;
@@ -91,6 +97,12 @@ export interface AskedQuestion {
   answers: Record<string, Answer>;
   /** Boxes whose answer is hidden (🙈) until the round ends. */
   masked?: string[];
+  /** Free play: the question as the player typed it; the box owners answer it themselves. */
+  free?: boolean;
+  /** Free play: the boxes asked to answer (still in the round and online when it was asked). */
+  answerers?: string[];
+  /** Free play: owners who have not answered yet (a missing answer once this is empty: no answer in time). */
+  awaiting?: string[];
 }
 
 /** A power card someone used: everyone sees this. */
@@ -118,6 +130,17 @@ export interface GuessRecord {
   targetId: string;
   itemId: string;
   correct: boolean;
+  /** Free play: the guess as typed. */
+  text?: string;
+  /** Free play: the box's owner said whether it was right (it was not the same words). */
+  judged?: boolean;
+}
+
+/** Free play: a guess the box's owner is asked to confirm. */
+export interface PendingGuess {
+  guesserId: string;
+  targetId: string;
+  text: string;
 }
 
 export interface GameState {
@@ -148,6 +171,8 @@ export interface GameState {
   cardDeck?: CardId[];
   cardLog?: CardUse[];
   cardSecrets?: CardSecret[];
+  /** Free play, phase «judging»: the guess waiting for the box owner's word. */
+  pendingGuess?: PendingGuess | null;
 }
 
 export interface SeriesTotals {
@@ -168,7 +193,7 @@ export interface Series {
 }
 
 /** A view of the state safe to send to one player: other players' items are hidden. */
-export type PublicPlayer = Omit<Player, 'itemId'> & { itemId: string | null; hasHidden: boolean; hasCard?: boolean };
+export type PublicPlayer = Omit<Player, 'itemId'> & { itemId: string | null; freeItem?: string | null; hasHidden: boolean; hasCard?: boolean };
 export type PublicAsked = Omit<AskedQuestion, 'answers'> & { answers: Record<string, ShownAnswer> };
 export interface PublicState extends Omit<GameState, 'players' | 'asked'> {
   players: PublicPlayer[];
@@ -197,6 +222,8 @@ export interface Perks {
   footballAvailable?: boolean;
   /** The football section is only for rooms owned by paid accounts, and this one is not. */
   footballLocked?: boolean;
+  /** Free play is on (players write the things, the questions and the answers). */
+  freeAvailable?: boolean;
   /** Suggestions and the browse list while hiding / guessing (absent = shown). */
   hideSuggestions?: boolean;
   guessSuggestions?: boolean;

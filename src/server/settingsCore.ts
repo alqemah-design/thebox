@@ -32,6 +32,8 @@ export interface Settings {
   hideSuggestions: boolean;
   /** While guessing: the same suggestions and browse list. */
   guessSuggestions: boolean;
+  /** Free play (players write the things, questions and answers) can be chosen in the lobby. */
+  freeEnabled: boolean;
   /** The football section (hide a footballer) can be chosen in the lobby. */
   footballEnabled: boolean;
   /** The football section is only for rooms owned by paid accounts. */
@@ -106,6 +108,7 @@ export const DEFAULTS: Settings = {
   disabledCards: [],
   hideSuggestions: true,
   guessSuggestions: true,
+  freeEnabled: true,
   footballEnabled: true,
   footballPaidOnly: false,
   footballAiEngine: 'none',
@@ -190,6 +193,7 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('cardsPaidOnly' in patch) next.cardsPaidOnly = patch.cardsPaidOnly === true;
   if ('footballEnabled' in patch) next.footballEnabled = patch.footballEnabled === true;
   if ('footballPaidOnly' in patch) next.footballPaidOnly = patch.footballPaidOnly === true;
+  if ('freeEnabled' in patch) next.freeEnabled = patch.freeEnabled !== false;
   if ('hideSuggestions' in patch) next.hideSuggestions = patch.hideSuggestions !== false;
   if ('guessSuggestions' in patch) next.guessSuggestions = patch.guessSuggestions !== false;
   if ('footballAiEngine' in patch) {

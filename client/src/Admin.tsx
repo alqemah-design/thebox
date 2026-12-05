@@ -23,6 +23,7 @@ export interface Settings {
   footballEnabled: boolean;
   footballPaidOnly: boolean;
   hideSuggestions: boolean;
+  freeEnabled: boolean;
   guessSuggestions: boolean;
   footballAiEngine: 'none' | 'claude';
   /** Masked by the server. */

@@ -246,7 +246,9 @@ export class GameRoom extends DurableObject<Env> {
         return;
       }
       case 'room:section': {
-        const section = clean(p.section, 20) === 'football' ? 'football' : 'general';
+        const asked = clean(p.section, 20);
+        const section = asked === 'football' || asked === 'free' ? asked : 'general';
+        if (section === 'free' && !(await this.perks()).freeAvailable) throw new engine.GameError('اللعب الحر غير متاح الآن');
         if (section === 'football') {
           const perks = await this.perks();
           if (!perks.footballAvailable) throw new engine.GameError('قسم كرة القدم غير متاح الآن');
@@ -299,6 +301,10 @@ export class GameRoom extends DurableObject<Env> {
           await this.commit(engine.setSection(s, me(), 'general'));
           throw new engine.GameError('قسم كرة القدم لم يعد متاحاً لهذا الروم، فرجعنا للقسم العام');
         }
+        if (engine.isFree(s) && !perks.freeAvailable) {
+          await this.commit(engine.setSection(s, me(), 'general'));
+          throw new engine.GameError('اللعب الحر لم يعد متاحاً، فرجعنا للقسم العام');
+        }
         const next = engine.startGame(s, me(), Date.now(), {
           allowHard: !perks.hardItemsLocked,
           cards: await this.cardDeck(perks),
@@ -326,6 +332,36 @@ export class GameRoom extends DurableObject<Env> {
           throw new AccountError('الأشياء الصعبة 🔥 متاحة للمشتركين', 'payment_required');
         }
         await this.commit(engine.hideItem(state(), me(), itemId, Date.now()));
+        reply({ ok: true });
+        return;
+      }
+      // ----- Free play: the players write the things, the questions and the answers -----
+      case 'free:hide': {
+        await this.commit(engine.hideFree(state(), me(), clean(p.text, 80), Date.now()));
+        reply({ ok: true });
+        return;
+      }
+      case 'free:ask': {
+        const next = engine.askFree(state(), me(), clean(p.text, 200), Date.now());
+        if (d.stats) d.stats.questions++;
+        await this.commit(next);
+        reply({ ok: true });
+        return;
+      }
+      case 'free:answer': {
+        await this.commit(engine.answerFree(state(), me(), clean(p.answer, 12), Date.now()));
+        reply({ ok: true });
+        return;
+      }
+      case 'free:guess': {
+        const next = engine.guessFree(state(), me(), clean(p.targetId, 64), clean(p.text, 80), Date.now());
+        await this.commit(next);
+        // Opened at once (same words), or waiting for the box owner to judge.
+        reply({ ok: true, pending: next.phase === 'judging', correct: next.phase === 'judging' ? undefined : next.guesses[next.guesses.length - 1]?.correct });
+        return;
+      }
+      case 'free:judge': {
+        await this.commit(engine.judgeGuess(state(), me(), p.correct === true, Date.now()));
         reply({ ok: true });
         return;
       }
@@ -513,6 +549,7 @@ export class GameRoom extends DurableObject<Env> {
       cardsLocked: !paid && s.cardsPaidOnly,
       footballAvailable: s.footballEnabled && sectionPlayable('football'),
       footballLocked: !paid && s.footballPaidOnly,
+      freeAvailable: s.freeEnabled !== false,
       hideSuggestions: s.hideSuggestions,
       guessSuggestions: s.guessSuggestions,
       cardsAvailable: s.cardsEnabled && CARD_IDS.some((c) => !s.disabledCards.includes(c)),

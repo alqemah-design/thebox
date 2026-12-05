@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { Avatar } from './Avatar';
 import { useEffect, useState } from 'react';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel } from '../../src/shared/content';
+import { STATE_ICON, STATE_TEXT, answerOf, shortQuestion, thingOf } from './things';
 import { MYSTERY_ID } from '../../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../../src/shared/stats';
 import type { Answer, Perks, PublicPlayer, PublicState, ShownAnswer } from '../../src/shared/types';
@@ -133,7 +134,7 @@ export function PresenterScreen() {
 
       {s.phase === 'lobby' && <TvLobby s={s} />}
       {s.phase === 'hiding' && <TvHiding s={s} />}
-      {(s.phase === 'asking' || s.phase === 'guessing') && (s.mode === 'challenge' ? <TvChallenge s={s} /> : <TvPlay s={s} />)}
+      {(s.phase === 'asking' || s.phase === 'answering' || s.phase === 'guessing' || s.phase === 'judging') && (s.mode === 'challenge' ? <TvChallenge s={s} /> : <TvPlay s={s} />)}
       {s.phase === 'finished' && <TvResults s={s} />}
 
       <div className="reactions" aria-hidden>
@@ -218,25 +219,32 @@ function TvHiding({ s }: { s: ScreenState }) {
 
 function TvBox({ p, i, s }: { p: PublicPlayer; i: number; s: ScreenState }) {
   const last = s.asked[s.asked.length - 1];
-  const showLatest = last && (s.phase === 'guessing' || (s.phase === 'asking' && last.turn === s.turnNumber));
+  const latest = last && tvQuestionShown(s) ? answerOf(last, p.id) : undefined;
+  const showLatest = !!latest;
   const isTurn = s.players[s.turnIndex]?.id === p.id;
-  const item = p.itemId ? ITEMS_BY_ID.get(p.itemId) : null;
-  const history = s.asked.filter((a) => a.answers[p.id]).slice(-6).reverse();
+  const item = thingOf(p);
+  const history = s.asked.filter((a) => answerOf(a, p.id)).slice(-6).reverse();
   return (
     <div className={`tv-box ${p.eliminated ? 'opened' : ''} ${isTurn ? 'turn' : ''}`}>
-      {showLatest && <div className={`answer-bubble ${last.answers[p.id]}`} key={last.questionId}>{ANSWER_ICON[last.answers[p.id]]} {ANSWER_TEXT[last.answers[p.id]]}</div>}
+      {latest && <div className={`answer-bubble ${latest}`} key={last.questionId}>{STATE_ICON[latest]} {STATE_TEXT[latest]}</div>}
       <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} shake={!!showLatest} size={120} key={`${p.id}-${s.asked.length}`} />
       <strong className="tv-name"><Avatar a={p.avatar} size={40} /> {p.name}{!p.connected && ' 📴'}</strong>
       {p.eliminated && item && <span className="revealed">{p.left ? 'غادر · ' : ''}{item.name}</span>}
       <BoxBadges p={p} />
       <div className="chips">
-        {history.map((a) => (
-          <span key={a.questionId} className={`chip ${a.answers[p.id]}`}>{ANSWER_ICON[a.answers[p.id]]} {attrLabel(QUESTIONS_BY_ID.get(a.questionId)?.attr ?? '')}</span>
-        ))}
+        {history.map((a) => {
+          const ans = answerOf(a, p.id)!;
+          return <span key={a.questionId} className={`chip ${ans}`}>{STATE_ICON[ans]} {a.free ? shortQuestion(a.text) : attrLabel(QUESTIONS_BY_ID.get(a.questionId)?.attr ?? '')}</span>;
+        })}
       </div>
     </div>
   );
 }
+
+const tvQuestionShown = (s: ScreenState) => {
+  const last = s.asked[s.asked.length - 1];
+  return !!last && (s.phase === 'answering' || s.phase === 'guessing' || s.phase === 'judging' || (s.phase === 'asking' && last.turn === s.turnNumber));
+};
 
 function TvPlay({ s }: { s: ScreenState }) {
   const current = s.players[s.turnIndex];
@@ -249,16 +257,20 @@ function TvPlay({ s }: { s: ScreenState }) {
         <span className="muted">الدور {s.turnNumber}</span>
         <h2>دور <Avatar a={current.avatar} size={56} /> {current.name}</h2>
         {s.phase === 'asking' && <span className="muted">يكتب سؤاله…</span>}
+        {s.phase === 'answering' && <span className="muted">اللاعبون يجاوبون عن صناديقهم…</span>}
         {s.phase === 'guessing' && <span className="muted">يقرر هل يخمّن صندوقاً…</span>}
+        {s.phase === 'judging' && s.pendingGuess && (
+          <span className="muted">⚖️ خمّن «{s.pendingGuess.text}» لصندوق {name(s.pendingGuess.targetId)}… بانتظار حكم صاحب الصندوق</span>
+        )}
       </div>
       <CardBanner s={s} tv />
-      {last && (s.phase === 'guessing' || (s.phase === 'asking' && last.turn === s.turnNumber)) ? (
+      {last && tvQuestionShown(s) ? (
         <div className="question-banner tv-question">❓ {last.text}</div>
       ) : lastGuess && lastGuess.turn === s.turnNumber - 1 ? (
         <div className={`tv-guess ${lastGuess.correct ? 'yes' : 'no'}`}>
           {lastGuess.correct
             ? `🎯 ${name(lastGuess.guesserId)} كشف صندوق ${name(lastGuess.targetId)}!`
-            : `💨 ${name(lastGuess.guesserId)} خمّن «${ITEMS_BY_ID.get(lastGuess.itemId)?.name}» لـ ${name(lastGuess.targetId)}… خطأ`}
+            : `💨 ${name(lastGuess.guesserId)} خمّن «${lastGuess.text ?? ITEMS_BY_ID.get(lastGuess.itemId)?.name}» لـ ${name(lastGuess.targetId)}… خطأ`}
         </div>
       ) : null}
       <div className="tv-grid" style={{ ['--cols' as string]: Math.min(s.players.length > 8 ? 6 : 4, s.players.length) }}>
@@ -291,9 +303,9 @@ function TvResults({ s }: { s: ScreenState }) {
         <div className="tv-reveal">
           {s.players.map((p, i) => (
             <div key={p.id} className={s.winnerIds.includes(p.id) ? 'win' : ''}>
-              <GiftBox theme={i} open icon={p.itemId ? ITEMS_BY_ID.get(p.itemId)?.icon : ''} size={80} />
+              <GiftBox theme={i} open icon={thingOf(p)?.icon ?? ''} size={80} />
               <span>{p.name}</span>
-              <small>{p.itemId ? ITEMS_BY_ID.get(p.itemId)?.name : ''}</small>
+              <small>{thingOf(p)?.name ?? ''}</small>
             </div>
           ))}
         </div>

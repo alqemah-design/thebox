@@ -56,6 +56,13 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
       </p>
       <Toggle label="الاقتراحات عند الإخفاء" help="هل تقصد، وتصفح الأصناف، و🔥 الأفكار الصعبة" checked={settings.hideSuggestions} onChange={(v) => saveToggle({ hideSuggestions: v })} />
       <Toggle label="الاقتراحات عند التخمين" help="هل تقصد، وتصفح الأصناف عند تخمين صندوق" checked={settings.guessSuggestions} onChange={(v) => saveToggle({ guessSuggestions: v })} />
+
+      <h2>اللعب الحر ✍️</h2>
+      <p className="hint">
+        قسم يختاره المضيف في اللوبي: كل لاعب يكتب ما يخبّئه بحرية، ويسأل أي سؤال بكلماته، وأصحاب الصناديق يجاوبون بأنفسهم
+        (نعم / لا / أحياناً). لا يعتمد على أشياء اللعبة ولا أسئلتها.
+      </p>
+      <Toggle label="قسم اللعب الحر في اللعبة" help="يظهر للمضيف في اللوبي مع «أشياء عامة»" checked={settings.freeEnabled !== false} onChange={(v) => saveToggle({ freeEnabled: v })} />
       {toggleMsg && <p role="status">{toggleMsg}</p>}
     </section>
   );
@@ -63,7 +70,7 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
 
 /* ---------------- Live rooms ---------------- */
 
-const PHASES: Record<string, string> = { lobby: 'انتظار', hiding: 'إخفاء', asking: 'يلعبون', guessing: 'يلعبون', finished: 'النتائج' };
+const PHASES: Record<string, string> = { lobby: 'انتظار', hiding: 'إخفاء', asking: 'يلعبون', answering: 'يلعبون', guessing: 'يلعبون', judging: 'يلعبون', finished: 'النتائج' };
 
 export function RoomsTab() {
   const [rooms, setRooms] = useState<{ code: string; phase: string; playersOnline: number; screens: number; updatedAt: number }[] | null>(null);

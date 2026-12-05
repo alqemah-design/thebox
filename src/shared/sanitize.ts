@@ -23,6 +23,11 @@ export function cleanName(raw: unknown): string {
   return name || 'لاعب';
 }
 
+/** Free play text (a hidden thing, a question, a guess): no invisible characters, collapsed spaces. */
+export function cleanText(raw: unknown, max: number): string {
+  return truncate(String(raw ?? '').replace(UNSAFE, '').replace(/\s+/g, ' ').trim(), max).trim();
+}
+
 export function cleanAvatar(raw: unknown): string {
   const a = String(raw ?? '');
   return AVATARS.includes(a) ? a : AVATARS[0];

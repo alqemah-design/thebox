@@ -212,6 +212,7 @@ function perks(room: Room): Perks {
     maxPlayers: paid ? engine.MAX_PLAYERS : s.freeMaxPlayers,
     hardItemsLocked: !paid && s.hardItemsPaidOnly,
     presenterLocked: !paid && s.presenterPaidOnly,
+    freeAvailable: s.freeEnabled !== false,
     hideSuggestions: s.hideSuggestions,
     guessSuggestions: s.guessSuggestions,
     screens: screenCount(room.state.code),
@@ -450,6 +451,48 @@ io.on('connection', (socket) => {
   on<{ mode: string }>('room:mode', (p, ack) => {
     const { room, me } = myRoom();
     commit(room, engine.setMode(room.state, me, clean(p.mode, 20) as 'classic' | 'challenge'));
+    ack({ ok: true });
+  });
+
+  on<{ section: string }>('room:section', (p, ack) => {
+    const { room, me } = myRoom();
+    const asked = clean(p.section, 20);
+    if (asked === 'free' && !perks(room).freeAvailable) throw new engine.GameError('اللعب الحر غير متاح الآن');
+    // The football section is the Cloudflare server's (this server has no football settings).
+    commit(room, engine.setSection(room.state, me, asked === 'free' ? 'free' : 'general'));
+    ack({ ok: true });
+  });
+
+  // ----- Free play -----
+
+  on<{ text: string }>('free:hide', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.hideFree(room.state, me, clean(p.text, 80), Date.now()));
+    ack({ ok: true });
+  });
+
+  on<{ text: string }>('free:ask', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.askFree(room.state, me, clean(p.text, 200), Date.now()));
+    ack({ ok: true });
+  });
+
+  on<{ answer: string }>('free:answer', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.answerFree(room.state, me, clean(p.answer, 12), Date.now()));
+    ack({ ok: true });
+  });
+
+  on<{ targetId: string; text: string }>('free:guess', (p, ack) => {
+    const { room, me } = myRoom();
+    const next = engine.guessFree(room.state, me, clean(p.targetId, 64), clean(p.text, 80), Date.now());
+    commit(room, next);
+    ack({ ok: true, pending: next.phase === 'judging', correct: next.phase === 'judging' ? undefined : next.guesses[next.guesses.length - 1]?.correct });
+  });
+
+  on<{ correct: boolean }>('free:judge', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.judgeGuess(room.state, me, p.correct === true, Date.now()));
     ack({ ok: true });
   });
 
