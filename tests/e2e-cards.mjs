@@ -153,7 +153,7 @@ check('A\'s answer is hidden on B\'s phone', (await boxA.locator('.answer-bubble
 check('A\'s box shows the shield', (await boxA.getByText('🙈 محجوب (1)').count()) === 1);
 check('the real answer is not sent to B', sa.asked.at(-1).answers[sa.you] !== undefined && sc.asked.at(-1).answers[sa.you] === 'masked');
 await shot('cards-shield');
-await page.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+await page.getByRole('button', { name: '⏭️ مرّر الدور' }).click();
 A.call('room:reset');
 await page.getByText('غرفة الانتظار').waitFor();
 

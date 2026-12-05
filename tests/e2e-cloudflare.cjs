@@ -77,7 +77,7 @@ const step = (m) => console.log('✓', m);
   step('wrangler dev restarted: everyone reconnects to the same seats, answers and items kept');
 
   // Keep playing after the restart
-  await a.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+  await a.getByRole('button', { name: '⏭️ مرّر الدور' }).click();
   await b.getByText('دورك!').waitFor();
   await b.getByLabel('سؤالك').fill('هل يؤكل');
   await b.getByRole('button', { name: 'اسأل' }).click();

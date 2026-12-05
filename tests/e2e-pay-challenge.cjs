@@ -157,8 +157,9 @@ const mock = http.createServer(async (req, res) => {
   await a.getByRole('button', { name: 'اسأل' }).click();
   await a.getByRole('button', { name: /نعم$/ }).click();
   await tv.locator('.tv-challenge .answer-bubble').getByText('نعم').waitFor();
+  await a.getByRole('button', { name: '🎯 خمّن الصندوق' }).click();
   await a.getByLabel('اكتب تخمينك…').fill('كلب');
-  await a.getByRole('button', { name: /خمّن/ }).click();
+  await a.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
   await b.getByText('دورك!').waitFor();
   await b.getByText('كلب · سارة').waitFor();
   await tv.locator('.turn-order li.skip').getByText('سارة').waitFor();
@@ -170,19 +171,20 @@ const mock = http.createServer(async (req, res) => {
   await b.getByRole('button', { name: 'اسأل' }).click();
   await b.getByRole('button', { name: /نعم$/ }).click();
   await shot(b, '27-challenge-phone');
-  await b.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+  await b.getByRole('button', { name: '⏭️ مرّر الدور' }).click();
   await c.getByLabel('سؤالك').fill('هل له فرو');
   await c.getByRole('button', { name: 'اسأل' }).click();
   await c.getByRole('button', { name: /نعم$/ }).click();
-  await c.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+  await c.getByRole('button', { name: '⏭️ مرّر الدور' }).click();
   await b.getByText('دورك!').waitFor();
   step('turn order respected and the wrong guesser\'s turn was skipped');
 
   await b.getByLabel('سؤالك').fill('هل يصدر صوت');
   await b.getByRole('button', { name: 'اسأل' }).click();
   await b.getByRole('button', { name: /نعم$/ }).click();
+  await b.getByRole('button', { name: '🎯 خمّن الصندوق' }).click();
   await b.getByLabel('اكتب تخمينك…').fill('قطه');
-  await b.getByRole('button', { name: /خمّن/ }).click();
+  await b.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
   for (const p of [a, b, c]) await p.getByTestId('winner').getByText('فهد خمّن الصندوق وفاز').waitFor();
   await a.getByTestId('mystery-reveal').getByText('قطة').waitFor();
   await tv.getByText('فهد خمّن الصندوق وفاز').waitFor();

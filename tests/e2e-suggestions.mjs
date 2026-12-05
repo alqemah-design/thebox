@@ -1,5 +1,5 @@
 // The owner turns the item suggestions off (few things: the suggestions give the list away), and
-// the «pass the turn» bar a player sees after their question. Against a fresh `wrangler dev --local`
+// the «guess a box» / «pass the turn» buttons a player sees right under their question. Against a fresh `wrangler dev --local`
 // with --var ADMIN_PASSWORD:test-pass --var ROOMS_PER_IP:10000.
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -65,30 +65,26 @@ await A.call('guess:skip');
 await page.getByLabel('سؤالك').fill('هل هو حيوان');
 await page.getByRole('button', { name: 'اسأل' }).click();
 await page.getByRole('button', { name: /هل هو حيوان؟/ }).first().click();
-const bar = page.getByRole('region', { name: 'إنهاء الدور' });
-await bar.waitFor();
-const box = await bar.boundingBox();
+const actions = page.getByRole('group', { name: 'ماذا تفعل الآن؟' });
+await actions.waitFor();
+const box = await actions.boundingBox();
 const viewport = page.viewportSize();
-check('after the question, the pass bar is at the bottom of the screen', box && box.y + box.height > viewport.height - 40 && box.y > viewport.height / 2, { box, viewport });
-const covered = await page.evaluate(() => {
-  const b = document.querySelector('.pass-btn').getBoundingClientRect();
-  const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-  return !hit?.closest('.pass-btn');
-});
-check('nothing covers the pass button (sound and TV buttons beside it)', !covered);
-await shot(page, 'suggest-pass-bar');
+check('after the question, «guess» and «pass» are right there at the top (no scrolling)', box && box.y >= 0 && box.y + box.height <= viewport.height, { box, viewport });
+check('both buttons are there', (await actions.getByRole('button', { name: '🎯 خمّن صندوق' }).count()) === 1 && (await actions.getByRole('button', { name: '⏭️ مرّر الدور' }).count()) === 1);
+await shot(page, 'turn-actions');
 
-// Guessing without suggestions: no list either.
-await page.getByTestId('box-أحمد').click();
-await page.getByRole('button', { name: '🎯 خمّن هذا الصندوق' }).click();
+// «Guess a box»: pick the box, then type (no suggestions).
+await actions.getByRole('button', { name: '🎯 خمّن صندوق' }).click();
+await page.getByRole('group', { name: 'أي صندوق تخمّن؟' }).getByRole('button', { name: /أحمد/ }).click();
+await page.getByText('ماذا يوجد في صندوق').waitFor();
 await page.getByLabel('اكتب تخمينك…').fill('جسر');
 await page.getByText('لم نجده بهذا الاسم').waitFor();
 check('guessing: no «did you mean» list', (await page.locator('.picker .choice').count()) === 0);
-await page.keyboard.press('Escape').catch(() => {});
+await shot(page, 'turn-guess');
 await page.getByRole('button', { name: '⏭️ مرّر الدور' }).click();
 await sleep(600);
-check('pressing it passes the turn', sa.phase === 'asking' && sa.players[sa.turnIndex].name === 'أحمد', { phase: sa.phase });
-check('the bar is gone when it is not your turn', (await page.getByRole('region', { name: 'إنهاء الدور' }).count()) === 0);
+check('pressing «pass» passes the turn', sa.phase === 'asking' && sa.players[sa.turnIndex].name === 'أحمد', { phase: sa.phase });
+check('the buttons are gone when it is not your turn', (await page.getByRole('group', { name: 'ماذا تفعل الآن؟' }).count()) === 0);
 
 // --- 4. Suggestions back on: the list shows again ---
 await settings({ hideSuggestions: true, guessSuggestions: true, cardsEnabled: true });

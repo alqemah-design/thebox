@@ -8,7 +8,7 @@ import { Avatar, AvatarChoice } from './Avatar';
 import { TvCastButton, usePendingTv } from './TvCast';
 import { BoxBadges, CardBanner, CardDraw, CardReminder, CardSecrets, CardUseButton, CardsToggle } from './Cards';
 import type { Answer, GameMode, Item, PublicPlayer, PublicState, SectionId, ShownAnswer } from '../../src/shared/types';
-import { GUESS_POINTS, WIN_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
+import { GUESS_POINTS, SOMETIMES_POINTS, WIN_POINTS, YES_POINTS, gameStats, leaderboard } from '../../src/shared/stats';
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
 import { sounds, useMuted, useWakeLock } from './feedback';
 import { GiftBox } from './GiftBox';
@@ -786,6 +786,7 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
       {showQuestion && (
         <div className="question-banner" data-testid="last-question">❓ {last.text}</div>
       )}
+      {guessable && <GuessPanel s={s} target={target} setTarget={setTarget} canGuess={canGuess} notify={notify} />}
 
       <div className={`boxes ${s.players.length > 8 ? 'many' : ''}`}>
         {s.players.map((p, i) => (
@@ -796,7 +797,6 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
 
       {myTurn && <CardUseButton s={s} notify={notify} />}
       {myTurn && s.phase === 'asking' && <AskPanel key={s.asked.length} s={s} notify={notify} />}
-      {guessable && <GuessPanel s={s} target={target} notify={notify} />}
       {!myTurn && <CardReminder s={s} />}
       <CardSecrets s={s} />
       {!myTurn && (
@@ -887,46 +887,66 @@ function AskPanel({ s, notify }: { s: PublicState; notify: Notify }) {
   );
 }
 
-function GuessPanel({ s, target, notify }: { s: PublicState; target: string | null; notify: Notify }) {
+/**
+ * After their question, the player guesses a box or passes: two big buttons right under the
+ * question (players used to forget the «pass» button at the bottom). «Guess» lists the boxes that
+ * can be guessed, then the field to type the guess.
+ */
+function GuessPanel({ s, target, setTarget, canGuess, notify }: {
+  s: PublicState;
+  target: string | null;
+  setTarget: (id: string | null) => void;
+  canGuess: (p: PublicPlayer) => boolean;
+  notify: Notify;
+}) {
+  const [choosing, setChoosing] = useState(false);
   const targetPlayer = s.players.find((p) => p.id === target);
+  const boxes = s.players.filter(canGuess);
   const submit = async (item: Item) => {
     if (!target) return;
     const res = await call<{ correct: boolean }>('guess:submit', { targetId: target, itemId: item.id });
     if (!res.ok) return notify(res.error);
     notify(res.correct ? '🎉 صح! انكشف الصندوق' : '❌ تخمين خاطئ… ستخسر دورك القادم');
   };
-  const skip = async () => {
-    const res = await call('guess:skip');
-    if (!res.ok) notify(res.error);
-  };
 
   return (
-    <div className="panel">
-      {!targetPlayer ? (
-        <p className="hint">تعرف ما في صندوق أحدهم؟ اضغط على صندوقه ثم «خمّن هذا الصندوق». ما تبي تخمّن؟ اضغط «⏭️ مرّر الدور» في الأسفل.</p>
-      ) : (
+    <div className="panel turn-panel">
+      <TurnActions guessLabel="🎯 خمّن صندوق" guessing={choosing || !!targetPlayer} onGuess={() => { setChoosing((c) => !c); setTarget(null); }} notify={notify} />
+      {choosing && !targetPlayer && (
+        <div className="guess-targets" role="group" aria-label="أي صندوق تخمّن؟">
+          <span className="small muted">أي صندوق؟</span>
+          {boxes.map((p) => (
+            <button key={p.id} className="btn guess-target" onClick={() => { setTarget(p.id); setChoosing(false); }}>
+              <Avatar a={p.avatar} size={26} /> {p.name}
+            </button>
+          ))}
+          {boxes.length === 0 && <span className="small muted">لا يوجد صندوق يمكن تخمينه الآن</span>}
+        </div>
+      )}
+      {targetPlayer && (
         <>
-          <p className="hint">ماذا يوجد في صندوق <Avatar a={targetPlayer.avatar} /> {targetPlayer.name}؟</p>
+          <p className="hint">ماذا يوجد في صندوق <Avatar a={targetPlayer.avatar} /> {targetPlayer.name}؟ <button className="link" onClick={() => { setTarget(null); setChoosing(true); }}>غيّر الصندوق</button></p>
           <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.guessSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" key={target} />
+          <p className="small muted">التخمين الخاطئ يخسّرك دورك القادم.</p>
         </>
       )}
-      <PassBar onPass={skip} />
     </div>
   );
 }
 
-/**
- * After their question, a player either guesses or passes; many forgot to pass. A bar fixed at the
- * bottom of the screen, always in sight, with a big button.
- */
-function PassBar({ onPass }: { onPass: () => void }) {
+/** «Guess» and «pass the turn», side by side and big. */
+function TurnActions({ guessLabel, guessing, onGuess, notify }: { guessLabel: string; guessing: boolean; onGuess: () => void; notify: Notify }) {
   const [busy, setBusy] = useState(false);
+  const pass = async () => {
+    setBusy(true);
+    const res = await call('guess:skip');
+    setBusy(false);
+    if (!res.ok) notify(res.error);
+  };
   return (
-    <div className="pass-bar" role="region" aria-label="إنهاء الدور">
-      <span className="pass-bar-text">ما تبي تخمّن؟</span>
-      <button className="btn primary pass-btn" disabled={busy} onClick={async () => { setBusy(true); await onPass(); setBusy(false); }}>
-        ⏭️ مرّر الدور
-      </button>
+    <div className="turn-actions" role="group" aria-label="ماذا تفعل الآن؟">
+      <button className={`btn turn-btn ${guessing ? 'on' : ''}`} aria-pressed={guessing} onClick={onGuess}>{guessLabel}</button>
+      <button className="btn primary turn-btn" disabled={busy} onClick={pass}>⏭️ مرّر الدور</button>
     </div>
   );
 }
@@ -1012,7 +1032,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
               </li>
             ))}
           </ol>
-          <p className="legend">❓ أسئلة · 🎯 تخمين صحيح · 💨 تخمين خاطئ · النقاط: الفوز {WIN_POINTS} وكل صندوق تكشفه {GUESS_POINTS}</p>
+          <p className="legend">❓ أسئلة · 🎯 تخمين صحيح · 💨 تخمين خاطئ · النقاط: كل «نعم» لسؤالك {YES_POINTS} · «أحياناً» {SOMETIMES_POINTS} · كشف صندوق {GUESS_POINTS} · الفوز بالجولة {WIN_POINTS}</p>
         </section>
       ) : (
         <section className="stats-card" data-testid="series-stats">
@@ -1192,10 +1212,9 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
     if (!res.ok) return notify(res.error);
     if (!res.correct) notify('❌ تخمين خاطئ… ستخسر دورك في اللفة القادمة');
   };
-  const skip = async () => {
-    const res = await call('guess:skip');
-    if (!res.ok) notify(res.error);
-  };
+  // The guess field opens with «🎯 خمّن الصندوق» (closed again on every turn).
+  const [guessOpen, setGuessOpen] = useState(false);
+  useEffect(() => setGuessOpen(false), [s.turnNumber, s.phase]);
   const react = async (emoji: string) => {
     const res = await call('reaction', { emoji });
     if (!res.ok && res.code !== 'rate_limited') notify(res.error);
@@ -1221,6 +1240,18 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
         {s.phase === 'guessing' && last && <div className="question-banner" data-testid="last-question">❓ {last.text}</div>}
       </div>
 
+      {myTurn && s.phase === 'guessing' && (
+        <div className="panel turn-panel">
+          <TurnActions guessLabel="🎯 خمّن الصندوق" guessing={guessOpen} onGuess={() => setGuessOpen((o) => !o)} notify={notify} />
+          {guessOpen && (
+            <>
+              <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.guessSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
+              <p className="small muted">التخمين الخاطئ يخسّرك دورك القادم.</p>
+            </>
+          )}
+        </div>
+      )}
+
       <ol className="turn-order" aria-label="ترتيب الأدوار">
         {order.map((p, i) => (
           <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
@@ -1232,13 +1263,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
       </ol>
 
       {myTurn && s.phase === 'asking' && <AskPanel key={s.asked.length} s={s} notify={notify} />}
-      {myTurn && s.phase === 'guessing' && (
-        <div className="panel">
-          <p className="hint">عرفت وش في الصندوق؟ خمّن الآن، أو مرّر الدور. التخمين الخاطئ يخسّرك دورك القادم.</p>
-          <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.guessSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
-          <PassBar onPass={skip} />
-        </div>
-      )}
+
       {mine.skipNext && <p className="hint center">⏭️ خمّنت خطأ، فستخسر دورك القادم</p>}
 
       <section className="clues">

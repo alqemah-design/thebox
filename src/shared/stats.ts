@@ -1,9 +1,14 @@
 // Per-game statistics and running totals across all games played in one room.
 import type { GameState, Series, SeriesTotals } from './types';
 
-/** Points: winning the round is worth 10, each box you open is worth 1. */
-export const WIN_POINTS = 10;
-export const GUESS_POINTS = 1;
+/**
+ * Points: winning the round 30, each box you open 10, and each question you ask earns 2 for every
+ * other box that answers «نعم» and 1 for every «أحياناً» (a useful question is rewarded).
+ */
+export const WIN_POINTS = 30;
+export const GUESS_POINTS = 10;
+export const YES_POINTS = 2;
+export const SOMETIMES_POINTS = 1;
 
 export interface PlayerGameStats {
   id: string;
@@ -12,6 +17,8 @@ export interface PlayerGameStats {
   rank: number;
   won: boolean;
   points: number;
+  /** Points from the answers to their questions. */
+  questionPoints: number;
   questionsAsked: number;
   correctGuesses: number;
   wrongGuesses: number;
@@ -27,19 +34,23 @@ export function emptySeries(): Series {
 }
 
 /** Stats for one finished game, best player first. */
-export function gameStats(s: Pick<GameState, 'players' | 'guesses' | 'winnerIds'> & { asked: { askerId: string }[]; players: { left?: boolean }[] }): PlayerGameStats[] {
+export function gameStats(s: Pick<GameState, 'players' | 'guesses' | 'winnerIds'> & { asked: { askerId: string; answers: Record<string, string> }[]; players: { left?: boolean }[] }): PlayerGameStats[] {
   const rows = s.players.map((p) => {
     const mine = s.guesses.filter((g) => g.guesserId === p.id);
     const correctGuesses = mine.filter((g) => g.correct).length;
     const won = s.winnerIds.includes(p.id);
     const revealed = s.guesses.find((g) => g.correct && g.targetId === p.id);
+    const questionPoints = s.asked
+      .filter((a) => a.askerId === p.id)
+      .reduce((sum, a) => sum + Object.entries(a.answers).reduce((n, [box, ans]) => n + (box === p.id ? 0 : ans === 'yes' ? YES_POINTS : ans === 'sometimes' ? SOMETIMES_POINTS : 0), 0), 0);
     return {
       id: p.id,
       name: p.name,
       avatar: p.avatar,
       rank: 0,
       won,
-      points: (won ? WIN_POINTS : 0) + correctGuesses * GUESS_POINTS,
+      points: (won ? WIN_POINTS : 0) + correctGuesses * GUESS_POINTS + questionPoints,
+      questionPoints,
       questionsAsked: s.asked.filter((a) => a.askerId === p.id).length,
       correctGuesses,
       wrongGuesses: mine.length - correctGuesses,
