@@ -9,7 +9,7 @@
 // version also write the whole pack to the old table while it still fits, so a rollback shows the
 // latest content. The old table is never dropped.
 import { DEFAULT_CONTENT, withBuiltInSections } from '../shared/builtinContent';
-import { ATTRIBUTES, ITEMS, QUESTIONS, setContent, type ContentPack } from '../shared/content';
+import { ATTRIBUTES, ITEMS, QUESTIONS, sectionOf, setContent, type ContentPack } from '../shared/content';
 import { CHUNK_BYTES, byteLength, packToParts, samePart, partVersions, partsToPack, sectionBundle, sectionVersion, type PartRow } from '../shared/contentParts';
 import { AVATARS } from '../shared/sanitize';
 import { withFootballAnswers } from '../shared/football';
@@ -161,7 +161,16 @@ export class D1Content {
     if (mark && mark.version === old.version && mark.updated_at === old.updated_at) return false;
     const full = await this.db.prepare('SELECT json FROM content WHERE id = 1').first<{ json: string }>();
     if (!full) return false;
-    const pack = JSON.parse(full.json) as ContentPack;
+    let pack: ContentPack;
+    try {
+      pack = JSON.parse(full.json) as ContentPack;
+      if (!pack || !Array.isArray(pack.items) || !Array.isArray(pack.questions)) throw new Error('not a content pack');
+    } catch (err) {
+      // A damaged old row must not stop the game: keep the parts as they are and do not try again.
+      console.warn(`content: the old content table (version ${old.version}) could not be read, not copied: ${(err as Error).message}`);
+      await this.markStmt(old.version, old.updated_at).run();
+      return false;
+    }
     const parts = await this.partRows(false);
     const max = Math.max(0, ...parts.map((r) => r.version));
     const version = parts.length ? Math.max(old.version, max) + 1 : old.version;
@@ -221,6 +230,7 @@ export async function ensureContent(db: Db) {
   }
   loaded = versions;
   bundles.clear();
+  sections = null;
 }
 
 /** Force the next ensureContent() to check again (after the admin saved new content). */
@@ -231,7 +241,16 @@ export function invalidateContent() {
 /** Version of what a phone needs for this section (meta + questions + its things); 0 = built-in. */
 export const sectionContentVersion = (section: string) => (loaded ? sectionVersion(loaded, section) : 0);
 
-/** A section as JSON for phones, from this instance's copy (call ensureContent first). */
+/** Sections this instance's copy has things for, plus «meta» (null: work it out again). */
+let sections: Set<string> | null = null;
+
+/** Whether a phone may ask for this section (anything else is a 404, never cached in memory). */
+export function knownSection(section: string): boolean {
+  if (!sections) sections = new Set(['meta', ...ITEMS.map((i) => sectionOf(i))]);
+  return sections.has(section);
+}
+
+/** A section as JSON for phones, from this instance's copy (call ensureContent first and check knownSection). */
 export function sectionBundleJson(section: string): { version: number; json: string } {
   const version = sectionContentVersion(section);
   const key = `${section}@${version}`;

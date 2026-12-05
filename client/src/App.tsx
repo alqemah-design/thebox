@@ -125,6 +125,8 @@ export function App() {
 
   return (
     <div className="app">
+      {/* One main heading for screen readers (each screen's visible title is an h2). */}
+      {state && <header><h1 className="sr-only">لعبة الصندوق، روم {state.code}</h1></header>}
       {!connected && <div className="banner">جارٍ إعادة الاتصال…</div>}
       <UpdateBanner inGame={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
       <button className="mute-btn" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'} title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
@@ -238,6 +240,7 @@ function Home({ notify }: { notify: Notify }) {
     <main className={`screen home ${initialCode ? 'invite' : 'landing'}`}>
       {initialCode ? (
         <header className="invite-head">
+          <h1 className="sr-only">دعوة للعب في الصندوق</h1>
           <img className="brand-logo" src="/brand/logo-256.webp" alt="الصندوق" width={150} height={150} />
           <p className="muted">أنت مدعو للعب! اكتب اسمك واضغط «دخول».</p>
         </header>

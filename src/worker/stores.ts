@@ -381,7 +381,7 @@ export class D1Live {
 
 /* ---------------- Game content (admin-editable): see contentStore.ts ---------------- */
 
-export { D1Content, ensureContent, invalidateContent, sectionBundleJson, sectionContentVersion } from './contentStore';
+export { D1Content, ensureContent, invalidateContent, knownSection, sectionBundleJson, sectionContentVersion } from './contentStore';
 
 /** Saving content before the content tables exist. */
 export class MissingTableError extends Error {}

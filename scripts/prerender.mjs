@@ -18,13 +18,18 @@ const dist = new URL('../dist/', import.meta.url);
 const shell = readFileSync(new URL('index.html', dist), 'utf8');
 if (!shell.includes('<div id="root"></div>')) throw new Error('prerender: dist/index.html has no empty #root (already prerendered?)');
 
-const vite = await createServer({ configFile: new URL('../vite.config.ts', import.meta.url).pathname, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const vite = await createServer({ configFile: new URL('../vite.config.ts', import.meta.url).pathname, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
 // React 18 warns about fetchPriority (it is fine in HTML, where attribute names ignore case).
 const consoleError = console.error;
 console.error = (...args) => (args.join(' ').includes('fetchPriority') ? undefined : consoleError(...args));
 let landing;
+let other;
 try {
   const { LandingHero, LandingSections, FAQ } = await vite.ssrLoadModule('/src/Landing.tsx');
+  // The privacy page and the «not found» page as plain HTML too (search engines read them without the app).
+  const { PrivacyPage } = await vite.ssrLoadModule('/src/Privacy.tsx');
+  const { NotFoundPage } = await vite.ssrLoadModule('/src/NotFound.tsx');
+  other = { privacy: renderToStaticMarkup(h(PrivacyPage)), notFound: renderToStaticMarkup(h(NotFoundPage)) };
   const noop = () => {};
   const markup = renderToStaticMarkup(
     h('main', { className: 'screen home landing' },
@@ -96,7 +101,9 @@ write('privacy.html', page(shell, {
   title: 'الخصوصية والشروط · الصندوق',
   desc: 'ما تحفظه لعبة الصندوق وما لا تحفظه، وشروط الاستخدام والاشتراك، وطريقة التواصل.',
   path: '/privacy',
-}));
+}).replace('<div id="root"></div>', `<div id="root">${other.privacy}</div>`));
+// Served by Cloudflare (and the Node server) with status 404 for any address that is not a page.
+write('404.html', page(shell, { title: 'الصفحة غير موجودة · الصندوق', noindex: true }).replace('<div id="root"></div>', `<div id="root">${other.notFound}</div>`));
 
 const today = new Date().toISOString().slice(0, 10);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

@@ -119,6 +119,7 @@ export function PresenterScreen() {
 
   return (
     <main className={`tv tv-phase-${s.phase}`}>
+      <h1 className="sr-only">شاشة العرض، لعبة الصندوق</h1>
       <header className="tv-bar">
         <div className="tv-brand"><img src="/brand/logo-256.webp" alt="" width={52} height={52} /> <strong>الصندوق</strong></div>
         <div className="tv-code">الكود <strong dir="ltr">{s.code}</strong></div>

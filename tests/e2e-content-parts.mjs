@@ -31,6 +31,8 @@ check('the old table is kept as it was', old.version === 7 && old.updated_at ===
 check('?v= of the current version: cached for good', (await get('/api/content/general?v=7')).cache.includes('immutable'));
 check('no ?v=: not cached', g.cache === 'no-store');
 check('an old ?v=: not cached', (await get('/api/content/general?v=6')).cache === 'no-store');
+const made = await fetch(URL_BASE + '/api/content/no_such_section?v=7');
+check('a section that does not exist: 404, not cached', made.status === 404 && made.headers.get('cache-control') === 'no-store');
 
 // --- 3. The admin panel: same content; saving writes only the changed part ---
 const { token } = await (await fetch(`${URL_BASE}/api/admin/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'test-pass' }) })).json();
@@ -75,6 +77,20 @@ await page.getByRole('button', { name: 'دخول' }).click();
 await page.getByText('غرفة الانتظار').waitFor();
 await sleep(800);
 check('the phone loaded the avatars, then the room\'s section at its version', page.loaded[0] === '/api/content/meta' && page.loaded.includes('/api/content/general?v=8') && !page.loaded.some((u) => u.includes('football')), page.loaded);
+
+// A phone whose first download of the section fails (network drop) tries again by itself.
+const flaky = await phone();
+let dropped = 0;
+await flaky.route('**/api/content/general*', (r) => (dropped++ === 0 ? r.abort('failed') : r.continue()));
+await flaky.goto(`${URL_BASE}/?room=${code}`);
+await flaky.getByLabel('اسمك').fill('سلمى');
+await flaky.getByRole('button', { name: 'دخول' }).click();
+await flaky.getByText('غرفة الانتظار').waitFor();
+await sleep(4000);
+check('a failed section download is tried again', dropped >= 2 && flaky.loaded.filter((u) => u.startsWith('/api/content/general')).length >= 2, flaky.loaded);
+await flaky.getByRole('button', { name: /خروج|مغادرة/ }).first().click().catch(() => {});
+await flaky.context().close();
+await sleep(500);
 
 const tv = await phone();
 await tv.goto(`${URL_BASE}/tv?room=${code}`);

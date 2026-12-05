@@ -7,6 +7,9 @@ import { contentVersion, loadedSectionVersion, setSectionContent } from '../../s
 import type { SectionBundle } from '../../src/shared/contentParts';
 
 const listeners = new Set<(v: number) => void>();
+/** Failed downloads are tried again (2 s, 4 s, 8 s… up to 30 s): a phone that lost the network for a
+ * moment would otherwise be left without the things to search while hiding. */
+const failures = new Map<string, number>();
 const loading = new Map<string, Promise<void>>();
 let tick = 0;
 
@@ -23,15 +26,28 @@ export function syncSection(section: string, serverVersion?: number): Promise<vo
   if (running) return running;
   const url = `/api/content/${section}${serverVersion !== undefined ? `?v=${serverVersion}` : ''}`;
   const p = fetch(url, { cache: serverVersion !== undefined ? 'default' : 'no-store' })
-    .then((r) => (r.ok ? (r.json() as Promise<SectionBundle>) : null))
+    .then((r) => {
+      if (r.status === 404) return null; // no such section: nothing to try again
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<SectionBundle>;
+    })
     .then((b) => {
-      if (b && Array.isArray(b.items) && loadedSectionVersion(section) !== b.version) {
+      failures.delete(key);
+      // Never go back to an older version (a late answer to an earlier request, or a retry).
+      if (b && Array.isArray(b.items) && b.version > (loadedSectionVersion(section) ?? -1)) {
         setSectionContent(b);
         tick++;
         listeners.forEach((fn) => fn(tick));
       }
     })
-    .catch(() => { /* offline: keep what we have */ })
+    .catch(() => {
+      // Offline or a server error: keep what we have, and try again a little later.
+      const n = (failures.get(key) ?? 0) + 1;
+      failures.set(key, n);
+      setTimeout(() => {
+        if (failures.get(key) === n) syncSection(section, serverVersion);
+      }, Math.min(30_000, 1000 * 2 ** n));
+    })
     .finally(() => loading.delete(key));
   loading.set(key, p);
   return p;

@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { syncSection } from './contentSync';
+import { NotFoundPage } from './NotFound';
 import { PrivacyPage } from './Privacy';
 import { PresenterScreen } from './Screen';
 import { SetupWizard } from './Setup';
@@ -17,10 +18,11 @@ const AdminPanel = () => (
     <LazyAdmin />
   </Suspense>
 );
-const Page = path === '/admin' ? AdminPanel : path === '/tv' ? PresenterScreen : path === '/privacy' ? PrivacyPage : path === '/setup' ? SetupWizard : App;
+const PAGES: Record<string, () => JSX.Element> = { '': App, '/index.html': App, '/admin': AdminPanel, '/tv': PresenterScreen, '/privacy': PrivacyPage, '/setup': SetupWizard };
+const Page = PAGES[path] ?? NotFoundPage;
 createRoot(document.getElementById('root')!).render(<Page />);
 // Count visitors of the game (not the owner's pages).
-if (path !== '/admin' && path !== '/setup') countVisit();
+if (Page === App || Page === PresenterScreen) countVisit();
 // The avatars the owner chose (each room's section is loaded once the player is in its lobby).
 syncSection('meta');
 

@@ -39,6 +39,11 @@ for (const path of ['/admin', '/setup', '/tv']) {
 }
 const privacy = await raw('/privacy');
 check('/privacy: its own title and canonical', privacy.text.includes('<title>الخصوصية والشروط · الصندوق</title>') && privacy.text.includes('href="https://albox.fun/privacy"'));
+check('/privacy: its text is in the HTML (readable without the app)', privacy.text.includes('<h1>الخصوصية وشروط الاستخدام</h1>') && privacy.text.includes('ما الذي نحفظه'));
+for (const path of ['/no-such-page', '/admin/x', '/join/ABCD']) {
+  const nf = await raw(path);
+  check(`${path}: a real 404 page, not indexed`, nf.status === 404 && nf.text.includes('الصفحة غير موجودة') && nf.text.includes('<meta name="robots" content="noindex"'), nf.status);
+}
 const invite = await raw('/?room=ABCD');
 check('invite link: served (canonical points to /)', invite.status === 200 && invite.text.includes('href="https://albox.fun/"'));
 

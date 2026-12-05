@@ -5,7 +5,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONTENT, useBuiltInContent } from '../src/shared/builtinContent';
 import { ITEMS_BY_ID, itemOrUnknown, type ContentPack } from '../src/shared/content';
 import { byteLength, itemsPart } from '../src/shared/contentParts';
-import { D1Content, ensureContent, invalidateContent, sectionBundleJson, sectionContentVersion } from '../src/worker/contentStore';
+import { D1Content, ensureContent, invalidateContent, knownSection, sectionBundleJson, sectionContentVersion } from '../src/worker/contentStore';
 import { withMigrations } from './helpers/sqliteD1';
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -117,6 +117,20 @@ describe('moving from the old content table', () => {
   });
 });
 
+describe('a damaged old table', () => {
+  it('does not stop the game: logged, not copied, not tried again', async () => {
+    const db = fresh();
+    db.raw.prepare("INSERT INTO content (id, json, version, updated_at) VALUES (1, '{\"items\": [', 4, 1000)").run();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const store = new D1Content(db);
+    expect(await store.version()).toBe(0);
+    expect(await store.get()).toBe(DEFAULT_CONTENT);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(await store.migrate()).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('saving in parts', () => {
   it('writes only the parts that changed', async () => {
     const db = fresh();
@@ -203,6 +217,15 @@ describe('each instance\'s copy', () => {
     await ensureContent(db);
     expect(ITEMS_BY_ID.get('own_dallah2')?.disabled).toBe(true);
     expect(JSON.parse(sectionBundleJson('general').json).version).toBe(9);
+  });
+
+  it('only sections that exist are served (made-up names are not kept in memory)', async () => {
+    invalidateContent();
+    await ensureContent(fresh());
+    expect(knownSection('general')).toBe(true);
+    expect(knownSection('football')).toBe(true);
+    expect(knownSection('meta')).toBe(true);
+    expect(knownSection('x' + Math.random().toString(36).slice(2))).toBe(false);
   });
 
   it('a thing missing from memory: a stand-in answers «no», and it is logged', () => {
