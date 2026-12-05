@@ -4,7 +4,13 @@ import { createServer, type IncomingMessage } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server, type Socket } from 'socket.io';
-import { ITEMS_BY_ID, QUESTIONS, refreshDatedAnswers } from '../shared/content';
+import { useBuiltInContent } from '../shared/builtinContent';
+import { ATTRIBUTES, ITEMS, ITEMS_BY_ID, QUESTIONS, currentContent, refreshDatedAnswers } from '../shared/content';
+import { isSectionName, sectionBundle } from '../shared/contentParts';
+import { AVATARS } from '../shared/sanitize';
+
+// This server plays with the built-in content (the admin panel's content editor is the Cloudflare version's).
+useBuiltInContent();
 import * as engine from '../shared/gameEngine';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
@@ -89,6 +95,18 @@ app.use((_req, res, next) => {
   next();
 });
 app.get('/health', (_req, res) => res.json({ ok: true, rooms: rooms.size }));
+
+// Game content for phones: one section at a time (version 0: the built-in content), or all of it.
+app.get('/api/content/:section', (req, res) => {
+  if (!isSectionName(req.params.section)) return res.status(404).json({ ok: false });
+  refreshDatedAnswers();
+  res.set('Cache-Control', req.query.v === '0' ? 'public, max-age=31536000, immutable' : 'no-store');
+  res.json(sectionBundle({ attributes: ATTRIBUTES, items: ITEMS, questions: QUESTIONS, avatars: AVATARS }, req.params.section, 0));
+});
+app.get('/api/content', (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.json(currentContent());
+});
 // ----- Online payments: return page and provider notifications -----
 
 /** The player comes back from the payment page: confirm with the provider, then show the result. */
@@ -216,6 +234,7 @@ function perks(room: Room): Perks {
     hideSuggestions: s.hideSuggestions,
     guessSuggestions: s.guessSuggestions,
     screens: screenCount(room.state.code),
+    contentVersion: 0,
   };
 }
 

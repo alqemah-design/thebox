@@ -13,7 +13,7 @@ import { GiftBox } from './GiftBox';
 import { BoxBadges, CardBanner } from './Cards';
 import { call, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
-import { syncContent, useContentVersion } from './contentSync';
+import { syncSection, useContentVersion } from './contentSync';
 
 type ScreenState = PublicState & { perks: Perks; serverNow: number };
 
@@ -33,9 +33,10 @@ export function PresenterScreen() {
   useWakeLock(true);
   useGameFeedback(s);
   useContentVersion();
+  // The TV loads the section the room plays, like the phones.
   useEffect(() => {
-    if (s?.perks?.contentVersion !== undefined) syncContent(s.perks.contentVersion);
-  }, [s?.perks?.contentVersion]);
+    if (s) syncSection(s.section ?? 'general', s.perks?.contentVersion);
+  }, [s?.section, s?.perks?.contentVersion, !!s]);
 
   const watch = async (c: string) => {
     setError('');

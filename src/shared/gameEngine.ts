@@ -1,6 +1,6 @@
 // Pure game logic: every function takes a state and returns a new state (or throws GameError).
 import { SHIELD_QUESTIONS } from './cards';
-import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, enabledItems, enabledQuestions, sectionOf } from './content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, itemOrUnknown, enabledItems, enabledQuestions, sectionOf } from './content';
 import { normalizeArabic } from './arabicNormalize';
 import { footballHint } from './football';
 import { AVATARS, cleanAvatar, cleanName, cleanText, uniqueName } from './sanitize';
@@ -371,8 +371,8 @@ export function askQuestion(s: GameState, playerId: string, questionId: string, 
   if (askedAttrs(s).includes(q.attr)) fail('هذا السؤال سُئل من قبل');
   const answers =
     s.mode === 'challenge'
-      ? { [MYSTERY_ID]: answerFor(ITEMS_BY_ID.get(s.mysteryItemId!)!, q.attr) }
-      : Object.fromEntries(s.players.map((p) => [p.id, answerFor(ITEMS_BY_ID.get(p.itemId!)!, q.attr)]));
+      ? { [MYSTERY_ID]: answerFor(itemOrUnknown(s.mysteryItemId), q.attr) }
+      : Object.fromEntries(s.players.map((p) => [p.id, answerFor(itemOrUnknown(p.itemId), q.attr)]));
   // 🙈: boxes whose owners hide them from other players' questions.
   const masked = s.players.filter((p) => p.id !== playerId && !p.eliminated && (p.shield ?? 0) > 0).map((p) => p.id);
   const players = masked.length ? s.players.map((p) => (masked.includes(p.id) ? { ...p, shield: (p.shield ?? 0) - 1 } : p)) : s.players;
@@ -520,7 +520,7 @@ export function useCard(s: GameState, playerId: string, choice: CardChoice, now:
       const t = cardTarget(s, playerId, choice.targetId);
       const q = QUESTIONS_BY_ID.get(String(choice.questionId ?? ''));
       if (!q || q.disabled || sectionOf(q) !== sectionOfGame(s)) fail('اختر سؤالاً');
-      const answer: Answer = answerFor(ITEMS_BY_ID.get(t.itemId!)!, q!.attr);
+      const answer: Answer = answerFor(itemOrUnknown(t.itemId), q!.attr);
       targetId = t.id;
       secret = { turn: s.turnNumber, byId: playerId, targetId, card: 'secret', text: q!.text, answer };
       break;
@@ -528,7 +528,7 @@ export function useCard(s: GameState, playerId: string, choice: CardChoice, now:
     case 'hint': {
       const t = cardTarget(s, playerId, choice.targetId);
       targetId = t.id;
-      secret = { turn: s.turnNumber, byId: playerId, targetId, card: 'hint', text: hintFor(ITEMS_BY_ID.get(t.itemId!)!, rng) };
+      secret = { turn: s.turnNumber, byId: playerId, targetId, card: 'hint', text: hintFor(itemOrUnknown(t.itemId), rng) };
       break;
     }
   }

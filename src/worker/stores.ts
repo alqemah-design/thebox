@@ -8,8 +8,6 @@ import {
   normalizeEmail,
   type AccountView,
 } from '../server/accountsCore';
-import { DEFAULT_CONTENT, contentVersion, setContent, withBuiltInSections, type ContentPack } from '../shared/content';
-import { withFootballAnswers } from '../shared/football';
 import type { Order, OrderRepo } from '../server/payments/service';
 import { envDefaults, validate, type Settings } from '../server/settingsCore';
 
@@ -381,84 +379,12 @@ export class D1Live {
   }
 }
 
-/* ---------------- Game content (admin-editable) ---------------- */
+/* ---------------- Game content (admin-editable): see contentStore.ts ---------------- */
 
+export { D1Content, ensureContent, invalidateContent, sectionBundleJson, sectionContentVersion } from './contentStore';
 
-export class D1Content {
-  constructor(private db: D1Database) {}
-
-  async version(): Promise<number> {
-    try {
-      const r = await this.db.prepare('SELECT version FROM content WHERE id = 1').first<{ version: number }>();
-      return r?.version ?? 0;
-    } catch (err) {
-      // Table not created yet (migration 0002 not applied): play with the built-in content.
-      if (isMissingTable(err)) return 0;
-      throw err;
-    }
-  }
-
-  /** The saved pack, or the built-in content (version 0) when nothing was saved. */
-  async get(): Promise<ContentPack> {
-    const pack = await this.read();
-    // Footballers' answers for today (the built-in pack's were worked out while the code loaded).
-    return { ...pack, items: withFootballAnswers(pack.items) };
-  }
-
-  private async read(): Promise<ContentPack> {
-    let r: { json: string; version: number } | null;
-    try {
-      r = await this.db.prepare('SELECT json, version FROM content WHERE id = 1').first<{ json: string; version: number }>();
-    } catch (err) {
-      if (isMissingTable(err)) return DEFAULT_CONTENT;
-      throw err;
-    }
-    if (!r) return DEFAULT_CONTENT;
-    return withBuiltInSections({ ...(JSON.parse(r.json) as ContentPack), version: r.version });
-  }
-
-  /** Save a new pack; returns its version (always one more than the previous). */
-  /** False until migrations/0002_content.sql has been run on this database. */
-  async hasTable(): Promise<boolean> {
-    return !!(await this.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'content'").first());
-  }
-
-  async put(pack: ContentPack): Promise<number> {
-    const exists = await this.hasTable();
-    if (!exists) {
-      throw new MissingTableError('جدول المحتوى غير موجود بعد: شغّل ملف migrations/0002_content.sql على قاعدة D1 (أو npm run db:migrate:remote) ثم أعد المحاولة');
-    }
-    const next = (await this.version()) + 1;
-    await this.db
-      .prepare('INSERT INTO content (id, json, version, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, version = excluded.version, updated_at = excluded.updated_at')
-      .bind(JSON.stringify({ ...pack, version: next }), next, Date.now())
-      .run();
-    return next;
-  }
-}
-
-/** Saving content before migration 0002 was applied. */
+/** Saving content before the content tables exist. */
 export class MissingTableError extends Error {}
-
-const isMissingTable = (err: unknown) => /no such table/i.test(String((err as Error)?.message ?? err));
-
-/** How often each Worker/room instance checks whether the content changed. */
-const CONTENT_CHECK_MS = 5_000;
-let contentCheckedAt = 0;
-
-/** Make sure this instance uses the latest saved content (cheap version check, full load only on change). */
-export async function ensureContent(db: D1Database) {
-  if (Date.now() - contentCheckedAt < CONTENT_CHECK_MS) return;
-  contentCheckedAt = Date.now();
-  const store = new D1Content(db);
-  const v = await store.version();
-  if (v !== contentVersion()) setContent(v === 0 ? DEFAULT_CONTENT : await store.get());
-}
-
-/** Force the next ensureContent() to check again (after the admin saved new content). */
-export function invalidateContent() {
-  contentCheckedAt = 0;
-}
 
 /* ---------------- TV pairing ---------------- */
 

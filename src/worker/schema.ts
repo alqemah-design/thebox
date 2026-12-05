@@ -9,6 +9,7 @@ import m0004 from '../../migrations/0004_updates.sql';
 import m0005 from '../../migrations/0005_screens.sql';
 import m0006 from '../../migrations/0006_stats.sql';
 import m0007 from '../../migrations/0007_cards.sql';
+import m0008 from '../../migrations/0008_content_parts.sql';
 
 export const MIGRATIONS: [name: string, sql: string][] = [
   ['0001_init.sql', m0001],
@@ -18,6 +19,7 @@ export const MIGRATIONS: [name: string, sql: string][] = [
   ['0005_screens.sql', m0005],
   ['0006_stats.sql', m0006],
   ['0007_cards.sql', m0007],
+  ['0008_content_parts.sql', m0008],
 ];
 
 /** Split a migration file into statements (drops `--` comments; statements end with `;`). */

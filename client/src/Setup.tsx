@@ -1,7 +1,7 @@
 // First-run set-up wizard (/setup), like installing a CMS: the server has already created its
 // database tables; the owner only chooses options and types a few details, then presses install.
 import { useEffect, useState } from 'react';
-import { TOKEN_KEY } from './Admin';
+import { TOKEN_KEY } from './adminToken';
 
 interface Status {
   ok: boolean;

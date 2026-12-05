@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 import { IMAGE_AVATARS, avatarLabel } from '../../src/shared/avatars';
 import { Avatar } from './Avatar';
 import { normalizeArabic } from '../../src/shared/arabicNormalize';
-import { CONTENT_REVISION, answerFor, mergeBuiltInFixes, type ContentPack } from '../../src/shared/content';
+import { answerFor, type ContentPack } from '../../src/shared/content';
+import { CONTENT_REVISION, mergeBuiltInFixes } from '../../src/shared/builtinContent';
 import { checkContent } from '../../src/shared/contentCheck';
 import type { Answer, Item, Question } from '../../src/shared/types';
 import { api, Field, Toggle } from './Admin';
@@ -393,7 +394,7 @@ function QuestionSheet({ question, label, isNew, pack, onSave, onCancel }: {
           <input value={f.text} maxLength={120} onChange={(e) => setF({ ...f, text: e.target.value })} aria-label="نص السؤال" />
         </Field>
         <Field label="اسم مختصر" help="يظهر على شارات الإجابة تحت الصناديق، مثل: له رائحة">
-          <input value={lab} maxLength={30} onChange={(e) => setLab(e.target.value)} aria-label="اسم مختصر" />
+          <input value={lab} maxLength={40} onChange={(e) => setLab(e.target.value)} aria-label="اسم مختصر" />
         </Field>
         <Field label="صياغات بديلة يكتبها اللاعبون" help="سطر لكل صياغة. كلما زادت، فهمت اللعبة الأسئلة المكتوبة بلهجات مختلفة أفضل">
           <textarea rows={4} value={variants} onChange={(e) => setVariants(e.target.value)} aria-label="صياغات بديلة" />

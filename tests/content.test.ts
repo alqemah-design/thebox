@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { AVATARS } from '../src/shared/sanitize';
-import {
-  DEFAULT_CONTENT, ITEMS, ITEMS_BY_ID, QUESTIONS, contentVersion, currentContent, enabledItems, setContent,
-} from '../src/shared/content';
+import { ITEMS, ITEMS_BY_ID, QUESTIONS, contentVersion, currentContent, enabledItems, setContent } from '../src/shared/content';
+import { DEFAULT_CONTENT } from '../src/shared/builtinContent';
 import { checkContent, tidyContent } from '../src/shared/contentCheck';
 import * as engine from '../src/shared/gameEngine';
 import { matchItems } from '../src/shared/matcher';
@@ -98,7 +97,7 @@ describe('editable timers', () => {
 
 describe('merging corrections of the built-in answers into saved content', () => {
   it('updates built-in answers, keeps names, own items and answers to own questions', async () => {
-    const { DEFAULT_CONTENT, CONTENT_REVISION, mergeBuiltInFixes } = await import('../src/shared/content');
+    const { DEFAULT_CONTENT, CONTENT_REVISION, mergeBuiltInFixes } = await import('../src/shared/builtinContent');
     const pack = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
     delete pack.baseRevision;
     const brush = pack.items.find((i: { id: string }) => i.id === 'toothbrush');
@@ -115,7 +114,7 @@ describe('merging corrections of the built-in answers into saved content', () =>
     expect(merged.baseRevision).toBe(CONTENT_REVISION);
   });
   it('adds new built-in questions, retires moved wordings, keeps the owner\'s text', async () => {
-    const { DEFAULT_CONTENT, mergeBuiltInFixes } = await import('../src/shared/content');
+    const { DEFAULT_CONTENT, mergeBuiltInFixes } = await import('../src/shared/builtinContent');
     const pack = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
     delete pack.baseRevision;
     pack.questions = pack.questions.filter((q: { attr: string }) => q.attr !== 'wings');
@@ -134,7 +133,7 @@ describe('merging corrections of the built-in answers into saved content', () =>
   });
 
   it('adds new built-in items, frees moved names, and skips items whose names the owner uses', async () => {
-    const { DEFAULT_CONTENT, mergeBuiltInFixes } = await import('../src/shared/content');
+    const { DEFAULT_CONTENT, mergeBuiltInFixes } = await import('../src/shared/builtinContent');
     const pack = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
     delete pack.baseRevision;
     pack.items = pack.items.filter((i: { id: string }) => !['goat', 'finjan', 'kabsa'].includes(i.id));
@@ -149,7 +148,7 @@ describe('merging corrections of the built-in answers into saved content', () =>
   });
 
   it('built-in bathroom items are inside the house', async () => {
-    const { DEFAULT_CONTENT } = await import('../src/shared/content');
+    const { DEFAULT_CONTENT } = await import('../src/shared/builtinContent');
     for (const id of ['toothbrush', 'toothpaste', 'soap', 'towel', 'shampoo', 'nail_clipper']) {
       expect(DEFAULT_CONTENT.items.find((i) => i.id === id)!.yes, id).toContain('home');
     }

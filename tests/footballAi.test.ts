@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONTENT } from '../src/shared/content';
+import { DEFAULT_CONTENT } from '../src/shared/builtinContent';
 import { deriveAnswers } from '../src/shared/football';
 import { upsertPlayer } from '../src/shared/footballAdmin';
 import {

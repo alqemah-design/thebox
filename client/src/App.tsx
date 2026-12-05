@@ -17,7 +17,7 @@ import { InstallButton } from './install';
 import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
 import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
-import { syncContent, useContentVersion } from './contentSync';
+import { sectionLoaded, syncSection, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
 
 type State = PublicState & { serverNow: number };
@@ -33,10 +33,11 @@ export function App() {
   const [clockOffset, setClockOffset] = useState(0);
   const [muted, setMuted] = useMuted();
   useContentVersion();
-  // The room tells us which content version it plays with: fetch it if ours is older.
+  // The room says which section it plays and its content version: load that section (in the lobby
+  // already, so it is there when hiding starts), and again whenever the owner changes it.
   useEffect(() => {
-    if (state?.perks?.contentVersion !== undefined) syncContent(state.perks.contentVersion);
-  }, [state?.perks?.contentVersion]);
+    if (state) syncSection(state.section ?? 'general', state.perks?.contentVersion);
+  }, [state?.section, state?.perks?.contentVersion, !!state]);
   // Keep the phone's screen on while the game is open (power saving would otherwise dim and lock it).
   useWakeLock(true);
   useGameFeedback(state);
@@ -570,6 +571,11 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
   const section = sectionOfState(s);
   const football = section === 'football';
   const [ideas, setIdeas] = useState(() => shuffle(hardItems(section)).slice(0, 4));
+  const cv = useContentVersion();
+  // The section arrived after this screen opened: offer its ideas.
+  useEffect(() => {
+    if (!ideas.length) setIdeas(shuffle(hardItems(section)).slice(0, 4));
+  }, [cv]);
   const hideSuggest = s.perks?.hideSuggestions !== false;
   const pick = async (item: Item) => {
     const res = await call('item:hide', { itemId: item.id });
@@ -598,6 +604,7 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
         </div>
       )}
       {hidden && <CardDraw s={s} notify={notify} />}
+      {!sectionLoaded(section) && <p className="hint" role="status">⏳ جارٍ تحميل {football ? 'اللاعبين' : 'الأشياء'}…</p>}
       <ItemPicker onPick={pick} section={section} suggest={hideSuggest} placeholder={football ? 'مثلاً: ميسي، سالم الدوسري، صلاح…' : 'مثلاً: ملعقة، سيارة، قطة…'} actionLabel="خبّئه" />
       {!hideSuggest ? null : s.perks?.hardItemsLocked ? (
         <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الروم مشتركاً</span></div>

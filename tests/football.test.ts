@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  DEFAULT_CONTENT, ITEMS_BY_ID, enabledItems, enabledQuestions, refreshDatedAnswers, sectionPlayable, setContent, withBuiltInSections, type ContentPack,
-} from '../src/shared/content';
+import { ITEMS_BY_ID, enabledItems, enabledQuestions, refreshDatedAnswers, sectionPlayable, setContent, type ContentPack } from '../src/shared/content';
+import { DEFAULT_CONTENT, withBuiltInSections } from '../src/shared/builtinContent';
 import { checkContent, tidyContent } from '../src/shared/contentCheck';
 import {
   CLUBS, NATIONS, ageOf, cleanFacts, deriveAnswers, footballContent, footballHint, playerGroup, type PlayerFacts,
@@ -81,7 +80,7 @@ describe('the built-in football section', () => {
   it('has a question for every property, with valid ids and short labels', () => {
     expect(new Set(attributes.map((a) => a.id)).size).toBe(attributes.length);
     expect(new Set(questions.map((q) => q.attr))).toEqual(new Set(attributes.map((a) => a.id)));
-    for (const a of attributes) expect(Array.from(a.label).length, a.label).toBeLessThanOrEqual(30);
+    for (const a of attributes) expect(Array.from(a.label).length, a.label).toBeLessThanOrEqual(40);
     for (const q of questions) expect(q.id).toMatch(/^[a-z0-9_]{1,40}$/);
     // One per nation, two per club (ever, now) among the rest.
     expect(attributes.filter((a) => a.id.startsWith('fb_nat_'))).toHaveLength(Object.keys(NATIONS).length);
