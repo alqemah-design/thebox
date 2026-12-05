@@ -634,7 +634,7 @@ function AiCheckSettings({ settings, onSaved }: { settings: Settings; onSaved: (
   const state = settings.footballAiEngine === 'claude' && settings.hasClaudeKey ? 'مفعّل' : 'غير مفعّل';
   return (
     <>
-      <button type="button" className="btn small ghost" onClick={() => setOpen(true)} aria-label="التحقق بالذكاء الاصطناعي">⚙️ التحقق بالذكاء الاصطناعي ({state})</button>
+      <button type="button" className="btn small ghost" onClick={() => setOpen(true)} aria-label={`التحقق بالذكاء الاصطناعي (${state})`}>⚙️ التحقق بالذكاء الاصطناعي ({state})</button>
       {open && (
         <Sheet label="التحقق بالذكاء الاصطناعي">
           <h3>التحقق بالذكاء الاصطناعي (اختياري)</h3>
