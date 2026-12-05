@@ -28,7 +28,7 @@ const wd = createServer((req, res) => {
     return send({ entities: { Q73965: { labels: { ar: { value: 'نادي الهلال' }, en: { value: 'Al Hilal SFC' } } }, Q900: { labels: { ar: { value: 'نادي الفيحاء' }, en: { value: 'Al-Fayha FC' } } } } });
   }
   if (p.get('property') === 'P54') return send({ claims: { P54: [claim('Q73965', '+2015-01-01T00:00:00Z', '+2025-07-01T00:00:00Z'), claim('Q900', '+2025-07-01T00:00:00Z')] } });
-  if (p.get('property') === 'P118') return send({ claims: { P118: [claim('Q1191384')] } });
+  if (p.get('property') === 'P118') return send({ claims: { P118: [claim('Q255633')] } }); // Saudi Pro League
   return send({ claims: {} });
 });
 await new Promise((r) => wd.listen(3599, r));

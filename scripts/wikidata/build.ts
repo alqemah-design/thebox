@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import playersJson from '../../content/football/players.json';
 import { normalizeArabic } from '../../src/shared/arabicNormalize';
 import { CLUBS, LEAGUES, NATIONS, cleanFacts, playerGroup, type AwardId, type LeagueId, type PlayerFacts, type Pos } from '../../src/shared/football';
-import { clubName, clubOfQid, clubSpells, isClub, isNationalTeam, leagueOfTeam, nationOfQid, yearOf, type WdEntity } from '../../src/shared/wikidata';
+import { clubName, clubOfQid, clubSpells, isClub, leagueOfTeam, nationOfQid, seniorNation, yearOf, type WdEntity } from '../../src/shared/wikidata';
 import { makeClient } from './wd';
 
 const cacheDir = process.argv[2] ?? '.wikidata-cache';
@@ -87,6 +87,10 @@ const footLabels = await wd.entities(ids('P552'), { props: [] });
 const awardLabels = await wd.entities(ids('P166'), { props: [] });
 const competitionIds = [...new Set(Object.values(events).flatMap((e) => [...(e?.claims.P3450 ?? []), ...(e?.claims.P31 ?? [])].map((c) => c.v)))];
 const competitions = await wd.entities(competitionIds, { props: [] });
+// Occupations (football manager → «became a coach»), fetched on their own: the download kept only
+// the claims listed in fetch.ts.
+const MANAGER = new Set(['Q628099', 'Q41583']);
+const occupations = await wd.entities(Object.keys(players), { props: ['P106'], labels: false });
 
 function positionOf(qid: string): Pos | undefined {
   const l = (posLabels[qid]?.en ?? '').toLowerCase();
@@ -141,15 +145,21 @@ function build(qid: string): Built | null {
   const p = players[qid];
   if (!p?.ar) return null;
   const notes: string[] = [];
-  const born = yearOf(p.claims.P569?.[0]?.v);
+  const birth = p.claims.P569 ?? [];
+  const born = yearOf((birth.find((c) => c.rank === 'preferred') ?? birth[0])?.v);
   const died = yearOf(p.claims.P570?.[0]?.v);
   if (!born) return null;
 
-  // Nationality: «country for sport», else the senior national team, else citizenship.
-  const national = (p.claims.P54 ?? []).filter((c) => isNationalTeam(teams[c.v]) && !/under|olympic|u-?\d\d/i.test(teams[c.v]?.en ?? ''));
+  // Nationality: the senior national team they play for, else «country for sport» (preferred
+  // first), else citizenship.
+  const senior = seniorNation(p, teams);
+  // Their national team is not in the game's table: another country they also played for would
+  // be misleading (Puskás was Hungarian, not Spanish).
+  if (senior.elsewhere) return null;
+  const bySport = [...(p.claims.P1532 ?? [])].sort((a, b) => Number(b.rank === 'preferred') - Number(a.rank === 'preferred'));
   const nation =
-    (p.claims.P1532 ?? []).map((c) => nationOfQid(c.v)).find(Boolean) ??
-    national.flatMap((c) => teams[c.v]?.claims.P17 ?? []).map((c) => nationOfQid(c.v)).find(Boolean) ??
+    senior.nation ??
+    bySport.map((c) => nationOfQid(c.v)).find(Boolean) ??
     (p.claims.P27 ?? []).map((c) => nationOfQid(c.v)).find(Boolean);
   if (!nation) return null;
 
@@ -171,15 +181,21 @@ function build(qid: string): Built | null {
     }
   }
 
-  // Retired: died, or every club spell has ended (at least a year ago); a very old open spell is a
-  // gap in the data, not a 45-year-old still playing.
+  // Retired: died, or every club spell ended (a year ago or more) when they were 33 or older. A
+  // young player with no open spell is a gap in Wikidata (Kanno, Rúben Neves), not a retirement;
+  // a very old open spell is a gap too, not a 45-year-old still playing.
   let retired: number | undefined = died;
-  if (!retired && !current && lastEnd && lastEnd < YEAR) retired = lastEnd;
+  if (!retired && !current && lastEnd && lastEnd < YEAR && lastEnd - born >= 33) retired = lastEnd;
+  // Thirty or more and without a club for two years: retired (Hazard).
+  if (!retired && !current && lastEnd && lastEnd <= YEAR - 2 && lastEnd - born >= 30) {
+    retired = lastEnd;
+    notes.push('سنة الاعتزال تقديرية: راجعها');
+  }
   if (!retired && current && YEAR - born >= 42) {
     retired = Math.max(...spells.map((s) => s.end ?? s.start ?? born + 30));
     notes.push('سنة الاعتزال تقديرية: راجعها');
   }
-  if (!retired && !current) notes.push('لا يوجد نادٍ حالي في Wikidata');
+  if (!retired && !current) notes.push('النادي الحالي غير مسجّل في Wikidata: أضفه بنفسك');
   const currentId = !retired && current ? clubOfQid(current) ?? clubName(teams[current]!) : undefined;
   const currentLeague = currentId && !CLUBS[currentId] ? leagueOfTeam(teams[current!]) : undefined;
   if (currentLeague) leagues.delete(currentLeague);
@@ -191,14 +207,21 @@ function build(qid: string): Built | null {
     const hit = AWARD_BY_LABEL.find(([re]) => re.test(awardLabels[c.v]?.en ?? ''));
     if (hit) awards.add(hit[1]);
   }
-  const myTeams = new Set((p.claims.P54 ?? []).map((c) => c.v));
+  // A national-team trophy counts when the winner is the team of the nation they play for (not a
+  // youth side of another country they once played for); a club one when the winner is one of
+  // their clubs.
+  const myNationalTeams = new Set(
+    (p.claims.P54 ?? []).filter((c) => (teams[c.v]?.claims.P17 ?? []).some((x) => nationOfQid(x.v) === nation) && !isClub(teams[c.v])).map((c) => c.v),
+  );
+  const myClubs = new Set(spells.map((s) => s.team));
   let wc = false;
   for (const c of p.claims.P1344 ?? []) {
     const ev = events[c.v];
     const comp = competitionOfEvent(ev);
     if (!comp) continue;
     if (comp === 'world_cup') wc = true;
-    if ((ev?.claims.P1346 ?? []).some((w) => myTeams.has(w.v))) awards.add(comp);
+    const club = comp === 'club_wc' || comp === 'ucl' || comp === 'acl' || comp === 'caf_cl';
+    if ((ev?.claims.P1346 ?? []).some((w) => (club ? myClubs : myNationalTeams).has(w.v))) awards.add(comp);
   }
 
   const aliases = [...new Set([...p.arAliases.filter((a) => a.split(/\s+/).length <= 3 && /[؀-ۿ]/.test(a)), ...(p.en ? [p.en] : [])])]
@@ -208,7 +231,7 @@ function build(qid: string): Built | null {
     {
       born, nation, pos, foot: foot?.includes('left') ? 'L' : foot?.includes('right') ? 'R' : undefined,
       club: currentId, league: currentLeague, clubs, leagues: [...leagues], awards: [...awards], wc,
-      retired, died, qid,
+      retired, died, qid, coach: (occupations[qid]?.claims.P106 ?? []).some((c) => MANAGER.has(c.v)),
     },
     NOW,
   );
@@ -256,7 +279,10 @@ if (flags.has('--check')) {
 
 /* ---------------- The list for the admin panel ---------------- */
 
-const inGame = new Set(Object.values(existing).map((e) => e.qid));
+const inGame = new Set([
+  ...Object.values(existing).map((e) => e.qid),
+  ...(playersJson as { facts: { qid?: string } }[]).map((p) => p.facts.qid).filter(Boolean),
+]);
 const linksOf = new Map<string, number>();
 for (const rows of Object.values(raw.candidates)) for (const r of rows) linksOf.set(r.p, Math.max(linksOf.get(r.p) ?? 0, Number(r.links)));
 const pool: (Built & { links: number; group: string })[] = [];

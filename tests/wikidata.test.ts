@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clubName, clubSpells, isClub, isNationalTeam, nationOfQid, qidOf, yearOf, type WdEntity } from '../src/shared/wikidata';
+import { clubName, clubOfQid, clubSpells, isClub, isNationalTeam, leagueOfQid, nationOfQid, qidOf, seniorNation, yearOf, type WdEntity } from '../src/shared/wikidata';
 import { WikidataError, checkOnWikidata } from '../src/worker/wikidataCheck';
 
 const team = (id: string, ar: string, en: string, p31: string[] = ['Q476028']): WdEntity => ({
@@ -22,6 +22,9 @@ describe('reading Wikidata', () => {
     expect(qidOf('Messi')).toBeNull();
     expect(nationOfQid('Q851')).toBe('sa');
     expect(nationOfQid('Q713750')).toBe('de'); // West Germany counts as Germany
+    expect(clubOfQid('Q73965')).toBe('al_hilal');
+    expect(leagueOfQid('Q9448')).toBe('eng');
+    expect(leagueOfQid('Q19510')).toBe('eng'); // the Championship is English football too
   });
 
   it('tells clubs from national, youth and reserve sides («الشباب» is a club)', () => {
@@ -34,7 +37,22 @@ describe('reading Wikidata', () => {
     expect(clubName(TEAMS.Q2)).toBe('فياريال');
   });
 
-  it('finds the current club: the open spell that started last', () => {
+  it('takes the senior team they play for now as their nation, and skips teams the table lacks', () => {
+    const teams: Record<string, WdEntity> = {
+      ie: { ...team('ie', 'منتخب أيرلندا لكرة القدم', 'Republic of Ireland national football team', ['Q6979593']), claims: { P31: [{ v: 'Q6979593' }], P17: [{ v: 'Q27' }] } },
+      en: { ...team('en', 'منتخب إنجلترا لكرة القدم', 'England national football team', ['Q6979593']), claims: { P31: [{ v: 'Q6979593' }], P17: [{ v: 'Q21' }] } },
+      hu: { ...team('hu', 'منتخب المجر لكرة القدم', 'Hungary national football team', ['Q6979593']), claims: { P31: [{ v: 'Q6979593' }], P17: [{ v: 'Q28' }] } },
+      es: { ...team('es', 'منتخب إسبانيا لكرة القدم', 'Spain national football team', ['Q6979593']), claims: { P31: [{ v: 'Q6979593' }], P17: [{ v: 'Q29' }] } },
+    };
+    const rice: WdEntity = { id: 'R', arAliases: [], enAliases: [], claims: { P54: [{ v: 'ie', start: '+2017', end: '+2018' }, { v: 'en', start: '+2019' }] } };
+    expect(seniorNation(rice, teams)).toMatchObject({ nation: 'en', elsewhere: false });
+    const puskas: WdEntity = { id: 'P', arAliases: [], enAliases: [], claims: { P54: [{ v: 'hu', start: '+1945', end: '+1956' }, { v: 'es', start: '+1961', end: '+1962' }] } };
+    expect(seniorNation(puskas, teams).elsewhere).toBe(true);
+  });
+
+  it('finds the current club: the open spell marked preferred, else the one that started last', () => {
+    const moved: WdEntity = { id: 'M', arAliases: [], enAliases: [], claims: { P54: [{ v: 'Q1', start: '+2025' }, { v: 'Q6', start: '+2024', rank: 'preferred' }] } };
+    expect(clubSpells(moved, TEAMS).current).toBe('Q6');
     const player: WdEntity = {
       id: 'Q9', arAliases: [], enAliases: [], claims: {
         P54: [
@@ -81,12 +99,13 @@ describe('checking one player live', () => {
       'Q100:P54': { claims: { P54: [claim('Q73965', '+2011-01-01T00:00:00Z', '+2025-07-01T00:00:00Z'), claim('Q555', '+2025-07-01T00:00:00Z'), claim('Q189723', '+2012-01-01T00:00:00Z')] } },
       'Q100:P570': { claims: {} },
       labels: labels({ Q73965: ['نادي الهلال', 'Al Hilal SFC'], Q555: ['نادي الفيحاء', 'Al-Fayha FC'], Q189723: ['منتخب السعودية لكرة القدم', 'Saudi Arabia national football team'] }),
-      'Q555:P118': { claims: { P118: [claim('Q__sau')] } },
+      'Q555:P118': { claims: { P118: [claim('Q255633')] } }, // Saudi Pro League
     });
     const r = await checkOnWikidata('Q100', { fetch: api.fetch, apiBase: 'https://wd.test/w/api.php' });
     expect(r.club).toBe('الفيحاء');
+    expect(r.league).toBe('sau');
     expect(r.since).toBe(2025);
-    expect(r.clubs).toEqual(['الهلال', 'الفيحاء'].map((x) => (x === 'الهلال' ? r.clubs[0] : x)));
+    expect(r.clubs).toEqual(['al_hilal', 'الفيحاء']); // Al-Hilal is one of the game's clubs (by its Wikidata item)
     expect(api.calls.every((u) => u.searchParams.get('format') === 'json' && u.searchParams.get('maxlag') === '5')).toBe(true);
     expect(api.calls.some((u) => u.searchParams.get('props') === 'labels')).toBe(true);
   });

@@ -31,7 +31,8 @@
     "league",
     "golden_shoe"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q615"
   }
  },
  {
@@ -68,7 +69,8 @@
    "wc": true,
    "retired": 1997,
    "coach": true,
-   "died": 2020
+   "died": 2020,
+   "qid": "Q17515"
   }
  },
  {
@@ -103,7 +105,8 @@
     "ucl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q251683"
   }
  },
  {
@@ -163,7 +166,8 @@
     "copa",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q21484126"
   }
  },
  {
@@ -194,7 +198,8 @@
     "world_cup",
     "copa"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q3275904"
   }
  },
  {
@@ -217,7 +222,8 @@
     "boca",
     "فيورنتينا",
     "roma",
-    "الغرافة"
+    "الغرافة",
+    "inter"
    ],
    "leagues": [
     "arg",
@@ -229,7 +235,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2005
+   "retired": 2005,
+   "qid": "Q170376"
   }
  },
  {
@@ -261,7 +268,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2021
+   "retired": 2021,
+   "qid": "Q119562"
   }
  },
  {
@@ -290,7 +298,8 @@
     "club_wc",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q96105248"
   }
  },
  {
@@ -323,7 +332,8 @@
     "copa",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q33297140"
   }
  },
  {
@@ -353,7 +363,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q142794"
   }
  },
  {
@@ -383,7 +394,8 @@
    ],
    "wc": true,
    "retired": 1977,
-   "died": 2022
+   "died": 2022,
+   "qid": "Q12897"
   }
  },
  {
@@ -421,7 +433,8 @@
     "golden_shoe"
    ],
    "wc": true,
-   "retired": 2011
+   "retired": 2011,
+   "qid": "Q529207"
   }
  },
  {
@@ -460,7 +473,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2015
+   "retired": 2015,
+   "qid": "Q39444"
   }
  },
  {
@@ -494,7 +508,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2017
+   "retired": 2017,
+   "qid": "Q531814"
   }
  },
  {
@@ -529,7 +544,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2016
+   "retired": 2016,
+   "qid": "Q429039"
   }
  },
  {
@@ -564,7 +580,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2008
+   "retired": 2008,
+   "qid": "Q178683"
   }
  },
  {
@@ -601,7 +618,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2015
+   "retired": 2015,
+   "qid": "Q483577"
   }
  },
  {
@@ -630,7 +648,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q28973866"
   }
  },
  {
@@ -662,7 +681,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q616664"
   }
  },
  {
@@ -693,7 +713,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q210453"
   }
  },
  {
@@ -724,7 +745,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2025
+   "retired": 2025,
+   "qid": "Q38136"
   }
  },
  {
@@ -756,7 +778,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q18237361"
   }
  },
  {
@@ -787,7 +810,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q28861547"
   }
  },
  {
@@ -820,7 +844,8 @@
     "club_wc",
     "acl"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q602525"
   }
  },
  {
@@ -847,7 +872,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q641425"
   }
  },
  {
@@ -875,7 +901,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q42728914"
   }
  },
  {
@@ -905,7 +932,8 @@
     "league",
     "golden_shoe"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q21621995"
   }
  },
  {
@@ -940,7 +968,8 @@
    ],
    "wc": true,
    "retired": 2006,
-   "coach": true
+   "coach": true,
+   "qid": "Q1835"
   }
  },
  {
@@ -977,7 +1006,8 @@
    ],
    "wc": true,
    "retired": 2014,
-   "coach": true
+   "coach": true,
+   "qid": "Q45901"
   }
  },
  {
@@ -1006,7 +1036,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q1912"
   }
  },
  {
@@ -1034,7 +1065,8 @@
    "awards": [
     "world_cup"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q455462"
   }
  },
  {
@@ -1068,7 +1100,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q16665941"
   }
  },
  {
@@ -1102,7 +1135,8 @@
     "ucl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q20851003"
   }
  },
  {
@@ -1129,7 +1163,8 @@
     "world_cup",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q129027"
   }
  },
  {
@@ -1161,7 +1196,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2022
+   "retired": 2022,
+   "qid": "Q1918"
   }
  },
  {
@@ -1193,7 +1229,8 @@
    ],
    "wc": true,
    "retired": 1987,
-   "coach": true
+   "coach": true,
+   "qid": "Q4261"
   },
   "hard": true
  },
@@ -1224,7 +1261,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q46951844"
   }
  },
  {
@@ -1290,7 +1328,8 @@
     "ucl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q1911"
   }
  },
  {
@@ -1319,7 +1358,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q6413296"
   }
  },
  {
@@ -1355,7 +1395,8 @@
     "club_wc",
     "golden_shoe"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q11571"
   }
  },
  {
@@ -1384,7 +1425,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2009
+   "retired": 2009,
+   "qid": "Q483145"
   }
  },
  {
@@ -1411,7 +1453,8 @@
    "leagues": [
     "ita"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q4979316"
   }
  },
  {
@@ -1440,7 +1483,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q15521306"
   }
  },
  {
@@ -1469,7 +1513,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q17486599"
   }
  },
  {
@@ -1495,7 +1540,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q21621168"
   }
  },
  {
@@ -1524,7 +1570,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q27049064"
   }
  },
  {
@@ -1556,7 +1603,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2024
+   "retired": 2024,
+   "qid": "Q485697"
   }
  },
  {
@@ -1588,7 +1636,8 @@
    ],
    "wc": true,
    "retired": 1979,
-   "died": 2014
+   "died": 2014,
+   "qid": "Q162043"
   },
   "hard": true
  },
@@ -1614,7 +1663,9 @@
    "awards": [
     "euro",
     "league"
-   ]
+   ],
+   "qid": "Q113704154",
+   "wc": true
   }
  },
  {
@@ -1639,7 +1690,8 @@
     "euro",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q66606355"
   }
  },
  {
@@ -1668,7 +1720,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q20994118"
   }
  },
  {
@@ -1702,7 +1755,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2024
+   "retired": 2024,
+   "qid": "Q43729"
   }
  },
  {
@@ -1732,7 +1786,8 @@
    ],
    "wc": true,
    "retired": 2019,
-   "coach": true
+   "coach": true,
+   "qid": "Q17500"
   }
  },
  {
@@ -1763,7 +1818,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q483309"
   }
  },
  {
@@ -1792,7 +1848,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2020
+   "retired": 2020,
+   "qid": "Q11584"
   }
  },
  {
@@ -1819,7 +1876,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2014
+   "retired": 2014,
+   "qid": "Q17158"
   }
  },
  {
@@ -1847,7 +1905,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2025
+   "retired": 2025,
+   "qid": "Q49704"
   }
  },
  {
@@ -1881,7 +1940,8 @@
    "wc": true,
    "retired": 2015,
    "coach": true,
-   "foot": "L"
+   "foot": "L",
+   "qid": "Q11576"
   }
  },
  {
@@ -1912,7 +1972,8 @@
    ],
    "wc": true,
    "retired": 2019,
-   "coach": true
+   "coach": true,
+   "qid": "Q42731"
   }
  },
  {
@@ -1949,7 +2010,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2020
+   "retired": 2020,
+   "qid": "Q83006"
   }
  },
  {
@@ -1972,7 +2034,8 @@
    "awards": [
     "euro"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q104414736"
   }
  },
  {
@@ -2000,7 +2063,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2013
+   "retired": 2013,
+   "qid": "Q10520"
   }
  },
  {
@@ -2032,7 +2096,8 @@
    ],
    "wc": true,
    "retired": 2021,
-   "coach": true
+   "coach": true,
+   "qid": "Q266613"
   }
  },
  {
@@ -2057,7 +2122,8 @@
    ],
    "wc": true,
    "retired": 2016,
-   "coach": true
+   "coach": true,
+   "qid": "Q459830"
   }
  },
  {
@@ -2076,7 +2142,8 @@
    "clubs": [
     "west_ham",
     "chelsea",
-    "نيويورك سيتي"
+    "نيويورك سيتي",
+    "man_city"
    ],
    "leagues": [
     "usa"
@@ -2088,7 +2155,8 @@
    "wc": true,
    "retired": 2017,
    "coach": true,
-   "foot": "L"
+   "foot": "L",
+   "qid": "Q41533"
   }
  },
  {
@@ -2114,7 +2182,8 @@
     "league",
     "golden_shoe"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q969725"
   }
  },
  {
@@ -2142,7 +2211,8 @@
     "ucl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q66241169"
   }
  },
  {
@@ -2163,7 +2233,8 @@
    "clubs": [
     "arsenal"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q59306386"
   }
  },
  {
@@ -2190,7 +2261,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q30729096"
   }
  },
  {
@@ -2211,7 +2283,8 @@
     "west_ham",
     "arsenal"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q30007142"
   }
  },
  {
@@ -2236,7 +2309,8 @@
    ],
    "awards": [
     "club_wc"
-   ]
+   ],
+   "qid": "Q99760796"
   }
  },
  {
@@ -2263,7 +2337,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q27569376"
   }
  },
  {
@@ -2290,7 +2365,9 @@
    ],
    "awards": [
     "acl"
-   ]
+   ],
+   "qid": "Q16239819",
+   "wc": true
   }
  },
  {
@@ -2319,7 +2396,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q43666"
   }
  },
  {
@@ -2346,7 +2424,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q107365"
   }
  },
  {
@@ -2374,7 +2453,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2024
+   "retired": 2024,
+   "qid": "Q131234"
   }
  },
  {
@@ -2397,7 +2477,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q96072055"
   }
  },
  {
@@ -2421,7 +2502,9 @@
    ],
    "awards": [
     "league"
-   ]
+   ],
+   "qid": "Q94699949",
+   "wc": true
   }
  },
  {
@@ -2457,7 +2540,8 @@
    "wc": true,
    "retired": 1983,
    "coach": true,
-   "died": 2024
+   "died": 2024,
+   "qid": "Q4457"
   }
  },
  {
@@ -2486,7 +2570,8 @@
    ],
    "wc": true,
    "retired": 2016,
-   "coach": true
+   "coach": true,
+   "qid": "Q80471"
   }
  },
  {
@@ -2513,7 +2598,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2017
+   "retired": 2017,
+   "qid": "Q43682"
   }
  },
  {
@@ -2545,7 +2631,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2019
+   "retired": 2019,
+   "qid": "Q44298"
   }
  },
  {
@@ -2576,7 +2663,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2023
+   "retired": 2023,
+   "qid": "Q83488"
   }
  },
  {
@@ -2602,7 +2690,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2023
+   "retired": 2023,
+   "qid": "Q68060"
   }
  },
  {
@@ -2627,7 +2716,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2009
+   "retired": 2009,
+   "qid": "Q483027"
   }
  },
  {
@@ -2652,7 +2742,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2017
+   "retired": 2017,
+   "qid": "Q20110"
   }
  },
  {
@@ -2686,7 +2777,8 @@
    ],
    "wc": true,
    "retired": 2017,
-   "coach": true
+   "coach": true,
+   "qid": "Q43926"
   }
  },
  {
@@ -2713,7 +2805,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2014
+   "retired": 2014,
+   "qid": "Q624"
   }
  },
  {
@@ -2747,7 +2840,8 @@
    ],
    "wc": true,
    "retired": 2011,
-   "coach": true
+   "coach": true,
+   "qid": "Q102027"
   }
  },
  {
@@ -2773,7 +2867,8 @@
     "euro",
     "ucl",
     "league"
-   ]
+   ],
+   "qid": "Q20830808"
   }
  },
  {
@@ -2804,7 +2899,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2004
+   "retired": 2004,
+   "qid": "Q67964"
   }
  },
  {
@@ -2833,7 +2929,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q133903"
   }
  },
  {
@@ -2864,7 +2961,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2021
+   "retired": 2021,
+   "qid": "Q43913"
   }
  },
  {
@@ -2895,7 +2993,8 @@
    ],
    "wc": true,
    "retired": 2019,
-   "coach": true
+   "coach": true,
+   "qid": "Q2339"
   }
  },
  {
@@ -2928,7 +3027,8 @@
    "wc": true,
    "retired": 1984,
    "coach": true,
-   "died": 2016
+   "died": 2016,
+   "qid": "Q17163"
   }
  },
  {
@@ -2960,7 +3060,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2019
+   "retired": 2019,
+   "qid": "Q124086"
   }
  },
  {
@@ -2985,7 +3086,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q19898898"
   }
  },
  {
@@ -3015,7 +3117,8 @@
     "ucl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q357984"
   }
  },
  {
@@ -3044,7 +3147,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2023
+   "retired": 2023,
+   "qid": "Q214204"
   }
  },
  {
@@ -3073,7 +3177,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q73360"
   }
  },
  {
@@ -3104,7 +3209,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q313316"
   }
  },
  {
@@ -3133,7 +3239,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q483837"
   }
  },
  {
@@ -3158,7 +3265,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q3845710"
   }
  },
  {
@@ -3188,7 +3296,8 @@
     "club_wc",
     "golden_shoe"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q151269"
   }
  },
  {
@@ -3222,7 +3331,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2023
+   "retired": 2023,
+   "qid": "Q46896"
   }
  },
  {
@@ -3251,7 +3361,9 @@
     "ucl",
     "league",
     "golden_shoe"
-   ]
+   ],
+   "qid": "Q28967995",
+   "wc": true
   }
  },
  {
@@ -3280,7 +3392,8 @@
    "leagues": [
     "ned",
     "esp"
-   ]
+   ],
+   "qid": "Q16902219"
   }
  },
  {
@@ -3309,7 +3422,8 @@
    ],
    "wc": true,
    "retired": 2012,
-   "coach": true
+   "coach": true,
+   "qid": "Q41244"
   }
  },
  {
@@ -3336,7 +3450,8 @@
    "awards": [
     "ucl",
     "league"
-   ]
+   ],
+   "qid": "Q61780902"
   }
  },
  {
@@ -3364,7 +3479,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q15673000"
   }
  },
  {
@@ -3402,7 +3518,8 @@
     "club_wc",
     "golden_shoe"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q26517"
   }
  },
  {
@@ -3428,7 +3545,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q19509544"
   }
  },
  {
@@ -3459,7 +3577,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q46372260"
   }
  },
  {
@@ -3492,7 +3611,8 @@
     "copa",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q167790"
   }
  },
  {
@@ -3527,7 +3647,8 @@
     "golden_shoe"
    ],
    "wc": true,
-   "retired": 2019
+   "retired": 2019,
+   "qid": "Q261534"
   },
   "hard": true
  },
@@ -3553,7 +3674,9 @@
    ],
    "awards": [
     "league"
-   ]
+   ],
+   "qid": "Q28531111",
+   "wc": true
   }
  },
  {
@@ -3587,7 +3710,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2018
+   "retired": 2018,
+   "qid": "Q48892"
   }
  },
  {
@@ -3627,7 +3751,8 @@
     "club_wc"
    ],
    "wc": true,
-   "retired": 2019
+   "retired": 2019,
+   "qid": "Q1255625"
   }
  },
  {
@@ -3662,7 +3787,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q209942"
   }
  },
  {
@@ -3693,7 +3819,8 @@
    ],
    "awards": [
     "league"
-   ]
+   ],
+   "qid": "Q25253293"
   }
  },
  {
@@ -3721,7 +3848,8 @@
     "afcon",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q3192187"
   }
  },
  {
@@ -3751,7 +3879,8 @@
     "ucl",
     "acl"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q27736107"
   }
  },
  {
@@ -3782,7 +3911,8 @@
    ],
    "wc": true,
    "retired": 2020,
-   "coach": true
+   "coach": true,
+   "qid": "Q184277"
   }
  },
  {
@@ -3808,7 +3938,8 @@
     "tottenham",
     "لوس أنجلوس إف سي"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q439722"
   }
  },
  {
@@ -3833,7 +3964,8 @@
    "awards": [
     "ucl"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q22279773"
   }
  },
  {
@@ -3858,7 +3990,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 1998
+   "retired": 1998,
+   "qid": "Q446181"
   }
  },
  {
@@ -3886,7 +4019,8 @@
    ],
    "wc": true,
    "retired": 2008,
-   "coach": true
+   "coach": true,
+   "qid": "Q299555"
   }
  },
  {
@@ -3913,7 +4047,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2010
+   "retired": 2010,
+   "qid": "Q312179"
   }
  },
  {
@@ -3940,7 +4075,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2017
+   "retired": 2017,
+   "qid": "Q328750"
   }
  },
  {
@@ -3965,7 +4101,8 @@
     "gulf_cup"
    ],
    "wc": true,
-   "retired": 2008
+   "retired": 2008,
+   "qid": "Q381957"
   },
   "hard": true
  },
@@ -3992,7 +4129,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2001
+   "retired": 2001,
+   "qid": "Q381686"
   }
  },
  {
@@ -4017,7 +4155,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2018
+   "retired": 2018,
+   "qid": "Q381962"
   }
  },
  {
@@ -4044,7 +4183,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2019
+   "retired": 2019,
+   "qid": "Q495048"
   }
  },
  {
@@ -4069,7 +4209,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2021
+   "retired": 2021,
+   "qid": "Q1120791"
   }
  },
  {
@@ -4093,7 +4234,9 @@
     "acl",
     "league"
    ],
-   "retired": 2020
+   "retired": 2020,
+   "qid": "Q531483",
+   "wc": true
   },
   "hard": true
  },
@@ -4117,7 +4260,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2020
+   "retired": 2020,
+   "qid": "Q2083466"
   },
   "hard": true
  },
@@ -4141,7 +4285,8 @@
     "gulf_cup"
    ],
    "wc": true,
-   "retired": 2002
+   "retired": 2002,
+   "qid": "Q2559284"
   },
   "hard": true
  },
@@ -4166,7 +4311,8 @@
    ],
    "wc": true,
    "retired": 2001,
-   "died": 2013
+   "died": 2013,
+   "qid": "Q2733507"
   },
   "hard": true
  },
@@ -4194,7 +4340,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2004
+   "retired": 2004,
+   "qid": "Q2440359"
   },
   "hard": true
  },
@@ -4218,7 +4365,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2012
+   "retired": 2012,
+   "qid": "Q482920"
   },
   "hard": true
  },
@@ -4242,7 +4390,8 @@
     "league"
    ],
    "wc": true,
-   "retired": 2013
+   "retired": 2013,
+   "qid": "Q533685"
   },
   "hard": true
  },
@@ -4265,7 +4414,8 @@
    "awards": [
     "league"
    ],
-   "retired": 2021
+   "retired": 2021,
+   "qid": "Q2083523"
   },
   "hard": true
  },
@@ -4291,7 +4441,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q3945419"
   }
  },
  {
@@ -4316,7 +4467,8 @@
    "awards": [
     "acl"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q30082508"
   }
  },
  {
@@ -4340,7 +4492,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q22278509"
   }
  },
  {
@@ -4371,7 +4524,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q60407856"
   }
  },
  {
@@ -4394,7 +4548,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q45108287"
   }
  },
  {
@@ -4414,7 +4569,8 @@
     "al_nassr",
     "al_taawoun"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q82251502"
   }
  },
  {
@@ -4436,7 +4592,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q22541620"
   }
  },
  {
@@ -4465,7 +4622,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q7403894"
   }
  },
  {
@@ -4488,7 +4646,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q47074246"
   }
  },
  {
@@ -4514,7 +4673,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q7405407"
   }
  },
  {
@@ -4540,7 +4700,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q22677970"
   }
  },
  {
@@ -4564,7 +4725,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q22673980"
   }
  },
  {
@@ -4589,7 +4751,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q47499719"
   }
  },
  {
@@ -4607,7 +4770,9 @@
    "club": "al_nassr",
    "clubs": [
     "al_nassr"
-   ]
+   ],
+   "qid": "Q68168547",
+   "wc": true
   },
   "hard": true
  },
@@ -4633,7 +4798,8 @@
     "acl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q2888773"
   }
  },
  {
@@ -4658,7 +4824,8 @@
    "leagues": [
     "esp"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q4116187"
   }
  },
  {
@@ -4677,7 +4844,9 @@
    "clubs": [
     "al_nassr",
     "al_hilal"
-   ]
+   ],
+   "qid": "Q22812479",
+   "wc": true
   },
   "hard": true
  },
@@ -4697,7 +4866,9 @@
    "clubs": [
     "al_shabab",
     "al_nassr"
-   ]
+   ],
+   "qid": "Q28716544",
+   "wc": true
   },
   "hard": true
  },
@@ -4720,7 +4891,9 @@
    ],
    "awards": [
     "acl"
-   ]
+   ],
+   "qid": "Q98191389",
+   "wc": true
   },
   "hard": true
  },
@@ -4743,7 +4916,9 @@
    ],
    "awards": [
     "league"
-   ]
+   ],
+   "qid": "Q23712679",
+   "wc": true
   },
   "hard": true
  },
@@ -4766,7 +4941,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q30308980"
   }
  },
  {
@@ -4785,7 +4961,9 @@
    "club": "al_nassr",
    "clubs": [
     "al_nassr"
-   ]
+   ],
+   "qid": "Q78459310",
+   "wc": true
   },
   "hard": true
  },
@@ -4824,7 +5002,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q1354960"
   }
  },
  {
@@ -4851,7 +5030,9 @@
    "leagues": [
     "egy",
     "ger"
-   ]
+   ],
+   "qid": "Q28065104",
+   "wc": true
   }
  },
  {
@@ -4882,7 +5063,8 @@
     "caf_cl",
     "league"
    ],
-   "retired": 2013
+   "retired": 2013,
+   "qid": "Q1799274"
   }
  },
  {
@@ -4915,7 +5097,8 @@
    ],
    "wc": true,
    "retired": 2008,
-   "coach": true
+   "coach": true,
+   "qid": "Q448937"
   },
   "hard": true
  },
@@ -4950,7 +5133,8 @@
     "caf_cl",
     "league"
    ],
-   "retired": 2013
+   "retired": 2013,
+   "qid": "Q42231"
   },
   "hard": true
  },
@@ -4982,7 +5166,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q3318533"
   },
   "hard": true
  },
@@ -5016,7 +5201,8 @@
     "league",
     "acl"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q8338725"
   }
  },
  {
@@ -5049,7 +5235,8 @@
    ],
    "wc": true,
    "retired": 1992,
-   "coach": true
+   "coach": true,
+   "qid": "Q431343"
   },
   "hard": true
  },
@@ -5077,7 +5264,8 @@
     "ucl",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q26932598"
   }
  },
  {
@@ -5099,12 +5287,14 @@
     "atletico",
     "جيرونا",
     "sevilla",
-    "al_hilal"
+    "al_hilal",
+    "wydad"
    ],
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q3571952"
   }
  },
  {
@@ -5136,7 +5326,8 @@
     "league",
     "club_wc"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q327456"
   }
  },
  {
@@ -5163,7 +5354,9 @@
    "awards": [
     "ucl",
     "league"
-   ]
+   ],
+   "qid": "Q26973015",
+   "wc": true
   }
  },
  {
@@ -5187,7 +5380,8 @@
    "awards": [
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q26266244"
   }
  },
  {
@@ -5209,7 +5403,8 @@
     "sevilla",
     "fenerbahce"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q26262219"
   }
  },
  {
@@ -5237,7 +5432,8 @@
    "awards": [
     "asian_cup"
    ],
-   "retired": 2016
+   "retired": 2016,
+   "qid": "Q318780"
   },
   "hard": true
  },
@@ -5269,7 +5465,8 @@
     "asian_cup",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q19882804"
   }
  },
  {
@@ -5292,7 +5489,8 @@
     "asian_cup",
     "league"
    ],
-   "wc": true
+   "wc": true,
+   "qid": "Q21011188"
   },
   "hard": true
  },
@@ -5322,7 +5520,8 @@
    "awards": [
     "gulf_cup"
    ],
-   "retired": 2020
+   "retired": 2020,
+   "qid": "Q312062"
   },
   "hard": true
  },
@@ -5351,7 +5550,9 @@
    ],
    "leagues": [
     "fra"
-   ]
+   ],
+   "qid": "Q27909473",
+   "wc": true
   }
  }
 ]

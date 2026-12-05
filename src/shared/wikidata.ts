@@ -63,6 +63,8 @@ export interface Spell {
   team: string;
   start?: number;
   end?: number;
+  /** Wikidata's «preferred» rank: editors mark the current club this way. */
+  preferred?: boolean;
 }
 
 /**
@@ -72,12 +74,30 @@ export interface Spell {
 export function clubSpells(player: WdEntity, teams: Record<string, WdEntity | null>): { spells: Spell[]; current?: string; lastEnd?: number } {
   const spells: Spell[] = (player.claims.P54 ?? [])
     .filter((c) => isClub(teams[c.v]))
-    .map((c) => ({ team: c.v, start: yearOf(c.start), end: yearOf(c.end) }))
+    .map((c) => ({ team: c.v, start: yearOf(c.start), end: yearOf(c.end), ...(c.rank === 'preferred' ? { preferred: true } : {}) }))
     .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
+  // The current club: an open spell marked preferred, else the open spell that started last.
   const open = spells.filter((s) => s.end === undefined);
-  const current = open.length ? open.sort((a, b) => (b.start ?? 0) - (a.start ?? 0))[0].team : undefined;
+  const current = open.length ? [...open].sort((a, b) => Number(!!b.preferred) - Number(!!a.preferred) || (b.start ?? 0) - (a.start ?? 0))[0].team : undefined;
   const ends = spells.map((s) => s.end).filter((e): e is number => e !== undefined);
   return { spells, current, lastEnd: ends.length ? Math.max(...ends) : undefined };
+}
+
+/**
+ * The senior national team a player represents now (an open spell first, else the latest), and
+ * the nation it plays for: «country for sport» can list a youth side's country (Declan Rice).
+ */
+export function seniorNation(player: WdEntity, teams: Record<string, WdEntity | null>): { team?: string; nation?: string; elsewhere?: boolean } {
+  const senior = (player.claims.P54 ?? [])
+    .filter((c) => isNationalTeam(teams[c.v]) && !/under|olympic|\bu-?\d\d\b|youth|amateur|B team/i.test(teams[c.v]?.en ?? '') && !/تحت|الأولمبي|الرديف/.test(teams[c.v]?.ar ?? ''))
+    .sort((a, b) => Number(!a.end) - Number(!b.end) || (yearOf(a.start) ?? 0) - (yearOf(b.start) ?? 0));
+  // Played for a senior national team the game's table does not have (Puskás: Hungary).
+  const elsewhere = senior.some((c) => (teams[c.v]?.claims.P17 ?? []).length > 0 && !(teams[c.v]?.claims.P17 ?? []).some((x) => nationOfQid(x.v)));
+  for (const c of [...senior].reverse()) {
+    const nation = (teams[c.v]?.claims.P17 ?? []).map((x) => nationOfQid(x.v)).find(Boolean);
+    if (nation) return { team: c.v, nation, elsewhere };
+  }
+  return { elsewhere };
 }
 
 /** The league a club plays in (by its Wikidata «league» statements), when it is one of ours. */
