@@ -82,8 +82,11 @@ check('buttons work once the app runs', await page.getByLabel('اسمك').isVisi
 const admin = await ctx.newPage();
 watch(admin);
 await admin.goto(URL_BASE + '/admin');
-await admin.getByLabel('كلمة المرور').waitFor();
-check('/admin opens the panel login', !(await admin.getByText('كيف تلعب؟').count()));
+// The panel's login, or (no admin password set yet, as on this test server) the set-up wizard it sends the owner to.
+await admin.getByLabel('كلمة المرور').or(admin.getByRole('heading', { name: /تثبيت/ })).first().waitFor();
+await admin.waitForLoadState('networkidle');
+const adminUrl = new URL(admin.url()).pathname;
+check('/admin opens the panel login (or set-up, when not installed)', (adminUrl === '/admin' || adminUrl === '/setup') && !(await admin.getByText('كيف تلعب؟').count()), adminUrl);
 const tv = await ctx.newPage();
 watch(tv);
 await tv.goto(URL_BASE + '/tv');
