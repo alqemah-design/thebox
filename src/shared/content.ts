@@ -34,7 +34,7 @@ export interface ContentPack {
  * 6: the football section: footballers, and questions about nationality, clubs, leagues, position,
  *    age and trophies.
  */
-export const CONTENT_REVISION = 7;
+export const CONTENT_REVISION = 8;
 
 /** Other names that now belong to their own built-in item (e.g. «فنجان» is no longer the cup). */
 const RETIRED_ALIASES: Record<string, string[]> = {

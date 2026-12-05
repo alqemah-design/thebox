@@ -8,6 +8,11 @@ import { matchQuestion } from '../src/shared/matcher';
 
 const CASES: [string, string][] = [
   // The newer questions (and the wordings that moved to them).
+  ['يطلع بالليل', 'nocturnal'], ['ليلي؟', 'nocturnal'], ['يحتاج بنزين', 'fuel'], ['يمشي على بنزين', 'fuel'],
+  ['للشتاء؟', 'winter'], ['يدفينا', 'winter'], ['نلقاه في المستشفى', 'hospital'], ['في المستشفى؟', 'hospital'],
+  ['آلة موسيقية؟', 'instrument'], ['نعزف عليه', 'instrument'], ['بودرة؟', 'powder'], ['مطحون', 'powder'],
+  ['من البهارات', 'spice'], ['توابل؟', 'spice'], ['في الحوش', 'garden'], ['بالحديقة', 'garden'],
+  ['نحط فيه فلوس', 'money'], ['له علاقة بالفلوس', 'money'],
   ['هل هو ثديي', 'mammal'], ['يرضع صغاره', 'mammal'], ['هل هو طير', 'bird_kind'], ['من الطيور؟', 'bird_kind'],
   ['حشرة؟', 'insect'], ['زاحف؟', 'reptile'], ['ياكل عشب', 'herbivore'], ['يطلع على شجرة', 'tree_fruit'],
   ['ينقطف من شجرة', 'tree_fruit'], ['وجبة سريعة', 'fast_food'], ['فاست فود؟', 'fast_food'], ['فيه شطة', 'spicy'],
@@ -28,7 +33,7 @@ const CASES: [string, string][] = [
   ['نلعب فيه', 'play'], ['رياضي؟', 'sport'], ['للاطفال', 'kids'], ['حق الاطفال', 'kids'], ['يطلع صوت', 'sound'],
   ['يسوي صوت', 'sound'], ['يسوي ازعاج', 'loud'], ['حاد؟', 'sharp'], ['يجرح؟', 'sharp'], ['ناعم', 'soft'], ['طري', 'soft'],
   ['ينكسر', 'breakable'], ['يتكسر بسرعه', 'breakable'], ['ناخذه بالسفر', 'travel'], ['دوا؟', 'health'], ['علاج؟', 'health'],
-  ['له علاقه بالمستشفى', 'health'], ['نهديه', 'gift'], ['هديه؟', 'gift'], ['حي؟', 'living'], ['يتنفس', 'living'],
+  ['له علاقه بالمستشفى', 'hospital'], ['نهديه', 'gift'], ['هديه؟', 'gift'], ['حي؟', 'living'], ['يتنفس', 'living'],
   ['يكبر وينمو', 'living'], ['حيوان', 'animal'], ['له عيون', 'animal'], ['حيوان اليف', 'pet'], ['نربيه بالبيت', 'pet'],
   ['يطير', 'flies'], ['يعيش بالبحر', 'sea'], ['يعيش بالموية', 'sea'], ['يسبح', 'swims'], ['نبات', 'plant'], ['يتزرع', 'grown'],
   ['فاكهة؟', 'fruit'], ['خضار', 'vegetable'], ['حلو', 'sweet'], ['سكري؟', 'sweet'], ['له ريحة', 'smell'], ['حار؟', 'hot'],
