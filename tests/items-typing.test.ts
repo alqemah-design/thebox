@@ -6,6 +6,17 @@ const ITEMS = enabledItems('general');
 import { ITEM_EXACT_SCORE, matchItems } from '../src/shared/matcher';
 
 const CASES: [string, string][] = [
+  // The newer things.
+  ['دب', 'bear'], ['بطريق', 'penguin'], ['اخطبوط', 'octopus'], ['حلزون', 'snail'], ['كنغر', 'kangaroo'], ['وطواط', 'bat'],
+  ['نعامه', 'ostrich'], ['رمان', 'pomegranate'], ['تين', 'fig'], ['مشمش', 'apricot'], ['باميه', 'okra'], ['كرنب', 'cabbage'],
+  ['مندي', 'mandi'], ['جريش', 'jareesh'], ['معصوب', 'masoub'], ['كنافه', 'kunafa'], ['فول', 'foul'], ['حساء', 'soup'],
+  ['دونات', 'donut'], ['معكرونة', 'pasta'], ['مصفاية', 'strainer'], ['قدر ضغط', 'pressure_cooker'], ['ساعة ذكية', 'smartwatch'],
+  ['باور بانك', 'power_bank'], ['ماوس', 'computer_mouse'], ['كيبورد', 'keyboard'], ['مايك', 'microphone'], ['ساعة حائط', 'wall_clock'],
+  ['اباجورة', 'desk_lamp'], ['ليفه', 'loofah'], ['ديودرنت', 'deodorant'], ['معطر جو', 'air_freshener'], ['جينز', 'trousers'],
+  ['فستان', 'dress'], ['طاقيه', 'taqiyah'], ['جاكيت', 'jacket'], ['اسوارة', 'bracelet'], ['سبوره', 'whiteboard'], ['برجل', 'compass_tool'],
+  ['ورقه', 'paper_sheet'], ['سكوتر', 'scooter'], ['يويو', 'yoyo'], ['صفارة', 'whistle'], ['كأس بطولة', 'trophy'], ['صاروخ', 'rocket'],
+  ['عربة اطفال', 'stroller'], ['متر قياس', 'tape_measure'], ['دريل', 'drill'], ['ميزان', 'scale'], ['علم', 'flag'], ['كرتون', 'box'],
+  ['ساعة رملية', 'hourglass'], ['خريطة', 'map'], ['نجمه', 'star'], ['غيمة', 'cloud'], ['نار', 'fire'], ['قبعه', 'cap'],
   ['ماعز', 'goat'], ['تيس', 'goat'], ['غزال', 'gazelle'], ['ظبي', 'gazelle'], ['نمر', 'tiger'], ['ذيب', 'wolf'], ['ثعلب', 'fox'],
   ['فار', 'mouse'], ['ضفدع', 'frog'], ['تمساح', 'crocodile'], ['سمك القرش', 'shark'], ['دلفين', 'dolphin'], ['ببغاء', 'parrot'],
   ['حمامه', 'pigeon'], ['بومة', 'owl'], ['عقرب', 'scorpion'], ['حمار', 'donkey'], ['ضب', 'dhub'], ['عباد الشمس', 'sunflower'],

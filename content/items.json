@@ -25,7 +25,8 @@
    "four_legs",
    "jumps",
    "climbs",
-   "carnivore"
+   "carnivore",
+   "mammal"
   ],
   "sometimes": [
    "home",
@@ -65,7 +66,8 @@
    "tail",
    "needs_water",
    "four_legs",
-   "carnivore"
+   "carnivore",
+   "mammal"
   ],
   "sometimes": [
    "home",
@@ -112,7 +114,11 @@
    "bigger_than_person",
    "sit",
    "needs_water",
-   "four_legs"
+   "four_legs",
+   "mammal",
+   "herbivore",
+   "ridden",
+   "gives_food"
   ],
   "sometimes": [
    "edible",
@@ -190,7 +196,8 @@
    "carnivore",
    "wild",
    "fast",
-   "raw"
+   "raw",
+   "herbivore"
   ]
  },
  {
@@ -219,7 +226,8 @@
    "tail",
    "needs_water",
    "two_legs",
-   "sky"
+   "sky",
+   "bird_kind"
   ],
   "sometimes": [
    "pet",
@@ -241,7 +249,8 @@
    "jumps",
    "carnivore",
    "wild",
-   "fast"
+   "fast",
+   "herbivore"
   ]
  },
  {
@@ -269,7 +278,10 @@
    "sit",
    "needs_water",
    "four_legs",
-   "fast"
+   "fast",
+   "mammal",
+   "herbivore",
+   "ridden"
   ],
   "sometimes": [
    "expensive",
@@ -313,7 +325,10 @@
    "tail",
    "needs_water",
    "four_legs",
-   "horns"
+   "horns",
+   "mammal",
+   "herbivore",
+   "gives_food"
   ],
   "sometimes": [
    "edible",
@@ -350,7 +365,10 @@
    "tail",
    "white",
    "needs_water",
-   "four_legs"
+   "four_legs",
+   "mammal",
+   "herbivore",
+   "gives_food"
   ],
   "sometimes": [
    "edible",
@@ -390,7 +408,9 @@
    "tail",
    "needs_water",
    "two_legs",
-   "fried"
+   "fried",
+   "bird_kind",
+   "gives_food"
   ],
   "sometimes": [
    "edible",
@@ -406,7 +426,8 @@
    "washable",
    "loud",
    "jumps",
-   "carnivore"
+   "carnivore",
+   "herbivore"
   ]
  },
  {
@@ -435,7 +456,8 @@
    "four_legs",
    "carnivore",
    "wild",
-   "fast"
+   "fast",
+   "mammal"
   ],
   "sometimes": [
    "rough",
@@ -474,7 +496,9 @@
    "loud",
    "needs_water",
    "four_legs",
-   "wild"
+   "wild",
+   "mammal",
+   "herbivore"
   ],
   "sometimes": [
    "dangerous",
@@ -482,7 +506,8 @@
    "bigger_than_car",
    "sit",
    "swims",
-   "fast"
+   "fast",
+   "ridden"
   ]
  },
  {
@@ -509,7 +534,9 @@
    "bigger_than_person",
    "needs_water",
    "four_legs",
-   "wild"
+   "wild",
+   "mammal",
+   "herbivore"
   ],
   "sometimes": [
    "bigger_than_car",
@@ -539,7 +566,8 @@
    "needs_water",
    "jumps",
    "climbs",
-   "wild"
+   "wild",
+   "mammal"
   ],
   "sometimes": [
    "play",
@@ -549,7 +577,8 @@
    "two_legs",
    "swims",
    "carnivore",
-   "fast"
+   "fast",
+   "herbivore"
   ]
  },
  {
@@ -574,7 +603,9 @@
    "needs_water",
    "four_legs",
    "jumps",
-   "fast"
+   "fast",
+   "mammal",
+   "herbivore"
   ],
   "sometimes": [
    "pet",
@@ -613,7 +644,9 @@
    "needs_water",
    "four_legs",
    "shell",
-   "swims"
+   "swims",
+   "reptile",
+   "herbivore"
   ],
   "sometimes": [
    "sea",
@@ -651,7 +684,8 @@
    "needs_water",
    "scales",
    "carnivore",
-   "wild"
+   "wild",
+   "reptile"
   ],
   "sometimes": [
    "desert",
@@ -691,7 +725,10 @@
    "wings",
    "black",
    "yellow",
-   "needs_water"
+   "needs_water",
+   "insect",
+   "herbivore",
+   "gives_food"
   ],
   "sometimes": [
    "farm",
@@ -724,7 +761,9 @@
    "moves",
    "wings",
    "needs_water",
-   "wild"
+   "wild",
+   "insect",
+   "herbivore"
   ],
   "sometimes": [
    "eggs",
@@ -768,7 +807,8 @@
    "two_legs",
    "carnivore",
    "fast",
-   "sky"
+   "sky",
+   "bird_kind"
   ],
   "sometimes": [
    "pet",
@@ -804,7 +844,8 @@
    "bigger_than_car",
    "needs_water",
    "swims",
-   "wild"
+   "wild",
+   "mammal"
   ],
   "sometimes": [
    "dangerous",
@@ -847,7 +888,8 @@
    "floats",
    "needs_water",
    "two_legs",
-   "swims"
+   "swims",
+   "bird_kind"
   ],
   "sometimes": [
    "edible",
@@ -862,7 +904,9 @@
    "loud",
    "carnivore",
    "wild",
-   "sky"
+   "sky",
+   "herbivore",
+   "gives_food"
   ]
  },
  {
@@ -885,7 +929,8 @@
    "black",
    "tiny",
    "needs_water",
-   "climbs"
+   "climbs",
+   "insect"
   ],
   "sometimes": [
    "home",
@@ -897,7 +942,8 @@
    "carnivore",
    "wild",
    "fast",
-   "underground"
+   "underground",
+   "herbivore"
   ]
  },
  {
@@ -1155,7 +1201,8 @@
    "kids_use",
    "washable",
    "floats",
-   "raw"
+   "raw",
+   "tree_fruit"
   ],
   "sometimes": [
    "small",
@@ -1200,7 +1247,8 @@
    "men",
    "women",
    "kids_use",
-   "raw"
+   "raw",
+   "tree_fruit"
   ],
   "sometimes": [
    "daily",
@@ -1244,7 +1292,8 @@
    "kids_use",
    "breakfast",
    "raw",
-   "ramadan_eid"
+   "ramadan_eid",
+   "tree_fruit"
   ],
   "sometimes": [
    "soft",
@@ -1290,7 +1339,8 @@
    "women",
    "kids_use",
    "floats",
-   "raw"
+   "raw",
+   "tree_fruit"
   ],
   "sometimes": [
    "fridge",
@@ -1341,7 +1391,8 @@
    "red",
    "purple",
    "tiny",
-   "packaged"
+   "packaged",
+   "tree_fruit"
   ]
  },
  {
@@ -1453,7 +1504,8 @@
    "men",
    "women",
    "kids_use",
-   "raw"
+   "raw",
+   "tree_fruit"
   ],
   "sometimes": [
    "fridge",
@@ -1496,7 +1548,8 @@
    "women",
    "kids_use",
    "floats",
-   "raw"
+   "raw",
+   "tree_fruit"
   ],
   "sometimes": [
    "drinkable",
@@ -1748,7 +1801,8 @@
    "kids_use",
    "washable",
    "raw",
-   "fried"
+   "fried",
+   "spicy"
   ]
  },
  {
@@ -2221,7 +2275,8 @@
    "women",
    "kids_use",
    "flat",
-   "flour"
+   "flour",
+   "fast_food"
   ],
   "sometimes": [
    "multi_part",
@@ -2233,7 +2288,8 @@
    "packaged",
    "dairy",
    "party",
-   "fragrant"
+   "fragrant",
+   "spicy"
   ]
  },
  {
@@ -2327,7 +2383,8 @@
    "dairy",
    "office",
    "traditional",
-   "lid"
+   "lid",
+   "camping"
   ]
  },
  {
@@ -2368,7 +2425,8 @@
    "dairy",
    "office",
    "party",
-   "fragrant"
+   "fragrant",
+   "camping"
   ]
  },
  {
@@ -2411,7 +2469,8 @@
    "in_car",
    "office",
    "mosque",
-   "underground"
+   "underground",
+   "camping"
   ]
  },
  {
@@ -2485,14 +2544,16 @@
    "men",
    "women",
    "kids_use",
-   "flour"
+   "flour",
+   "fast_food"
   ],
   "sometimes": [
    "salty",
    "supermarket",
    "fried",
    "packaged",
-   "fragrant"
+   "fragrant",
+   "spicy"
   ]
  },
  {
@@ -3085,7 +3146,8 @@
    "ceramic",
    "utensil",
    "needs_water",
-   "ramadan_eid"
+   "ramadan_eid",
+   "camping"
   ]
  },
  {
@@ -3136,7 +3198,8 @@
    "communication",
    "music",
    "loud",
-   "numbers"
+   "numbers",
+   "internet"
   ]
  },
  {
@@ -3175,7 +3238,8 @@
    "photo",
    "vibrates",
    "office",
-   "numbers"
+   "numbers",
+   "internet"
   ],
   "sometimes": [
    "small",
@@ -3241,7 +3305,8 @@
    "battery",
    "foldable",
    "communication",
-   "office"
+   "office",
+   "internet"
   ],
   "sometimes": [
    "personal",
@@ -3306,7 +3371,8 @@
    "office",
    "beach",
    "party",
-   "lid"
+   "lid",
+   "internet"
   ]
  },
  {
@@ -3356,7 +3422,8 @@
    "packaged",
    "office",
    "pair",
-   "holes"
+   "holes",
+   "wear_head"
   ]
  },
  {
@@ -3589,7 +3656,8 @@
    "black",
    "men",
    "women",
-   "kids_use"
+   "kids_use",
+   "internet"
   ],
   "sometimes": [
    "screen",
@@ -4019,7 +4087,8 @@
    "decoration",
    "flammable",
    "in_car",
-   "traditional"
+   "traditional",
+   "camping"
   ]
  },
  {
@@ -4535,7 +4604,8 @@
    "battery",
    "sleep",
    "decoration",
-   "office"
+   "office",
+   "wear_hand"
   ]
  },
  {
@@ -4661,7 +4731,8 @@
    "men",
    "women",
    "kids_use",
-   "pair"
+   "pair",
+   "wear_feet"
   ],
   "sometimes": [
    "fabric",
@@ -4714,7 +4785,8 @@
    "white",
    "men",
    "foldable",
-   "washable"
+   "washable",
+   "wear_head"
   ],
   "sometimes": [
    "many_colors",
@@ -4759,7 +4831,8 @@
    "flammable",
    "ramadan_eid",
    "party",
-   "traditional"
+   "traditional",
+   "wear_head"
   ]
  },
  {
@@ -4767,7 +4840,6 @@
   "name": "قبعة",
   "aliases": [
    "كاب",
-   "طاقية",
    "قبعه"
   ],
   "icon": "🧢",
@@ -4783,7 +4855,8 @@
    "men",
    "women",
    "kids_use",
-   "beach"
+   "beach",
+   "wear_head"
   ],
   "sometimes": [
    "many_colors",
@@ -4832,7 +4905,9 @@
    "women",
    "decoration",
    "party",
-   "holes"
+   "holes",
+   "wear_hand",
+   "jewelry"
   ],
   "sometimes": [
    "expensive",
@@ -5031,7 +5106,8 @@
    "kids_use",
    "foldable",
    "washable",
-   "pair"
+   "pair",
+   "wear_feet"
   ],
   "sometimes": [
    "many_colors",
@@ -5485,7 +5561,8 @@
    "purple",
    "leather",
    "washable",
-   "packaged"
+   "packaged",
+   "camping"
   ]
  },
  {
@@ -5793,7 +5870,8 @@
    "battery",
    "bigger_than_person",
    "washable",
-   "fast"
+   "fast",
+   "ridden"
   ],
   "sometimes": [
    "electric",
@@ -5820,7 +5898,8 @@
    "loud",
    "needs_water",
    "numbers",
-   "handle"
+   "handle",
+   "camping"
   ]
  },
  {
@@ -5846,7 +5925,8 @@
    "women",
    "kids_use",
    "rubber",
-   "sit"
+   "sit",
+   "ridden"
   ],
   "sometimes": [
    "play",
@@ -5901,7 +5981,8 @@
    "bigger_than_car",
    "loud",
    "fast",
-   "sky"
+   "sky",
+   "ridden"
   ],
   "sometimes": [
    "glass",
@@ -5941,7 +6022,8 @@
    "women",
    "bigger_than_person",
    "bigger_than_car",
-   "floats"
+   "floats",
+   "ridden"
   ],
   "sometimes": [
    "sound",
@@ -5991,7 +6073,8 @@
    "bigger_than_person",
    "bigger_than_car",
    "loud",
-   "fast"
+   "fast",
+   "ridden"
   ],
   "sometimes": [
    "electric",
@@ -6049,7 +6132,8 @@
    "rubber",
    "bigger_than_person",
    "bigger_than_car",
-   "numbers"
+   "numbers",
+   "ridden"
   ],
   "sometimes": [
    "school",
@@ -6101,7 +6185,8 @@
    "rubber",
    "sit",
    "loud",
-   "fast"
+   "fast",
+   "ridden"
   ],
   "sometimes": [
    "dangerous",
@@ -6360,7 +6445,8 @@
    "foldable",
    "repair",
    "floats",
-   "flammable"
+   "flammable",
+   "camping"
   ]
  },
  {
@@ -6409,7 +6495,8 @@
    "hollow",
    "repair",
    "in_car",
-   "handle"
+   "handle",
+   "camping"
   ]
  },
  {
@@ -6453,7 +6540,8 @@
    "battery",
    "for_cooking",
    "lid",
-   "holes"
+   "holes",
+   "camping"
   ]
  },
  {
@@ -6674,7 +6762,8 @@
    "battery",
    "cylinder",
    "sky",
-   "lid"
+   "lid",
+   "camping"
   ]
  },
  {
@@ -6980,7 +7069,8 @@
    "mall",
    "shiny",
    "women",
-   "decoration"
+   "decoration",
+   "jewelry"
   ],
   "sometimes": [
    "expensive",
@@ -6991,7 +7081,8 @@
    "silver",
    "kids_use",
    "party",
-   "pair"
+   "pair",
+   "wear_feet"
   ],
   "hard": true
  },
@@ -7893,7 +7984,9 @@
    "thin",
    "decoration",
    "packaged",
-   "pair"
+   "pair",
+   "wear_head",
+   "jewelry"
   ],
   "hard": true
  },
@@ -8011,7 +8104,10 @@
    "needs_water",
    "outdoor",
    "sound",
-   "tail"
+   "tail",
+   "mammal",
+   "herbivore",
+   "gives_food"
   ],
   "sometimes": [
    "big",
@@ -8054,7 +8150,9 @@
    "needs_water",
    "outdoor",
    "tail",
-   "wild"
+   "wild",
+   "mammal",
+   "herbivore"
   ],
   "sometimes": [
    "farm",
@@ -8091,7 +8189,8 @@
    "sound",
    "swims",
    "tail",
-   "wild"
+   "wild",
+   "mammal"
   ],
   "sometimes": [
    "bigger_than_person",
@@ -8125,7 +8224,8 @@
    "silver",
    "sound",
    "tail",
-   "wild"
+   "wild",
+   "mammal"
   ],
   "sometimes": [
    "black",
@@ -8157,7 +8257,8 @@
    "orange",
    "outdoor",
    "tail",
-   "wild"
+   "wild",
+   "mammal"
   ],
   "sometimes": [
    "brown",
@@ -8165,7 +8266,8 @@
    "desert",
    "jumps",
    "sound",
-   "white"
+   "white",
+   "herbivore"
   ]
  },
  {
@@ -8191,7 +8293,8 @@
    "needs_water",
    "silver",
    "small",
-   "tail"
+   "tail",
+   "mammal"
   ],
   "sometimes": [
    "black",
@@ -8207,7 +8310,8 @@
    "sound",
    "underground",
    "white",
-   "wild"
+   "wild",
+   "herbivore"
   ]
  },
  {
@@ -8273,7 +8377,8 @@
    "sea",
    "swims",
    "tail",
-   "wild"
+   "wild",
+   "reptile"
   ],
   "sometimes": [
    "brown",
@@ -8342,7 +8447,8 @@
    "sound",
    "swims",
    "tail",
-   "wild"
+   "wild",
+   "mammal"
   ],
   "sometimes": [
    "bigger_than_person",
@@ -8379,7 +8485,9 @@
    "sound",
    "tail",
    "two_legs",
-   "wings"
+   "wings",
+   "bird_kind",
+   "herbivore"
   ],
   "sometimes": [
    "blue",
@@ -8419,7 +8527,9 @@
    "tail",
    "two_legs",
    "white",
-   "wings"
+   "wings",
+   "bird_kind",
+   "herbivore"
   ],
   "sometimes": [
    "black",
@@ -8460,7 +8570,8 @@
    "tail",
    "two_legs",
    "wild",
-   "wings"
+   "wings",
+   "bird_kind"
   ],
   "sometimes": [
    "brown",
@@ -8524,7 +8635,10 @@
    "outdoor",
    "silver",
    "sound",
-   "tail"
+   "tail",
+   "mammal",
+   "herbivore",
+   "ridden"
   ],
   "sometimes": [
    "black",
@@ -8560,7 +8674,9 @@
    "scales",
    "tail",
    "underground",
-   "wild"
+   "wild",
+   "reptile",
+   "herbivore"
   ],
   "sometimes": [
    "brown",
@@ -8755,7 +8871,8 @@
    "sweet",
    "taste",
    "washable",
-   "women"
+   "women",
+   "tree_fruit"
   ],
   "sometimes": [
    "fragrant",
@@ -8832,7 +8949,8 @@
    "supermarket",
    "sweet",
    "taste",
-   "women"
+   "women",
+   "tree_fruit"
   ],
   "sometimes": [
    "beach",
@@ -8874,7 +8992,8 @@
    "sweet",
    "taste",
    "washable",
-   "women"
+   "women",
+   "tree_fruit"
   ],
   "sometimes": [
    "brown",
@@ -8913,7 +9032,8 @@
    "sweet",
    "taste",
    "washable",
-   "women"
+   "women",
+   "tree_fruit"
   ],
   "sometimes": [
    "black",
@@ -8955,7 +9075,8 @@
    "sweet",
    "taste",
    "washable",
-   "women"
+   "women",
+   "tree_fruit"
   ],
   "sometimes": [
    "black",
@@ -9050,7 +9171,8 @@
    "kids_use",
    "purple",
    "raw",
-   "round"
+   "round",
+   "spicy"
   ]
  },
  {
@@ -9081,7 +9203,8 @@
    "thin",
    "vegetable",
    "washable",
-   "women"
+   "women",
+   "spicy"
   ],
   "sometimes": [
    "cooked",
@@ -9240,7 +9363,8 @@
    "mall",
    "ramadan_eid",
    "salty",
-   "yellow"
+   "yellow",
+   "spicy"
   ]
  },
  {
@@ -9280,7 +9404,8 @@
    "small",
    "supermarket",
    "traditional",
-   "yellow"
+   "yellow",
+   "spicy"
   ]
  },
  {
@@ -9344,7 +9469,8 @@
    "multi_part",
    "smell",
    "taste",
-   "women"
+   "women",
+   "fast_food"
   ],
   "sometimes": [
    "brown",
@@ -9352,7 +9478,8 @@
    "mall",
    "outdoor",
    "salty",
-   "white"
+   "white",
+   "spicy"
   ]
  },
  {
@@ -9386,7 +9513,8 @@
    "rough",
    "salty",
    "supermarket",
-   "traditional"
+   "traditional",
+   "fast_food"
   ]
  },
  {
@@ -9605,7 +9733,8 @@
    "smell",
    "taste",
    "women",
-   "yellow"
+   "yellow",
+   "fast_food"
   ],
   "sometimes": [
    "fragrant",
@@ -9651,7 +9780,9 @@
    "firm",
    "long",
    "multi_part",
-   "soft"
+   "soft",
+   "fast_food",
+   "spicy"
   ]
  },
  {
@@ -9750,7 +9881,8 @@
    "shiny",
    "silver",
    "white",
-   "yellow"
+   "yellow",
+   "camping"
   ]
  },
  {
@@ -9942,7 +10074,8 @@
    "shiny",
    "silver",
    "smell",
-   "white"
+   "white",
+   "camping"
   ]
  },
  {
@@ -9991,7 +10124,8 @@
    "red",
    "shiny",
    "white",
-   "yellow"
+   "yellow",
+   "camping"
   ]
  },
  {
@@ -10029,7 +10163,8 @@
    "square",
    "thin",
    "travel",
-   "women"
+   "women",
+   "internet"
   ],
   "sometimes": [
    "black",
@@ -10085,7 +10220,8 @@
    "screen",
    "vibrates",
    "white",
-   "writing"
+   "writing",
+   "internet"
   ]
  },
  {
@@ -10150,7 +10286,8 @@
    "men",
    "office",
    "plastic",
-   "women"
+   "women",
+   "internet"
   ],
   "sometimes": [
    "black",
@@ -10245,7 +10382,8 @@
    "sit",
    "travel",
    "white",
-   "yellow"
+   "yellow",
+   "camping"
   ]
  },
  {
@@ -10814,7 +10952,8 @@
    "personal",
    "round",
    "traditional",
-   "wearable"
+   "wearable",
+   "wear_head"
   ],
   "sometimes": [
    "daily",
@@ -10852,7 +10991,8 @@
    "pair",
    "personal",
    "wearable",
-   "women"
+   "women",
+   "wear_feet"
   ],
   "sometimes": [
    "bathroom",
@@ -10934,7 +11074,8 @@
    "pair",
    "personal",
    "wearable",
-   "women"
+   "women",
+   "wear_hand"
   ],
   "sometimes": [
    "black",
@@ -10985,7 +11126,8 @@
    "soft",
    "washable",
    "wearable",
-   "women"
+   "women",
+   "wear_head"
   ],
   "sometimes": [
    "blue",
@@ -11029,7 +11171,8 @@
    "shiny",
    "thin",
    "wearable",
-   "women"
+   "women",
+   "jewelry"
   ],
   "sometimes": [
    "breakable",
@@ -11073,7 +11216,8 @@
    "shiny",
    "small",
    "wearable",
-   "women"
+   "women",
+   "jewelry"
   ],
   "sometimes": [
    "breakable",
@@ -11433,7 +11577,8 @@
    "moves",
    "outdoor",
    "play",
-   "sit"
+   "sit",
+   "ridden"
   ],
   "sometimes": [
    "big",
@@ -11542,7 +11687,8 @@
    "sound",
    "vehicle",
    "washable",
-   "wheels"
+   "wheels",
+   "ridden"
   ],
   "sometimes": [
    "battery",
@@ -11590,7 +11736,8 @@
    "outdoor",
    "sea",
    "sit",
-   "vehicle"
+   "vehicle",
+   "ridden"
   ],
   "sometimes": [
    "beach",
@@ -11649,7 +11796,8 @@
    "sound",
    "tail",
    "vehicle",
-   "vibrates"
+   "vibrates",
+   "ridden"
   ],
   "sometimes": [
    "battery",
@@ -11708,7 +11856,8 @@
    "sound",
    "vehicle",
    "wheels",
-   "white"
+   "white",
+   "ridden"
   ],
   "sometimes": [
    "battery",
@@ -12028,7 +12177,8 @@
    "outdoor",
    "sleep",
    "travel",
-   "women"
+   "women",
+   "camping"
   ],
   "sometimes": [
    "beach",
@@ -12052,6 +12202,2187 @@
    "washable",
    "white",
    "yellow"
+  ]
+ },
+ {
+  "id": "bear",
+  "name": "دب",
+  "aliases": [
+   "دبة",
+   "الدب",
+   "دب قطبي"
+  ],
+  "icon": "🐻",
+  "category": "حيوانات",
+  "yes": [
+   "living",
+   "animal",
+   "dangerous",
+   "fur",
+   "legs",
+   "moves",
+   "needs_water",
+   "four_legs",
+   "wild",
+   "big",
+   "heavy",
+   "mammal",
+   "outdoor",
+   "sound",
+   "brown"
+  ],
+  "sometimes": [
+   "carnivore",
+   "herbivore",
+   "black",
+   "white",
+   "tail",
+   "climbs",
+   "swims",
+   "fast",
+   "loud",
+   "bigger_than_person",
+   "soft"
+  ]
+ },
+ {
+  "id": "penguin",
+  "name": "بطريق",
+  "aliases": [
+   "البطريق",
+   "بطريق قطبي"
+  ],
+  "icon": "🐧",
+  "category": "حيوانات",
+  "yes": [
+   "living",
+   "animal",
+   "fur",
+   "legs",
+   "eggs",
+   "sea",
+   "moves",
+   "wings",
+   "needs_water",
+   "two_legs",
+   "swims",
+   "bird_kind",
+   "black",
+   "white",
+   "carnivore",
+   "wild",
+   "outdoor",
+   "sound"
+  ],
+  "sometimes": [
+   "cold",
+   "tail",
+   "fast",
+   "floats",
+   "orange"
+  ]
+ },
+ {
+  "id": "octopus",
+  "name": "أخطبوط",
+  "aliases": [
+   "اخطبوط",
+   "أخطبوطة"
+  ],
+  "icon": "🐙",
+  "category": "حيوانات",
+  "yes": [
+   "living",
+   "animal",
+   "sea",
+   "moves",
+   "needs_water",
+   "swims",
+   "carnivore",
+   "wild",
+   "soft",
+   "eggs",
+   "changes_color"
+  ],
+  "sometimes": [
+   "legs",
+   "edible",
+   "cooked",
+   "taste",
+   "dangerous",
+   "red",
+   "pink",
+   "brown",
+   "orange",
+   "many_colors",
+   "sticky",
+   "fast",
+   "raw"
+  ]
+ },
+ {
+  "id": "snail",
+  "name": "حلزون",
+  "aliases": [
+   "حلزونة",
+   "الحلزون",
+   "بزاقة"
+  ],
+  "icon": "🐌",
+  "category": "حيوانات",
+  "yes": [
+   "living",
+   "animal",
+   "shell",
+   "moves",
+   "needs_water",
+   "small",
+   "eggs",
+   "herbivore",
+   "outdoor",
+   "light"
+  ],
+  "sometimes": [
+   "soft",
+   "edible",
+   "brown",
+   "yellow",
+   "sticky",
+   "tiny",
+   "handheld",
+   "wild",
+   "kids"
+  ]
+ },
+ {
+  "id": "kangaroo",
+  "name": "كنغر",
+  "aliases": [
+   "كنغرو",
+   "كانجارو",
+   "الكنغر"
+  ],
+  "icon": "🦘",
+  "category": "حيوانات",
+  "yes": [
+   "living",
+   "animal",
+   "fur",
+   "legs",
+   "moves",
+   "needs_water",
+   "tail",
+   "jumps",
+   "fast",
+   "wild",
+   "mammal",
+   "herbivore",
+   "brown",
+   "outdoor"
+  ],
+  "sometimes": [
+   "two_legs",
+   "four_legs",
+   "big",
+   "bigger_than_person",
+   "dangerous",
+   "sound"
+  ]
+ },
+ {
+  "id": "bat",
+  "name": "خفاش",
+  "aliases": [
+   "وطواط",
+   "الخفاش"
+  ],
+  "icon": "🦇",
+  "category": "حيوانات",
+  "yes": [
+   "living",
+   "animal",
+   "flies",
+   "fur",
+   "legs",
+   "wings",
+   "moves",
+   "needs_water",
+   "mammal",
+   "wild",
+   "black",
+   "light",
+   "outdoor",
+   "sound",
+   "two_legs"
+  ],
+  "sometimes": [
+   "small",
+   "dangerous",
+   "brown",
+   "carnivore",
+   "herbivore",
+   "tail",
+   "sky",
+   "fast"
+  ]
+ },
+ {
+  "id": "ostrich",
+  "name": "نعامة",
+  "aliases": [
+   "نعام",
+   "النعامة"
+  ],
+  "icon": "🪶",
+  "category": "حيوانات",
+  "yes": [
+   "living",
+   "animal",
+   "fur",
+   "legs",
+   "eggs",
+   "moves",
+   "wings",
+   "needs_water",
+   "two_legs",
+   "bird_kind",
+   "fast",
+   "big",
+   "desert",
+   "wild",
+   "outdoor",
+   "sound",
+   "bigger_than_person",
+   "heavy"
+  ],
+  "sometimes": [
+   "herbivore",
+   "black",
+   "white",
+   "brown",
+   "farm",
+   "edible",
+   "dangerous",
+   "tail",
+   "gives_food"
+  ]
+ },
+ {
+  "id": "pomegranate",
+  "name": "رمان",
+  "aliases": [
+   "رمانة",
+   "رمانه"
+  ],
+  "icon": "🔴",
+  "category": "فواكه",
+  "yes": [
+   "grown",
+   "fruit",
+   "edible",
+   "sweet",
+   "round",
+   "kitchen",
+   "home",
+   "handheld",
+   "light",
+   "firm",
+   "seeds",
+   "supermarket",
+   "red",
+   "men",
+   "women",
+   "kids_use",
+   "raw",
+   "taste",
+   "peeled",
+   "tree_fruit"
+  ],
+  "sometimes": [
+   "sour",
+   "fridge",
+   "pink",
+   "washable"
+  ]
+ },
+ {
+  "id": "fig",
+  "name": "تين",
+  "aliases": [
+   "تينة",
+   "تينه"
+  ],
+  "icon": "🟣",
+  "category": "فواكه",
+  "yes": [
+   "grown",
+   "fruit",
+   "edible",
+   "sweet",
+   "handheld",
+   "light",
+   "soft",
+   "seeds",
+   "supermarket",
+   "men",
+   "women",
+   "kids_use",
+   "raw",
+   "taste",
+   "tree_fruit",
+   "kitchen",
+   "home",
+   "washable"
+  ],
+  "sometimes": [
+   "purple",
+   "green",
+   "brown",
+   "small",
+   "round",
+   "fridge",
+   "peeled"
+  ]
+ },
+ {
+  "id": "apricot",
+  "name": "مشمش",
+  "aliases": [
+   "مشمشة",
+   "مشمشه",
+   "مشمش مجفف"
+  ],
+  "icon": "🟠",
+  "category": "فواكه",
+  "yes": [
+   "grown",
+   "fruit",
+   "edible",
+   "sweet",
+   "handheld",
+   "light",
+   "soft",
+   "seeds",
+   "supermarket",
+   "men",
+   "women",
+   "kids_use",
+   "raw",
+   "taste",
+   "tree_fruit",
+   "kitchen",
+   "home",
+   "washable",
+   "round",
+   "orange",
+   "small"
+  ],
+  "sometimes": [
+   "yellow",
+   "sour",
+   "fridge",
+   "peeled"
+  ]
+ },
+ {
+  "id": "okra",
+  "name": "بامية",
+  "aliases": [
+   "باميه",
+   "بامياء"
+  ],
+  "icon": "🫛",
+  "category": "خضار",
+  "yes": [
+   "grown",
+   "vegetable",
+   "edible",
+   "cooked",
+   "kitchen",
+   "home",
+   "handheld",
+   "light",
+   "green",
+   "seeds",
+   "supermarket",
+   "men",
+   "women",
+   "kids_use",
+   "taste",
+   "washable"
+  ],
+  "sometimes": [
+   "sticky",
+   "small",
+   "long",
+   "fridge"
+  ]
+ },
+ {
+  "id": "cabbage",
+  "name": "ملفوف",
+  "aliases": [
+   "كرنب",
+   "ملفوفة",
+   "ملفوفه"
+  ],
+  "icon": "🥗",
+  "category": "خضار",
+  "yes": [
+   "grown",
+   "vegetable",
+   "edible",
+   "kitchen",
+   "home",
+   "round",
+   "green",
+   "supermarket",
+   "men",
+   "women",
+   "kids_use",
+   "taste",
+   "washable",
+   "firm",
+   "handheld"
+  ],
+  "sometimes": [
+   "raw",
+   "cooked",
+   "heavy",
+   "white",
+   "purple",
+   "fridge",
+   "peeled"
+  ]
+ },
+ {
+  "id": "mandi",
+  "name": "مندي",
+  "aliases": [
+   "رز مندي",
+   "لحم مندي",
+   "دجاج مندي"
+  ],
+  "icon": "🍗",
+  "category": "طعام",
+  "yes": [
+   "cooked",
+   "edible",
+   "fragrant",
+   "hot",
+   "kids_use",
+   "man_made",
+   "men",
+   "multi_part",
+   "party",
+   "smell",
+   "taste",
+   "traditional",
+   "women"
+  ],
+  "sometimes": [
+   "brown",
+   "yellow",
+   "salty",
+   "heavy",
+   "ramadan_eid",
+   "mall",
+   "underground",
+   "home",
+   "kitchen"
+  ]
+ },
+ {
+  "id": "jareesh",
+  "name": "جريش",
+  "aliases": [
+   "جريشة",
+   "الجريش"
+  ],
+  "icon": "🥣",
+  "category": "طعام",
+  "yes": [
+   "cooked",
+   "edible",
+   "hot",
+   "kitchen",
+   "home",
+   "man_made",
+   "men",
+   "women",
+   "kids_use",
+   "taste",
+   "traditional",
+   "soft",
+   "ramadan_eid"
+  ],
+  "sometimes": [
+   "white",
+   "brown",
+   "dairy",
+   "every_home",
+   "salty",
+   "smell",
+   "fragrant",
+   "sticky"
+  ]
+ },
+ {
+  "id": "masoub",
+  "name": "معصوب",
+  "aliases": [
+   "المعصوب",
+   "معصوب موز"
+  ],
+  "icon": "🍌",
+  "category": "طعام",
+  "yes": [
+   "edible",
+   "sweet",
+   "man_made",
+   "taste",
+   "soft",
+   "traditional",
+   "kids_use",
+   "men",
+   "women",
+   "breakfast",
+   "flour",
+   "multi_part"
+  ],
+  "sometimes": [
+   "dairy",
+   "fragrant",
+   "mall",
+   "home",
+   "kitchen",
+   "ramadan_eid",
+   "brown",
+   "yellow",
+   "cooked",
+   "hot",
+   "sticky"
+  ]
+ },
+ {
+  "id": "kunafa",
+  "name": "كنافة",
+  "aliases": [
+   "كنافه",
+   "كنافة نابلسية"
+  ],
+  "icon": "🍯",
+  "category": "طعام",
+  "yes": [
+   "edible",
+   "sweet",
+   "cooked",
+   "man_made",
+   "taste",
+   "flour",
+   "dairy",
+   "party",
+   "ramadan_eid",
+   "traditional",
+   "men",
+   "women",
+   "kids_use"
+  ],
+  "sometimes": [
+   "hot",
+   "orange",
+   "gold",
+   "sticky",
+   "fragrant",
+   "mall",
+   "home",
+   "kitchen",
+   "multi_part",
+   "round",
+   "square"
+  ]
+ },
+ {
+  "id": "foul",
+  "name": "فول",
+  "aliases": [
+   "فول مدمس",
+   "صحن فول"
+  ],
+  "icon": "🫘",
+  "category": "طعام",
+  "yes": [
+   "cooked",
+   "edible",
+   "hot",
+   "breakfast",
+   "taste",
+   "traditional",
+   "ramadan_eid",
+   "men",
+   "women",
+   "kids_use",
+   "soft",
+   "brown",
+   "man_made"
+  ],
+  "sometimes": [
+   "kitchen",
+   "home",
+   "salty",
+   "every_home",
+   "packaged",
+   "supermarket",
+   "seeds",
+   "grown",
+   "spicy"
+  ]
+ },
+ {
+  "id": "soup",
+  "name": "شوربة",
+  "aliases": [
+   "شوربه",
+   "حساء",
+   "شوربة عدس"
+  ],
+  "icon": "🍵",
+  "category": "طعام",
+  "yes": [
+   "cooked",
+   "edible",
+   "hot",
+   "liquid",
+   "kitchen",
+   "home",
+   "taste",
+   "man_made",
+   "men",
+   "women",
+   "kids_use",
+   "ramadan_eid",
+   "smell"
+  ],
+  "sometimes": [
+   "drinkable",
+   "salty",
+   "every_home",
+   "health",
+   "fragrant",
+   "packaged",
+   "supermarket",
+   "yellow",
+   "green",
+   "orange"
+  ]
+ },
+ {
+  "id": "donut",
+  "name": "دونات",
+  "aliases": [
+   "دونت",
+   "دونتس",
+   "دونات شوكولاتة"
+  ],
+  "icon": "🍩",
+  "category": "طعام",
+  "yes": [
+   "edible",
+   "sweet",
+   "cooked",
+   "fried",
+   "man_made",
+   "taste",
+   "flour",
+   "round",
+   "holes",
+   "soft",
+   "handheld",
+   "light",
+   "men",
+   "women",
+   "kids_use",
+   "mall"
+  ],
+  "sometimes": [
+   "packaged",
+   "supermarket",
+   "many_colors",
+   "pink",
+   "brown",
+   "white",
+   "yellow",
+   "breakfast",
+   "party",
+   "sticky",
+   "small",
+   "dairy",
+   "fast_food"
+  ]
+ },
+ {
+  "id": "pasta",
+  "name": "مكرونة",
+  "aliases": [
+   "مكرونه",
+   "معكرونة",
+   "باستا",
+   "سباغيتي"
+  ],
+  "icon": "🍝",
+  "category": "طعام",
+  "yes": [
+   "cooked",
+   "edible",
+   "flour",
+   "kitchen",
+   "home",
+   "man_made",
+   "taste",
+   "men",
+   "women",
+   "kids_use",
+   "packaged",
+   "supermarket",
+   "every_home",
+   "hot"
+  ],
+  "sometimes": [
+   "long",
+   "thin",
+   "yellow",
+   "white",
+   "salty",
+   "daily",
+   "mall",
+   "spicy"
+  ]
+ },
+ {
+  "id": "strainer",
+  "name": "مصفاة",
+  "aliases": [
+   "مصفايه",
+   "مصفاية",
+   "مشخال"
+  ],
+  "icon": "🫙",
+  "category": "مطبخ",
+  "yes": [
+   "man_made",
+   "kitchen",
+   "home",
+   "holes",
+   "handheld",
+   "light",
+   "washable",
+   "firm",
+   "men",
+   "women",
+   "for_cooking",
+   "handle",
+   "every_home"
+  ],
+  "sometimes": [
+   "metal",
+   "plastic",
+   "round",
+   "hollow",
+   "container",
+   "silver",
+   "supermarket",
+   "mall"
+  ]
+ },
+ {
+  "id": "pressure_cooker",
+  "name": "طنجرة ضغط",
+  "aliases": [
+   "قدر ضغط",
+   "حلة ضغط",
+   "طنجره ضغط"
+  ],
+  "icon": "♨️",
+  "category": "مطبخ",
+  "yes": [
+   "man_made",
+   "metal",
+   "kitchen",
+   "home",
+   "container",
+   "hot",
+   "firm",
+   "men",
+   "women",
+   "hollow",
+   "for_cooking",
+   "washable",
+   "handle",
+   "lid",
+   "heavy",
+   "sound",
+   "silver",
+   "opens"
+  ],
+  "sometimes": [
+   "loud",
+   "dangerous",
+   "cylinder",
+   "round",
+   "expensive",
+   "electric",
+   "mall",
+   "supermarket",
+   "every_home",
+   "buttons"
+  ]
+ },
+ {
+  "id": "smartwatch",
+  "name": "ساعة ذكية",
+  "aliases": [
+   "ساعه ذكيه",
+   "ابل واتش",
+   "ساعة سمارت"
+  ],
+  "icon": "⌚",
+  "category": "أجهزة",
+  "yes": [
+   "man_made",
+   "electric",
+   "screen",
+   "wearable",
+   "small",
+   "light",
+   "personal",
+   "battery",
+   "measure",
+   "numbers",
+   "vibrates",
+   "wear_hand",
+   "mall",
+   "glass",
+   "firm",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "buttons",
+   "internet",
+   "sound",
+   "communication",
+   "health",
+   "handheld",
+   "expensive",
+   "black",
+   "silver",
+   "many_colors",
+   "kids_use",
+   "sport",
+   "daily",
+   "music",
+   "light_source",
+   "round",
+   "square",
+   "rubber",
+   "leather",
+   "gift",
+   "shiny",
+   "office",
+   "travel"
+  ]
+ },
+ {
+  "id": "power_bank",
+  "name": "باور بانك",
+  "aliases": [
+   "شاحن متنقل",
+   "بطارية متنقلة",
+   "باوربانك"
+  ],
+  "icon": "🔋",
+  "category": "أجهزة",
+  "yes": [
+   "man_made",
+   "electric",
+   "handheld",
+   "light",
+   "battery",
+   "travel",
+   "firm",
+   "men",
+   "women",
+   "mall",
+   "square",
+   "personal"
+  ],
+  "sometimes": [
+   "pocket",
+   "black",
+   "white",
+   "plastic",
+   "metal",
+   "buttons",
+   "light_source",
+   "numbers",
+   "screen",
+   "gift",
+   "in_car",
+   "office",
+   "flat",
+   "kids_use"
+  ]
+ },
+ {
+  "id": "computer_mouse",
+  "name": "ماوس",
+  "aliases": [
+   "فأرة كمبيوتر",
+   "ماوس كمبيوتر",
+   "الماوس"
+  ],
+  "icon": "🖱️",
+  "category": "أجهزة",
+  "yes": [
+   "man_made",
+   "electric",
+   "handheld",
+   "light",
+   "buttons",
+   "firm",
+   "plastic",
+   "office",
+   "men",
+   "women",
+   "kids_use",
+   "mall"
+  ],
+  "sometimes": [
+   "small",
+   "black",
+   "white",
+   "battery",
+   "part_of",
+   "round",
+   "rubber",
+   "light_source",
+   "play",
+   "home"
+  ]
+ },
+ {
+  "id": "keyboard",
+  "name": "لوحة مفاتيح",
+  "aliases": [
+   "كيبورد",
+   "لوحة المفاتيح",
+   "كيبورد كمبيوتر"
+  ],
+  "icon": "⌨️",
+  "category": "أجهزة",
+  "yes": [
+   "man_made",
+   "electric",
+   "buttons",
+   "plastic",
+   "firm",
+   "office",
+   "men",
+   "women",
+   "kids_use",
+   "writing",
+   "numbers",
+   "flat",
+   "square",
+   "mall",
+   "light"
+  ],
+  "sometimes": [
+   "long",
+   "black",
+   "white",
+   "part_of",
+   "battery",
+   "light_source",
+   "many_colors",
+   "play",
+   "sound",
+   "handheld",
+   "home"
+  ]
+ },
+ {
+  "id": "microphone",
+  "name": "ميكروفون",
+  "aliases": [
+   "مايك",
+   "مكرفون",
+   "مايكروفون"
+  ],
+  "icon": "🎤",
+  "category": "أجهزة",
+  "yes": [
+   "man_made",
+   "electric",
+   "handheld",
+   "music",
+   "firm",
+   "men",
+   "women",
+   "party",
+   "light"
+  ],
+  "sometimes": [
+   "sound",
+   "loud",
+   "metal",
+   "black",
+   "silver",
+   "mosque",
+   "communication",
+   "cylinder",
+   "long",
+   "handle",
+   "battery",
+   "kids_use",
+   "school",
+   "office",
+   "mall",
+   "round",
+   "holes",
+   "play"
+  ]
+ },
+ {
+  "id": "desk",
+  "name": "مكتب",
+  "aliases": [
+   "طاولة مكتب",
+   "مكتب دراسة"
+  ],
+  "icon": "🗄️",
+  "category": "أثاث",
+  "yes": [
+   "man_made",
+   "furniture",
+   "home",
+   "big",
+   "firm",
+   "legs",
+   "men",
+   "women",
+   "kids_use",
+   "writing",
+   "office",
+   "square"
+  ],
+  "sometimes": [
+   "four_legs",
+   "wood",
+   "metal",
+   "flat",
+   "heavy",
+   "school",
+   "daily",
+   "every_home",
+   "mall",
+   "brown",
+   "white",
+   "black",
+   "glass",
+   "bedroom",
+   "opens",
+   "container"
+  ]
+ },
+ {
+  "id": "wall_clock",
+  "name": "ساعة حائط",
+  "aliases": [
+   "ساعة جدار",
+   "ساعه حائط",
+   "ساعة الجدار"
+  ],
+  "icon": "🕰️",
+  "category": "أثاث",
+  "yes": [
+   "man_made",
+   "home",
+   "measure",
+   "numbers",
+   "firm",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "round",
+   "every_home",
+   "decoration",
+   "mosque",
+   "battery",
+   "sound",
+   "moves",
+   "glass",
+   "plastic",
+   "wood",
+   "kids_use",
+   "school",
+   "office",
+   "mall",
+   "white",
+   "black",
+   "gold",
+   "silver",
+   "electric"
+  ]
+ },
+ {
+  "id": "desk_lamp",
+  "name": "أباجورة",
+  "aliases": [
+   "اباجورة",
+   "اباجوره",
+   "لمبة مكتب",
+   "ابجورة"
+  ],
+  "icon": "🪔",
+  "category": "أثاث",
+  "yes": [
+   "man_made",
+   "electric",
+   "light_source",
+   "home",
+   "bedroom",
+   "light",
+   "firm",
+   "men",
+   "women",
+   "mall"
+  ],
+  "sometimes": [
+   "handheld",
+   "breakable",
+   "glass",
+   "fabric",
+   "decoration",
+   "sleep",
+   "office",
+   "metal",
+   "plastic",
+   "buttons",
+   "kids_use",
+   "cylinder",
+   "hot",
+   "white",
+   "black",
+   "gold"
+  ]
+ },
+ {
+  "id": "loofah",
+  "name": "ليفة",
+  "aliases": [
+   "ليفه",
+   "ليفة استحمام"
+  ],
+  "icon": "🧽",
+  "category": "حمام وتنظيف",
+  "yes": [
+   "bathroom",
+   "home",
+   "cleaning",
+   "personal",
+   "rough",
+   "washable",
+   "light",
+   "handheld",
+   "men",
+   "women",
+   "kids_use",
+   "supermarket"
+  ],
+  "sometimes": [
+   "many_colors",
+   "man_made",
+   "grown",
+   "plastic",
+   "holes",
+   "every_home",
+   "daily",
+   "fabric",
+   "soft",
+   "round"
+  ]
+ },
+ {
+  "id": "deodorant",
+  "name": "مزيل عرق",
+  "aliases": [
+   "ديودرنت",
+   "مزيل رائحة",
+   "مزيل العرق"
+  ],
+  "icon": "🧴",
+  "category": "حمام وتنظيف",
+  "yes": [
+   "man_made",
+   "personal",
+   "handheld",
+   "light",
+   "smell",
+   "fragrant",
+   "supermarket",
+   "mall",
+   "men",
+   "women",
+   "daily"
+  ],
+  "sometimes": [
+   "bathroom",
+   "pharmacy",
+   "cylinder",
+   "container",
+   "lid",
+   "travel",
+   "packaged",
+   "plastic",
+   "metal",
+   "flammable",
+   "liquid",
+   "white",
+   "black",
+   "every_home",
+   "pocket"
+  ]
+ },
+ {
+  "id": "air_freshener",
+  "name": "معطر جو",
+  "aliases": [
+   "معطر",
+   "معطر الجو",
+   "فواحة"
+  ],
+  "icon": "💨",
+  "category": "حمام وتنظيف",
+  "yes": [
+   "man_made",
+   "smell",
+   "fragrant",
+   "home",
+   "supermarket",
+   "handheld",
+   "light",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "container",
+   "cylinder",
+   "metal",
+   "plastic",
+   "liquid",
+   "flammable",
+   "bathroom",
+   "in_car",
+   "mosque",
+   "electric",
+   "battery",
+   "every_home",
+   "mall",
+   "packaged",
+   "many_colors"
+  ]
+ },
+ {
+  "id": "trousers",
+  "name": "بنطلون",
+  "aliases": [
+   "بنطال",
+   "جينز",
+   "بنطلون جينز"
+  ],
+  "icon": "👖",
+  "category": "ملابس وإكسسوارات",
+  "yes": [
+   "man_made",
+   "fabric",
+   "wearable",
+   "soft",
+   "light",
+   "personal",
+   "every_home",
+   "daily",
+   "home",
+   "mall",
+   "men",
+   "women",
+   "kids_use",
+   "foldable",
+   "washable"
+  ],
+  "sometimes": [
+   "long",
+   "blue",
+   "black",
+   "brown",
+   "white",
+   "many_colors",
+   "party",
+   "packaged",
+   "changes_color"
+  ]
+ },
+ {
+  "id": "dress",
+  "name": "فستان",
+  "aliases": [
+   "فستان سهرة",
+   "فستان بنات"
+  ],
+  "icon": "👗",
+  "category": "ملابس وإكسسوارات",
+  "yes": [
+   "man_made",
+   "fabric",
+   "wearable",
+   "soft",
+   "light",
+   "personal",
+   "mall",
+   "women",
+   "kids_use",
+   "party",
+   "foldable",
+   "washable"
+  ],
+  "sometimes": [
+   "many_colors",
+   "long",
+   "gift",
+   "expensive",
+   "shiny",
+   "ramadan_eid",
+   "pink",
+   "red",
+   "white",
+   "black",
+   "blue",
+   "home",
+   "every_home",
+   "packaged"
+  ]
+ },
+ {
+  "id": "taqiyah",
+  "name": "طاقية",
+  "aliases": [
+   "طاقيه",
+   "كوفية بيضاء",
+   "قحفية"
+  ],
+  "icon": "⚪",
+  "category": "ملابس وإكسسوارات",
+  "yes": [
+   "man_made",
+   "fabric",
+   "wearable",
+   "soft",
+   "light",
+   "personal",
+   "men",
+   "white",
+   "traditional",
+   "wear_head",
+   "washable",
+   "mall",
+   "foldable"
+  ],
+  "sometimes": [
+   "small",
+   "round",
+   "kids_use",
+   "daily",
+   "mosque",
+   "part_of",
+   "every_home",
+   "holes"
+  ]
+ },
+ {
+  "id": "jacket",
+  "name": "جاكيت",
+  "aliases": [
+   "جاكت",
+   "معطف",
+   "كوت",
+   "فروة"
+  ],
+  "icon": "🧥",
+  "category": "ملابس وإكسسوارات",
+  "yes": [
+   "man_made",
+   "fabric",
+   "wearable",
+   "personal",
+   "mall",
+   "men",
+   "women",
+   "kids_use",
+   "foldable"
+  ],
+  "sometimes": [
+   "soft",
+   "washable",
+   "leather",
+   "black",
+   "brown",
+   "blue",
+   "many_colors",
+   "travel",
+   "light",
+   "heavy",
+   "expensive",
+   "camping",
+   "home"
+  ]
+ },
+ {
+  "id": "bracelet",
+  "name": "سوار",
+  "aliases": [
+   "اسوارة",
+   "إسورة",
+   "غويشة",
+   "بريسليت"
+  ],
+  "icon": "⭕",
+  "category": "ملابس وإكسسوارات",
+  "yes": [
+   "man_made",
+   "wearable",
+   "small",
+   "light",
+   "personal",
+   "round",
+   "handheld",
+   "mall",
+   "women",
+   "decoration",
+   "jewelry",
+   "wear_hand"
+  ],
+  "sometimes": [
+   "firm",
+   "gift",
+   "expensive",
+   "gold",
+   "silver",
+   "shiny",
+   "metal",
+   "kids_use",
+   "men",
+   "many_colors",
+   "plastic",
+   "leather",
+   "party"
+  ]
+ },
+ {
+  "id": "whiteboard",
+  "name": "سبورة",
+  "aliases": [
+   "سبوره",
+   "لوح",
+   "سبورة بيضاء"
+  ],
+  "icon": "📋",
+  "category": "مدرسة ومكتب",
+  "yes": [
+   "man_made",
+   "school",
+   "big",
+   "flat",
+   "writing",
+   "square",
+   "firm",
+   "kids_use",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "office",
+   "white",
+   "green",
+   "black",
+   "heavy",
+   "plastic",
+   "wood",
+   "metal",
+   "bigger_than_person",
+   "daily",
+   "mall",
+   "home"
+  ]
+ },
+ {
+  "id": "compass_tool",
+  "name": "فرجار",
+  "aliases": [
+   "برجل",
+   "فرجال"
+  ],
+  "icon": "📐",
+  "category": "مدرسة ومكتب",
+  "yes": [
+   "man_made",
+   "school",
+   "handheld",
+   "light",
+   "sharp",
+   "measure",
+   "firm",
+   "kids_use",
+   "men",
+   "women",
+   "multi_part"
+  ],
+  "sometimes": [
+   "writing",
+   "metal",
+   "small",
+   "long",
+   "silver",
+   "plastic",
+   "office",
+   "supermarket",
+   "mall",
+   "legs",
+   "two_legs",
+   "dangerous"
+  ]
+ },
+ {
+  "id": "paper_sheet",
+  "name": "ورقة",
+  "aliases": [
+   "ورقه",
+   "ورق",
+   "ورقة A4"
+  ],
+  "icon": "📄",
+  "category": "مدرسة ومكتب",
+  "yes": [
+   "man_made",
+   "paper",
+   "flat",
+   "light",
+   "thin",
+   "writing",
+   "school",
+   "office",
+   "foldable",
+   "flammable",
+   "handheld",
+   "every_home",
+   "daily",
+   "men",
+   "women",
+   "kids_use",
+   "square"
+  ],
+  "sometimes": [
+   "white",
+   "supermarket",
+   "many_colors",
+   "disposable",
+   "small",
+   "part_of",
+   "play",
+   "home",
+   "floats"
+  ]
+ },
+ {
+  "id": "scooter",
+  "name": "سكوتر",
+  "aliases": [
+   "سكوتر كهربائي",
+   "اسكوتر"
+  ],
+  "icon": "🛴",
+  "category": "ألعاب ورياضة",
+  "yes": [
+   "man_made",
+   "wheels",
+   "play",
+   "kids",
+   "kids_use",
+   "moves",
+   "outdoor",
+   "ridden",
+   "handle",
+   "mall"
+  ],
+  "sometimes": [
+   "sport",
+   "fast",
+   "metal",
+   "vehicle",
+   "battery",
+   "electric",
+   "foldable",
+   "light",
+   "many_colors",
+   "expensive",
+   "men",
+   "women",
+   "plastic"
+  ]
+ },
+ {
+  "id": "yoyo",
+  "name": "يويو",
+  "aliases": [
+   "يو يو",
+   "اليويو"
+  ],
+  "icon": "🪀",
+  "category": "ألعاب ورياضة",
+  "yes": [
+   "man_made",
+   "play",
+   "kids",
+   "kids_use",
+   "round",
+   "small",
+   "handheld",
+   "light",
+   "moves",
+   "mall",
+   "firm"
+  ],
+  "sometimes": [
+   "plastic",
+   "many_colors",
+   "multi_part",
+   "supermarket",
+   "wood",
+   "pocket",
+   "light_source",
+   "red",
+   "blue",
+   "green",
+   "yellow"
+  ]
+ },
+ {
+  "id": "whistle",
+  "name": "صافرة",
+  "aliases": [
+   "صفارة",
+   "صفاره",
+   "صافره"
+  ],
+  "icon": "📯",
+  "category": "ألعاب ورياضة",
+  "yes": [
+   "man_made",
+   "sound",
+   "loud",
+   "small",
+   "handheld",
+   "light",
+   "sport",
+   "firm",
+   "men",
+   "women",
+   "kids_use",
+   "hollow",
+   "holes",
+   "pocket"
+  ],
+  "sometimes": [
+   "plastic",
+   "metal",
+   "mall",
+   "supermarket",
+   "play",
+   "school",
+   "silver",
+   "many_colors",
+   "kids"
+  ]
+ },
+ {
+  "id": "trophy",
+  "name": "كأس بطولة",
+  "aliases": [
+   "كاس بطولة",
+   "كأس الفوز",
+   "درع بطولة",
+   "كأس ذهبي"
+  ],
+  "icon": "🏆",
+  "category": "ألعاب ورياضة",
+  "yes": [
+   "man_made",
+   "sport",
+   "gold",
+   "shiny",
+   "firm",
+   "decoration",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "metal",
+   "gift",
+   "expensive",
+   "hollow",
+   "handle",
+   "heavy",
+   "handheld",
+   "kids_use",
+   "party",
+   "container",
+   "big",
+   "silver",
+   "glass",
+   "mall"
+  ]
+ },
+ {
+  "id": "rocket",
+  "name": "صاروخ",
+  "aliases": [
+   "صاروخ فضاء",
+   "مركبة فضائية"
+  ],
+  "icon": "🚀",
+  "category": "مواصلات",
+  "yes": [
+   "man_made",
+   "flies",
+   "big",
+   "heavy",
+   "metal",
+   "loud",
+   "expensive",
+   "fast",
+   "sky",
+   "long",
+   "firm",
+   "moves",
+   "bigger_than_person",
+   "bigger_than_car",
+   "dangerous",
+   "cylinder"
+  ],
+  "sometimes": [
+   "white",
+   "vehicle",
+   "flammable",
+   "hot",
+   "tail",
+   "wings",
+   "sound"
+  ]
+ },
+ {
+  "id": "stroller",
+  "name": "عربة أطفال",
+  "aliases": [
+   "عربية اطفال",
+   "عربة طفل",
+   "عربانة"
+  ],
+  "icon": "🚼",
+  "category": "مواصلات",
+  "yes": [
+   "man_made",
+   "wheels",
+   "kids",
+   "moves",
+   "foldable",
+   "handle",
+   "women",
+   "men",
+   "outdoor",
+   "mall"
+  ],
+  "sometimes": [
+   "travel",
+   "fabric",
+   "metal",
+   "plastic",
+   "big",
+   "light",
+   "heavy",
+   "sleep",
+   "many_colors",
+   "black",
+   "blue",
+   "pink",
+   "expensive",
+   "ridden",
+   "sit"
+  ]
+ },
+ {
+  "id": "tape_measure",
+  "name": "شريط قياس",
+  "aliases": [
+   "متر",
+   "متر قياس",
+   "شريط متر"
+  ],
+  "icon": "📏",
+  "category": "أدوات",
+  "yes": [
+   "man_made",
+   "measure",
+   "numbers",
+   "long",
+   "thin",
+   "handheld",
+   "light",
+   "repair",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "firm",
+   "metal",
+   "plastic",
+   "yellow",
+   "office",
+   "pocket",
+   "small",
+   "round",
+   "foldable",
+   "school",
+   "kids_use"
+  ]
+ },
+ {
+  "id": "drill",
+  "name": "دريل",
+  "aliases": [
+   "مثقاب",
+   "شنيور",
+   "دريل كهربائي"
+  ],
+  "icon": "🛠️",
+  "category": "أدوات",
+  "yes": [
+   "man_made",
+   "electric",
+   "repair",
+   "handheld",
+   "sound",
+   "loud",
+   "vibrates",
+   "sharp",
+   "metal",
+   "buttons",
+   "men",
+   "firm"
+  ],
+  "sometimes": [
+   "heavy",
+   "dangerous",
+   "plastic",
+   "battery",
+   "women",
+   "mall",
+   "home"
+  ]
+ },
+ {
+  "id": "scale",
+  "name": "ميزان",
+  "aliases": [
+   "ميزان وزن",
+   "ميزان مطبخ"
+  ],
+  "icon": "⚖️",
+  "category": "أدوات",
+  "yes": [
+   "man_made",
+   "measure",
+   "numbers",
+   "firm",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "flat",
+   "electric",
+   "battery",
+   "screen",
+   "home",
+   "bathroom",
+   "kitchen",
+   "metal",
+   "plastic",
+   "glass",
+   "square",
+   "handheld",
+   "heavy",
+   "light",
+   "health",
+   "mall",
+   "supermarket",
+   "every_home",
+   "kids_use"
+  ]
+ },
+ {
+  "id": "flag",
+  "name": "علم",
+  "aliases": [
+   "راية",
+   "بيرق",
+   "علم السعودية"
+  ],
+  "icon": "🚩",
+  "category": "متفرقات",
+  "yes": [
+   "man_made",
+   "fabric",
+   "light",
+   "many_colors",
+   "foldable",
+   "square",
+   "soft",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "decoration",
+   "long",
+   "outdoor",
+   "sport",
+   "party",
+   "green",
+   "red",
+   "white",
+   "blue",
+   "black",
+   "yellow",
+   "flat",
+   "moves",
+   "flammable",
+   "mall",
+   "handheld",
+   "kids_use",
+   "thin",
+   "school"
+  ]
+ },
+ {
+  "id": "box",
+  "name": "صندوق",
+  "aliases": [
+   "كرتون",
+   "كرتونة",
+   "علبة كبيرة"
+  ],
+  "icon": "📦",
+  "category": "متفرقات",
+  "yes": [
+   "man_made",
+   "container",
+   "opens",
+   "hollow",
+   "square",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "lid",
+   "wood",
+   "paper",
+   "plastic",
+   "metal",
+   "big",
+   "small",
+   "heavy",
+   "light",
+   "home",
+   "every_home",
+   "gift",
+   "decoration",
+   "travel",
+   "firm",
+   "brown",
+   "many_colors",
+   "handheld",
+   "flammable",
+   "supermarket",
+   "mall",
+   "kids_use"
+  ]
+ },
+ {
+  "id": "hourglass",
+  "name": "ساعة رملية",
+  "aliases": [
+   "ساعه رمليه",
+   "ساعة الرمل"
+  ],
+  "icon": "⏳",
+  "category": "متفرقات",
+  "yes": [
+   "man_made",
+   "measure",
+   "glass",
+   "breakable",
+   "transparent",
+   "handheld",
+   "firm",
+   "men",
+   "women"
+  ],
+  "sometimes": [
+   "decoration",
+   "wood",
+   "kids_use",
+   "school",
+   "play",
+   "moves",
+   "small",
+   "light",
+   "mall",
+   "gift",
+   "traditional"
+  ]
+ },
+ {
+  "id": "map",
+  "name": "خريطة",
+  "aliases": [
+   "خريطه",
+   "خارطة",
+   "خريطة العالم"
+  ],
+  "icon": "🗺️",
+  "category": "متفرقات",
+  "yes": [
+   "man_made",
+   "paper",
+   "flat",
+   "foldable",
+   "many_colors",
+   "travel",
+   "light",
+   "handheld",
+   "square",
+   "men",
+   "women",
+   "thin"
+  ],
+  "sometimes": [
+   "school",
+   "numbers",
+   "kids_use",
+   "office",
+   "decoration",
+   "in_car",
+   "flammable",
+   "mall"
+  ]
+ },
+ {
+  "id": "star",
+  "name": "نجمة",
+  "aliases": [
+   "نجم",
+   "نجوم",
+   "نجمه"
+  ],
+  "icon": "⭐",
+  "category": "طبيعة",
+  "yes": [
+   "big",
+   "bigger_than_car",
+   "bigger_than_person",
+   "outdoor",
+   "sky",
+   "light_source",
+   "hot",
+   "shiny"
+  ],
+  "sometimes": [
+   "white",
+   "yellow",
+   "small",
+   "moves",
+   "round",
+   "decoration",
+   "daily"
+  ]
+ },
+ {
+  "id": "cloud",
+  "name": "سحابة",
+  "aliases": [
+   "غيمة",
+   "غيم",
+   "غيمه"
+  ],
+  "icon": "☁️",
+  "category": "طبيعة",
+  "yes": [
+   "sky",
+   "white",
+   "big",
+   "bigger_than_car",
+   "bigger_than_person",
+   "outdoor",
+   "moves"
+  ],
+  "sometimes": [
+   "soft",
+   "light",
+   "changes_color",
+   "silver",
+   "black",
+   "cold",
+   "daily",
+   "floats"
+  ]
+ },
+ {
+  "id": "fire",
+  "name": "نار",
+  "aliases": [
+   "شبة",
+   "نيران",
+   "لهب"
+  ],
+  "icon": "🔥",
+  "category": "طبيعة",
+  "yes": [
+   "hot",
+   "light_source",
+   "dangerous",
+   "moves",
+   "orange",
+   "yellow"
+  ],
+  "sometimes": [
+   "red",
+   "outdoor",
+   "home",
+   "kitchen",
+   "camping",
+   "smell",
+   "sound",
+   "changes_color",
+   "for_cooking",
+   "traditional"
   ]
  }
 ]

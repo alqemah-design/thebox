@@ -7,17 +7,24 @@ const QUESTIONS = enabledQuestions('general');
 import { matchQuestion } from '../src/shared/matcher';
 
 const CASES: [string, string][] = [
+  // The newer questions (and the wordings that moved to them).
+  ['هل هو ثديي', 'mammal'], ['يرضع صغاره', 'mammal'], ['هل هو طير', 'bird_kind'], ['من الطيور؟', 'bird_kind'],
+  ['حشرة؟', 'insect'], ['زاحف؟', 'reptile'], ['ياكل عشب', 'herbivore'], ['يطلع على شجرة', 'tree_fruit'],
+  ['ينقطف من شجرة', 'tree_fruit'], ['وجبة سريعة', 'fast_food'], ['فاست فود؟', 'fast_food'], ['فيه شطة', 'spicy'],
+  ['طعمه حار؟', 'spicy'], ['يلبس في الرجل', 'wear_feet'], ['نلبسه في ايدنا', 'wear_hand'], ['في الاصبع', 'wear_hand'],
+  ['مجوهرات؟', 'jewelry'], ['يتصل بالنت', 'internet'], ['فيه واي فاي', 'internet'], ['نركب عليه', 'ridden'],
+  ['يركبونه؟', 'ridden'], ['نحلبه', 'gives_food'], ['ناخذه للكشتة', 'camping'], ['للبر؟', 'desert'],
   ['ينأكل؟', 'edible'], ['هل ياكلونه', 'edible'], ['ناكله؟', 'edible'], ['يوكل؟', 'edible'], ['ينوكل', 'edible'],
   ['ينشرب', 'drinkable'], ['نشربه؟', 'drinkable'], ['فيه حديد', 'metal'], ['هل هو حديد', 'metal'], ['معدني؟', 'metal'],
   ['من خشب', 'wood'], ['بلاستك؟', 'plastic'], ['يشتغل بالكهربا', 'electric'], ['يحتاج شحن؟', 'battery'],
   ['فيه شاشه', 'screen'], ['له ازرار', 'buttons'], ['ينور؟', 'light_source'], ['يطلع ضوء', 'light_source'],
-  ['له كفرات', 'wheels'], ['له عجلات', 'wheels'], ['نركبه؟', 'vehicle'], ['سيارة؟', 'vehicle'], ['مواصلات', 'vehicle'],
+  ['له كفرات', 'wheels'], ['له عجلات', 'wheels'], ['نركبه؟', 'ridden'], ['سيارة؟', 'vehicle'], ['مواصلات', 'vehicle'],
   ['اكبر من الكرسي', 'big'], ['كبير؟', 'big'], ['صغير؟', 'small'], ['ينحط بالجيب', 'pocket'], ['ينشال باليد', 'handheld'],
   ['تقدر تشيله بيدك', 'handheld'], ['خفيف؟', 'light'], ['ثقيل', 'heavy'], ['طويل؟', 'long'], ['مدور', 'round'],
   ['دائري', 'round'], ['غالي؟', 'expensive'], ['سعره غالي', 'expensive'], ['ينفتح', 'opens'], ['نحط فيه اغراض', 'container'],
   ['بالمطبخ؟', 'kitchen'], ['موجود بالحمام', 'bathroom'], ['بغرفة النوم', 'bedroom'], ['داخل البيت', 'home'],
   ['بكل بيت', 'every_home'], ['برا البيت', 'outdoor'], ['نستخدمه بالمدرسة', 'school'], ['حق المدرسة', 'school'],
-  ['ننظف فيه', 'cleaning'], ['للتنظيف؟', 'cleaning'], ['نلبسه', 'wearable'], ['ينلبس', 'wearable'], ['على الراس', 'wearable'],
+  ['ننظف فيه', 'cleaning'], ['للتنظيف؟', 'cleaning'], ['نلبسه', 'wearable'], ['ينلبس', 'wearable'], ['على الراس', 'wear_head'],
   ['نلعب فيه', 'play'], ['رياضي؟', 'sport'], ['للاطفال', 'kids'], ['حق الاطفال', 'kids'], ['يطلع صوت', 'sound'],
   ['يسوي صوت', 'sound'], ['يسوي ازعاج', 'loud'], ['حاد؟', 'sharp'], ['يجرح؟', 'sharp'], ['ناعم', 'soft'], ['طري', 'soft'],
   ['ينكسر', 'breakable'], ['يتكسر بسرعه', 'breakable'], ['ناخذه بالسفر', 'travel'], ['دوا؟', 'health'], ['علاج؟', 'health'],
