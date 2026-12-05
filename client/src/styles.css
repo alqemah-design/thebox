@@ -842,3 +842,13 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .turn-btn.on { outline: 3px solid var(--accent); }
 .guess-targets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .guess-target { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- Free play: owners answer and judge ---------- */
+.answer-bubble.waiting, .chip.waiting, .pill.waiting { background: var(--card2); }
+.answer-bubble.none, .chip.none, .pill.none { background: var(--card2); opacity: .75; }
+.answer-panel, .judge-panel { border: 2px solid var(--accent); }
+.answer-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.answer-choices.two { grid-template-columns: 1fr 1fr; }
+.answer-btn { font-size: 1.05rem; font-weight: 800; padding: 14px 6px; color: #fff; }
+.answer-btn.yes { background: var(--yes); } .answer-btn.no { background: var(--no); } .answer-btn.sometimes { background: var(--maybe); }
+.waiting-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

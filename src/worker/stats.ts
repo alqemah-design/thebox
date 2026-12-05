@@ -49,7 +49,7 @@ export function newRoomStats(id: string, now: number): RoomStats {
   return { id, createdAt: now, players: 1, maxPlayers: 0, games: 0, finished: 0, playMs: 0, questions: 0, screens: 0 };
 }
 
-const PLAYING = new Set(['hiding', 'asking', 'guessing']);
+const PLAYING = new Set(['hiding', 'asking', 'answering', 'guessing', 'judging']);
 
 /**
  * Account for a phase change: a round that ends (results, back to the lobby) adds its time.

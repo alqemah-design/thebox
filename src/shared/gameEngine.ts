@@ -1,10 +1,15 @@
 // Pure game logic: every function takes a state and returns a new state (or throws GameError).
 import { SHIELD_QUESTIONS } from './cards';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, enabledItems, enabledQuestions, sectionOf } from './content';
+import { normalizeArabic } from './arabicNormalize';
 import { footballHint } from './football';
-import { AVATARS, cleanAvatar, cleanName, uniqueName } from './sanitize';
+import { AVATARS, cleanAvatar, cleanName, cleanText, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
 import type { Answer, CardId, CardSecret, GameMode, GameState, Item, Player, PublicState, SectionId, ShownAnswer } from './types';
+
+/** Free play: longest hidden thing / guess, and longest question. */
+export const FREE_ITEM_MAX = 40;
+export const FREE_QUESTION_MAX = 120;
 
 /** Key used for the shared box in challenge mode (in answers and guesses). */
 export const MYSTERY_ID = '__box';
@@ -24,6 +29,9 @@ export const OFFLINE_TURN_MS = 8_000;
 export const CARD_TIME_MS = 20_000;
 /** With cards, the round starts this long after the last player turned a card over (to see it flip). */
 export const CARD_REVEAL_MS = 2_500;
+/** Free play: time for the box owners to answer a question, and for an owner to judge a guess. */
+export const ANSWER_MS = 30_000;
+export const JUDGE_MS = 20_000;
 
 /** Timers and turn limits in use. Defaults above; the admin panel can change them (setTimings). */
 export const TIMINGS = {
@@ -33,6 +41,8 @@ export const TIMINGS = {
   offlineMs: OFFLINE_TURN_MS,
   minTurns: MIN_TURNS,
   turnsPerPlayer: TURNS_PER_PLAYER,
+  answerMs: ANSWER_MS,
+  judgeMs: JUDGE_MS,
 };
 
 export function setTimings(t: Partial<typeof TIMINGS>) {
@@ -73,6 +83,7 @@ function newPlayer(p: NewPlayer, others: Player[]): Player {
     name: uniqueName(cleanName(p.name), others.map((o) => o.name)),
     avatar: freeAvatar(others, p.avatar),
     itemId: null,
+    freeItem: null,
     eliminated: false,
     skipNext: false,
     connected: true,
@@ -113,11 +124,15 @@ const getPlayer = (s: GameState, id: string): Player =>
 
 /** Properties already asked about this game (each can be asked once, in any wording). */
 export const askedAttrs = (s: Pick<GameState, 'asked'>): string[] =>
-  s.asked.map((a) => QUESTIONS_BY_ID.get(a.questionId)!.attr);
+  s.asked.flatMap((a) => (a.free ? [] : [QUESTIONS_BY_ID.get(a.questionId)?.attr ?? ''])).filter(Boolean);
 
 export const currentPlayer = (s: GameState): Player => s.players[s.turnIndex];
 export const activePlayers = (s: GameState): Player[] => s.players.filter((p) => !p.eliminated);
-const inPlay = (s: GameState) => s.phase === 'asking' || s.phase === 'guessing';
+const inPlay = (s: GameState) => s.phase === 'asking' || s.phase === 'answering' || s.phase === 'guessing' || s.phase === 'judging';
+/** Free play: the hidden things, questions and answers come from the players. */
+export const isFree = (s: Pick<GameState, 'section'>) => s.section === 'free';
+/** The player has put something in their box (a game item, or free text). */
+const hasHidden = (p: Pick<Player, 'itemId' | 'freeItem'>) => !!(p.itemId || p.freeItem);
 
 export function addPlayer(s: GameState, p: NewPlayer): GameState {
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
@@ -153,7 +168,7 @@ export function leave(s: GameState, id: string, now: number): GameState {
     const next = ensureHost({ ...s, players: s.players.filter((p) => p.id !== id) });
     if (next.players.length < MIN_PLAYERS) {
       // Not enough players left to play: back to the lobby.
-      return { ...next, phase: 'lobby', deadline: null, players: next.players.map((p) => ({ ...p, itemId: null })) };
+      return { ...next, phase: 'lobby', deadline: null, players: next.players.map((p) => ({ ...p, itemId: null, freeItem: null })) };
     }
     return hidingDone(next) ? whenAllHidden(next, now) : next;
   }
@@ -165,7 +180,11 @@ export function leave(s: GameState, id: string, now: number): GameState {
     if (next.mode === 'challenge' ? remaining.length === 0 : remaining.length <= 1) {
       return finish(next, next.mode === 'challenge' ? [] : remaining);
     }
-    return wasTurn ? nextTurn(next, now) : next;
+    if (wasTurn) return nextTurn(next, now);
+    // Free play: no more waiting for their answer or for them to judge a guess on their box.
+    if (s.phase === 'answering') return stopAwaiting(next, id, now);
+    if (s.phase === 'judging' && s.pendingGuess?.targetId === id) return nextTurn(next, now);
+    return next;
   }
   return ensureHost(next);
 }
@@ -175,6 +194,7 @@ export function setMode(s: GameState, byId: string, mode: GameMode): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يختار نوع اللعب');
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
   if (mode !== 'classic' && mode !== 'challenge') fail('نوع لعب غير معروف');
+  if (mode === 'challenge' && isFree(s)) fail('تحدي الصندوق الواحد غير متاح في اللعب الحر');
   return { ...s, mode };
 }
 
@@ -185,12 +205,14 @@ export const sectionOfGame = (s: Pick<GameState, 'section'>): SectionId => s.sec
 export function setSection(s: GameState, byId: string, section: SectionId): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يختار القسم');
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
-  if (section !== 'general' && section !== 'football') fail('قسم غير معروف');
-  return { ...s, section };
+  if (section !== 'general' && section !== 'football' && section !== 'free') fail('قسم غير معروف');
+  // Free play has no game item to put in a shared box: classic only.
+  return { ...s, section, ...(section === 'free' ? { mode: 'classic' as const } : {}) };
 }
 
 /** An item of this game's section (archived items are kept for games already started). */
 const sectionItem = (s: GameState, itemId: string): Item => {
+  if (isFree(s)) fail('اكتب الشيء بنفسك في اللعب الحر');
   const item = ITEMS_BY_ID.get(itemId);
   if (!item || sectionOf(item) !== sectionOfGame(s)) fail(sectionOfGame(s) === 'football' ? 'لاعب غير معروف' : 'صنف غير معروف');
   return item!;
@@ -216,9 +238,11 @@ export function kick(s: GameState, byId: string, targetId: string): GameState {
 export function setConnected(s: GameState, id: string, connected: boolean, now = Date.now()): GameState {
   if (!s.players.some((p) => p.id === id)) return s;
   let next: GameState = { ...s, players: updatePlayer(s, id, { connected }) };
-  if (!connected && inPlay(s) && currentPlayer(s).id === id && s.deadline) {
+  if (!connected && (s.phase === 'asking' || s.phase === 'guessing') && currentPlayer(s).id === id && s.deadline) {
     next = { ...next, deadline: Math.min(s.deadline, now + TIMINGS.offlineMs) };
   }
+  // Free play: an owner who went offline is not waited for.
+  if (!connected && s.phase === 'answering') next = stopAwaiting(next, id, now);
   return next;
 }
 
@@ -252,10 +276,11 @@ export function startGame(s: GameState, byId: string, now: number, opts: StartOp
   const players = s.players.filter((p) => p.connected);
   if (players.length < MIN_PLAYERS) fail(`تحتاج ${MIN_PLAYERS} لاعبين متصلين على الأقل`);
   // Power cards: classic mode only (in challenge mode nobody has a box of their own).
-  const cardDeck = s.mode === 'classic' && s.cardsOn !== false ? [...(opts.cards ?? [])] : [];
+  // Not in free play either: 🔍 and 💡 need the game to know what is in the box.
+  const cardDeck = s.mode === 'classic' && !isFree(s) && s.cardsOn !== false ? [...(opts.cards ?? [])] : [];
   const fresh = { ...s, players: players.map((p) => ({ ...p, ...NO_CARD })), cardDeck, cardLog: [], cardSecrets: [] };
   // The host may start before everyone is ready: they choose to start now or wait.
-  if (s.mode === 'challenge') {
+  if (s.mode === 'challenge' && !isFree(s)) {
     // No hiding: the game puts one random item in the shared box and play starts at once.
     const pool: Item[] = enabledItems(sectionOfGame(s)).filter((i) => opts.allowHard || !i.hard);
     const forced = opts.forceItemId ? ITEMS_BY_ID.get(opts.forceItemId) : undefined;
@@ -268,7 +293,7 @@ export function startGame(s: GameState, byId: string, now: number, opts: StartOp
 const cardsInPlay = (s: GameState) => (s.cardDeck?.length ?? 0) > 0;
 
 /** Hiding ends early once everyone has hidden an item (and drawn a card, when cards are on). */
-const hidingDone = (s: GameState) => s.players.every((p) => p.itemId && (!cardsInPlay(s) || p.card));
+const hidingDone = (s: GameState) => s.players.every((p) => hasHidden(p) && (!cardsInPlay(s) || p.card));
 
 /** Everyone is ready: play starts now, or (with cards) after a short pause to see the cards turn over. */
 const whenAllHidden = (s: GameState, now: number): GameState =>
@@ -296,9 +321,26 @@ export function hideItem(s: GameState, playerId: string, itemId: string, now: nu
   return hidingDone(next) ? whenAllHidden(next, now) : next;
 }
 
+/** Free play: the player writes what they hide, anything at all. */
+export function hideFree(s: GameState, playerId: string, text: unknown, now: number): GameState {
+  if (s.phase !== 'hiding') fail('ليس وقت الإخفاء');
+  if (!isFree(s)) fail('اختر شيئاً من القائمة');
+  getPlayer(s, playerId);
+  const freeItem = cleanText(text, FREE_ITEM_MAX);
+  if (!freeItem) fail('اكتب الشيء الذي تخبّئه');
+  const next = { ...s, players: updatePlayer(s, playerId, { freeItem }) };
+  return hidingDone(next) ? whenAllHidden(next, now) : next;
+}
+
 /** End of the hiding timer: anyone who did not choose gets a random item. */
 export function finishHiding(s: GameState, now: number, rng: () => number = Math.random): GameState {
   if (s.phase !== 'hiding') return s;
+  if (isFree(s)) {
+    // Free play: an everyday thing at random, written as a name (the owner answers for it).
+    const pool = enabledItems('general');
+    const players = s.players.map((p) => (hasHidden(p) ? p : { ...p, freeItem: pool[Math.floor(rng() * pool.length)].name }));
+    return beginPlay({ ...s, players }, now);
+  }
   const pool = enabledItems(sectionOfGame(s));
   const players = s.players.map((p) => ({
     ...p,
@@ -310,7 +352,8 @@ export function finishHiding(s: GameState, now: number, rng: () => number = Math
 }
 
 function beginPlay(s: GameState, now: number): GameState {
-  const maxTurns = Math.min(enabledQuestions(sectionOfGame(s)).length, Math.max(TIMINGS.minTurns, s.players.length * TIMINGS.turnsPerPlayer));
+  const turns = Math.max(TIMINGS.minTurns, s.players.length * TIMINGS.turnsPerPlayer);
+  const maxTurns = isFree(s) ? turns : Math.min(enabledQuestions(sectionOfGame(s)).length, turns);
   const turnMs = s.players[0].connected ? TIMINGS.askMs : TIMINGS.offlineMs;
   return { ...s, phase: 'asking', turnIndex: 0, turnNumber: 1, maxTurns, deadline: now + turnMs };
 }
@@ -322,6 +365,7 @@ const assertTurn = (s: GameState, playerId: string, phase: GameState['phase']) =
 
 export function askQuestion(s: GameState, playerId: string, questionId: string, now: number): GameState {
   assertTurn(s, playerId, 'asking');
+  if (isFree(s)) fail('اكتب سؤالك بنفسك في اللعب الحر');
   const q = QUESTIONS_BY_ID.get(questionId) ?? fail('سؤال غير معروف');
   if (q.disabled || sectionOf(q) !== sectionOfGame(s)) fail('سؤال غير معروف');
   if (askedAttrs(s).includes(q.attr)) fail('هذا السؤال سُئل من قبل');
@@ -338,6 +382,74 @@ export function askQuestion(s: GameState, playerId: string, questionId: string, 
     return { ...s, asked, players: players.map((p) => (p.id === playerId ? { ...p, extraAsk: false } : p)), phase: 'asking', deadline: now + TIMINGS.askMs };
   }
   return { ...s, asked, players, phase: 'guessing', deadline: now + TIMINGS.guessMs };
+}
+
+/**
+ * Free play: the player asks a question in their own words. Every other box still in the round
+ * answers it: its owner picks yes / no / sometimes. Offline owners are not waited for.
+ */
+export function askFree(s: GameState, playerId: string, text: unknown, now: number): GameState {
+  assertTurn(s, playerId, 'asking');
+  if (!isFree(s)) fail('اختر سؤالاً من الأسئلة');
+  const q = cleanText(text, FREE_QUESTION_MAX);
+  if (Array.from(q).length < 2) fail('اكتب سؤالك');
+  const awaiting = s.players.filter((p) => p.id !== playerId && !p.eliminated && !p.left && p.connected).map((p) => p.id);
+  const asked = [...s.asked, { turn: s.turnNumber, askerId: playerId, questionId: `free-${s.asked.length + 1}`, text: q, answers: {}, free: true, answerers: awaiting, awaiting }];
+  if (!awaiting.length) return { ...s, asked, phase: 'guessing', deadline: now + TIMINGS.guessMs };
+  return { ...s, asked, phase: 'answering', deadline: now + TIMINGS.answerMs };
+}
+
+const ANSWERS: Answer[] = ['yes', 'no', 'sometimes'];
+
+/** Free play: a box owner answers the question about their own box. */
+export function answerFree(s: GameState, playerId: string, answer: unknown, now: number): GameState {
+  if (s.phase !== 'answering') fail('ليس وقت الإجابة');
+  const last = s.asked[s.asked.length - 1];
+  if (!last?.awaiting?.includes(playerId)) fail('أجبت على هذا السؤال');
+  if (!ANSWERS.includes(answer as Answer)) fail('اختر نعم أو لا أو أحياناً');
+  const asked = [...s.asked.slice(0, -1), { ...last, answers: { ...last.answers, [playerId]: answer as Answer } }];
+  return stopAwaiting({ ...s, asked }, playerId, now);
+}
+
+/** Free play: stop waiting for one owner's answer; once nobody is left, the asker may guess. */
+function stopAwaiting(s: GameState, playerId: string, now: number): GameState {
+  const last = s.asked[s.asked.length - 1];
+  if (s.phase !== 'answering' || !last?.awaiting) return s;
+  const awaiting = last.awaiting.filter((id) => id !== playerId);
+  const asked = [...s.asked.slice(0, -1), { ...last, awaiting }];
+  return awaiting.length ? { ...s, asked } : { ...s, asked, phase: 'guessing', deadline: now + TIMINGS.guessMs };
+}
+
+/** Free play: the same thing, however it is spelt («السيارة» = «سياره»). */
+export function sameFreeThing(a: string, b: string): boolean {
+  const norm = (x: string) => normalizeArabic(x).split(' ').map((w) => w.replace(/^(ال|لل)(?=..)/, '')).join('');
+  return !!norm(a) && norm(a) === norm(b);
+}
+
+/**
+ * Free play: guess what is in a box by typing it. The same words open it at once; otherwise its
+ * owner says whether the guess is right («جوال» for «هاتف») while everyone waits.
+ */
+export function guessFree(s: GameState, guesserId: string, targetId: string, text: unknown, now: number): GameState {
+  assertTurn(s, guesserId, 'guessing');
+  if (!isFree(s)) fail('اختر تخمينك من القائمة');
+  if (targetId === guesserId) fail('لا يمكنك تخمين صندوقك');
+  const target = getPlayer(s, targetId);
+  if (target.eliminated) fail('هذا الصندوق مكشوف');
+  const guessText = cleanText(text, FREE_ITEM_MAX);
+  if (!guessText) fail('اكتب تخمينك');
+  if (sameFreeThing(guessText, target.freeItem ?? '')) return settleGuess(s, guesserId, targetId, '', true, now, guessText);
+  // The owner is offline: nobody can say whether it is right.
+  if (!target.connected) fail(`${target.name} غير متصل الآن، اكتب الاسم كما خبّأه بالضبط أو خمّن صندوقاً آخر`);
+  return { ...s, phase: 'judging', pendingGuess: { guesserId, targetId, text: guessText }, deadline: now + TIMINGS.judgeMs };
+}
+
+/** Free play: the box's owner says whether the guess is what they hid (no answer in time: wrong). */
+export function judgeGuess(s: GameState, playerId: string, correct: boolean, now: number): GameState {
+  if (s.phase !== 'judging' || !s.pendingGuess) fail('لا يوجد تخمين بانتظار حكمك');
+  const g = s.pendingGuess!;
+  if (g.targetId !== playerId) fail('صاحب الصندوق فقط يحكم على التخمين');
+  return settleGuess(s, g.guesserId, g.targetId, '', correct, now, g.text, true);
 }
 
 /** A turn to skip: a second one stacks after the first (🤐 on top of a wrong guess). */
@@ -447,15 +559,19 @@ export function guess(s: GameState, guesserId: string, targetId: string, itemId:
   if (target.eliminated) fail('هذا الصندوق مكشوف');
   if (target.locked) fail(`🔒 صندوق ${target.name} مقفل حتى يرجع له الدور`);
   sectionItem(s, itemId);
-  const correct = target.itemId === itemId;
-  const guesses = [...s.guesses, { turn: s.turnNumber, guesserId, targetId, itemId, correct }];
+  return settleGuess(s, guesserId, targetId, itemId, target.itemId === itemId, now);
+}
+
+/** Record a guess: a right one opens the box, a wrong one costs the guesser their next turn. */
+function settleGuess(s: GameState, guesserId: string, targetId: string, itemId: string, correct: boolean, now: number, text?: string, judged?: boolean): GameState {
+  const guesses = [...s.guesses, { turn: s.turnNumber, guesserId, targetId, itemId, correct, ...(text !== undefined ? { text } : {}), ...(judged ? { judged } : {}) }];
   const guesser = getPlayer(s, guesserId);
   const players = correct
     ? updatePlayer(s, targetId, { eliminated: true, eliminatedBy: guesserId })
     : guesser.safeGuess
       ? s.players // 🛟: a wrong guess costs nothing this turn
       : updatePlayer(s, guesserId, addSkip(guesser));
-  return nextTurn({ ...s, guesses, players }, now);
+  return nextTurn({ ...s, guesses, players, pendingGuess: null }, now);
 }
 
 export function skipGuess(s: GameState, playerId: string, now: number): GameState {
@@ -466,6 +582,13 @@ export function skipGuess(s: GameState, playerId: string, now: number): GameStat
 /** Called when the current phase's timer runs out. */
 export function timeout(s: GameState, now: number): GameState {
   if (s.phase === 'hiding') return finishHiding(s, now);
+  // Free play: owners who did not answer in time are not waited for.
+  if (s.phase === 'answering') {
+    const last = s.asked[s.asked.length - 1];
+    return { ...s, asked: [...s.asked.slice(0, -1), { ...last, awaiting: [] }], phase: 'guessing', deadline: now + TIMINGS.guessMs };
+  }
+  // The owner did not judge in time: the guess does not count against the guesser.
+  if (s.phase === 'judging') return nextTurn({ ...s, pendingGuess: null }, now);
   if (inPlay(s)) return nextTurn(s, now);
   return s;
 }
@@ -478,7 +601,7 @@ function finish(s: GameState, winners: Player[]): GameState {
 function nextTurn(s: GameState, now: number): GameState {
   const active = activePlayers(s);
   // Challenge: nobody guessed in time, so the box wins (no winner).
-  const outOfTurns = s.turnNumber >= s.maxTurns || askedAttrs(s).length >= enabledQuestions(sectionOfGame(s)).length;
+  const outOfTurns = s.turnNumber >= s.maxTurns || (!isFree(s) && askedAttrs(s).length >= enabledQuestions(sectionOfGame(s)).length);
   if (s.mode === 'challenge') {
     if (active.length === 0 || outOfTurns) return finish(s, []);
   } else {
@@ -504,14 +627,14 @@ function nextTurn(s: GameState, now: number): GameState {
     break;
   }
   const turnMs = players[idx].connected ? TIMINGS.askMs : TIMINGS.offlineMs;
-  return { ...s, players, turnIndex: idx, turnNumber: s.turnNumber + 1, phase: 'asking', deadline: now + turnMs };
+  return { ...s, players, turnIndex: idx, turnNumber: s.turnNumber + 1, phase: 'asking', deadline: now + turnMs, pendingGuess: null };
 }
 
 export function resetToLobby(s: GameState, byId: string): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ جولة جديدة');
   const players = s.players
     .filter((p) => p.connected && !p.left)
-    .map((p) => ({ ...p, ...NO_CARD, itemId: null, eliminated: false, skipNext: false, eliminatedBy: undefined, ready: false }));
+    .map((p) => ({ ...p, ...NO_CARD, itemId: null, freeItem: null, eliminated: false, skipNext: false, eliminatedBy: undefined, ready: false }));
   const hostId = players.some((p) => p.id === s.hostId) ? s.hostId : players[0]?.id ?? s.hostId;
   return {
     ...createGame(s.code, players[0] ?? s.players[0]),
@@ -541,8 +664,9 @@ export function viewFor(s: GameState, playerId: string): PublicState {
     you: playerId,
     players: s.players.map((p) => ({
       ...p,
-      hasHidden: !!p.itemId,
+      hasHidden: hasHidden(p),
       itemId: (playerId && p.id === playerId) || p.eliminated || done ? p.itemId : null,
+      freeItem: (playerId && p.id === playerId) || p.eliminated || done ? p.freeItem ?? null : null,
       card: (playerId && p.id === playerId) || p.cardUsed || done ? p.card ?? null : null,
       hasCard: !!p.card && !p.cardUsed,
     })),
