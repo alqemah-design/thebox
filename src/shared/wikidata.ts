@@ -100,6 +100,51 @@ export function seniorNation(player: WdEntity, teams: Record<string, WdEntity | 
   return { elsewhere };
 }
 
+/** Wikidata items of the club competitions the game asks about. */
+export const CLUB_COMPETITIONS: Record<string, 'ucl' | 'acl' | 'caf_cl' | 'club_wc'> = {
+  Q18756: 'ucl', // UEFA Champions League (and the European Cup before it)
+  Q193041: 'acl', // AFC Champions League (Elite)
+  Q219261: 'caf_cl', // CAF Champions League
+  Q223366: 'club_wc', // FIFA Club World Cup
+};
+
+export interface SeasonWin {
+  comp: string;
+  winner: string;
+  /** First and last calendar year of the season (2014–15 → 2014, 2015; 2019 → 2019, 2019). */
+  from: number;
+  to: number;
+}
+
+/** A season's years from its dates, or from its name («2014–15 UEFA Champions League»). */
+export function seasonYears(r: { start?: string; end?: string; point?: string; label?: string }): { from: number; to: number } | null {
+  const from = yearOf(r.start) ?? yearOf(r.point);
+  const to = yearOf(r.end);
+  if (from) return { from, to: to ?? from };
+  const m = /(\d{4})(?:\s*[–-]\s*(\d{2,4}))?/.exec(r.label ?? '');
+  if (!m) return null;
+  const a = Number(m[1]);
+  const b = m[2] ? (m[2].length === 2 ? Math.floor(a / 100) * 100 + Number(m[2]) : Number(m[2])) : a;
+  return { from: a, to: b < a ? b + 100 : b };
+}
+
+/**
+ * The club titles a player shares: their club won a season they spent at the club from its start
+ * to its end (Wikidata's spells are often only years, so a spell must cover the whole season).
+ */
+export function clubTitles(spells: Spell[], wins: SeasonWin[], year: number): Set<string> {
+  const titles = new Set<string>();
+  for (const w of wins) {
+    for (const s of spells) {
+      if (s.team !== w.winner || s.start === undefined) continue;
+      const end = s.end ?? year;
+      const covers = w.from === w.to ? s.start <= w.from && end >= w.to && (s.start < w.from || end > w.to) : s.start <= w.from && end >= w.to;
+      if (covers) titles.add(w.comp);
+    }
+  }
+  return titles;
+}
+
 /** The league a club plays in (by its Wikidata «league» statements), when it is one of ours. */
 export function leagueOfTeam(team: WdEntity | null | undefined): LeagueId | undefined {
   for (const c of team?.claims.P118 ?? []) {

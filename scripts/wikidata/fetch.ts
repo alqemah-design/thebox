@@ -7,7 +7,8 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import playersJson from '../../content/football/players.json';
-import { NATIONS } from '../../src/shared/football';
+import { LEAGUES, NATIONS } from '../../src/shared/football';
+import { CLUB_COMPETITIONS } from '../../src/shared/wikidata';
 import { makeClient, yearOf } from './wd';
 
 const cacheDir = process.argv[2] ?? '.wikidata-cache';
@@ -97,5 +98,17 @@ const leagueIds = [...new Set(Object.values(teams).flatMap((t) => (t?.claims.P11
 log(`leagues: ${leagueIds.length}`);
 const leagues = await wd.entities(leagueIds, { props: ['P31', 'P17'] });
 
-writeFileSync(join(cacheDir, 'raw.json'), JSON.stringify({ fetched: new Date().toISOString(), candidates: cand, existing: known, players, teams, events, leagues }));
+// Who won each season of the club competitions and of the game's leagues (top flight), to know
+// the club trophies of a player who was at the club that season (see build.ts).
+log('season winners');
+const seasons = await wd.sparql(`
+  SELECT ?season ?comp ?winner ?start ?end ?point ?label WHERE {
+    VALUES ?comp { ${[...Object.keys(CLUB_COMPETITIONS), ...Object.values(LEAGUES).map((l) => l.qids?.[0]).filter(Boolean), 'Q754839'].map((q) => `wd:${q}`).join(' ')} }
+    ?season wdt:P3450 ?comp; wdt:P1346 ?winner.
+    OPTIONAL { ?season wdt:P580 ?start } OPTIONAL { ?season wdt:P582 ?end } OPTIONAL { ?season wdt:P585 ?point }
+    OPTIONAL { ?season rdfs:label ?label FILTER(LANG(?label) = "en") }
+  }`);
+log(`  ${seasons.length}`);
+
+writeFileSync(join(cacheDir, 'raw.json'), JSON.stringify({ fetched: new Date().toISOString(), candidates: cand, existing: known, players, teams, events, leagues, seasons }));
 log('done: raw.json');

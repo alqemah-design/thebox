@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clubName, clubOfQid, clubSpells, isClub, isNationalTeam, leagueOfQid, nationOfQid, qidOf, seniorNation, yearOf, type WdEntity } from '../src/shared/wikidata';
+import { clubName, clubOfQid, clubSpells, clubTitles, isClub, isNationalTeam, leagueOfQid, nationOfQid, qidOf, seasonYears, seniorNation, yearOf, type WdEntity } from '../src/shared/wikidata';
 import { WikidataError, checkOnWikidata } from '../src/worker/wikidataCheck';
 
 const team = (id: string, ar: string, en: string, p31: string[] = ['Q476028']): WdEntity => ({
@@ -67,6 +67,29 @@ describe('reading Wikidata', () => {
       current: 'Q1',
       lastEnd: 2018,
     });
+  });
+});
+
+describe('club titles from the seasons their club won', () => {
+  it('reads a season\'s years from its dates or its name', () => {
+    expect(seasonYears({ start: '+2014-08-01T00:00:00Z', end: '+2015-05-30T00:00:00Z' })).toEqual({ from: 2014, to: 2015 });
+    expect(seasonYears({ label: '1999–2000 UEFA Champions League' })).toEqual({ from: 1999, to: 2000 });
+    expect(seasonYears({ label: '2019 Campeonato Brasileiro Série A' })).toEqual({ from: 2019, to: 2019 });
+    expect(seasonYears({ label: 'no year' })).toBeNull();
+  });
+
+  it('counts a title only when the spell covers the whole season', () => {
+    const wins = [
+      { comp: 'Q18756', winner: 'Q1', from: 2014, to: 2015 }, // a two-year season
+      { comp: 'Q255633', winner: 'Q1', from: 2019, to: 2019 }, // a one-year season
+    ];
+    expect([...clubTitles([{ team: 'Q1', start: 2013, end: 2016 }], wins, 2026)]).toEqual(['Q18756']);
+    expect([...clubTitles([{ team: 'Q1', start: 2015, end: 2017 }], wins, 2026)]).toEqual([]); // joined after it
+    expect([...clubTitles([{ team: 'Q1', start: 2012, end: 2014 }], wins, 2026)]).toEqual([]); // left before it
+    expect([...clubTitles([{ team: 'Q1', start: 2018 }], wins, 2026)]).toEqual(['Q255633']); // still there
+    expect([...clubTitles([{ team: 'Q1', start: 2019, end: 2019 }], wins, 2026)]).toEqual([]); // there only that year: unsure
+    expect([...clubTitles([{ team: 'Q2', start: 2010 }], wins, 2026)]).toEqual([]); // another club
+    expect([...clubTitles([{ team: 'Q1' }], wins, 2026)]).toEqual([]); // no dates
   });
 });
 
