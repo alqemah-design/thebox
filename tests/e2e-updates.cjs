@@ -64,6 +64,8 @@ const gh = http.createServer((req, res) => {
   };
   const openUpdates = async () => {
     await p.goto(`${URL}/admin`);
+    // The panel is loaded on demand: wait for the login form or the tabs.
+    await p.getByPlaceholder('كلمة المرور').or(p.getByRole('tab', { name: 'التحديثات' })).first().waitFor();
     if (await p.getByPlaceholder('كلمة المرور').isVisible().catch(() => false)) {
       await p.getByPlaceholder('كلمة المرور').fill('test-pass');
       await p.getByRole('button', { name: 'دخول' }).click();
