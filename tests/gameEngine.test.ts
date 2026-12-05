@@ -122,7 +122,10 @@ describe('statistics', () => {
   it('ranks players by how long their box stayed closed', () => {
     const rows = gameStats(finished());
     expect(rows.map((r) => [r.id, r.rank])).toEqual([['c', 1], ['a', 2], ['b', 3]]);
-    expect(rows[0]).toMatchObject({ won: true, correctGuesses: 1, questionsAsked: 1, points: 11 });
+    // Points: win 30 + a box opened 10 + «نعم» from the cat to their question 2.
+    expect(rows[0]).toMatchObject({ won: true, correctGuesses: 1, questionsAsked: 1, questionPoints: 2, points: 42 });
+    // a: a box opened 10 + their question: the car «نعم» 2, the spoon «أحياناً» 1 (their own box never counts).
+    expect(rows[1]).toMatchObject({ id: 'a', questionPoints: 3, points: 13 });
     expect(rows[2].revealedBy).toBe('a');
   });
   it('keeps running totals across games in the same room', () => {
@@ -138,7 +141,7 @@ describe('statistics', () => {
     s = guess(s, 'c', 'a', 'cat', 0);
     expect(s.series.gamesPlayed).toBe(2);
     const board = leaderboard(s.series);
-    expect(board[0]).toMatchObject({ id: 'c', wins: 2, games: 2, points: 22 });
+    expect(board[0]).toMatchObject({ id: 'c', wins: 2, games: 2, points: 84 });
   });
 });
 
@@ -242,7 +245,8 @@ describe('challenge mode: one shared box', () => {
     expect(s.winnerIds).toEqual(['b']);
     expect(view(s, 'a').mysteryItemId).toBe('cat');
     const rows = gameStats(s);
-    expect(rows[0]).toMatchObject({ id: 'b', won: true, rank: 1, points: 11 });
+    // win 30 + the box opened 10 + «نعم» to «أليف؟» 2
+    expect(rows[0]).toMatchObject({ id: 'b', won: true, rank: 1, points: 42 });
   });
   it('if nobody guesses in time, the box wins (no winner)', () => {
     let s = challenge();

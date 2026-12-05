@@ -174,7 +174,7 @@ const errors = [];
 
   // ---- Question log → add as a wording ----
   // "فيه اوتار؟" is already a wording, so it is not logged; type one that is not, then add it
-  await a.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+  await a.getByRole('button', { name: '⏭️ مرّر الدور' }).click();
   await b.getByText('دورك!').waitFor();
   await b.getByLabel('سؤالك').fill('ممكن نلقاه في المزرعه');
   await b.getByRole('button', { name: 'اسأل' }).click();

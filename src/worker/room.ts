@@ -513,6 +513,8 @@ export class GameRoom extends DurableObject<Env> {
       cardsLocked: !paid && s.cardsPaidOnly,
       footballAvailable: s.footballEnabled && sectionPlayable('football'),
       footballLocked: !paid && s.footballPaidOnly,
+      hideSuggestions: s.hideSuggestions,
+      guessSuggestions: s.guessSuggestions,
       cardsAvailable: s.cardsEnabled && CARD_IDS.some((c) => !s.disabledCards.includes(c)),
       screens: this.screenSockets().length,
       contentVersion: contentVersion(),

@@ -92,7 +92,7 @@ const errors = [];
   step('viewer: arrow keys move between boxes, Escape closes, fits 320px');
 
   // Leave mid-game with the button: the others carry on
-  await a.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+  await a.getByRole('button', { name: '⏭️ مرّر الدور' }).click();
   await b.getByText('دورك!').waitFor();
   await b.getByRole('button', { name: 'خروج من الجولة' }).click();
   await b.getByLabel('اسمك').waitFor();
@@ -107,7 +107,7 @@ const errors = [];
   await c.getByTestId('box-سارة').click();
   await c.getByRole('region', { name: 'صندوق سارة' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
   await c.getByLabel('اكتب تخمينك…').fill('قلم');
-  await c.getByRole('button', { name: /خمّن/ }).click();
+  await c.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
   await c.getByTestId('winner').getByText(/نورة/).waitFor();
   await c.getByTestId('game-stats').getByText('غادر الجولة').waitFor();
   await check('results');

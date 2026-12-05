@@ -32,12 +32,12 @@ const AVATARS = { سارة: 'الغامض', فهد: 'أبو شماغ', نورة:
     await p.getByRole('button', { name: 'اسأل' }).click();
     await p.getByRole('button', { name: /نعم$/ }).click();
   };
-  const pass = (p) => p.getByRole('button', { name: 'تمرير الدور بدون تخمين' }).click();
+  const pass = (p) => p.getByRole('button', { name: '⏭️ مرّر الدور' }).click();
   const guess = async (p, who, typed) => {
     await p.getByTestId(`box-${who}`).click();
     await p.getByRole('region', { name: `صندوق ${who}` }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
     await p.getByLabel('اكتب تخمينك…').fill(typed);
-    await p.getByRole('button', { name: /خمّن/ }).click();
+    await p.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
   };
 
   // Lobby
@@ -97,7 +97,7 @@ const AVATARS = { سارة: 'الغامض', فهد: 'أبو شماغ', نورة:
   await a.getByRole('region', { name: 'صندوق فهد' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
   await a.getByLabel('اكتب تخمينك…').fill('خلخال');
   await shot(a, '09-guess');
-  await a.getByRole('button', { name: /خمّن/ }).click();
+  await a.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
   await c.locator('.box-card.opened').getByText('خلخال').waitFor();
   await shot(c, '10-box-opened');
 

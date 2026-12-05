@@ -109,7 +109,7 @@ const spy = () => {
   await a.getByTestId('box-فهد').click();
   await a.getByRole('region', { name: 'صندوق فهد' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
   await a.getByLabel('اكتب تخمينك…').fill('خلخال');
-  await a.getByRole('button', { name: /خمّن/ }).click();
+  await a.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
   await tv.getByText('سارة كشف صندوق فهد!').waitFor();
   await tv.locator('.tv-box.opened').getByText('خلخال').waitFor();
   await shot(tv, '18-tv-reveal');
@@ -126,7 +126,7 @@ const spy = () => {
   await c.getByTestId('box-سارة').click();
   await c.getByRole('region', { name: 'صندوق سارة' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
   await c.getByLabel('اكتب تخمينك…').fill('ملعقة');
-  await c.getByRole('button', { name: /خمّن/ }).click();
+  await c.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
   await tv.getByText('نورة فاز!').waitFor();
   await shot(tv, '19-tv-results');
   step('TV shows the winner, every box opened, and the stats');

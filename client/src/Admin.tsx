@@ -22,6 +22,8 @@ export interface Settings {
   disabledCards: CardId[];
   footballEnabled: boolean;
   footballPaidOnly: boolean;
+  hideSuggestions: boolean;
+  guessSuggestions: boolean;
   footballAiEngine: 'none' | 'claude';
   /** Masked by the server. */
   claudeApiKey: string;
@@ -104,7 +106,7 @@ const TABS: [Tab, string][] = [
   ['content', 'المحتوى'],
   ['football', 'كرة القدم'],
   ['cards', 'الكروت'],
-  ['timers', 'المؤقتات'],
+  ['timers', 'المؤقتات والاقتراحات'],
   ['rooms', 'الرومات'],
   ['log', 'سجل الأسئلة'],
   ['money', 'الربح والاشتراك'],

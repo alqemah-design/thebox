@@ -212,6 +212,8 @@ function perks(room: Room): Perks {
     maxPlayers: paid ? engine.MAX_PLAYERS : s.freeMaxPlayers,
     hardItemsLocked: !paid && s.hardItemsPaidOnly,
     presenterLocked: !paid && s.presenterPaidOnly,
+    hideSuggestions: s.hideSuggestions,
+    guessSuggestions: s.guessSuggestions,
     screens: screenCount(room.state.code),
   };
 }
