@@ -682,5 +682,69 @@
  {
   "id": "sticky",
   "label": "يلصق"
+ },
+ {
+  "id": "mammal",
+  "label": "ثديي"
+ },
+ {
+  "id": "bird_kind",
+  "label": "طائر"
+ },
+ {
+  "id": "insect",
+  "label": "حشرة"
+ },
+ {
+  "id": "reptile",
+  "label": "زاحف"
+ },
+ {
+  "id": "herbivore",
+  "label": "يأكل النبات"
+ },
+ {
+  "id": "tree_fruit",
+  "label": "ينمو على شجرة"
+ },
+ {
+  "id": "fast_food",
+  "label": "وجبة سريعة"
+ },
+ {
+  "id": "spicy",
+  "label": "طعمه حار"
+ },
+ {
+  "id": "wear_head",
+  "label": "يُلبس على الرأس"
+ },
+ {
+  "id": "wear_feet",
+  "label": "يُلبس في القدم"
+ },
+ {
+  "id": "wear_hand",
+  "label": "يُلبس في اليد"
+ },
+ {
+  "id": "jewelry",
+  "label": "من الحلي"
+ },
+ {
+  "id": "internet",
+  "label": "يتصل بالإنترنت"
+ },
+ {
+  "id": "ridden",
+  "label": "نركبه"
+ },
+ {
+  "id": "gives_food",
+  "label": "يعطينا حليباً أو بيضاً أو عسلاً"
+ },
+ {
+  "id": "camping",
+  "label": "نأخذه للكشتة"
  }
 ]

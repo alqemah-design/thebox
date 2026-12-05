@@ -34,7 +34,7 @@ export interface ContentPack {
  * 6: the football section: footballers, and questions about nationality, clubs, leagues, position,
  *    age and trophies.
  */
-export const CONTENT_REVISION = 6;
+export const CONTENT_REVISION = 7;
 
 /** Other names that now belong to their own built-in item (e.g. «فنجان» is no longer the cup). */
 const RETIRED_ALIASES: Record<string, string[]> = {
@@ -44,6 +44,8 @@ const RETIRED_ALIASES: Record<string, string[]> = {
   shoe: ['نعال'],
   ship: ['قارب'],
   mabkhara: ['بخور'],
+  // «طاقية» became its own thing (taqiyah).
+  cap: ['طاقية'],
 };
 
 /** Wordings that now belong to a newer, more precise question (removed from the old one on merge). */
