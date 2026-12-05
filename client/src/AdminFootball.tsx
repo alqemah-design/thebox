@@ -5,7 +5,9 @@ import { normalizeArabic } from '../../src/shared/arabicNormalize';
 import {
   AWARDS, CLUBS, LEAGUES, NATIONS, POSITIONS, deriveAnswers, playerGroup, type AwardId, type LeagueId, type PlayerFacts, type Pos,
 } from '../../src/shared/football';
-import type { Draft, Suggestion } from '../../src/shared/footballAi';
+import { findPlayer, footballNames, type Draft } from '../../src/shared/footballAi';
+import type { ContentPack } from '../../src/shared/content';
+import type { WikidataCheck } from '../../src/shared/wikidata';
 import type { Attribute, Item } from '../../src/shared/types';
 import { api, Field, Toggle, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
@@ -51,6 +53,7 @@ export function FootballTab({ settings, onSaved }: { settings: Settings; onSaved
   };
 
   const active = (items ?? []).filter((i) => !i.disabled);
+  const canAi = settings.footballAiEngine === 'claude' && settings.hasClaudeKey;
   const counts = useMemo(() => {
     const c = { world: 0, saudi: 0, arab: 0 };
     for (const i of active) c[playerGroup(i.facts!)]++;
@@ -113,14 +116,14 @@ export function FootballTab({ settings, onSaved }: { settings: Settings; onSaved
               );
             })}
           </div>
-          <AiHelper
-            settings={settings}
+          <PoolHelper
             neediest={(Object.keys(TARGET) as Group[]).sort((a, b) => counts[a] / Math.max(1, active.length) - TARGET[a] / 100 - (counts[b] / Math.max(1, active.length) - TARGET[b] / 100))[0]}
             items={items}
             attributes={attributes}
-            onSettings={onSaved}
+            canAi={canAi}
             onAdded={(text) => { setMsg(text); load(); }}
           />
+          <AiCheckSettings settings={settings} onSaved={onSaved} />
           {toCheck > 0 && (
             <p className="hint">🔎 {toCheck} لاعباً يلعبون حالياً لم تُراجع معلوماتهم منذ ٦ أشهر أو أكثر: تأكد من ناديهم الحالي بعد فترات الانتقالات (فلتر «يحتاج تحقق»).</p>
           )}
@@ -159,6 +162,7 @@ export function FootballTab({ settings, onSaved }: { settings: Settings; onSaved
         <PlayerSheet
           player={editing === 'new' ? null : editing}
           attributes={attributes}
+          canAi={canAi}
           onClose={() => setEditing(null)}
           onSaved={(text) => { setEditing(null); setMsg(text); load(); }}
         />
@@ -173,17 +177,19 @@ const sortedClubs = Object.entries(CLUBS).sort((a, b) => a[1].name.localeCompare
 const sortedNations = Object.entries(NATIONS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ar'));
 
 /** Add or edit one player's facts. */
-export function PlayerSheet({ player, attributes, onClose, onSaved, initial, notes }: {
+export function PlayerSheet({ player, attributes, onClose, onSaved, initial, notes, canAi = false }: {
   player: Item | null;
   attributes: Attribute[];
   onClose: () => void;
   onSaved: (msg: string) => void;
-  /** For the AI tool: facts to start from. */
+  /** Facts to start from (a Wikidata player, or the AI check). */
   initial?: Draft;
-  /** What the AI asked the owner to check (shown above the form). */
+  /** What to check before saving (shown above the form). */
   notes?: string[];
+  /** The optional AI check (Claude) is on. */
+  canAi?: boolean;
 }) {
-  // With both, the AI's facts update an existing player (who keeps their name and adds aliases).
+  // With both, new facts update an existing player (who keeps their name and adds aliases).
   const start = player
     ? { name: player.name, aliases: [...new Set([...player.aliases, ...(initial ? [initial.name, ...initial.aliases] : [])])].filter((a) => a !== player.name), facts: initial?.facts ?? player.facts! }
     : initial ?? { name: '', aliases: [], facts: EMPTY };
@@ -198,7 +204,32 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial, not
   const [busy, setBusy] = useState(false);
   const [aiNotes, setAiNotes] = useState<string[]>(notes ?? []);
   const [aiBusy, setAiBusy] = useState(false);
+  const [wd, setWd] = useState<WikidataCheck | null>(null);
+  const [wdBusy, setWdBusy] = useState(false);
   const set = (patch: Partial<PlayerFacts>) => setF((x) => ({ ...x, ...patch }));
+
+  // Live check on Wikidata: the current club (after a transfer), retirement, death.
+  const checkWikidata = async () => {
+    setWdBusy(true);
+    setErr('');
+    const res = await api<{ check: WikidataCheck }>('/football/wikidata', { method: 'POST', body: JSON.stringify({ qid: f.qid }) });
+    setWdBusy(false);
+    if (!res.ok) return setErr(res.error ?? 'تعذّر التحقق');
+    setWd(res.check);
+  };
+  const applyWikidata = () => {
+    const c = wd!;
+    const clubs = [...new Set([...f.clubs, ...c.clubs])];
+    if (c.died) set({ died: c.died, retired: f.retired ?? c.died, club: undefined, league: undefined, clubs });
+    else if (c.club) set({ club: c.club, league: CLUBS[c.club] ? undefined : c.league, retired: undefined, died: undefined, clubs: clubs.includes(c.club) ? clubs : [...clubs, c.club] });
+    else if (c.lastEnd) set({ retired: f.retired ?? c.lastEnd, club: undefined, league: undefined, clubs });
+    setCustomClub(!c.died && !!c.club && !CLUBS[c.club]);
+    setWd(null);
+    setAiNotes((n) => [...n, 'طُبّقت معلومات Wikidata: راجعها ثم احفظ']);
+  };
+  const wdSummary = (c: WikidataCheck) =>
+    c.died ? `توفي ${c.died}` : c.club ? `يلعب الآن في ${c.clubLabel ?? c.club}${c.since ? ` (منذ ${c.since})` : ''}` : c.lastEnd ? `آخر نادٍ انتهى ${c.lastEnd}: غالباً معتزل` : 'لا يوجد نادٍ حالي';
+  const wdSame = (c: WikidataCheck) => (c.died ? f.died === c.died : c.club ? f.club === c.club && !f.retired : !!f.retired);
 
   // Fill (or refresh) the form from the AI, then the owner checks it and saves.
   const fillFromAi = async () => {
@@ -255,16 +286,28 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial, not
     <Sheet label={player ? `تعديل ${player.name}` : 'إضافة لاعب'}>
       <h3>{player ? `تعديل ${player.name}` : initial ? `مراجعة ${initial.name}` : 'إضافة لاعب'}</h3>
       <div className="fb-form">
-        <div className="fb-ai-fill">
-          <button type="button" className="btn small" disabled={aiBusy || !name.trim()} onClick={fillFromAi}>
-            {aiBusy ? '⏳ جارٍ الجلب…' : player ? '🤖 حدّث المعلومات بالذكاء الاصطناعي' : '🤖 املأ المعلومات بالذكاء الاصطناعي'}
-          </button>
-          {!player && !name.trim() && <small className="muted">اكتب الاسم أولاً</small>}
-        </div>
+        {(f.qid || canAi) && (
+          <div className="fb-ai-fill">
+            {f.qid && (
+              <button type="button" className="btn small" disabled={wdBusy} onClick={checkWikidata}>{wdBusy ? '⏳ جارٍ التحقق…' : '🔄 تحقق من Wikidata'}</button>
+            )}
+            {canAi && (
+              <button type="button" className="btn small ghost" disabled={aiBusy || !name.trim()} onClick={fillFromAi}>
+                {aiBusy ? '⏳ جارٍ البحث…' : '🤖 تحقق بالذكاء الاصطناعي'}
+              </button>
+            )}
+          </div>
+        )}
+        {wd && (
+          <div className="fb-warns" role="status" aria-label="نتيجة Wikidata">
+            <span>📚 حسب Wikidata: <b>{wdSummary(wd)}</b></span>
+            {wdSame(wd) ? <span className="ok-text">✔ مطابق لما هنا</span> : <button type="button" className="btn small primary" onClick={applyWikidata}>طبّق على النموذج</button>}
+          </div>
+        )}
         {aiNotes.length > 0 && (
-          <ul className="fb-warns" aria-label="ملاحظات الذكاء الاصطناعي">
+          <ul className="fb-warns" aria-label="ملاحظات للمراجعة">
             {aiNotes.map((n) => <li key={n}>⚠️ {n}</li>)}
-            <li className="muted">راجع المعلومات قبل الحفظ: الذكاء الاصطناعي قد يخطئ.</li>
+            <li className="muted">راجع المعلومات قبل الحفظ.</li>
           </ul>
         )}
         <label className="field"><span>الاسم</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً: سالم الدوسري" aria-label="اسم اللاعب" /></label>
@@ -389,7 +432,7 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial, not
   );
 }
 
-/* ---------------- The AI helper ---------------- */
+/* ---------------- Real players from Wikidata ---------------- */
 
 interface AiFacts {
   draft: Draft | null;
@@ -399,177 +442,167 @@ interface AiFacts {
   exists: { id: string; name: string } | null;
 }
 
-type Fetched =
-  | { state: 'waiting' }
-  | { state: 'loading' }
-  | { state: 'error'; error: string }
-  | ({ state: 'ready' } & AiFacts)
-  | { state: 'added' };
+interface PoolPlayer {
+  qid: string;
+  name: string;
+  aliases: string[];
+  en?: string;
+  facts: PlayerFacts;
+  notes: string[];
+  /** Number of Wikipedia languages with an article on them: how well known they are. */
+  links: number;
+  group: Group;
+}
 
-const COUNTS = [5, 8, 10, 15];
+const PAGE = 20;
+const stars = (links: number) => (links >= 100 ? '★★★' : links >= 40 ? '★★' : '★');
 
-/** Suggest names the game lacks, then fetch the facts of the picked ones for review. */
-function AiHelper({ settings, neediest, items, attributes, onSettings, onAdded }: {
-  settings: Settings;
+/**
+ * Well-known real players the game does not have yet, from a list built from Wikidata
+ * (scripts/wikidata, served as /football-pool.json): no made-up names or facts, nothing to pay.
+ */
+function PoolHelper({ neediest, items, attributes, canAi, onAdded }: {
   neediest: Group;
   items: Item[];
   attributes: Attribute[];
-  onSettings: () => void;
+  canAi: boolean;
   onAdded: (msg: string) => void;
 }) {
-  const [group, setGroup] = useState<Group>(neediest);
-  const [count, setCount] = useState(8);
-  const [hint, setHint] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [pool, setPool] = useState<{ fetched: string; players: PoolPlayer[] } | null>(null);
+  const [open, setOpen] = useState(false);
   const [err, setErr] = useState('');
-  const [list, setList] = useState<Suggestion[]>([]);
+  const [group, setGroup] = useState<Group>(neediest);
+  const [q, setQ] = useState('');
+  const [limit, setLimit] = useState(PAGE);
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [fetched, setFetched] = useState<Record<string, Fetched>>({});
-  const [review, setReview] = useState<{ name: string; draft: Draft; notes: string[]; player: Item | null } | null>(null);
-  const [engineOpen, setEngineOpen] = useState(false);
-  const fetching = Object.values(fetched).some((x) => x.state === 'loading' || x.state === 'waiting');
-  // Not fetched yet, or failed (worth another try).
-  const toFetch = (name: string) => !fetched[name] || fetched[name].state === 'error';
+  const [state, setState] = useState<Record<string, string>>({});
+  const [review, setReview] = useState<PoolPlayer | null>(null);
+  const [bulk, setBulk] = useState(false);
 
-  const suggest = async () => {
-    setBusy(true);
-    setErr('');
-    const res = await api<{ players: Suggestion[] }>('/football/ai/suggest', { method: 'POST', body: JSON.stringify({ group, count, hint }) });
-    setBusy(false);
-    if (!res.ok) return setErr(res.error ?? 'تعذّر الاقتراح');
-    setList(res.players);
-    setPicked(new Set(res.players.filter((p) => !p.maybe).map((p) => p.name)));
-    setFetched({});
-  };
-
-  const fetchPicked = async () => {
-    const names = list.filter((p) => picked.has(p.name) && toFetch(p.name)).map((p) => p.name);
-    setFetched((x) => ({ ...x, ...Object.fromEntries(names.map((n) => [n, { state: 'waiting' as const }])) }));
-    // One at a time: the engine's limits, and the owner can start reviewing the first ones.
-    for (const n of names) {
-      setFetched((x) => ({ ...x, [n]: { state: 'loading' } }));
-      const nation = list.find((p) => p.name === n)?.nation ?? '';
-      const res = await api<AiFacts>('/football/ai/facts', { method: 'POST', body: JSON.stringify({ name: n, nation }) });
-      setFetched((x) => ({ ...x, [n]: res.ok ? { state: 'ready', draft: res.draft, warnings: res.warnings, confidence: res.confidence, notes: res.notes, exists: res.exists } : { state: 'error', error: res.error ?? 'تعذّر الجلب' } }));
+  const show = async () => {
+    setOpen(true);
+    if (pool) return;
+    try {
+      const res = await fetch('/football-pool.json');
+      if (!res.ok) throw new Error();
+      setPool(await res.json());
+    } catch {
+      setErr('تعذّر تحميل قائمة اللاعبين');
     }
   };
 
-  const approve = async (n: string, d: Draft) => {
-    const res = await api('/football/player', { method: 'PUT', body: JSON.stringify({ player: { name: d.name, aliases: d.aliases, facts: d.facts } }) });
-    if (!res.ok) return setFetched((x) => ({ ...x, [n]: { state: 'error', error: res.error ?? 'تعذّر الحفظ' } }));
-    setFetched((x) => ({ ...x, [n]: { state: 'added' } }));
-    onAdded(`✅ أُضيف «${d.name}»: يصل للرومات خلال ثوانٍ`);
+  // Players already in the game: by Wikidata item, else by name (a close spelling is marked).
+  const known = useMemo(() => {
+    const names = footballNames({ items } as ContentPack);
+    const qids = new Set(items.map((i) => i.facts?.qid).filter(Boolean));
+    return { names, qids };
+  }, [items]);
+  const n = normalizeArabic(q);
+  const rows = useMemo(() => {
+    if (!pool) return [];
+    return pool.players
+      .filter((p) => p.group === group && !known.qids.has(p.qid) && state[p.qid] !== 'added')
+      .map((p) => ({ p, hit: findPlayer(known.names, [p.name, ...p.aliases]) }))
+      .filter(({ hit }) => !hit || hit.near)
+      .filter(({ p }) => !n || [p.name, ...p.aliases, p.en ?? '', ...p.facts.clubs.map((c) => CLUBS[c]?.name ?? c)].some((x) => normalizeArabic(x).includes(n)));
+  }, [pool, group, known, n, state]);
+
+  const add = async (p: PoolPlayer) => {
+    setState((x) => ({ ...x, [p.qid]: 'adding' }));
+    const res = await api('/football/player', { method: 'PUT', body: JSON.stringify({ player: { name: p.name, aliases: p.aliases, facts: p.facts } }) });
+    setState((x) => ({ ...x, [p.qid]: res.ok ? 'added' : `⚠️ ${res.error ?? 'تعذّر الحفظ'}` }));
+    if (res.ok) onAdded(`✅ أُضيف «${p.name}»: يصل للرومات خلال ثوانٍ`);
+    return res.ok;
   };
+  const addPicked = async () => {
+    setBulk(true);
+    let added = 0;
+    for (const { p } of rows.filter(({ p }) => picked.has(p.qid))) if (await add(p)) added++;
+    setPicked(new Set());
+    setBulk(false);
+    onAdded(`✅ أُضيف ${added} لاعباً من Wikidata`);
+  };
+  const toggle = (qid: string, on: boolean) => setPicked((s) => { const x = new Set(s); if (on) x.add(qid); else x.delete(qid); return x; });
 
-  const engineName = settings.footballAiEngine === 'claude' ? 'Claude' : 'Cloudflare (مجاني)';
-  const pickedCount = list.filter((p) => picked.has(p.name) && toFetch(p.name)).length;
-
+  if (!open) {
+    return (
+      <div className="fb-ai">
+        <div className="fb-ai-head"><strong>📚 أضف لاعبين حقيقيين من Wikidata</strong></div>
+        <p className="hint">قائمة بأشهر اللاعبين (عالميون وسعوديون وعرب) غير الموجودين في اللعبة، بمعلوماتهم من Wikidata: الميلاد، الجنسية، المركز، الأندية، الاعتزال والبطولات.</p>
+        <button type="button" className="btn" onClick={show}>اعرض القائمة</button>
+      </div>
+    );
+  }
+  const shown = rows.slice(0, limit);
+  const pickedCount = rows.filter(({ p }) => picked.has(p.qid)).length;
   return (
-    <div className="fb-ai" aria-label="الإضافة بالذكاء الاصطناعي">
+    <div className="fb-ai" aria-label="لاعبون من Wikidata">
       <div className="fb-ai-head">
-        <strong>🤖 أضف لاعبين بالذكاء الاصطناعي</strong>
-        <button type="button" className="btn small ghost" onClick={() => setEngineOpen(true)} aria-label="إعدادات المحرك">⚙️ {engineName}</button>
-      </div>
-      <p className="hint">يقترح أسماء ليست في اللعبة، ثم يجلب معلومات من تختارهم، وتراجعها أنت قبل إضافتها.</p>
-      <div className="fb-chips" role="radiogroup" aria-label="المجموعة">
-        {(Object.keys(TARGET) as Group[]).map((g) => (
-          <button key={g} type="button" role="radio" aria-checked={group === g} className={`fb-chip ${group === g ? 'on' : ''}`} onClick={() => setGroup(g)}>
-            {GROUP_LABEL[g]}{g === neediest ? ' · الأقل' : ''}
-          </button>
-        ))}
-      </div>
-      <div className="fb-row">
-        <input value={hint} onChange={(e) => setHint(e.target.value)} maxLength={120} placeholder="ملاحظة (اختياري): لاعبو دوري روشن الحاليون، أساطير التسعينات…" aria-label="ملاحظة للذكاء الاصطناعي" />
-        <select value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="عدد الأسماء">
-          {COUNTS.map((c) => <option key={c} value={c}>{c} أسماء</option>)}
-        </select>
-        <button type="button" className="btn primary" disabled={busy || fetching} onClick={suggest}>{busy ? '⏳ يفكّر…' : '✨ اقترح أسماء'}</button>
+        <strong>📚 لاعبون من Wikidata</strong>
+        {pool && <small className="muted">معلومات {pool.fetched}</small>}
       </div>
       {err && <p className="error-text" role="alert">{err}</p>}
-
-      {list.length > 0 && (
+      {!pool && !err && <p className="muted">جارٍ التحميل…</p>}
+      {pool && (
         <>
-          <ul className="fb-ai-list" aria-label="الأسماء المقترحة">
-            {list.map((p) => {
-              const x = fetched[p.name];
+          <div className="fb-chips" role="radiogroup" aria-label="المجموعة">
+            {(Object.keys(TARGET) as Group[]).map((g) => (
+              <button key={g} type="button" role="radio" aria-checked={group === g} className={`fb-chip ${group === g ? 'on' : ''}`} onClick={() => { setGroup(g); setLimit(PAGE); }}>
+                {GROUP_LABEL[g]}{g === neediest ? ' · الأقل' : ''}
+              </button>
+            ))}
+          </div>
+          <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="ابحث باسم لاعب أو نادٍ (مثلاً: الهلال)" aria-label="ابحث في قائمة Wikidata" />
+          <p className="muted small">{rows.length} لاعباً غير موجودين في اللعبة، الأشهر أولاً.</p>
+          <ul className="fb-ai-list" aria-label="لاعبون مقترحون">
+            {shown.map(({ p, hit }) => {
+              const f = p.facts;
+              const st = state[p.qid];
               return (
-                <li key={p.name}>
+                <li key={p.qid} data-testid={`pool-${p.qid}`}>
                   <label className="fb-ai-pick">
-                    <input type="checkbox" checked={picked.has(p.name)} disabled={!!x && x.state !== 'error'} onChange={(e) => setPicked((s) => { const n = new Set(s); if (e.target.checked) n.add(p.name); else n.delete(p.name); return n; })} aria-label={`اختيار ${p.name}`} />
+                    <input type="checkbox" checked={picked.has(p.qid)} disabled={!!st && st !== 'adding' && !st.startsWith('⚠️')} onChange={(e) => toggle(p.qid, e.target.checked)} aria-label={`اختيار ${p.name}`} />
                     <span>
-                      {NATIONS[p.nation]?.flag} <b>{p.name}</b> <small className="muted">· {POSITIONS[p.pos].name} · {p.active ? 'يلعب حالياً' : 'معتزل'}{p.why ? ` · ${p.why}` : ''}</small>
-                      {p.maybe && <small className="warn-text"> · قد يكون موجوداً باسم «{p.maybe}»</small>}
+                      {NATIONS[f.nation]?.flag} <b>{p.name}</b> <small className="muted" dir="ltr">{p.en}</small> <small title="الشهرة">{stars(p.links)}</small>
+                      <br />
+                      <small className="muted">
+                        {POSITIONS[f.pos[0]].name} · {f.died ? `توفي ${f.died}` : f.retired ? `معتزل ${f.retired}` : clubName(f.club) || 'بدون نادٍ'} · مواليد {f.born} · {f.clubs.length} أندية{f.awards?.length ? ` · ${f.awards.map((a) => AWARDS[a].label).join('، ')}` : ''}
+                      </small>
+                      {hit?.near && <small className="warn-text"> · قد يكون موجوداً باسم «{hit.name}»</small>}
                     </span>
                   </label>
-                  {x && <FetchedRow name={p.name} x={x} onReview={(d, notes) => setReview({ name: p.name, draft: d, notes, player: null })}
-                    onUpdate={(d, notes, id) => setReview({ name: p.name, draft: d, notes, player: items.find((i) => i.id === id) ?? null })}
-                    onApprove={(d) => approve(p.name, d)} />}
+                  {p.notes.length > 0 && <ul className="fb-warns">{p.notes.map((x) => <li key={x}>⚠️ {x}</li>)}</ul>}
+                  <div className="fb-ai-actions">
+                    {st === 'adding' ? <span>⏳ جارٍ الإضافة…</span> : st?.startsWith('⚠️') ? <span className="error-text">{st}</span> : null}
+                    <button type="button" className="btn small" onClick={() => setReview(p)}>👀 راجِع</button>
+                    <button type="button" className="btn small primary" disabled={st === 'adding'} onClick={() => add(p)}>➕ أضف</button>
+                  </div>
                 </li>
               );
             })}
+            {shown.length === 0 && <li className="muted center">لا توجد نتائج</li>}
           </ul>
-          <button type="button" className="btn" disabled={fetching || pickedCount === 0} onClick={fetchPicked}>
-            {fetching ? '⏳ جارٍ جلب المعلومات…' : `📥 اجلب معلومات المختارين (${pickedCount})`}
-          </button>
+          <div className="fb-row">
+            {rows.length > limit && <button type="button" className="btn ghost" onClick={() => setLimit((l) => l + PAGE)}>عرض المزيد</button>}
+            <button type="button" className="btn primary" disabled={bulk || pickedCount === 0} onClick={addPicked}>{bulk ? '⏳ جارٍ الإضافة…' : `➕ أضف المختارين (${pickedCount})`}</button>
+          </div>
+          <p className="muted small">المصدر: Wikidata (بيانات حرة CC0). راجع النادي الحالي للاعبين الحاليين بعد فترات الانتقالات: زر «🔄 تحقق من Wikidata» في نموذج اللاعب.</p>
         </>
       )}
       {review && (
         <PlayerSheet
-          player={review.player}
-          initial={review.draft}
+          player={null}
+          initial={{ name: review.name, aliases: review.aliases, facts: review.facts }}
           notes={review.notes}
           attributes={attributes}
+          canAi={canAi}
           onClose={() => setReview(null)}
-          onSaved={(text) => { setFetched((x) => ({ ...x, [review.name]: { state: 'added' } })); setReview(null); onAdded(text); }}
+          onSaved={(text) => { setState((x) => ({ ...x, [review.qid]: 'added' })); setReview(null); onAdded(text); }}
         />
       )}
-      {engineOpen && <EngineSheet settings={settings} onClose={() => setEngineOpen(false)} onSaved={() => { setEngineOpen(false); onSettings(); }} />}
     </div>
   );
 }
-
-function FetchedRow({ name, x, onReview, onUpdate, onApprove }: {
-  name: string;
-  x: Fetched;
-  onReview: (d: Draft, notes: string[]) => void;
-  onUpdate: (d: Draft, notes: string[], id: string) => void;
-  onApprove: (d: Draft) => void;
-}) {
-  if (x.state === 'waiting') return <p className="fb-ai-state muted">بالانتظار…</p>;
-  if (x.state === 'loading') return <p className="fb-ai-state">⏳ جارٍ جلب المعلومات…</p>;
-  if (x.state === 'error') return <p className="fb-ai-state error-text">⚠️ {x.error}</p>;
-  if (x.state === 'added') return <p className="fb-ai-state ok-text">✔ أُضيف إلى اللعبة</p>;
-  const d = x.draft!;
-  const f = d.facts;
-  const notes = [...x.warnings, ...(x.notes ? [`ملاحظة: ${x.notes}`] : [])];
-  return (
-    <div className="fb-ai-state" data-testid={`draft-${name}`}>
-      <small>
-        {POSITIONS[f.pos[0]].name} · مواليد {f.born} · {f.retired ? `معتزل ${f.retired}` : clubName(f.club) || 'بدون نادٍ'} · {f.clubs.length} أندية{f.awards?.length ? ` · ${f.awards.length} بطولات` : ''}
-      </small>
-      {notes.length > 0 && <ul className="fb-warns">{notes.map((n) => <li key={n}>⚠️ {n}</li>)}</ul>}
-      {x.exists ? (
-        <div className="fb-ai-actions">
-          <span className="warn-text">موجود في اللعبة باسم «{x.exists.name}»</span>
-          <button type="button" className="btn small" onClick={() => onUpdate(d, notes, x.exists!.id)}>حدّثه بهذه المعلومات</button>
-        </div>
-      ) : (
-        <div className="fb-ai-actions">
-          <button type="button" className="btn small" onClick={() => onReview(d, notes)}>👀 راجِع</button>
-          <button type="button" className="btn small primary" onClick={() => onApprove(d)}>✔ اعتمد</button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-const WORKERS_MODELS: [string, string][] = [
-  ['@cf/openai/gpt-oss-120b', 'GPT-OSS 120B (الافتراضي)'],
-  ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'Llama 3.3 70B (سريع، معلوماته أقدم)'],
-  ['@cf/moonshotai/kimi-k2.6', 'Kimi K2.6 (أكبر، يستهلك الحصة أسرع)'],
-  ['@cf/deepseek-ai/deepseek-v4-pro-0813', 'DeepSeek V4 Pro (أكبر، يستهلك الحصة أسرع)'],
-  ['@cf/zai-org/glm-5.3', 'GLM 5.3'],
-];
 
 const CLAUDE_MODELS: [string, string][] = [
   ['claude-opus-5-5', 'Claude Opus 5.5 (الأدق، الافتراضي)'],
@@ -577,12 +610,10 @@ const CLAUDE_MODELS: [string, string][] = [
   ['claude-haiku-5-5', 'Claude Haiku 5.5 (الأرخص والأسرع)'],
 ];
 
-/** Which AI answers: Cloudflare's free models, or Claude with the owner's key. */
-function EngineSheet({ settings, onClose, onSaved }: { settings: Settings; onClose: () => void; onSaved: () => void }) {
-  const [engine, setEngine] = useState(settings.footballAiEngine);
-  const known = WORKERS_MODELS.some(([id]) => id === settings.footballAiModel);
-  const [model, setModel] = useState(known ? settings.footballAiModel : '__other');
-  const [otherModel, setOtherModel] = useState(known ? '' : settings.footballAiModel);
+/** The optional AI check of a player (Claude, with web search, on the owner's API key). */
+function AiCheckSettings({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [on, setOn] = useState<boolean>(settings.footballAiEngine === 'claude');
   const knownClaude = CLAUDE_MODELS.some(([id]) => id === settings.claudeModel);
   const [claudeModel, setClaudeModel] = useState(knownClaude ? settings.claudeModel : '__other');
   const [otherClaude, setOtherClaude] = useState(knownClaude ? '' : settings.claudeModel);
@@ -593,53 +624,44 @@ function EngineSheet({ settings, onClose, onSaved }: { settings: Settings; onClo
     setErr('');
     const res = await api('/settings', {
       method: 'PUT',
-      body: JSON.stringify({ footballAiEngine: engine, footballAiModel: model === '__other' ? otherModel : model, claudeModel: claudeModel === '__other' ? otherClaude : claudeModel, claudeApiKey: key, ...patch }),
+      body: JSON.stringify({ footballAiEngine: on ? 'claude' : 'none', claudeModel: claudeModel === '__other' ? otherClaude : claudeModel, claudeApiKey: key, ...patch }),
     });
     if (!res.ok) return setErr(res.error ?? 'تعذّر الحفظ');
+    setOpen(false);
     onSaved();
   };
 
+  const state = settings.footballAiEngine === 'claude' && settings.hasClaudeKey ? 'مفعّل' : 'غير مفعّل';
   return (
-    <Sheet label="محرك الذكاء الاصطناعي">
-      <h3>محرك الذكاء الاصطناعي</h3>
-      <div className="choice-cards" role="radiogroup" aria-label="المحرك">
-        <button type="button" role="radio" aria-checked={engine === 'workers'} className={`choice-card ${engine === 'workers' ? 'on' : ''}`} onClick={() => setEngine('workers')}>
-          <strong>☁️ Cloudflare · مجاني</strong>
-          <small>حصة يومية مجانية من Workers AI بدون مفتاح. معلوماته قد تكون قديمة: راجع النادي الحالي.</small>
-        </button>
-        <button type="button" role="radio" aria-checked={engine === 'claude'} className={`choice-card ${engine === 'claude' ? 'on' : ''}`} onClick={() => setEngine('claude')}>
-          <strong>🧠 Claude · أدق</strong>
-          <small>يبحث في الإنترنت عن النادي الحالي والبطولات. يحتاج مفتاح API (مدفوع حسب الاستخدام).</small>
-        </button>
-      </div>
-      {engine === 'workers' ? (
-        <Field label="النموذج" help="النماذج الأكبر أدق عادةً وتستهلك الحصة المجانية أسرع">
-          <select value={model} onChange={(e) => setModel(e.target.value)} aria-label="نموذج Cloudflare">
-            {WORKERS_MODELS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            <option value="__other">نموذج آخر…</option>
-          </select>
-          {model === '__other' && <input dir="ltr" value={otherModel} onChange={(e) => setOtherModel(e.target.value)} placeholder="@cf/…" aria-label="اسم النموذج" />}
-        </Field>
-      ) : (
-        <>
-          <Field label="مفتاح Claude API" help={settings.hasClaudeKey ? `محفوظ (${settings.claudeApiKey}). اتركه فارغاً للإبقاء عليه.` : 'من console.anthropic.com ← API Keys. يُحفظ في الخادم فقط ولا يصل للاعبين.'}>
-            <input dir="ltr" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk-ant-…" aria-label="مفتاح Claude" />
-          </Field>
-          <Field label="نموذج Claude" help="الأدق أغلى. الرسوم على حسابك في Anthropic حسب الاستخدام">
-            <select value={claudeModel} onChange={(e) => setClaudeModel(e.target.value)} aria-label="نموذج Claude">
-              {CLAUDE_MODELS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              <option value="__other">نموذج آخر…</option>
-            </select>
-            {claudeModel === '__other' && <input dir="ltr" value={otherClaude} onChange={(e) => setOtherClaude(e.target.value)} placeholder="claude-…" aria-label="اسم نموذج Claude" />}
-          </Field>
-        </>
+    <>
+      <button type="button" className="btn small ghost" onClick={() => setOpen(true)} aria-label={`التحقق بالذكاء الاصطناعي (${state})`}>⚙️ التحقق بالذكاء الاصطناعي ({state})</button>
+      {open && (
+        <Sheet label="التحقق بالذكاء الاصطناعي">
+          <h3>التحقق بالذكاء الاصطناعي (اختياري)</h3>
+          <p className="hint">يضيف في نموذج اللاعب زر «🤖 تحقق بالذكاء الاصطناعي»: يبحث Claude في الإنترنت عن النادي الحالي والاعتزال والبطولات، وتراجع النتيجة قبل الحفظ. مفيد للاعبين غير الموجودين في Wikidata أو حديثي الانتقال. يحتاج مفتاح API مدفوعاً حسب الاستخدام.</p>
+          <Toggle label="تفعيل التحقق بـ Claude" help="" checked={on} onChange={setOn} />
+          {on && (
+            <>
+              <Field label="مفتاح Claude API" help={settings.hasClaudeKey ? `محفوظ (${settings.claudeApiKey}). اتركه فارغاً للإبقاء عليه.` : 'من console.anthropic.com ← API Keys. يُحفظ في الخادم فقط ولا يصل للاعبين.'}>
+                <input dir="ltr" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk-ant-…" aria-label="مفتاح Claude" />
+              </Field>
+              <Field label="نموذج Claude" help="الأدق أغلى. الرسوم على حسابك في Anthropic حسب الاستخدام">
+                <select value={claudeModel} onChange={(e) => setClaudeModel(e.target.value)} aria-label="نموذج Claude">
+                  {CLAUDE_MODELS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  <option value="__other">نموذج آخر…</option>
+                </select>
+                {claudeModel === '__other' && <input dir="ltr" value={otherClaude} onChange={(e) => setOtherClaude(e.target.value)} placeholder="claude-…" aria-label="اسم نموذج Claude" />}
+              </Field>
+            </>
+          )}
+          {err && <p className="error-text" role="alert">{err}</p>}
+          <div className="sheet-actions">
+            <button className="btn primary" onClick={() => save()} data-testid="ai-save">حفظ</button>
+            {settings.hasClaudeKey && <button className="btn ghost" onClick={() => confirm('حذف مفتاح Claude من الخادم؟') && save({ claudeApiKey: null, footballAiEngine: 'none' })}>حذف المفتاح</button>}
+            <button className="btn ghost" onClick={() => setOpen(false)}>إلغاء</button>
+          </div>
+        </Sheet>
       )}
-      {err && <p className="error-text" role="alert">{err}</p>}
-      <div className="sheet-actions">
-        <button className="btn primary" onClick={() => save()} data-testid="engine-save">حفظ</button>
-        {engine === 'claude' && settings.hasClaudeKey && <button className="btn ghost" onClick={() => confirm('حذف مفتاح Claude من الخادم؟') && save({ claudeApiKey: null })}>حذف المفتاح</button>}
-        <button className="btn ghost" onClick={onClose}>إلغاء</button>
-      </div>
-    </Sheet>
+    </>
   );
 }

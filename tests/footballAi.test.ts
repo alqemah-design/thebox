@@ -3,11 +3,9 @@ import { DEFAULT_CONTENT } from '../src/shared/content';
 import { deriveAnswers } from '../src/shared/football';
 import { upsertPlayer } from '../src/shared/footballAdmin';
 import {
-  aiOutputValue, cleanSuggestions, draftFromAi, factsPrompt, factsSchema, findPlayer, footballNames, nationsOf, neediestGroup, parseJsonLoose,
-  resolveClub, suggestPrompt, suggestSchema,
+  draftFromAi, factsPrompt, factsSchema, findPlayer, footballNames, nationsOf, neediestGroup, resolveClub,
 } from '../src/shared/footballAi';
-import { AiError, makeFootballAi, type AiTask, type WorkersAi } from '../src/worker/footballAi';
-import { mockWorkersAi } from '../src/worker/testAi';
+import { makeFootballAi, type AiTask } from '../src/worker/footballAi';
 import { DEFAULTS, masked, validate } from '../src/server/settingsCore';
 
 const NOW = new Date(Date.UTC(2026, 10, 30));
@@ -29,6 +27,11 @@ function strictEverywhere(schema: unknown): boolean {
 }
 
 describe('what the AI is asked', () => {
+  it('uses a strict schema (every property required, nothing extra, no nulls)', () => {
+    expect(strictEverywhere(factsSchema())).toBe(true);
+    expect(JSON.stringify(factsSchema())).not.toContain('null');
+  });
+
   it('splits nationalities by group', () => {
     expect(nationsOf('saudi')).toEqual(['sa']);
     expect(nationsOf('arab')).toEqual(expect.arrayContaining(['eg', 'ma', 'qa', 'iq']));
@@ -37,18 +40,7 @@ describe('what the AI is asked', () => {
     expect(nationsOf('world')).not.toContain('eg');
   });
 
-  it('uses strict schemas (every property required, nothing extra, no nulls)', () => {
-    expect(strictEverywhere(suggestSchema('saudi'))).toBe(true);
-    expect(strictEverywhere(factsSchema())).toBe(true);
-    expect(JSON.stringify(factsSchema())).not.toContain('null');
-    expect(JSON.stringify(suggestSchema('arab'))).not.toContain('"sa"');
-  });
-
-  it('tells the AI who is already in the game, the date, and the tables\' ids', () => {
-    const s = suggestPrompt({ group: 'saudi', count: 8, hint: 'لاعبين حاليين في دوري روشن', existing: ['سالم الدوسري', 'ياسر القحطاني'] });
-    expect(s.user).toContain('Suggest 8 footballers: Saudi players');
-    expect(s.user).toContain('سالم الدوسري، ياسر القحطاني');
-    expect(s.user).toContain('لاعبين حاليين في دوري روشن');
+  it('tells the AI the date and the tables\' ids', () => {
     const f = factsPrompt({ name: 'مصعب الجوير', nation: 'sa', today: NOW, search: true });
     expect(f.user).toContain('«مصعب الجوير» (السعودية)');
     expect(f.user).toContain('Today is 2026-11-30');
@@ -65,50 +57,7 @@ describe('what the AI is asked', () => {
 });
 
 describe('reading the answers', () => {
-  it('finds JSON in plain text, code fences or surrounding words', () => {
-    expect(parseJsonLoose('{"a":1}')).toEqual({ a: 1 });
-    expect(parseJsonLoose('```json\n{"a":2}\n```')).toEqual({ a: 2 });
-    expect(parseJsonLoose('Here it is: {"a":3} hope it helps')).toEqual({ a: 3 });
-    expect(parseJsonLoose('no json')).toBeNull();
-  });
-
-  it('reads every Workers AI reply shape', () => {
-    expect(aiOutputValue({ response: '{"a":1}' })).toEqual({ a: 1 });
-    expect(aiOutputValue({ response: { a: 2 } })).toEqual({ a: 2 });
-    expect(aiOutputValue({ choices: [{ message: { content: '{"a":3}' } }] })).toEqual({ a: 3 });
-    expect(aiOutputValue({ output: [{ type: 'reasoning' }, { type: 'message', content: [{ type: 'output_text', text: '{"a":4}' }] }] })).toEqual({ a: 4 });
-    expect(aiOutputValue(null)).toBeNull();
-  });
-
-  it('keeps only new, well-formed suggestions of the asked group', () => {
-    const raw = {
-      players: [
-        { name: 'سالم الدوسري', nation: 'sa', position: 'wing', active: true, why: '' }, // in the game
-        { name: 'التورنيدو', nation: 'sa', position: 'wing', active: true, why: '' }, // his alias
-        { name: 'مصعب الجوير', nation: 'sa', position: 'mid', active: true, why: 'موهبة' },
-        { name: 'مُصعب الجوير', nation: 'sa', position: 'mid', active: true, why: '' }, // same name
-        { name: 'محمد صلاح', nation: 'eg', position: 'wing', active: true, why: '' }, // not Saudi
-        { name: '', nation: 'sa', position: 'fw', active: true, why: '' },
-        { name: 'يوسف الثنيان', nation: 'sa', position: 'striker', active: false, why: 'أسطورة' },
-        'junk',
-      ],
-    };
-    const out = cleanSuggestions(raw, DEFAULT_CONTENT, 'saudi', 10);
-    expect(out.map((s) => s.name)).toEqual(['مصعب الجوير', 'يوسف الثنيان']);
-    expect(out[1]).toMatchObject({ pos: 'fw', active: false, why: 'أسطورة' });
-    expect(cleanSuggestions(raw, DEFAULT_CONTENT, 'saudi', 1)).toHaveLength(1);
-    expect(cleanSuggestions(null, DEFAULT_CONTENT, 'saudi', 5)).toEqual([]);
-  });
-
-  it('marks a close spelling of a player in the game instead of offering a duplicate', () => {
-    const out = cleanSuggestions({ players: [
-      { name: 'إرلينغ هالاند', nation: 'no', position: 'fw', active: true, why: '' },
-      { name: 'فيكتور جيوكيريس', nation: 'se', position: 'fw', active: true, why: '' },
-    ] }, DEFAULT_CONTENT, 'world', 10);
-    expect(out).toEqual([
-      expect.objectContaining({ name: 'إرلينغ هالاند', maybe: 'إيرلينغ هالاند' }),
-      expect.not.objectContaining({ maybe: expect.anything() }),
-    ]);
+  it('finds a player in the game by any name, or by a close spelling of a whole name', () => {
     const names = footballNames(DEFAULT_CONTENT);
     expect(findPlayer(names, ['التورنيدو'])).toEqual({ id: 'fb_salem', name: 'سالم الدوسري', near: false });
     expect(findPlayer(names, ['سالم الدوسرى'])?.near).toBe(false); // same after normalizing
@@ -190,46 +139,8 @@ const task = (search = false): AiTask => ({
   search,
 });
 
-describe('Cloudflare Workers AI engine', () => {
-  const cfg = { engine: 'workers' as const, workersModel: '@cf/openai/gpt-oss-120b', claudeModel: 'claude-opus-5-5', claudeKey: '' };
-
-  it('asks in JSON mode with the schema and reads the reply', async () => {
-    const calls: Record<string, unknown>[] = [];
-    const ai: WorkersAi = { run: async (model, inputs) => (calls.push({ model, ...inputs }), { choices: [{ message: { content: '{"ok":true}' } }] }) };
-    expect(await makeFootballAi(cfg, { ai })(task())).toEqual({ ok: true });
-    expect(calls[0]).toMatchObject({ model: '@cf/openai/gpt-oss-120b', reasoning_effort: 'low', response_format: { type: 'json_schema', json_schema: { name: 'save_player', strict: true } } });
-    expect((calls[0].messages as { role: string }[]).map((m) => m.role)).toEqual(['system', 'user']);
-  });
-
-  it('asks again without JSON mode when a model refuses it', async () => {
-    const calls: Record<string, unknown>[] = [];
-    const ai: WorkersAi = {
-      run: async (_m, inputs) => {
-        calls.push(inputs);
-        if (inputs.response_format) throw new Error('response_format not supported');
-        return { response: 'Sure! {"ok":1}' };
-      },
-    };
-    expect(await makeFootballAi({ ...cfg, workersModel: '@cf/meta/llama-3.3-70b-instruct-fp8-fast' }, { ai })(task())).toEqual({ ok: 1 });
-    expect(calls).toHaveLength(2);
-    expect(calls[0].reasoning_effort).toBeUndefined(); // only for models that take it
-    expect(calls[1]).toEqual({ messages: calls[0].messages, max_tokens: 8192 }); // the retry is plain
-  });
-
-  it('explains what went wrong', async () => {
-    await expect(makeFootballAi(cfg, {})(task())).rejects.toThrow('محرك Cloudflare غير مربوط');
-    await expect(makeFootballAi(cfg, { ai: { run: async () => { throw new Error('daily limit'); } } })(task())).rejects.toThrow('محرك Cloudflare لم يرد: daily limit');
-    await expect(makeFootballAi(cfg, { ai: { run: async () => ({ response: 'لا أعرف' }) } })(task())).rejects.toBeInstanceOf(AiError);
-  });
-
-  it('the test stand-in answers like a model', async () => {
-    const ask = makeFootballAi(cfg, { ai: mockWorkersAi });
-    expect(await ask(task())).toMatchObject({ found: true, name: 'مصعب الجوير' });
-  });
-});
-
 describe('Claude engine', () => {
-  const cfg = { engine: 'claude' as const, workersModel: '', claudeModel: 'claude-opus-5-5', claudeKey: 'sk-ant-test-key' };
+  const cfg = { claudeModel: 'claude-opus-5-5', claudeKey: 'sk-ant-test-key' };
   const message = (stop: string, content: unknown[]) => ({
     id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: stop, stop_sequence: null, content,
     usage: { input_tokens: 10, output_tokens: 10 },
@@ -297,11 +208,10 @@ describe('AI settings', () => {
     expect(validate({ claudeApiKey: null }, s).claudeApiKey).toBe('');
   });
 
-  it('checks the engine and model names', () => {
-    expect(DEFAULTS.footballAiEngine).toBe('workers');
-    expect(validate({ footballAiModel: '@cf/moonshotai/kimi-k2.6' }, DEFAULTS).footballAiModel).toBe('@cf/moonshotai/kimi-k2.6');
-    expect(validate({ footballAiModel: '' }, DEFAULTS).footballAiModel).toBe(DEFAULTS.footballAiModel);
-    expect(() => validate({ footballAiModel: 'gpt-4' }, DEFAULTS)).toThrow('نموذج Cloudflare');
+  it('checks the engine and model names; the free Cloudflare engine (removed) reads as off', () => {
+    expect(DEFAULTS.footballAiEngine).toBe('none');
+    expect(validate({ footballAiEngine: 'workers' }, DEFAULTS).footballAiEngine).toBe('none');
+    expect(validate({ footballAiEngine: 'claude' }, DEFAULTS).footballAiEngine).toBe('claude');
     expect(() => validate({ claudeModel: 'claude opus' }, DEFAULTS)).toThrow('نموذج Claude');
     expect(() => validate({ footballAiEngine: 'openai' }, DEFAULTS)).toThrow('محرك');
     expect(() => validate({ claudeApiKey: 'sk ant' }, DEFAULTS)).toThrow('مفتاح Claude');

@@ -1,11 +1,6 @@
-// The football tab's AI helper, without the engine: what is asked, the shape of the answers, and
-// turning an answer into a draft the owner reviews before it is saved.
-//
-// 1. suggest: the AI proposes names for one group (world / Saudi / Arab), minus the players
-//    already in the game.
-// 2. facts: for each name the owner picks, the AI fills the player's facts (nationality, clubs,
-//    position, birth year, trophies…), using the ids of the game's tables.
-// 3. the owner reviews the draft (PlayerSheet) and saves it like any player (upsertPlayer).
+// The football tab's optional AI check of one player (Claude with web search): what is asked, the
+// shape of the answer, and turning it into a draft the owner reviews before it is saved. The
+// players themselves come from Wikidata (scripts/wikidata, src/shared/wikidata.ts).
 // Nothing the AI says is trusted: every answer goes through cleanFacts and the tables.
 import { editDistance, letterDistance, normalizeArabic } from './arabicNormalize';
 import type { ContentPack } from './content';
@@ -39,34 +34,7 @@ export function neediestGroup(pack: ContentPack): PlayerGroup {
 
 /* ---------------- What the AI must answer (JSON Schema) ---------------- */
 
-// Strict schemas: every property required, no extra ones, no nulls (0 / "" stand for "none"),
-// so the same schema works for Claude's strict tools and Workers AI's JSON mode.
-
-export const SUGGEST_TOOL = 'suggest_players';
-export function suggestSchema(group: PlayerGroup) {
-  return {
-    type: 'object',
-    additionalProperties: false,
-    required: ['players'],
-    properties: {
-      players: {
-        type: 'array',
-        items: {
-          type: 'object',
-          additionalProperties: false,
-          required: ['name', 'nation', 'position', 'active', 'why'],
-          properties: {
-            name: { type: 'string', description: 'The name Arabic-speaking fans use, in Arabic letters' },
-            nation: { type: 'string', enum: nationsOf(group), description: 'Nationality id from the list' },
-            position: { type: 'string', enum: POS_IDS },
-            active: { type: 'boolean', description: 'Still playing professionally' },
-            why: { type: 'string', description: 'A few Arabic words on why fans know them' },
-          },
-        },
-      },
-    },
-  };
-}
+// A strict schema: every property required, no extra ones, no nulls (0 / "" stand for "none").
 
 export const FACTS_TOOL = 'save_player';
 export function factsSchema() {
@@ -132,20 +100,6 @@ const SYSTEM =
 
 export interface Prompt { system: string; user: string }
 
-export function suggestPrompt(o: { group: PlayerGroup; count: number; hint?: string; existing: string[] }): Prompt {
-  return {
-    system: SYSTEM,
-    user: [
-      `Suggest ${o.count} footballers: ${GROUP_TEXT[o.group]}.`,
-      o.hint ? `The owner adds: «${o.hint}».` : 'Mix current stars and famous retired players, best known first.',
-      `Nationality ids you may use: ${tableLines.nations(nationsOf(o.group))}.`,
-      `Positions: ${tableLines.positions()}.`,
-      `Already in the game, do not suggest them again: ${o.existing.join('، ') || '(none)'}.`,
-      `Answer with ${SUGGEST_TOOL}: {"players":[{"name","nation","position","active","why"}]}, names in Arabic as fans write them.`,
-    ].join('\n'),
-  };
-}
-
 export function factsPrompt(o: { name: string; nation?: string; today: Date; search: boolean }): Prompt {
   const nation = o.nation && NATIONS[o.nation] ? ` (${NATIONS[o.nation].name})` : '';
   return {
@@ -165,25 +119,6 @@ export function factsPrompt(o: { name: string; nation?: string; today: Date; sea
 }
 
 /* ---------------- Reading answers ---------------- */
-
-/** JSON from a model's text: plain, inside ```json fences, or the first {...} in it. */
-export function parseJsonLoose(text: string): unknown {
-  const t = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-  try {
-    return JSON.parse(t);
-  } catch {
-    const start = t.indexOf('{');
-    const end = t.lastIndexOf('}');
-    if (start >= 0 && end > start) {
-      try {
-        return JSON.parse(t.slice(start, end + 1));
-      } catch {
-        /* fall through */
-      }
-    }
-    return null;
-  }
-}
 
 const cleanText = (s: unknown, max: number) => Array.from(String(s ?? '').replace(/\s+/g, ' ').trim()).slice(0, max).join('');
 
@@ -216,49 +151,6 @@ export function findPlayer(names: Map<string, { id: string; name: string; disabl
     }
   }
   return null;
-}
-
-export interface Suggestion {
-  name: string;
-  nation: string;
-  pos: Pos;
-  active: boolean;
-  why: string;
-  /** A player in the game with a close name: maybe the same one (shown, not picked). */
-  maybe?: string;
-}
-
-/**
- * The AI's suggestions, minus malformed ones, other groups, repeats and players already in the game
- * (a close spelling of one is kept but marked).
- */
-export function cleanSuggestions(raw: unknown, pack: ContentPack, group: PlayerGroup, max: number): Suggestion[] {
-  const list = raw && typeof raw === 'object' && Array.isArray((raw as { players?: unknown }).players) ? (raw as { players: unknown[] }).players : [];
-  const known = footballNames(pack);
-  const allowed = new Set(nationsOf(group));
-  const seen = new Set<string>();
-  const out: Suggestion[] = [];
-  for (const p of list) {
-    if (!p || typeof p !== 'object') continue;
-    const r = p as Record<string, unknown>;
-    const name = cleanText(r.name, 40);
-    const nation = String(r.nation ?? '').toLowerCase();
-    const n = normalizeArabic(name);
-    if (!name || !allowed.has(nation) || seen.has(n)) continue;
-    const hit = findPlayer(known, [name]);
-    if (hit && !hit.near) continue;
-    seen.add(n);
-    out.push({
-      name,
-      nation,
-      pos: POS_IDS.includes(r.position as Pos) ? (r.position as Pos) : 'fw',
-      active: r.active !== false,
-      why: cleanText(r.why, 80),
-      ...(hit ? { maybe: hit.name } : {}),
-    });
-    if (out.length >= max) break;
-  }
-  return out;
 }
 
 /** A club written by the AI → a CLUBS id when it is one of ours (by id, name or nickname). */
@@ -353,27 +245,4 @@ export function draftFromAi(raw: unknown, now = today()): DraftResult {
   const n = normalizeArabic(name);
   const aliases = [...new Set((Array.isArray(r.aliases) ? r.aliases : []).map((a) => cleanText(a, 40)).filter((a) => a && normalizeArabic(a) !== n))].slice(0, 6);
   return { draft: { name, aliases, facts }, warnings, confidence, notes };
-}
-
-/** Workers AI answers in several shapes (by model): the text or object of the reply. */
-export function aiOutputValue(out: unknown): unknown {
-  if (typeof out === 'string') return parseJsonLoose(out);
-  if (!out || typeof out !== 'object') return null;
-  const o = out as Record<string, unknown>;
-  // Older text models: { response: "…" } or { response: {…} } in JSON mode.
-  if ('response' in o) return typeof o.response === 'string' ? parseJsonLoose(o.response) : o.response;
-  // Chat completions: { choices: [{ message: { content } }] }.
-  const choice = Array.isArray(o.choices) ? (o.choices[0] as { message?: { content?: unknown } } | undefined) : undefined;
-  if (choice?.message) {
-    const c = choice.message.content;
-    return typeof c === 'string' ? parseJsonLoose(c) : c ?? null;
-  }
-  // Responses API: { output: [{ type: "message", content: [{ type: "output_text", text }] }] }.
-  if (Array.isArray(o.output)) {
-    for (const item of o.output as { type?: string; content?: { type?: string; text?: string }[] }[]) {
-      const text = item?.type === 'message' ? item.content?.find((c) => c.type === 'output_text')?.text : undefined;
-      if (text) return parseJsonLoose(text);
-    }
-  }
-  return null;
 }

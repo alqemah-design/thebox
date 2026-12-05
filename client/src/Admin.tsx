@@ -22,8 +22,7 @@ export interface Settings {
   disabledCards: CardId[];
   footballEnabled: boolean;
   footballPaidOnly: boolean;
-  footballAiEngine: 'workers' | 'claude';
-  footballAiModel: string;
+  footballAiEngine: 'none' | 'claude';
   /** Masked by the server. */
   claudeApiKey: string;
   hasClaudeKey: boolean;

@@ -15,7 +15,6 @@ import { Stats } from './stats';
 import { Updates } from './updates';
 import { appVersion } from './version';
 import { makeFootballAi } from './footballAi';
-import { mockWorkersAi } from './testAi';
 
 export { GameRoom } from './room';
 
@@ -341,10 +340,11 @@ export default {
           const st = await s.settings.get();
           const testing = env.ALLOW_TEST_HOOKS === '1';
           return makeFootballAi(
-            { engine: st.footballAiEngine, workersModel: st.footballAiModel, claudeModel: st.claudeModel, claudeKey: st.claudeApiKey },
-            { ai: testing && env.TEST_AI === 'mock' ? mockWorkersAi : env.AI, claudeBaseUrl: testing ? env.ANTHROPIC_API_BASE || undefined : undefined },
+            { claudeModel: st.claudeModel, claudeKey: st.footballAiEngine === 'claude' ? st.claudeApiKey : '' },
+            { claudeBaseUrl: testing ? env.ANTHROPIC_API_BASE || undefined : undefined },
           );
         },
+        wikidataApiBase: env.ALLOW_TEST_HOOKS === '1' && env.WIKIDATA_API_BASE ? env.WIKIDATA_API_BASE : undefined,
         ip,
       });
     }
