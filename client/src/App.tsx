@@ -461,7 +461,8 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 /* ---------------- Item picker (used for hiding and guessing) ---------------- */
 
 function ItemPicker({ onPick, placeholder, actionLabel, section, suggest = true }: {
-  onPick: (item: Item) => void;
+  /** The thing picked, and what the player had typed (kept for the owner when it is not a known name). */
+  onPick: (item: Item, typed: string) => void;
   placeholder: string;
   actionLabel: string;
   section: SectionId;
@@ -489,7 +490,7 @@ function ItemPicker({ onPick, placeholder, actionLabel, section, suggest = true 
           )}
           <div className="choices">
             {(exact ? [exact] : suggest ? results.map((r) => r.value) : []).map((item) => (
-              <button key={item.id} className={`choice ${exact ? 'big' : ''}`} onClick={() => onPick(item)}>
+              <button key={item.id} className={`choice ${exact ? 'big' : ''}`} onClick={() => onPick(item, text)}>
                 <span className="icon">{item.icon}</span> {item.name}
                 {exact && <span className="action">{actionLabel}</span>}
               </button>
@@ -503,7 +504,7 @@ function ItemPicker({ onPick, placeholder, actionLabel, section, suggest = true 
           <h4>{c}</h4>
           <div className="choices">
             {enabledItems(section).filter((i) => i.category === c).map((item) => (
-              <button key={item.id} className="choice" onClick={() => onPick(item)}>
+              <button key={item.id} className="choice" onClick={() => onPick(item, text)}>
                 <span className="icon">{item.icon}</span> {item.name}
               </button>
             ))}
@@ -580,8 +581,8 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
     if (!ideas.length) setIdeas(shuffle(hardItems(section)).slice(0, 4));
   }, [cv]);
   const hideSuggest = s.perks?.hideSuggestions !== false;
-  const pick = async (item: Item) => {
-    const res = await call('item:hide', { itemId: item.id });
+  const pick = async (item: Item, typed: string) => {
+    const res = await call('item:hide', { itemId: item.id, typed });
     if (!res.ok) notify(res.error);
   };
   // With cards, a player is done once they have hidden an item and drawn a card.
@@ -615,7 +616,7 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
         <div className="ideas hard-ideas">
           <span className="small">🔥 تبي تصعّبها؟</span>
           {ideas.map((item) => (
-            <button key={item.id} className="idea" onClick={() => pick(item)}>{item.icon} {item.name}</button>
+            <button key={item.id} className="idea" onClick={() => pick(item, '')}>{item.icon} {item.name}</button>
           ))}
           <button className="idea more" onClick={() => setIdeas(shuffle(hardItems(section)).slice(0, 4))} aria-label="أفكار أخرى">🔄</button>
         </div>
@@ -1063,9 +1064,9 @@ function GuessPanel({ s, target, setTarget, canGuess, notify }: {
   const [choosing, setChoosing] = useState(false);
   const targetPlayer = s.players.find((p) => p.id === target);
   const boxes = s.players.filter(canGuess);
-  const submit = async (item: Item) => {
+  const submit = async (item: Item, typed: string) => {
     if (!target) return;
-    const res = await call<{ correct: boolean }>('guess:submit', { targetId: target, itemId: item.id });
+    const res = await call<{ correct: boolean }>('guess:submit', { targetId: target, itemId: item.id, typed });
     if (!res.ok) return notify(res.error);
     notify(res.correct ? '🎉 صح! انكشف الصندوق' : '❌ تخمين خاطئ… ستخسر دورك القادم');
   };
@@ -1399,8 +1400,8 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
   const wrong = s.guesses.filter((g) => !g.correct).slice().reverse();
   const name = (id: string) => s.players.find((p) => p.id === id);
 
-  const submit = async (item: Item) => {
-    const res = await call<{ correct: boolean }>('guess:submit', { targetId: MYSTERY_ID, itemId: item.id });
+  const submit = async (item: Item, typed: string) => {
+    const res = await call<{ correct: boolean }>('guess:submit', { targetId: MYSTERY_ID, itemId: item.id, typed });
     if (!res.ok) return notify(res.error);
     if (!res.correct) notify('❌ تخمين خاطئ… ستخسر دورك في اللفة القادمة');
   };

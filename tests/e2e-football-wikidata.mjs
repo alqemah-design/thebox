@@ -137,7 +137,7 @@ await page.getByRole('button', { name: `تعديل ${target.name}` }).click();
 check('no AI button while the AI check is off', (await page.getByRole('button', { name: '🤖 تحقق بالذكاء الاصطناعي' }).count()) === 0);
 await page.getByRole('button', { name: 'إلغاء' }).click();
 await page.getByRole('button', { name: 'التحقق بالذكاء الاصطناعي' }).click();
-await page.getByText('تفعيل التحقق بـ Claude').click();
+await page.getByText('تفعيل Claude', { exact: true }).click();
 await page.getByLabel('مفتاح Claude').fill('sk-ant-api03-e2e-key-1234');
 await page.getByTestId('ai-save').click();
 await page.getByRole('button', { name: /التحقق بالذكاء الاصطناعي \(مفعّل\)/ }).waitFor();

@@ -2,11 +2,11 @@
 // WebSockets (Hibernation API) and its timers (one storage alarm). This is the Cloudflare
 // counterpart of the room handling in src/server/index.ts and keeps the same event contract.
 import { DurableObject } from 'cloudflare:workers';
-import { ITEMS_BY_ID, QUESTIONS_BY_ID, enabledQuestions, refreshDatedAnswers, sectionPlayable } from '../shared/content';
+import { ITEMS_BY_ID, QUESTIONS_BY_ID, enabledItems, enabledQuestions, refreshDatedAnswers, sectionPlayable } from '../shared/content';
 import * as engine from '../shared/gameEngine';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { CARD_IDS } from '../shared/cards';
-import { matchQuestion } from '../shared/matcher';
+import { ITEM_EXACT_SCORE, matchItems, matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
 import type { GameState, Perks } from '../shared/types';
 import { AccountError } from '../server/accountsCore';
@@ -333,19 +333,25 @@ export class GameRoom extends DurableObject<Env> {
         }
         await this.commit(engine.hideItem(state(), me(), itemId, Date.now()));
         reply({ ok: true });
+        this.noteTypedItem(clean(p.typed, 80), 'hide', itemId);
         return;
       }
       // ----- Free play: the players write the things, the questions and the answers -----
       case 'free:hide': {
-        await this.commit(engine.hideFree(state(), me(), clean(p.text, 80), Date.now()));
+        const text = clean(p.text, 80);
+        await this.commit(engine.hideFree(state(), me(), text, Date.now()));
         reply({ ok: true });
+        this.noteTypedItem(text, 'free', null);
         return;
       }
       case 'free:ask': {
-        const next = engine.askFree(state(), me(), clean(p.text, 200), Date.now());
+        const text = clean(p.text, 200);
+        const next = engine.askFree(state(), me(), text, Date.now());
         if (d.stats) d.stats.questions++;
         await this.commit(next);
         reply({ ok: true });
+        // A free question the everyday questions do not cover: an idea for a new question.
+        if (!matchQuestion(text, enabledQuestions('general')).understood) this.background(this.stats.logTerm('question', text, 'free', null, Date.now()));
         return;
       }
       case 'free:answer': {
@@ -405,10 +411,12 @@ export class GameRoom extends DurableObject<Env> {
         return;
       }
       case 'guess:submit': {
-        const next = engine.guess(state(), me(), clean(p.targetId, 64), clean(p.itemId, 40), Date.now());
+        const itemId = clean(p.itemId, 40);
+        const next = engine.guess(state(), me(), clean(p.targetId, 64), itemId, Date.now());
         const correct = next.guesses[next.guesses.length - 1].correct;
         await this.commit(next);
         reply({ ok: true, correct });
+        this.noteTypedItem(clean(p.typed, 80), 'guess', itemId);
         return;
       }
       case 'guess:skip': {
@@ -710,6 +718,22 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   /** D1 bookkeeping that must never slow down or break the game. */
+  /**
+   * A thing a player typed (while hiding or guessing, or in free play) that matches no thing of the
+   * section well enough: kept, without the player's name, for the owner's AI review.
+   */
+  private noteTypedItem(typed: string, source: 'hide' | 'guess' | 'free', pickedId: string | null) {
+    const norm = normalizeArabic(typed);
+    if (Array.from(norm).length < 3) return;
+    const section = source === 'free' ? 'general' : engine.sectionOfGame(this.data?.state ?? {});
+    const items = enabledItems(section);
+    // The start of a known name («ملع», then «ملعقة» picked from the list) is not a new thing.
+    if (items.some((i) => [i.name, ...i.aliases].some((n) => normalizeArabic(n).startsWith(norm)))) return;
+    const best = matchItems(typed, items, 1)[0];
+    if (best && best.score >= ITEM_EXACT_SCORE) return;
+    this.background(this.stats.logTerm('item', typed, source, pickedId, Date.now()));
+  }
+
   private background(p: Promise<unknown>) {
     this.ctx.waitUntil(p.catch((err) => console.error('background task failed', err instanceof Error ? err.message : err)));
   }

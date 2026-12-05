@@ -88,6 +88,9 @@ export interface DayRow {
   tvRooms: number;
 }
 
+export type TermKind = 'item' | 'question';
+export type TermSource = 'hide' | 'guess' | 'free';
+
 export class Stats {
   constructor(private db: StatsDb) {}
 
@@ -143,6 +146,24 @@ export class Stats {
            status = CASE WHEN status = 'added' THEN 'new' ELSE status END`,
       )
       .bind(norm, text, now, now, guessId ?? null)
+      .run();
+  }
+
+  /**
+   * A thing or question a player typed that the content does not have (see player_terms in
+   * migrations/0009): counted by its normalized text, for the AI review in the admin panel.
+   */
+  async logTerm(kind: TermKind, typed: string, source: TermSource, pickedId: string | null, now: number) {
+    const text = typed.replace(/\s+/g, ' ').trim().slice(0, 120);
+    const norm = normalizeArabic(text).slice(0, 120);
+    if (norm.length < 2) return;
+    await this.db
+      .prepare(
+        `INSERT INTO player_terms (kind, norm, typed, source, picked_id, count, first_at, last_at, status) VALUES (?, ?, ?, ?, ?, 1, ?, ?, 'new')
+         ON CONFLICT(kind, norm) DO UPDATE SET count = count + 1, last_at = excluded.last_at,
+           picked_id = COALESCE(excluded.picked_id, picked_id)`,
+      )
+      .bind(kind, norm, text, source, pickedId, now, now)
       .run();
   }
 
@@ -283,6 +304,14 @@ export class Stats {
     await this.db.prepare('DELETE FROM daily_visits WHERE day < ?').bind(dayKey(now - 400 * DAY_MS)).run();
     await this.db.prepare('DELETE FROM card_uses WHERE day < ?').bind(dayKey(now - 400 * DAY_MS)).run();
     await this.db.prepare("DELETE FROM unmatched_questions WHERE status != 'new' AND last_at < ?").bind(now - 90 * DAY_MS).run();
+    // Typed things and questions: reviewed ones go after 90 days, and at most 3000 wait for review.
+    await this.db.prepare("DELETE FROM player_terms WHERE status != 'new' AND last_at < ?").bind(now - 90 * DAY_MS).run();
+    await this.db
+      .prepare(
+        `DELETE FROM player_terms WHERE status = 'new' AND (kind || ':' || norm) NOT IN
+           (SELECT kind || ':' || norm FROM player_terms WHERE status = 'new' ORDER BY count DESC, last_at DESC LIMIT 3000)`,
+      )
+      .run();
     await this.db
       .prepare(
         `DELETE FROM unmatched_questions WHERE status = 'new' AND norm NOT IN

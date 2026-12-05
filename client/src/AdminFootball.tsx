@@ -611,7 +611,7 @@ const CLAUDE_MODELS: [string, string][] = [
 ];
 
 /** The optional AI check of a player (Claude, with web search, on the owner's API key). */
-function AiCheckSettings({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+export function AiCheckSettings({ settings, onSaved, label = 'التحقق بالذكاء الاصطناعي', hint }: { settings: Settings; onSaved: () => void; label?: string; hint?: string }) {
   const [open, setOpen] = useState(false);
   const [on, setOn] = useState<boolean>(settings.footballAiEngine === 'claude');
   const knownClaude = CLAUDE_MODELS.some(([id]) => id === settings.claudeModel);
@@ -634,12 +634,12 @@ function AiCheckSettings({ settings, onSaved }: { settings: Settings; onSaved: (
   const state = settings.footballAiEngine === 'claude' && settings.hasClaudeKey ? 'مفعّل' : 'غير مفعّل';
   return (
     <>
-      <button type="button" className="btn small ghost" onClick={() => setOpen(true)} aria-label={`التحقق بالذكاء الاصطناعي (${state})`}>⚙️ التحقق بالذكاء الاصطناعي ({state})</button>
+      <button type="button" className="btn small ghost" onClick={() => setOpen(true)} aria-label={`${label} (${state})`}>⚙️ {label} ({state})</button>
       {open && (
-        <Sheet label="التحقق بالذكاء الاصطناعي">
-          <h3>التحقق بالذكاء الاصطناعي (اختياري)</h3>
-          <p className="hint">يضيف في نموذج اللاعب زر «🤖 تحقق بالذكاء الاصطناعي»: يبحث Claude في الإنترنت عن النادي الحالي والاعتزال والبطولات، وتراجع النتيجة قبل الحفظ. مفيد للاعبين غير الموجودين في Wikidata أو حديثي الانتقال. يحتاج مفتاح API مدفوعاً حسب الاستخدام.</p>
-          <Toggle label="تفعيل التحقق بـ Claude" help="" checked={on} onChange={setOn} />
+        <Sheet label={label}>
+          <h3>{label} (اختياري)</h3>
+          <p className="hint">{hint ?? <>يضيف في نموذج اللاعب زر «🤖 تحقق بالذكاء الاصطناعي»: يبحث Claude في الإنترنت عن النادي الحالي والاعتزال والبطولات، وتراجع النتيجة قبل الحفظ. مفيد للاعبين غير الموجودين في Wikidata أو حديثي الانتقال. يحتاج مفتاح API مدفوعاً حسب الاستخدام.</>}</p>
+          <Toggle label="تفعيل Claude" help="" checked={on} onChange={setOn} />
           {on && (
             <>
               <Field label="مفتاح Claude API" help={settings.hasClaudeKey ? `محفوظ (${settings.claudeApiKey}). اتركه فارغاً للإبقاء عليه.` : 'من console.anthropic.com ← API Keys. يُحفظ في الخادم فقط ولا يصل للاعبين.'}>

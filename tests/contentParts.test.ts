@@ -63,6 +63,13 @@ describe('content in parts', () => {
     const g = sectionBundle(DEFAULT_CONTENT, 'general', 7);
     expect(g.items.some((i) => i.section)).toBe(false);
     expect(byteLength(JSON.stringify(g))).toBeLessThan(byteLength(JSON.stringify(DEFAULT_CONTENT)));
+    // No answers, facts or question wordings: the server answers and matches questions.
+    expect(g.items.every((i) => i.yes.length === 0 && i.sometimes.length === 0 && !i.facts)).toBe(true);
+    expect(b.items.every((i) => !i.facts && i.icon)).toBe(true);
+    expect(g.questions.every((q) => q.variants.length === 0 && q.text && q.attr)).toBe(true);
+    const spoon = DEFAULT_CONTENT.items.find((i) => i.id === 'spoon')!;
+    expect(g.items.find((i) => i.id === 'spoon')).toMatchObject({ name: spoon.name, aliases: spoon.aliases, icon: spoon.icon, category: spoon.category });
+    expect(byteLength(JSON.stringify(g.items))).toBeLessThan(byteLength(JSON.stringify(DEFAULT_CONTENT.items.filter((i) => !i.section))) / 2);
     const meta = sectionBundle(DEFAULT_CONTENT, 'meta', 7);
     expect(meta.items).toEqual([]);
     expect(meta.questions).toEqual([]);
