@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import playersJson from '../../content/football/players.json';
 import { normalizeArabic } from '../../src/shared/arabicNormalize';
 import { CLUBS, LEAGUES, NATIONS, cleanFacts, playerGroup, type AwardId, type LeagueId, type PlayerFacts, type Pos } from '../../src/shared/football';
-import { clubName, clubOfQid, clubSpells, isClub, leagueOfTeam, nationOfQid, seniorNation, yearOf, type WdEntity } from '../../src/shared/wikidata';
+import { CLUB_COMPETITIONS, clubName, clubOfQid, clubSpells, clubTitles, isClub, leagueOfQid, leagueOfTeam, nationOfQid, seasonYears, seniorNation, yearOf, type SeasonWin, type WdEntity } from '../../src/shared/wikidata';
 import { makeClient } from './wd';
 
 const cacheDir = process.argv[2] ?? '.wikidata-cache';
@@ -29,8 +29,14 @@ const raw = JSON.parse(readFileSync(join(cacheDir, 'raw.json'), 'utf8')) as {
   teams: Record<string, WdEntity | null>;
   events: Record<string, WdEntity | null>;
   leagues: Record<string, WdEntity | null>;
+  seasons?: { comp: string; winner: string; start?: string; end?: string; point?: string; label?: string }[];
 };
 const NOW = new Date(raw.fetched);
+// Season winners (club competitions and top-flight leagues), with their years.
+const WINS: SeasonWin[] = (raw.seasons ?? []).flatMap((r) => {
+  const y = seasonYears(r);
+  return y ? [{ comp: r.comp, winner: r.winner, ...y }] : [];
+});
 const YEAR = NOW.getUTCFullYear();
 const { players, teams, events } = raw;
 
@@ -215,6 +221,13 @@ function build(qid: string): Built | null {
     (p.claims.P54 ?? []).filter((c) => (teams[c.v]?.claims.P17 ?? []).some((x) => nationOfQid(x.v) === nation) && !isClub(teams[c.v])).map((c) => c.v),
   );
   const myClubs = new Set(spells.map((s) => s.team));
+  // Club titles from the seasons their club won while they were there (inferred from the dates).
+  const before = awards.size;
+  for (const comp of clubTitles(spells, WINS, YEAR)) {
+    const award = CLUB_COMPETITIONS[comp] ?? (leagueOfQid(comp) || comp === 'Q754839' ? 'league' : undefined);
+    if (award) awards.add(award);
+  }
+  if (awards.size > before) notes.push('بطولات الأندية مستنتجة من مواسم فوز أنديته: راجعها');
   let wc = false;
   for (const c of p.claims.P1344 ?? []) {
     const ev = events[c.v];
