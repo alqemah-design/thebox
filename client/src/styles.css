@@ -834,3 +834,15 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .fb-ai-fill { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .fb-warns { list-style: none; margin: 0; padding: 8px 10px; border-radius: 10px; background: #ffc94d14; font-size: 0.85rem; line-height: 1.7; display: flex; flex-direction: column; gap: 2px; }
 .ok-text { color: var(--yes); font-weight: 700; }
+
+/* Guessing: the «pass the turn» bar stays at the bottom of the screen (players forgot to pass) */
+.pass-bar {
+  position: fixed; z-index: 14; bottom: calc(10px + env(safe-area-inset-bottom));
+  inset-inline-start: 12px; inset-inline-end: 112px; max-width: 560px;
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 18px;
+  background: var(--card); border: 2px solid var(--accent); box-shadow: 0 8px 24px #0008;
+  animation: pop 0.25s ease-out;
+}
+.pass-bar-text { flex: 1; min-width: 0; font-weight: 700; font-size: 0.95rem; }
+.pass-btn { flex: 0 0 auto; font-size: 1.1rem; padding: 12px 18px; }
+.app:has(.pass-bar) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

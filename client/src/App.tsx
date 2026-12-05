@@ -455,7 +455,14 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
 /* ---------------- Item picker (used for hiding and guessing) ---------------- */
 
-function ItemPicker({ onPick, placeholder, actionLabel, section }: { onPick: (item: Item) => void; placeholder: string; actionLabel: string; section: SectionId }) {
+function ItemPicker({ onPick, placeholder, actionLabel, section, suggest = true }: {
+  onPick: (item: Item) => void;
+  placeholder: string;
+  actionLabel: string;
+  section: SectionId;
+  /** Off (from the admin panel): no «did you mean» list and no browse list, only the exact name. */
+  suggest?: boolean;
+}) {
   const [text, setText] = useState('');
   const [browse, setBrowse] = useState(false);
   const cv = useContentVersion();
@@ -470,11 +477,13 @@ function ItemPicker({ onPick, placeholder, actionLabel, section }: { onPick: (it
         <>
           {exact ? (
             <p className="hint">وجدناه 👇</p>
-          ) : (
+          ) : suggest ? (
             <p className="hint">ليس في القائمة بهذا الاسم. هل تقصد أحد هذه؟</p>
+          ) : (
+            <p className="hint">لم نجده بهذا الاسم: اكتبه كاملاً أو بطريقة أخرى</p>
           )}
           <div className="choices">
-            {(exact ? [exact] : results.map((r) => r.value)).map((item) => (
+            {(exact ? [exact] : suggest ? results.map((r) => r.value) : []).map((item) => (
               <button key={item.id} className={`choice ${exact ? 'big' : ''}`} onClick={() => onPick(item)}>
                 <span className="icon">{item.icon}</span> {item.name}
                 {exact && <span className="action">{actionLabel}</span>}
@@ -483,8 +492,8 @@ function ItemPicker({ onPick, placeholder, actionLabel, section }: { onPick: (it
           </div>
         </>
       )}
-      <button className="link" onClick={() => setBrowse((b) => !b)}>{browse ? 'إخفاء القائمة' : section === 'football' ? 'تصفح كل اللاعبين' : 'تصفح كل الأصناف'}</button>
-      {browse && categories.map((c) => (
+      {suggest && <button className="link" onClick={() => setBrowse((b) => !b)}>{browse ? 'إخفاء القائمة' : section === 'football' ? 'تصفح كل اللاعبين' : 'تصفح كل الأصناف'}</button>}
+      {suggest && browse && categories.map((c) => (
         <div key={c}>
           <h4>{c}</h4>
           <div className="choices">
@@ -512,6 +521,7 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
   const section = sectionOfState(s);
   const football = section === 'football';
   const [ideas, setIdeas] = useState(() => shuffle(hardItems(section)).slice(0, 4));
+  const hideSuggest = s.perks?.hideSuggestions !== false;
   const pick = async (item: Item) => {
     const res = await call('item:hide', { itemId: item.id });
     if (!res.ok) notify(res.error);
@@ -539,8 +549,8 @@ function Hide({ s, offset, notify }: { s: PublicState; offset: number; notify: N
         </div>
       )}
       {hidden && <CardDraw s={s} notify={notify} />}
-      <ItemPicker onPick={pick} section={section} placeholder={football ? 'مثلاً: ميسي، سالم الدوسري، صلاح…' : 'مثلاً: ملعقة، سيارة، قطة…'} actionLabel="خبّئه" />
-      {s.perks?.hardItemsLocked ? (
+      <ItemPicker onPick={pick} section={section} suggest={hideSuggest} placeholder={football ? 'مثلاً: ميسي، سالم الدوسري، صلاح…' : 'مثلاً: ملعقة، سيارة، قطة…'} actionLabel="خبّئه" />
+      {!hideSuggest ? null : s.perks?.hardItemsLocked ? (
         <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الروم مشتركاً</span></div>
       ) : (
         <div className="ideas hard-ideas">
@@ -893,14 +903,30 @@ function GuessPanel({ s, target, notify }: { s: PublicState; target: string | nu
   return (
     <div className="panel">
       {!targetPlayer ? (
-        <p className="hint">تعرف ما في صندوق أحدهم؟ اضغط على صندوقه ثم «خمّن هذا الصندوق»، أو مرّر الدور.</p>
+        <p className="hint">تعرف ما في صندوق أحدهم؟ اضغط على صندوقه ثم «خمّن هذا الصندوق». ما تبي تخمّن؟ اضغط «⏭️ مرّر الدور» في الأسفل.</p>
       ) : (
         <>
           <p className="hint">ماذا يوجد في صندوق <Avatar a={targetPlayer.avatar} /> {targetPlayer.name}؟</p>
-          <ItemPicker onPick={submit} section={sectionOfState(s)} placeholder="اكتب تخمينك…" actionLabel="خمّن" key={target} />
+          <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.guessSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" key={target} />
         </>
       )}
-      <button className="btn ghost" onClick={skip}>تمرير الدور بدون تخمين</button>
+      <PassBar onPass={skip} />
+    </div>
+  );
+}
+
+/**
+ * After their question, a player either guesses or passes; many forgot to pass. A bar fixed at the
+ * bottom of the screen, always in sight, with a big button.
+ */
+function PassBar({ onPass }: { onPass: () => void }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="pass-bar" role="region" aria-label="إنهاء الدور">
+      <span className="pass-bar-text">ما تبي تخمّن؟</span>
+      <button className="btn primary pass-btn" disabled={busy} onClick={async () => { setBusy(true); await onPass(); setBusy(false); }}>
+        ⏭️ مرّر الدور
+      </button>
     </div>
   );
 }
@@ -1209,8 +1235,8 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
       {myTurn && s.phase === 'guessing' && (
         <div className="panel">
           <p className="hint">عرفت وش في الصندوق؟ خمّن الآن، أو مرّر الدور. التخمين الخاطئ يخسّرك دورك القادم.</p>
-          <ItemPicker onPick={submit} section={sectionOfState(s)} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
-          <button className="btn ghost" onClick={skip}>تمرير الدور بدون تخمين</button>
+          <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.guessSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
+          <PassBar onPass={skip} />
         </div>
       )}
       {mine.skipNext && <p className="hint center">⏭️ خمّنت خطأ، فستخسر دورك القادم</p>}

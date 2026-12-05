@@ -27,6 +27,11 @@ export interface Settings {
   cardsPaidOnly: boolean;
   /** Cards the owner took out of the deck. */
   disabledCards: CardId[];
+  /** While hiding: «did you mean» suggestions, the browse list and the 🔥 ideas. Off = only the
+   *  exact name is accepted (with few things, the suggestions give the list away). */
+  hideSuggestions: boolean;
+  /** While guessing: the same suggestions and browse list. */
+  guessSuggestions: boolean;
   /** The football section (hide a footballer) can be chosen in the lobby. */
   footballEnabled: boolean;
   /** The football section is only for rooms owned by paid accounts. */
@@ -99,6 +104,8 @@ export const DEFAULTS: Settings = {
   cardsEnabled: true,
   cardsPaidOnly: false,
   disabledCards: [],
+  hideSuggestions: true,
+  guessSuggestions: true,
   footballEnabled: true,
   footballPaidOnly: false,
   footballAiEngine: 'none',
@@ -183,6 +190,8 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('cardsPaidOnly' in patch) next.cardsPaidOnly = patch.cardsPaidOnly === true;
   if ('footballEnabled' in patch) next.footballEnabled = patch.footballEnabled === true;
   if ('footballPaidOnly' in patch) next.footballPaidOnly = patch.footballPaidOnly === true;
+  if ('hideSuggestions' in patch) next.hideSuggestions = patch.hideSuggestions !== false;
+  if ('guessSuggestions' in patch) next.guessSuggestions = patch.guessSuggestions !== false;
   if ('footballAiEngine' in patch) {
     // "workers" (the free Cloudflare models, removed: they made players up) is read as off.
     const e = String(patch.footballAiEngine);

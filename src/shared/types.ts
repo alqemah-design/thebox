@@ -197,6 +197,9 @@ export interface Perks {
   footballAvailable?: boolean;
   /** The football section is only for rooms owned by paid accounts, and this one is not. */
   footballLocked?: boolean;
+  /** Suggestions and the browse list while hiding / guessing (absent = shown). */
+  hideSuggestions?: boolean;
+  guessSuggestions?: boolean;
   /** TV/presenter screens currently showing this room. */
   screens: number;
   /** Content version the server uses; the client reloads its content when this changes. */

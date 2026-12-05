@@ -1,7 +1,7 @@
 // Admin panel: timers, live rooms, what players typed, and app updates.
 import { useEffect, useMemo, useState } from 'react';
 import { normalizeArabic } from '../../src/shared/arabicNormalize';
-import { api, Field, fmtDate, type Settings } from './Admin';
+import { api, Field, fmtDate, Toggle, type Settings } from './Admin';
 
 /* ---------------- Timers ---------------- */
 
@@ -22,6 +22,12 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
   const [f, setF] = useState(pick(settings));
   const [msg, setMsg] = useState('');
   const dirty = JSON.stringify(f) !== JSON.stringify(pick(settings));
+  const [toggleMsg, setToggleMsg] = useState('');
+  const saveToggle = async (patch: Partial<Settings>) => {
+    const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
+    setToggleMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الرومات خلال ثوانٍ' : `❌ ${res.error}`);
+    if (res.ok) onSaved();
+  };
   const save = async (values = f) => {
     const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(values) });
     if (!res.ok) return setMsg(`❌ ${res.error}`);
@@ -42,6 +48,15 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
         <button className="btn ghost" onClick={() => confirm('إرجاع المؤقتات للقيم الافتراضية؟') && save(DEFAULT_TIMERS)}>القيم الافتراضية</button>
         {msg && <span role="status">{msg}</span>}
       </div>
+
+      <h2>اقتراحات الأشياء</h2>
+      <p className="hint">
+        عند الكتابة تظهر «هل تقصد أحد هذه؟» وقائمة «تصفح كل الأصناف». مع محتوى قليل تكشف هذه الاقتراحات الأشياء الممكنة وتسهّل التخمين:
+        أطفئها الآن، وشغّلها لاحقاً إذا كبر المحتوى (مثلاً أكثر من ١٠٠٠ شيء). عند الإطفاء يُقبل الاسم الصحيح فقط.
+      </p>
+      <Toggle label="الاقتراحات عند الإخفاء" help="هل تقصد، وتصفح الأصناف، و🔥 الأفكار الصعبة" checked={settings.hideSuggestions} onChange={(v) => saveToggle({ hideSuggestions: v })} />
+      <Toggle label="الاقتراحات عند التخمين" help="هل تقصد، وتصفح الأصناف عند تخمين صندوق" checked={settings.guessSuggestions} onChange={(v) => saveToggle({ guessSuggestions: v })} />
+      {toggleMsg && <p role="status">{toggleMsg}</p>}
     </section>
   );
 }
