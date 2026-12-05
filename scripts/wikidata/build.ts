@@ -184,7 +184,8 @@ function build(qid: string): Built | null {
   // Retired: died, or every club spell ended (a year ago or more) when they were 33 or older. A
   // young player with no open spell is a gap in Wikidata (Kanno, Rúben Neves), not a retirement;
   // a very old open spell is a gap too, not a 45-year-old still playing.
-  let retired: number | undefined = died;
+  // A player who died stopped playing when their last club spell ended (Di Stéfano: 1966, died 2014).
+  let retired: number | undefined = died ? (!current && lastEnd && lastEnd <= died ? lastEnd : died) : undefined;
   if (!retired && !current && lastEnd && lastEnd < YEAR && lastEnd - born >= 33) retired = lastEnd;
   // Thirty or more and without a club for two years: retired (Hazard).
   if (!retired && !current && lastEnd && lastEnd <= YEAR - 2 && lastEnd - born >= 30) {
