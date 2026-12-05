@@ -35,10 +35,6 @@
     }
   ],
 
-  // Cloudflare Workers AI for the football tab's AI helper (free daily allowance, nothing to set up).
-  // It has no local simulator: `wrangler dev` without --local asks for a Cloudflare login to reach it.
-  "ai": { "binding": "AI" },
-
   // Hourly: clean-up of expired rate limits, sessions and login codes; follow app updates and
   // start one scheduled for tonight (00:17 UTC = 3:17 AM Riyadh).
   "triggers": { "crons": ["17 * * * *"] },

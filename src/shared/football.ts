@@ -30,56 +30,77 @@ export interface Nation {
   gulf?: boolean;
   /** Other ways players name the country. */
   also?: string[];
+  /** Wikidata item of the country (and of former states its players are listed under). */
+  qid: string;
+  qids?: string[];
 }
 
 export const NATIONS: Record<string, Nation> = {
-  sa: { name: 'السعودية', adj: 'سعودي', flag: '🇸🇦', cont: 'as', arab: true, gulf: true, also: ['المنتخب السعودي', 'الأخضر'] },
-  qa: { name: 'قطر', adj: 'قطري', flag: '🇶🇦', cont: 'as', arab: true, gulf: true, also: ['العنابي'] },
-  ae: { name: 'الإمارات', adj: 'إماراتي', flag: '🇦🇪', cont: 'as', arab: true, gulf: true, also: ['الأبيض الإماراتي'] },
-  kw: { name: 'الكويت', adj: 'كويتي', flag: '🇰🇼', cont: 'as', arab: true, gulf: true },
-  om: { name: 'عُمان', adj: 'عُماني', flag: '🇴🇲', cont: 'as', arab: true, gulf: true },
-  bh: { name: 'البحرين', adj: 'بحريني', flag: '🇧🇭', cont: 'as', arab: true, gulf: true },
-  iq: { name: 'العراق', adj: 'عراقي', flag: '🇮🇶', cont: 'as', arab: true, also: ['أسود الرافدين'] },
-  jo: { name: 'الأردن', adj: 'أردني', flag: '🇯🇴', cont: 'as', arab: true },
-  eg: { name: 'مصر', adj: 'مصري', flag: '🇪🇬', cont: 'af', arab: true, also: ['الفراعنة'] },
-  ma: { name: 'المغرب', adj: 'مغربي', flag: '🇲🇦', cont: 'af', arab: true, also: ['أسود الأطلس'] },
-  dz: { name: 'الجزائر', adj: 'جزائري', flag: '🇩🇿', cont: 'af', arab: true, also: ['محاربي الصحراء'] },
-  tn: { name: 'تونس', adj: 'تونسي', flag: '🇹🇳', cont: 'af', arab: true, also: ['نسور قرطاج'] },
-  br: { name: 'البرازيل', adj: 'برازيلي', flag: '🇧🇷', cont: 'sa', also: ['السامبا', 'السيليساو'] },
-  ar: { name: 'الأرجنتين', adj: 'أرجنتيني', flag: '🇦🇷', cont: 'sa', also: ['التانغو'] },
-  uy: { name: 'الأوروغواي', adj: 'أوروغوياني', flag: '🇺🇾', cont: 'sa', also: ['الاورغواي'] },
-  co: { name: 'كولومبيا', adj: 'كولومبي', flag: '🇨🇴', cont: 'sa' },
-  fr: { name: 'فرنسا', adj: 'فرنسي', flag: '🇫🇷', cont: 'eu', also: ['الديوك'] },
-  es: { name: 'إسبانيا', adj: 'إسباني', flag: '🇪🇸', cont: 'eu', also: ['اسبانيا'] },
-  pt: { name: 'البرتغال', adj: 'برتغالي', flag: '🇵🇹', cont: 'eu' },
-  de: { name: 'ألمانيا', adj: 'ألماني', flag: '🇩🇪', cont: 'eu', also: ['المانيا', 'المانشافت'] },
-  it: { name: 'إيطاليا', adj: 'إيطالي', flag: '🇮🇹', cont: 'eu', also: ['ايطاليا', 'الآزوري'] },
-  en: { name: 'إنجلترا', adj: 'إنجليزي', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', cont: 'eu', also: ['انجلترا', 'انقلترا', 'بريطاني'] },
-  wa: { name: 'ويلز', adj: 'ويلزي', flag: '🏴󠁧󠁢󠁷󠁬󠁳󠁿', cont: 'eu' },
-  nl: { name: 'هولندا', adj: 'هولندي', flag: '🇳🇱', cont: 'eu', also: ['الطواحين'] },
-  be: { name: 'بلجيكا', adj: 'بلجيكي', flag: '🇧🇪', cont: 'eu' },
-  hr: { name: 'كرواتيا', adj: 'كرواتي', flag: '🇭🇷', cont: 'eu' },
-  pl: { name: 'بولندا', adj: 'بولندي', flag: '🇵🇱', cont: 'eu' },
-  se: { name: 'السويد', adj: 'سويدي', flag: '🇸🇪', cont: 'eu' },
-  no: { name: 'النرويج', adj: 'نرويجي', flag: '🇳🇴', cont: 'eu' },
-  ua: { name: 'أوكرانيا', adj: 'أوكراني', flag: '🇺🇦', cont: 'eu' },
-  rs: { name: 'صربيا', adj: 'صربي', flag: '🇷🇸', cont: 'eu' },
-  cz: { name: 'التشيك', adj: 'تشيكي', flag: '🇨🇿', cont: 'eu' },
-  ge: { name: 'جورجيا', adj: 'جورجي', flag: '🇬🇪', cont: 'eu' },
-  tr: { name: 'تركيا', adj: 'تركي', flag: '🇹🇷', cont: 'eu' },
-  ng: { name: 'نيجيريا', adj: 'نيجيري', flag: '🇳🇬', cont: 'af' },
-  sn: { name: 'السنغال', adj: 'سنغالي', flag: '🇸🇳', cont: 'af' },
-  cm: { name: 'الكاميرون', adj: 'كاميروني', flag: '🇨🇲', cont: 'af' },
-  ci: { name: 'ساحل العاج', adj: 'إيفواري', flag: '🇨🇮', cont: 'af', also: ['كوت ديفوار', 'عاجي'] },
-  gh: { name: 'غانا', adj: 'غاني', flag: '🇬🇭', cont: 'af' },
-  kr: { name: 'كوريا الجنوبية', adj: 'كوري', flag: '🇰🇷', cont: 'as' },
-  jp: { name: 'اليابان', adj: 'ياباني', flag: '🇯🇵', cont: 'as' },
-  us: { name: 'أمريكا', adj: 'أمريكي', flag: '🇺🇸', cont: 'na', also: ['الولايات المتحدة'] },
-  mx: { name: 'المكسيك', adj: 'مكسيكي', flag: '🇲🇽', cont: 'na' },
+  sa: { name: 'السعودية', adj: 'سعودي', flag: '🇸🇦', cont: 'as', arab: true, gulf: true, also: ['المنتخب السعودي', 'الأخضر'], qid: 'Q851' },
+  qa: { name: 'قطر', adj: 'قطري', flag: '🇶🇦', cont: 'as', arab: true, gulf: true, also: ['العنابي'], qid: 'Q846' },
+  ae: { name: 'الإمارات', adj: 'إماراتي', flag: '🇦🇪', cont: 'as', arab: true, gulf: true, also: ['الأبيض الإماراتي'], qid: 'Q878' },
+  kw: { name: 'الكويت', adj: 'كويتي', flag: '🇰🇼', cont: 'as', arab: true, gulf: true, qid: 'Q817' },
+  om: { name: 'عُمان', adj: 'عُماني', flag: '🇴🇲', cont: 'as', arab: true, gulf: true, qid: 'Q842' },
+  bh: { name: 'البحرين', adj: 'بحريني', flag: '🇧🇭', cont: 'as', arab: true, gulf: true, qid: 'Q398' },
+  iq: { name: 'العراق', adj: 'عراقي', flag: '🇮🇶', cont: 'as', arab: true, also: ['أسود الرافدين'], qid: 'Q796' },
+  jo: { name: 'الأردن', adj: 'أردني', flag: '🇯🇴', cont: 'as', arab: true, qid: 'Q810' },
+  eg: { name: 'مصر', adj: 'مصري', flag: '🇪🇬', cont: 'af', arab: true, also: ['الفراعنة'], qid: 'Q79' },
+  ma: { name: 'المغرب', adj: 'مغربي', flag: '🇲🇦', cont: 'af', arab: true, also: ['أسود الأطلس'], qid: 'Q1028' },
+  dz: { name: 'الجزائر', adj: 'جزائري', flag: '🇩🇿', cont: 'af', arab: true, also: ['محاربي الصحراء'], qid: 'Q262' },
+  tn: { name: 'تونس', adj: 'تونسي', flag: '🇹🇳', cont: 'af', arab: true, also: ['نسور قرطاج'], qid: 'Q948' },
+  br: { name: 'البرازيل', adj: 'برازيلي', flag: '🇧🇷', cont: 'sa', also: ['السامبا', 'السيليساو'], qid: 'Q155' },
+  ar: { name: 'الأرجنتين', adj: 'أرجنتيني', flag: '🇦🇷', cont: 'sa', also: ['التانغو'], qid: 'Q414' },
+  uy: { name: 'الأوروغواي', adj: 'أوروغوياني', flag: '🇺🇾', cont: 'sa', also: ['الاورغواي'], qid: 'Q77' },
+  co: { name: 'كولومبيا', adj: 'كولومبي', flag: '🇨🇴', cont: 'sa', qid: 'Q739' },
+  fr: { name: 'فرنسا', adj: 'فرنسي', flag: '🇫🇷', cont: 'eu', also: ['الديوك'], qid: 'Q142' },
+  es: { name: 'إسبانيا', adj: 'إسباني', flag: '🇪🇸', cont: 'eu', also: ['اسبانيا'], qid: 'Q29' },
+  pt: { name: 'البرتغال', adj: 'برتغالي', flag: '🇵🇹', cont: 'eu', qid: 'Q45' },
+  de: { name: 'ألمانيا', adj: 'ألماني', flag: '🇩🇪', cont: 'eu', also: ['المانيا', 'المانشافت'], qid: 'Q183', qids: ['Q713750'] },
+  it: { name: 'إيطاليا', adj: 'إيطالي', flag: '🇮🇹', cont: 'eu', also: ['ايطاليا', 'الآزوري'], qid: 'Q38' },
+  en: { name: 'إنجلترا', adj: 'إنجليزي', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', cont: 'eu', also: ['انجلترا', 'انقلترا', 'بريطاني'], qid: 'Q21' },
+  wa: { name: 'ويلز', adj: 'ويلزي', flag: '🏴󠁧󠁢󠁷󠁬󠁳󠁿', cont: 'eu', qid: 'Q25' },
+  nl: { name: 'هولندا', adj: 'هولندي', flag: '🇳🇱', cont: 'eu', also: ['الطواحين'], qid: 'Q55', qids: ['Q29999'] },
+  be: { name: 'بلجيكا', adj: 'بلجيكي', flag: '🇧🇪', cont: 'eu', qid: 'Q31' },
+  hr: { name: 'كرواتيا', adj: 'كرواتي', flag: '🇭🇷', cont: 'eu', qid: 'Q224' },
+  pl: { name: 'بولندا', adj: 'بولندي', flag: '🇵🇱', cont: 'eu', qid: 'Q36' },
+  se: { name: 'السويد', adj: 'سويدي', flag: '🇸🇪', cont: 'eu', qid: 'Q34' },
+  no: { name: 'النرويج', adj: 'نرويجي', flag: '🇳🇴', cont: 'eu', qid: 'Q20' },
+  ua: { name: 'أوكرانيا', adj: 'أوكراني', flag: '🇺🇦', cont: 'eu', qid: 'Q212' },
+  rs: { name: 'صربيا', adj: 'صربي', flag: '🇷🇸', cont: 'eu', qid: 'Q403', qids: ['Q37024', 'Q838261'] },
+  cz: { name: 'التشيك', adj: 'تشيكي', flag: '🇨🇿', cont: 'eu', qid: 'Q213' },
+  ge: { name: 'جورجيا', adj: 'جورجي', flag: '🇬🇪', cont: 'eu', qid: 'Q230' },
+  tr: { name: 'تركيا', adj: 'تركي', flag: '🇹🇷', cont: 'eu', qid: 'Q43' },
+  ng: { name: 'نيجيريا', adj: 'نيجيري', flag: '🇳🇬', cont: 'af', qid: 'Q1033' },
+  sn: { name: 'السنغال', adj: 'سنغالي', flag: '🇸🇳', cont: 'af', qid: 'Q1041' },
+  cm: { name: 'الكاميرون', adj: 'كاميروني', flag: '🇨🇲', cont: 'af', qid: 'Q1009' },
+  ci: { name: 'ساحل العاج', adj: 'إيفواري', flag: '🇨🇮', cont: 'af', also: ['كوت ديفوار', 'عاجي'], qid: 'Q1008' },
+  gh: { name: 'غانا', adj: 'غاني', flag: '🇬🇭', cont: 'af', qid: 'Q117' },
+  kr: { name: 'كوريا الجنوبية', adj: 'كوري', flag: '🇰🇷', cont: 'as', qid: 'Q884' },
+  jp: { name: 'اليابان', adj: 'ياباني', flag: '🇯🇵', cont: 'as', qid: 'Q17' },
+  us: { name: 'أمريكا', adj: 'أمريكي', flag: '🇺🇸', cont: 'na', also: ['الولايات المتحدة'], qid: 'Q30' },
+  mx: { name: 'المكسيك', adj: 'مكسيكي', flag: '🇲🇽', cont: 'na', qid: 'Q96' },
+  // Added with the Wikidata player list (countries with many well-known players).
+  ru: { name: 'روسيا', adj: 'روسي', flag: '🇷🇺', cont: 'eu', qid: 'Q159' },
+  ch: { name: 'سويسرا', adj: 'سويسري', flag: '🇨🇭', cont: 'eu', qid: 'Q39' },
+  dk: { name: 'الدنمارك', adj: 'دنماركي', flag: '🇩🇰', cont: 'eu', qid: 'Q35' },
+  at: { name: 'النمسا', adj: 'نمساوي', flag: '🇦🇹', cont: 'eu', qid: 'Q40' },
+  gr: { name: 'اليونان', adj: 'يوناني', flag: '🇬🇷', cont: 'eu', qid: 'Q41' },
+  sc: { name: 'اسكتلندا', adj: 'اسكتلندي', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', cont: 'eu', qid: 'Q22' },
+  ie: { name: 'أيرلندا', adj: 'أيرلندي', flag: '🇮🇪', cont: 'eu', qid: 'Q27' },
+  ba: { name: 'البوسنة', adj: 'بوسني', flag: '🇧🇦', cont: 'eu', also: ['البوسنة والهرسك'], qid: 'Q225' },
+  cl: { name: 'تشيلي', adj: 'تشيلي', flag: '🇨🇱', cont: 'sa', qid: 'Q298' },
+  py: { name: 'باراغواي', adj: 'باراغواياني', flag: '🇵🇾', cont: 'sa', also: ['البارغواي'], qid: 'Q733' },
+  ir: { name: 'إيران', adj: 'إيراني', flag: '🇮🇷', cont: 'as', qid: 'Q794' },
+  sy: { name: 'سوريا', adj: 'سوري', flag: '🇸🇾', cont: 'as', arab: true, also: ['نسور قاسيون'], qid: 'Q858' },
+  lb: { name: 'لبنان', adj: 'لبناني', flag: '🇱🇧', cont: 'as', arab: true, qid: 'Q822' },
+  ps: { name: 'فلسطين', adj: 'فلسطيني', flag: '🇵🇸', cont: 'as', arab: true, qid: 'Q219060' },
+  ye: { name: 'اليمن', adj: 'يمني', flag: '🇾🇪', cont: 'as', arab: true, qid: 'Q805' },
+  ly: { name: 'ليبيا', adj: 'ليبي', flag: '🇱🇾', cont: 'af', arab: true, qid: 'Q1016' },
+  sd: { name: 'السودان', adj: 'سوداني', flag: '🇸🇩', cont: 'af', arab: true, qid: 'Q1049' },
 };
 
 export type LeagueId = 'eng' | 'esp' | 'ita' | 'ger' | 'fra' | 'sau' | 'por' | 'ned' | 'tur' | 'usa' | 'qat' | 'uae' | 'egy' | 'mar' | 'bra' | 'arg';
-export const LEAGUES: Record<LeagueId, { name: string; country: string; also: string[]; europe?: boolean }> = {
+export const LEAGUES: Record<LeagueId, { name: string; country: string; also: string[]; europe?: boolean; /** Wikidata items of the league (and its former names). */ qids?: string[] }> = {
   eng: { name: 'الدوري الإنجليزي', country: 'en', also: ['البريميرليغ', 'البريميرليج', 'الدوري الانجليزي الممتاز', 'دوري انجليزي'], europe: true },
   esp: { name: 'الدوري الإسباني', country: 'es', also: ['الليغا', 'الليقا', 'لاليغا', 'دوري اسباني'], europe: true },
   ita: { name: 'الدوري الإيطالي', country: 'it', also: ['الكالتشيو', 'السيري آ', 'دوري ايطالي'], europe: true },
@@ -103,6 +124,8 @@ export interface Club {
   league: LeagueId;
   /** Nicknames and other spellings, e.g. «الريال», «البارسا». */
   also?: string[];
+  /** Wikidata item of the club. */
+  qid?: string;
 }
 
 export const CLUBS: Record<string, Club> = {
@@ -248,6 +271,8 @@ export interface PlayerFacts {
   died?: number;
   /** When the facts were last checked, "YYYY-MM". */
   checked?: string;
+  /** The player's Wikidata item ("Q615"): their facts can be checked again there. */
+  qid?: string;
 }
 
 const POS_IDS = Object.keys(POSITIONS) as Pos[];
@@ -277,6 +302,7 @@ export function cleanFacts(raw: unknown, now = today()): PlayerFacts | null {
   // A player who died stopped playing (by that year at the latest).
   const retired = isDead ? Math.min(Math.floor(Number(r.retired)) || died, died) : Math.floor(Number(r.retired));
   const checked = /^\d{4}-\d{2}$/.test(String(r.checked ?? '')) ? String(r.checked) : undefined;
+  const qid = /^Q\d{1,12}$/.test(String(r.qid ?? '')) ? String(r.qid) : undefined;
   return {
     born,
     nation,
@@ -292,6 +318,7 @@ export function cleanFacts(raw: unknown, now = today()): PlayerFacts | null {
     ...(r.coach === true ? { coach: true } : {}),
     ...(isDead ? { died } : {}),
     ...(checked ? { checked } : {}),
+    ...(qid ? { qid } : {}),
   };
 }
 

@@ -31,10 +31,9 @@ export interface Settings {
   footballEnabled: boolean;
   /** The football section is only for rooms owned by paid accounts. */
   footballPaidOnly: boolean;
-  /** Engine of the football tab's AI helper: Cloudflare Workers AI (free daily allowance) or Claude (API key). */
-  footballAiEngine: 'workers' | 'claude';
-  /** Workers AI model, e.g. "@cf/openai/gpt-oss-120b". */
-  footballAiModel: string;
+  /** The football tab's optional AI check of a player (web search): off, or Claude with the owner's key.
+   *  The players themselves come from Wikidata. */
+  footballAiEngine: 'none' | 'claude';
   /** Claude API key (console.anthropic.com). Server only; shown masked in the panel. */
   claudeApiKey: string;
   /** Claude model for the AI helper. */
@@ -102,8 +101,7 @@ export const DEFAULTS: Settings = {
   disabledCards: [],
   footballEnabled: true,
   footballPaidOnly: false,
-  footballAiEngine: 'workers',
-  footballAiModel: '@cf/openai/gpt-oss-120b',
+  footballAiEngine: 'none',
   claudeApiKey: '',
   claudeModel: 'claude-opus-5-5',
   announcement: '',
@@ -186,14 +184,10 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('footballEnabled' in patch) next.footballEnabled = patch.footballEnabled === true;
   if ('footballPaidOnly' in patch) next.footballPaidOnly = patch.footballPaidOnly === true;
   if ('footballAiEngine' in patch) {
+    // "workers" (the free Cloudflare models, removed: they made players up) is read as off.
     const e = String(patch.footballAiEngine);
-    if (!['workers', 'claude'].includes(e)) throw new SettingsError('محرك الذكاء الاصطناعي غير معروف');
-    next.footballAiEngine = e as Settings['footballAiEngine'];
-  }
-  if ('footballAiModel' in patch) {
-    const m = String(patch.footballAiModel ?? '').trim() || DEFAULTS.footballAiModel;
-    if (!/^@(cf|hf)\/[\w.-]+\/[\w.:-]+$/.test(m) || m.length > 120) throw new SettingsError('اسم نموذج Cloudflare غير صالح (مثل @cf/openai/gpt-oss-120b)');
-    next.footballAiModel = m;
+    if (!['none', 'claude', 'workers'].includes(e)) throw new SettingsError('محرك الذكاء الاصطناعي غير معروف');
+    next.footballAiEngine = e === 'claude' ? 'claude' : 'none';
   }
   if ('claudeModel' in patch) {
     const m = String(patch.claudeModel ?? '').trim() || DEFAULTS.claudeModel;

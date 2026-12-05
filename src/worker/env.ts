@@ -3,9 +3,6 @@ export interface Env {
   ROOMS: DurableObjectNamespace;
   DB: D1Database;
   ASSETS: Fetcher;
-  /** Cloudflare Workers AI (football tab's AI helper, free daily allowance). Only on Cloudflare: in
-   *  `wrangler dev --local` it is there but its calls fail. */
-  AI?: import('./footballAi').WorkersAi;
   /** Admin panel password (set with `wrangler secret put ADMIN_PASSWORD`). Empty = panel off. */
   ADMIN_PASSWORD?: string;
   /** Starting values for the admin settings (only until the panel saves settings). */
@@ -28,8 +25,8 @@ export interface Env {
   PAYMENT_API_BASE?: string;
   /** Tests only: both needed to put a known item in the challenge box. */
   ALLOW_TEST_HOOKS?: string;
-  /** Tests only (with ALLOW_TEST_HOOKS=1): "mock" answers the AI helper with canned players. */
-  TEST_AI?: string;
+  /** Tests only (with ALLOW_TEST_HOOKS=1): send Wikidata API calls to a local stand-in. */
+  WIKIDATA_API_BASE?: string;
   /** Tests only (with ALLOW_TEST_HOOKS=1): send Claude API calls to a local stand-in. */
   ANTHROPIC_API_BASE?: string;
   TEST_MYSTERY_ITEM?: string;

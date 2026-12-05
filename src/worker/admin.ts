@@ -11,10 +11,10 @@ import { checkContent, tidyContent } from '../shared/contentCheck';
 import { PlayerError, keepServerFootball, setPlayerDisabled, upsertPlayer, type PlayerInput } from '../shared/footballAdmin';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import {
-  FACTS_TOOL, SUGGEST_TOOL, cleanSuggestions, draftFromAi, factsPrompt, factsSchema, findPlayer, footballNames, nationsOf, neediestGroup, suggestPrompt, suggestSchema,
-  type PlayerGroup,
+  FACTS_TOOL, draftFromAi, factsPrompt, factsSchema, findPlayer, footballNames,
 } from '../shared/footballAi';
 import { AiError, type AiJson } from './footballAi';
+import { WikidataError, checkOnWikidata } from './wikidataCheck';
 import { json } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
 import { Stats, type UnmatchedRow } from './stats';
@@ -47,6 +47,8 @@ export interface AdminDeps {
   updates: Updates;
   /** The football tab's AI helper, with the engine chosen in the settings. */
   footballAi: () => Promise<AiJson>;
+  /** Tests only: a local stand-in for the Wikidata API. */
+  wikidataApiBase?: string;
   ip: string;
 }
 
@@ -189,43 +191,34 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         throw err;
       }
     }
-    // ----- Football section: the AI helper (suggest names, then fill one player's facts) -----
-    if ((path === '/football/ai/suggest' || path === '/football/ai/facts') && req.method === 'POST') {
-      // A guard against a stuck loop spending the free allowance (or the owner's Claude credit).
+    // ----- Football section: check one player on Wikidata (clubs, retirement, death) -----
+    if (path === '/football/wikidata' && req.method === 'POST') {
+      if (!(await d.limits.take('football-wikidata', 300, 60 * 60_000))) return reply({ ok: false, error: 'طلبات كثيرة خلال ساعة: انتظر قليلاً' }, 429);
+      const b = (await body(req)) ?? {};
+      try {
+        return reply({ ok: true, check: await checkOnWikidata(String(b.qid ?? ''), { apiBase: d.wikidataApiBase }) });
+      } catch (err) {
+        if (err instanceof WikidataError) return reply({ ok: false, error: err.message }, 502);
+        throw err;
+      }
+    }
+    // ----- Football section: the optional AI check of one player (Claude with web search) -----
+    if (path === '/football/ai/facts' && req.method === 'POST') {
+      // A guard against a stuck loop spending the owner's Claude credit.
       if (!(await d.limits.take('football-ai', 120, 60 * 60_000))) return reply({ ok: false, error: 'طلبات كثيرة للذكاء الاصطناعي خلال ساعة: انتظر قليلاً' }, 429);
       const b = await body(req);
       if (!b) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
-      const settings = await d.settings.get();
-      const search = settings.footballAiEngine === 'claude';
       const pack = await d.content.get();
       try {
         const ask = await d.footballAi();
-        if (path === '/football/ai/suggest') {
-          const group: PlayerGroup = (['world', 'saudi', 'arab'] as const).find((g) => g === b.group) ?? neediestGroup(pack);
-          const count = Math.min(15, Math.max(3, Math.floor(Number(b.count) || 8)));
-          const hint = String(b.hint ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
-          const nations = new Set(nationsOf(group));
-          const existing = pack.items.filter((i) => i.section === 'football' && i.facts && nations.has(i.facts.nation)).map((i) => i.name);
-          // A few more than asked for: players already in the game or of another group are dropped.
-          const raw = await ask({
-            prompt: suggestPrompt({ group, count: count + 4, hint, existing }),
-            tool: SUGGEST_TOOL,
-            description: 'Give the suggested footballers.',
-            schema: suggestSchema(group),
-            search: false,
-          });
-          const players = cleanSuggestions(raw, pack, group, count);
-          if (!players.length) return reply({ ok: false, error: 'لم يقترح الذكاء الاصطناعي أسماء جديدة: غيّر الملاحظة أو حاول مرة أخرى' }, 502);
-          return reply({ ok: true, group, players });
-        }
         const name = String(b.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
         if (!name) return reply({ ok: false, error: 'اكتب اسم اللاعب' }, 400);
         const raw = await ask({
-          prompt: factsPrompt({ name, nation: String(b.nation ?? ''), today: new Date(), search }),
+          prompt: factsPrompt({ name, nation: String(b.nation ?? ''), today: new Date(), search: true }),
           tool: FACTS_TOOL,
           description: "Save the footballer's facts for the game.",
           schema: factsSchema(),
-          search,
+          search: true,
         });
         const result = draftFromAi(raw);
         if (!result.draft) return reply({ ok: false, error: `${name}: ${result.warnings[0]}`, notes: result.notes }, 422);
