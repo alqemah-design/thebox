@@ -170,13 +170,13 @@ describe('collecting and reviewing in D1', () => {
     const db = fresh();
     const store = new ReviewStore(db);
     const data: MergeData = { targetId: 'spoon', text: 'خاشوقة', typed: ['خاشوقه'] };
-    expect(await store.add('item', 'merge', 'players', data, 2, 1)).toBe(true);
-    expect(await store.add('item', 'merge', 'players', { ...data, typed: ['خاشوقة'] }, 3, 2)).toBe(false);
+    expect(await store.add('item', 'merge', 'players', data, 2, 1)).toBe('added');
+    expect(await store.add('item', 'merge', 'players', { ...data, typed: ['خاشوقة'] }, 3, 2)).toBe('waiting');
     const [s] = await store.list('pending');
     expect(s.count).toBe(5);
     expect((s.data as MergeData).typed).toEqual(['خاشوقه', 'خاشوقة']);
     await store.decide(s.id, 'rejected', 3);
-    expect(await store.add('item', 'merge', 'players', data, 1, 4)).toBe(false);
+    expect(await store.add('item', 'merge', 'players', data, 1, 4)).toBe('decided');
     expect(await store.list('pending')).toEqual([]);
   });
 
