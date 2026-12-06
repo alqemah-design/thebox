@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { Stats, dayKey, newRoomStats, onPhaseChange, periodStart } from '../src/worker/stats';
 import { fakeD1 } from './helpers/fakeD1';
 
-const MIGRATION = ['0006_stats.sql', '0007_cards.sql'].map((f) => readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8')).join('\n');
+const MIGRATION = ['0006_stats.sql', '0007_cards.sql', '0009_content_review.sql'].map((f) => readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8')).join('\n');
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 // 30 Nov 2026, 09:00 in Riyadh (06:00 UTC).

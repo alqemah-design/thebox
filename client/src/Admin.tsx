@@ -5,6 +5,7 @@ import { CardsTab } from './AdminCards';
 import { ContentTab } from './AdminContent';
 import { FootballTab } from './AdminFootball';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
+import { ReviewTab } from './AdminReview';
 import { StatsTab } from './AdminStats';
 import { UpdatesTab } from './AdminUpdates';
 
@@ -102,11 +103,12 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'stats' | 'cards' | 'football' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
   ['content', 'المحتوى'],
+  ['review', '🤖 الاقتراحات'],
   ['football', 'كرة القدم'],
   ['cards', 'الكروت'],
   ['timers', 'المؤقتات والاقتراحات'],
@@ -170,6 +172,7 @@ export function AdminPanel() {
           {tab === 'overview' && <OverviewTab d={data} onSaved={load} goTo={setTab} />}
           {tab === 'stats' && <StatsTab />}
           {tab === 'content' && <ContentTab />}
+          {tab === 'review' && <ReviewTab settings={data.settings} onSaved={load} />}
           {tab === 'cards' && <CardsTab settings={data.settings} onSaved={load} />}
           {tab === 'football' && <FootballTab settings={data.settings} onSaved={load} />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}

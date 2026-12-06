@@ -15,6 +15,9 @@ import {
   FACTS_TOOL, draftFromAi, factsPrompt, factsSchema, findPlayer, footballNames,
 } from '../shared/footballAi';
 import { AiError, type AiJson } from './footballAi';
+import { ReviewStore, reviewStep } from './contentReview';
+import { ApplyError, NAME_MAX, TEXT_MAX, applySuggestion, type MergeData, type NewItemData, type NewQuestionData } from '../shared/contentReview';
+import { cleanText } from '../shared/sanitize';
 import { WikidataError, checkOnWikidata } from './wikidataCheck';
 import { json } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
@@ -265,6 +268,76 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
     }
 
     // ----- Questions the game did not understand (review list) -----
+    // ----- 🤖 Suggestions: what players typed, sorted by the AI, and new ideas, each for approval -----
+    if (path === '/review' && req.method === 'GET') {
+      const store = new ReviewStore(d.db);
+      const want = new URL(req.url).searchParams.get('status');
+      const status = want === 'approved' || want === 'rejected' || want === 'all' ? want : 'pending';
+      const [suggestions, counts, terms, settings] = await Promise.all([store.list(status), store.counts(), store.termCounts(), d.settings.get()]);
+      const pack = await d.content.get();
+      // Names of the things / questions a merge suggestion adds to, for the list.
+      const targets: Record<string, string> = {};
+      for (const s of suggestions) {
+        if (s.action !== 'merge') continue;
+        const id = (s.data as MergeData).targetId;
+        const t = s.kind === 'item' ? pack.items.find((i) => i.id === id) : pack.questions.find((q) => q.id === id);
+        if (t) targets[`${s.kind}:${id}`] = 'name' in t ? `${t.icon} ${t.name}` : t.text;
+      }
+      const attrs = Object.fromEntries(pack.attributes.map((a) => [a.id, a.label]));
+      const items = Object.fromEntries(pack.items.filter((i) => !i.section).map((i) => [i.id, `${i.icon} ${i.name}`]));
+      return reply({ ok: true, suggestions, counts, terms, targets, attrs, items, aiReady: settings.footballAiEngine === 'claude' && !!settings.claudeApiKey });
+    }
+    if (path === '/review/step' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      try {
+        const ai = await d.footballAi();
+        const result = await reviewStep(new ReviewStore(d.db), await d.content.get(), ai, { generate: b.generate === true, now: Date.now() });
+        return reply({ ok: true, ...result });
+      } catch (err) {
+        if (err instanceof AiError) return reply({ ok: false, error: err.message }, 502);
+        throw err;
+      }
+    }
+    if (path === '/review/edit' && req.method === 'POST') {
+      // The owner corrects the name / question / wording before approving.
+      const b = (await body(req)) ?? {};
+      const store = new ReviewStore(d.db);
+      const s = await store.get(Number(b.id));
+      if (!s || s.status !== 'pending') return reply({ ok: false, error: 'الاقتراح غير موجود' }, 404);
+      const text = cleanText(b.text, s.kind === 'item' && s.action === 'new' ? NAME_MAX : TEXT_MAX);
+      if (!text) return reply({ ok: false, error: 'النص فارغ' }, 400);
+      const data =
+        s.action === 'merge' ? { ...(s.data as MergeData), text }
+        : s.kind === 'item' ? { ...(s.data as NewItemData), name: text }
+        : { ...(s.data as NewQuestionData), text };
+      await store.setData(s.id, data);
+      return reply({ ok: true });
+    }
+    if (path === '/review/decide' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      const store = new ReviewStore(d.db);
+      const s = await store.get(Number(b.id));
+      if (!s || s.status !== 'pending') return reply({ ok: false, error: 'الاقتراح غير موجود أو تقرر من قبل' }, 404);
+      if (b.decision === 'reject') {
+        await store.decide(s.id, 'rejected', Date.now());
+        return reply({ ok: true });
+      }
+      if (b.decision !== 'approve') return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      let pack: ContentPack;
+      try {
+        pack = tidyContent(applySuggestion(await d.content.get(), s));
+      } catch (err) {
+        if (err instanceof ApplyError) return reply({ ok: false, error: err.message }, 409);
+        throw err;
+      }
+      const report = checkContent(pack);
+      if (report.errors.length) return reply({ ok: false, error: `لم يُضف: ${report.errors[0]}`, ...report }, 400);
+      const version = await d.content.put(pack);
+      invalidateContent();
+      await store.decide(s.id, 'approved', Date.now());
+      return reply({ ok: true, version, warnings: report.warnings });
+    }
+
     if (path === '/unmatched' && req.method === 'GET') {
       const stats = new Stats(d.db);
       const want = new URL(req.url).searchParams.get('status');

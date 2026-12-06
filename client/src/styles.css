@@ -860,3 +860,18 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .answer-btn { font-size: 1.05rem; font-weight: 800; padding: 14px 6px; color: #fff; }
 .answer-btn.yes { background: var(--yes); color: #04281a; } .answer-btn.no { background: var(--no-strong); } .answer-btn.sometimes { background: var(--maybe-strong); }
 .waiting-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Admin «🤖 الاقتراحات» */
+.review .warn { background: var(--card2); border-inline-start: 4px solid var(--accent); padding: 8px 12px; border-radius: 8px; }
+.review-tools { margin: 6px 0; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.review-busy { font-weight: 700; }
+.review-section { margin-top: 16px; }
+.review-section h3 { margin: 0 0 4px; }
+.review-edit { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
+.review-edit input { flex: 1 1 160px; min-width: 0; }
+.review-details summary { cursor: pointer; font-size: .9rem; overflow-wrap: anywhere; }
+.review-details > div { margin-top: 6px; }
+.review-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.review-pills .pill { font-size: .8rem; font-weight: 700; }
+.review-card small.block { display: block; overflow-wrap: anywhere; }

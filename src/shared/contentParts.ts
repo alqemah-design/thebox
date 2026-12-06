@@ -157,6 +157,34 @@ export interface SectionBundle {
   questions: Question[];
 }
 
+/**
+ * A thing as a phone needs it: to find it while hiding (name, other names), to show it (icon,
+ * category) and to offer it (hard, archived). Its answers and facts stay on the server, which
+ * answers every question; the admin panel reads the whole content separately.
+ */
+export const phoneItem = (i: Item): Item => ({
+  id: i.id,
+  name: i.name,
+  aliases: i.aliases,
+  icon: i.icon,
+  category: i.category,
+  yes: [],
+  sometimes: [],
+  ...(i.hard ? { hard: true } : {}),
+  ...(i.disabled ? { disabled: true } : {}),
+  ...(i.section ? { section: i.section } : {}),
+});
+
+/** A question as a phone needs it (suggestions to ask): matching typed questions is the server's job. */
+export const phoneQuestion = (q: Question): Question => ({
+  id: q.id,
+  text: q.text,
+  attr: q.attr,
+  variants: [],
+  ...(q.disabled ? { disabled: true } : {}),
+  ...(q.section ? { section: q.section } : {}),
+});
+
 export function sectionBundle(pack: Pick<ContentPack, 'attributes' | 'items' | 'questions' | 'avatars'>, section: string, version: number): SectionBundle {
   const mine = (x: { section?: SectionId }) => section !== META_PART && sectionOf(x) === section;
   return {
@@ -164,8 +192,8 @@ export function sectionBundle(pack: Pick<ContentPack, 'attributes' | 'items' | '
     version,
     avatars: pack.avatars,
     attributes: pack.attributes.filter(mine),
-    items: pack.items.filter(mine),
-    questions: pack.questions.filter(mine),
+    items: pack.items.filter(mine).map(phoneItem),
+    questions: pack.questions.filter(mine).map(phoneQuestion),
   };
 }
 
