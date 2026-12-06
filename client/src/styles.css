@@ -875,3 +875,11 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .review-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .review-pills .pill { font-size: .8rem; font-weight: 700; }
 .review-card small.block { display: block; overflow-wrap: anywhere; }
+.review-diff { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.review-diff .pill { font-size: .8rem; font-weight: 700; }
+.pill.imported { background: var(--card2); font-size: .75rem; }
+.review-outside { margin: 12px 0; padding: 8px 12px; border-radius: 10px; background: var(--card); }
+.review-outside summary { cursor: pointer; font-weight: 700; }
+.review-kind { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; }
+.review-kind select { flex: 1 1 auto; min-width: 0; }
+.review-text { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: .8rem; direction: ltr; margin: 8px 0; }

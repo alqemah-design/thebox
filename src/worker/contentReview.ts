@@ -27,6 +27,8 @@ interface Row {
 }
 const fromRow = (r: Row): Suggestion => ({ id: r.id, kind: r.kind, action: r.action, origin: r.origin, key: r.key, data: JSON.parse(r.data), count: r.count, status: r.status, createdAt: r.created_at });
 
+export type AddResult = 'added' | 'waiting' | 'decided';
+
 export class ReviewStore {
   constructor(private db: Db) {}
 
@@ -63,25 +65,27 @@ export class ReviewStore {
 
   /**
    * Add a suggestion, or (same thing suggested again) add to its count and typed texts. One the owner
-   * already rejected or approved is not suggested again. Returns whether a new one was added.
+   * already rejected or approved is not suggested again. Returns what happened: added, already
+   * waiting for review (its count grew), or already decided by the owner.
    */
-  async add(kind: SuggestionKind, action: SuggestionAction, origin: SuggestionOrigin, data: SuggestionData, count: number, now: number): Promise<boolean> {
+  async add(kind: SuggestionKind, action: SuggestionAction, origin: SuggestionOrigin, data: SuggestionData, count: number, now: number): Promise<AddResult> {
     const key = suggestionKey(kind, action, data);
-    if (!key) return false;
+    if (!key) return 'decided';
     const old = await this.db.prepare('SELECT * FROM content_suggestions WHERE kind = ? AND action = ? AND key = ?').bind(kind, action, key).first<Row>();
     if (old) {
       if (old.status === 'pending') {
         const d = JSON.parse(old.data) as { typed?: string[] };
         const typed = [...new Set([...(d.typed ?? []), ...((data as { typed?: string[] }).typed ?? [])])].slice(0, 20);
         await this.db.prepare('UPDATE content_suggestions SET count = count + ?, data = ? WHERE id = ?').bind(count, JSON.stringify({ ...d, typed }), old.id).run();
+        return 'waiting';
       }
-      return false;
+      return 'decided';
     }
     await this.db
       .prepare('INSERT INTO content_suggestions (kind, action, origin, key, data, count, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(kind, action, origin, key, JSON.stringify(data), count, 'pending', now)
       .run();
-    return true;
+    return 'added';
   }
 
   async list(status: SuggestionStatus | 'all', limit = 500): Promise<Suggestion[]> {
@@ -166,11 +170,11 @@ export async function reviewStep(store: ReviewStore, pack: ContentPack, ai: AiJs
     let added = 0;
     for (const t of ideas.items) {
       const data: NewItemData = { name: t.name, aliases: [], icon: '📦', category: 'متفرقات', yes: [], sometimes: [], pending: true, reason: t.reason };
-      if (await store.add('item', 'new', 'generated', data, 0, o.now)) added++;
+      if ((await store.add('item', 'new', 'generated', data, 0, o.now)) === 'added') added++;
     }
     for (const q of ideas.questions) {
       const data: NewQuestionData = { text: q.text, label: '', variants: [], yes: [], sometimes: [], pending: true, reason: q.reason };
-      if (await store.add('question', 'new', 'generated', data, 0, o.now)) added++;
+      if ((await store.add('question', 'new', 'generated', data, 0, o.now)) === 'added') added++;
     }
     return { done: false, did: 'generate', count: ideas.items.length + ideas.questions.length, added, left: await left() };
   }
@@ -191,14 +195,14 @@ export async function reviewStep(store: ReviewStore, pack: ContentPack, ai: AiJs
         const names = target ? ('name' in target ? [target.name, ...target.aliases] : [target.text, ...target.variants]) : [];
         if (names.some((n) => normalizeArabic(n) === normalizeArabic(g.clean))) continue;
         const data: MergeData = { targetId: g.targetId, text: g.clean, typed, reason: g.reason };
-        if (await store.add(kind, 'merge', 'players', data, count, o.now)) added++;
+        if ((await store.add(kind, 'merge', 'players', data, count, o.now)) === 'added') added++;
       } else if (g.decision === 'new') {
         if (kind === 'item' ? isKnownName(pack, g.clean) : isKnownQuestion(pack, g.clean)) continue;
         const data: SuggestionData =
           kind === 'item'
             ? ({ name: g.clean, aliases: [], icon: '📦', category: 'متفرقات', yes: [], sometimes: [], pending: true, typed, reason: g.reason } satisfies NewItemData)
             : ({ text: g.clean, label: '', variants: [], yes: [], sometimes: [], pending: true, typed, reason: g.reason } satisfies NewQuestionData);
-        if (await store.add(kind, 'new', 'players', data, count, o.now)) added++;
+        if ((await store.add(kind, 'new', 'players', data, count, o.now)) === 'added') added++;
       }
     }
     await store.markTerms(kind, groups.flatMap((g) => g.terms.map((t) => ({ norm: t.norm, rejected: g.decision === 'reject' }))));

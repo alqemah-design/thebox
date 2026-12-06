@@ -13,8 +13,8 @@ import { cleanText } from './sanitize';
 import type { Attribute, Item, Question } from './types';
 
 export type SuggestionKind = 'item' | 'question';
-export type SuggestionAction = 'new' | 'merge';
-export type SuggestionOrigin = 'players' | 'generated';
+export type SuggestionAction = 'new' | 'merge' | 'edit';
+export type SuggestionOrigin = 'players' | 'generated' | 'imported';
 export type SuggestionStatus = 'pending' | 'approved' | 'rejected';
 
 /** A new thing, with its answers (property ids it is «yes» / «sometimes» for). */
@@ -54,7 +54,18 @@ export interface MergeData {
   reason?: string;
 }
 
-export type SuggestionData = NewItemData | NewQuestionData | MergeData;
+/** Corrected answers for an existing thing (from an imported file), and other names to add. */
+export interface EditData {
+  targetId: string;
+  /** The thing's name when the file was imported (shown in the list). */
+  name: string;
+  yes: string[];
+  sometimes: string[];
+  aliases?: string[];
+  reason?: string;
+}
+
+export type SuggestionData = NewItemData | NewQuestionData | MergeData | EditData;
 
 export interface Suggestion {
   id: number;
@@ -365,8 +376,15 @@ export function readIdeas(raw: unknown, pack: ContentPack, avoid: string[]): { i
 
 /* ---------------- Keys: one suggestion per new thing / question / added name ---------------- */
 
-export const suggestionKey = (kind: SuggestionKind, action: SuggestionAction, data: SuggestionData) =>
-  action === 'merge' ? `${(data as MergeData).targetId}:${normalizeArabic((data as MergeData).text)}` : normalizeArabic(kind === 'item' ? (data as NewItemData).name : (data as NewQuestionData).text);
+export function suggestionKey(kind: SuggestionKind, action: SuggestionAction, data: SuggestionData): string {
+  if (action === 'merge') return `${(data as MergeData).targetId}:${normalizeArabic((data as MergeData).text)}`;
+  if (action === 'edit') {
+    // The same corrections again are one suggestion; different ones are another.
+    const d = data as EditData;
+    return `${d.targetId}:${[...d.yes].sort().join(',')}|${[...d.sometimes].sort().join(',')}|${(d.aliases ?? []).map(normalizeArabic).sort().join(',')}`;
+  }
+  return normalizeArabic(kind === 'item' ? (data as NewItemData).name : (data as NewQuestionData).text);
+}
 
 /* ---------------- Approving: the change to the content ---------------- */
 
@@ -400,6 +418,22 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
       const q = next.questions.find((x) => x.id === d.targetId);
       if (!q) throw new ApplyError('السؤال لم يعد موجوداً');
       if (![q.text, ...q.variants].some((n) => normalizeArabic(n) === normalizeArabic(text))) q.variants = [...q.variants, text].slice(0, 60);
+    }
+    return next;
+  }
+  if (s.action === 'edit') {
+    const d = s.data as EditData;
+    const item = next.items.find((i) => i.id === d.targetId && sectionOf(i) === 'general');
+    if (!item) throw new ApplyError('الشيء لم يعد موجوداً');
+    const attrs = new Set(generalAttributes(next).map((a) => a.id));
+    const yes = [...new Set(d.yes)].filter((a) => attrs.has(a));
+    item.yes = yes;
+    item.sometimes = [...new Set(d.sometimes)].filter((a) => attrs.has(a) && !yes.includes(a));
+    for (const alias of d.aliases ?? []) {
+      const text = cleanText(alias, NAME_MAX);
+      if (!text) continue;
+      const taken = next.items.some((i) => sectionOf(i) === 'general' && [i.name, ...i.aliases].some((n) => normalizeArabic(n) === normalizeArabic(text)));
+      if (!taken) item.aliases = [...item.aliases, text].slice(0, 20);
     }
     return next;
   }

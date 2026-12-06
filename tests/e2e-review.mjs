@@ -157,6 +157,73 @@ check('rejected suggestions are kept in their own list', (await page.getByTestId
 r = await admin('/review?status=approved');
 check('approved suggestions are kept in their own list', r.suggestions.length === 2, r.counts);
 
+// --- 4. A file from an AI outside the panel: instructions, import, a correction, export ---
+{
+  const before = await (await fetch(`${URL_BASE}/api/content`)).json();
+  const spoon = before.items.find((i) => i.id === 'spoon');
+  const general = new Set(before.items.filter((i) => !i.section).flatMap((i) => [...i.yes, ...i.sometimes]));
+  const extra = before.attributes.map((a) => a.id).find((id) => general.has(id) && !spoon.yes.includes(id) && !spoon.sometimes.includes(id));
+  const file = {
+    format: 'albox-content-v1',
+    items: [
+      { name: 'مكنسة قش', aliases: ['مكنسه خوص'], icon: '🧹', category: 'متفرقات', yes: ['handheld', 'no_such_property'], sometimes: [] },
+      { name: spoon.name, yes: spoon.yes, sometimes: spoon.sometimes }, // unchanged: skipped
+      { yes: ['handheld'] }, // no name: skipped
+    ],
+    edits: [{ id: 'spoon', yes: [...spoon.yes, extra], sometimes: spoon.sometimes.filter((a) => a !== extra), reason: 'تصحيح تجريبي' }],
+    questions: [{ text: 'هل يباع عند العطار؟', variants: ['نلقاه عند العطار'], yes: ['spoon'], sometimes: [] }],
+  };
+  await page.getByRole('tab', { name: /للمراجعة/ }).click();
+  await page.getByText('📥 من ذكاء اصطناعي خارجي (ملف)').click();
+  await page.getByLabel('نوع التعليمات').selectOption('review');
+  await page.getByTestId('review-copy').click();
+  const copied = await Promise.race([
+    page.getByText(/نُسخت التعليمات/).waitFor().then(() => 'clipboard'),
+    page.getByLabel('نص التعليمات').waitFor().then(() => 'sheet'),
+  ]);
+  if (copied === 'sheet') {
+    const shown = await page.getByLabel('نص التعليمات').inputValue();
+    check('the instructions are shown to copy by hand', shown.includes('"edits"'), shown.slice(-300));
+    await page.getByRole('button', { name: 'تم' }).click();
+  } else check('the instructions are copied', true);
+
+  await page.getByTestId('review-import').click();
+  await page.getByLabel('نص الملف').fill('تفضل الملف:\n```json\n' + JSON.stringify(file) + '\n```');
+  await page.getByTestId('import-send').click();
+  const report = page.getByTestId('import-report');
+  await report.waitFor();
+  const reportText = await report.innerText();
+  check('the import report counts what was added and skipped', /أُضيف 3 للمراجعة/.test(reportText) && /1 تعديل/.test(reportText) && /استُبعد 2/.test(reportText), reportText);
+  check('each skipped entry has its reason', /موجود في اللعبة/.test(reportText) && /بلا اسم/.test(reportText), reportText);
+  await report.getByRole('button', { name: 'تم' }).click();
+
+  const editCards = page.getByTestId('review-edit').getByTestId('review-card');
+  await editCards.first().waitFor();
+  const diff = await editCards.first().getByTestId('review-diff').innerText();
+  check('a correction shows what changes («لا ← نعم»)', /لا ← نعم/.test(diff), diff);
+  check('imported suggestions carry the «مستورد» badge', (await page.getByText('📥 مستورد').count()) === 3);
+  await editCards.first().getByRole('button', { name: '✅ موافقة' }).click();
+  await page.getByText(`أُضيف «${spoon.name}» للعبة ✅`).waitFor();
+  await newCards.filter({ hasText: 'مكنسة قش' }).getByRole('button', { name: '✅ موافقة' }).click();
+  await page.getByText('أُضيف «مكنسة قش» للعبة ✅').waitFor();
+  await newCards.filter({ hasText: 'العطار' }).getByRole('button', { name: '❌ رفض' }).click();
+  await page.getByText('رُفض «هل يباع عند العطار؟»').waitFor();
+
+  const after = await (await fetch(`${URL_BASE}/api/content`)).json();
+  const broom = after.items.find((i) => i.name === 'مكنسة قش');
+  check('the approved imported thing is in the game (unknown ids dropped)', !!broom && broom.yes.join() === 'handheld' && broom.aliases.includes('مكنسه خوص'), broom);
+  check('the approved correction changed the answers', after.items.find((i) => i.id === 'spoon').yes.includes(extra));
+  check('the rejected imported question is not added', !after.questions.some((q) => q.text.includes('العطار')));
+
+  // The export, imported back as it is, suggests nothing.
+  const exp = await admin('/review/export');
+  check('the export has the general things and the property questions', exp.ok && exp.file.items.length > 100 && exp.file.properties.length > 20 && exp.file.items.some((i) => i.name === 'مكنسة قش'));
+  const again = await admin('/review/import', { method: 'POST', body: JSON.stringify({ text: JSON.stringify(exp.file) }) });
+  check('the export imported back adds nothing', again.ok && again.added.new + again.added.merge + again.added.edit === 0, again);
+  const bad = await admin('/review/import', { method: 'POST', body: JSON.stringify({ text: '{"items": [' }) });
+  check('a broken file is refused with a reason', bad.ok === false && /JSON/.test(bad.error), bad);
+}
+
 check('no page errors', errors.length === 0, errors);
 await browser.close();
 claude.close();
