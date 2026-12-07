@@ -108,7 +108,7 @@ check('Claude sorted, then filled in the answers', calls.includes('save_sorting'
 
 const newCards = page.getByTestId('review-new').getByTestId('review-card');
 const mergeCards = page.getByTestId('review-merge').getByTestId('review-card');
-check('a new thing and a new question are listed under «جديد»', (await newCards.count()) === 2, await newCards.allInnerTexts());
+check('a new thing and a new question are listed under «جديد»', (await newCards.count()) === 2, (await newCards.allInnerTexts()).map((t) => t.split('\n').slice(0, 2).join(' | ')));
 check('another name of the cat is listed under «دمج»', (await mergeCards.count()) === 1 && /بسبوسة/.test(await mergeCards.first().innerText()) && /القطة|قطة/.test(await mergeCards.first().innerText()), await mergeCards.allInnerTexts());
 check('personal / unknown text is left out', !(await page.getByTestId('review').innerText()).includes('برج خليفة'));
 
