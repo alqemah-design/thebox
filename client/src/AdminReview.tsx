@@ -68,18 +68,19 @@ export function ReviewTab({ settings, onSaved }: { settings: Settings; onSaved: 
       setBusy(progress(r.did, sorted, added, r.left));
       if (r.done) break;
     }
-    setBusy('');
-    setMsg(added ? `تمت إضافة ${added} اقتراحاً للمراجعة${sorted ? ` من ${sorted} نصاً` : ''}.` : sorted ? `فُرز ${sorted} نصاً، ولا جديد فيها.` : 'لا جديد.');
+    // The list first, then the message (so the message never shows over the old list).
     if (status !== 'pending') setStatus('pending');
     else await load('pending');
+    setBusy('');
+    setMsg(added ? `تمت إضافة ${added} اقتراحاً للمراجعة${sorted ? ` من ${sorted} نصاً` : ''}.` : sorted ? `فُرز ${sorted} نصاً، ولا جديد فيها.` : 'لا جديد.');
   };
 
   const decide = async (s: Suggestion, decision: 'approve' | 'reject', answers?: Record<string, Answer>) => {
     setErr('');
     const r = await api<{ warnings?: string[] }>('/review/decide', { method: 'POST', body: JSON.stringify({ id: s.id, decision, answers }) });
     if (!r.ok) return setErr(r.error ?? 'تعذّر الحفظ');
-    setMsg(decision === 'approve' ? `أُضيف «${title(s)}» للعبة ✅` : `رُفض «${title(s)}»`);
     await load();
+    setMsg(decision === 'approve' ? `أُضيف «${title(s)}» للعبة ✅` : `رُفض «${title(s)}»`);
   };
   const edit = async (s: Suggestion, text: string) => {
     setErr('');
