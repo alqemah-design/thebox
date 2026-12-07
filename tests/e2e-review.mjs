@@ -224,6 +224,40 @@ check('approved suggestions are kept in their own list', r.suggestions.length ==
   check('a broken file is refused with a reason', bad.ok === false && /JSON/.test(bad.error), bad);
 }
 
+// --- 5. New with new: a thing written before a new question is approved asks for that answer ---
+{
+  const prompt = await admin('/review/prompt?kind=items');
+  const ref = Number(/"ref": (\d+)/.exec(prompt.text)?.[1]);
+  check('the instructions carry a snapshot number', ref > 0, prompt.text?.slice(-200));
+  const file = {
+    format: 'albox-content-v1', ref,
+    items: [{ name: 'حجر نرد', icon: '🎲', category: 'متفرقات', yes: ['handheld'], sometimes: [] }],
+    questions: [{ text: 'هل يستخدم في ألعاب الطاولة؟', label: 'ألعاب الطاولة', yes: ['spoon'], sometimes: [] }],
+  };
+  const imp = await admin('/review/import', { method: 'POST', body: JSON.stringify({ text: JSON.stringify(file) }) });
+  check('the file with its number is imported', imp.ok && imp.added.new === 2 && !imp.warnings.some((w) => w.includes('ref')), imp);
+  await page.reload();
+  await page.getByRole('tab', { name: '🤖 الاقتراحات' }).click();
+  await page.getByTestId('review').waitFor();
+  const dice = newCards.filter({ hasText: 'حجر نرد' });
+  await dice.waitFor();
+  check('nothing is missing before the question is approved', (await dice.getByTestId('review-missing').count()) === 0);
+  await newCards.filter({ hasText: 'ألعاب الطاولة' }).getByRole('button', { name: '✅ موافقة' }).click();
+  await page.getByText('أُضيف «هل يستخدم في ألعاب الطاولة؟» للعبة ✅').waitFor();
+  const missing = dice.getByTestId('review-missing');
+  await missing.waitFor();
+  check('the thing shows the question it does not know', /هل يستخدم في ألعاب الطاولة؟/.test(await missing.innerText()), await missing.innerText());
+  const approve = dice.getByRole('button', { name: '✅ موافقة' });
+  check('approval waits for that answer', await approve.isDisabled());
+  await missing.getByRole('group', { name: 'هل يستخدم في ألعاب الطاولة؟' }).getByRole('button', { name: 'نعم' }).click();
+  await approve.click();
+  await page.getByText('أُضيف «حجر نرد» للعبة ✅').waitFor();
+  const c = await (await fetch(`${URL_BASE}/api/content`)).json();
+  const attr = c.questions.find((q) => q.text === 'هل يستخدم في ألعاب الطاولة؟').attr;
+  check('the owner\'s answer is saved with the thing', c.items.find((i) => i.name === 'حجر نرد').yes.includes(attr));
+  check('the question kept its own answers', c.items.find((i) => i.id === 'spoon').yes.includes(attr));
+}
+
 check('no page errors', errors.length === 0, errors);
 await browser.close();
 claude.close();

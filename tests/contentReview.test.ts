@@ -14,7 +14,7 @@ import { Stats } from '../src/worker/stats';
 import { withMigrations } from './helpers/sqliteD1';
 
 const pack = (): ContentPack => JSON.parse(JSON.stringify(DEFAULT_CONTENT));
-const fresh = () => withMigrations('0001_init.sql', '0002_content.sql', '0006_stats.sql', '0007_cards.sql', '0008_content_parts.sql', '0009_content_review.sql');
+const fresh = () => withMigrations('0001_init.sql', '0002_content.sql', '0006_stats.sql', '0007_cards.sql', '0008_content_parts.sql', '0009_content_review.sql', '0010_content_snapshots.sql');
 /** The number the prompt gave to the typed text containing `part`. */
 const num = (t: AiTask, part: string) => Number(t.prompt.user.split('\n').find((l) => /^\d+\. /.test(l) && l.includes(part))!.split('.')[0]);
 const term = (typed: string, count = 1): Term => ({ kind: 'item', norm: typed, typed, count });

@@ -1,7 +1,7 @@
 // «🤖 الاقتراحات»: what players typed and the game did not know, sorted by Claude into new things / questions
 // and other names / wordings of existing ones, plus ideas Claude suggests. The owner approves or rejects each one.
 import { useEffect, useRef, useState } from 'react';
-import type { EditData, MergeData, NewItemData, NewQuestionData, Suggestion, SuggestionStatus } from '../../src/shared/contentReview';
+import type { Answer, EditData, MergeData, NewItemData, NewQuestionData, Suggestion, SuggestionStatus } from '../../src/shared/contentReview';
 import { api, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
 import { AiCheckSettings } from './AdminFootball';
@@ -13,6 +13,10 @@ interface ReviewData {
   targets: Record<string, string>;
   /** The answers a correction would replace (by thing id). */
   current: Record<string, { yes: string[]; sometimes: string[]; aliases: string[] }>;
+  /** What a new thing / question could not answer (added after it was written), by suggestion id. */
+  missing: Record<number, string[]>;
+  /** The question asking about each property. */
+  asks: Record<string, string>;
   attrs: Record<string, string>;
   items: Record<string, string>;
   aiReady: boolean;
@@ -70,9 +74,9 @@ export function ReviewTab({ settings, onSaved }: { settings: Settings; onSaved: 
     else await load('pending');
   };
 
-  const decide = async (s: Suggestion, decision: 'approve' | 'reject') => {
+  const decide = async (s: Suggestion, decision: 'approve' | 'reject', answers?: Record<string, Answer>) => {
     setErr('');
-    const r = await api<{ warnings?: string[] }>('/review/decide', { method: 'POST', body: JSON.stringify({ id: s.id, decision }) });
+    const r = await api<{ warnings?: string[] }>('/review/decide', { method: 'POST', body: JSON.stringify({ id: s.id, decision, answers }) });
     if (!r.ok) return setErr(r.error ?? 'تعذّر الحفظ');
     setMsg(decision === 'approve' ? `أُضيف «${title(s)}» للعبة ✅` : `رُفض «${title(s)}»`);
     await load();
@@ -164,7 +168,7 @@ function Section({ title: heading, hint, list, data, onDecide, onEdit, testid }:
   hint: string;
   list: Suggestion[];
   data: ReviewData;
-  onDecide: (s: Suggestion, d: 'approve' | 'reject') => void;
+  onDecide: (s: Suggestion, d: 'approve' | 'reject', answers?: Record<string, Answer>) => void;
   onEdit: (s: Suggestion, text: string) => void;
   testid: string;
 }) {
@@ -183,12 +187,15 @@ function Section({ title: heading, hint, list, data, onDecide, onEdit, testid }:
 function Card({ s, data, onDecide, onEdit }: {
   s: Suggestion;
   data: ReviewData;
-  onDecide: (s: Suggestion, d: 'approve' | 'reject') => void;
+  onDecide: (s: Suggestion, d: 'approve' | 'reject', answers?: Record<string, Answer>) => void;
   onEdit: (s: Suggestion, text: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(title(s));
   const [working, setWorking] = useState(false);
+  const missing = data.missing[s.id] ?? [];
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const unanswered = missing.filter((id) => !answers[id]).length;
   const d = s.data as Partial<NewItemData & NewQuestionData & MergeData>;
   const pending = s.status === 'pending';
   const waiting = s.action === 'new' && d.pending;
@@ -229,9 +236,18 @@ function Card({ s, data, onDecide, onEdit }: {
       ) : s.action === 'edit' ? (
         <EditDetails d={d as EditData} before={data.current[(d as EditData).targetId]} attrs={data.attrs} />
       ) : null}
+      {pending && missing.length > 0 && (
+        <MissingAnswers
+          ids={missing}
+          names={s.kind === 'item' ? Object.fromEntries(missing.map((id) => [id, data.asks[id] ?? data.attrs[id] ?? id])) : data.items}
+          kind={s.kind}
+          answers={answers}
+          onAnswer={(id, a) => setAnswers((x) => ({ ...x, [id]: a }))}
+        />
+      )}
       {pending && (
         <div className="unmatched-actions">
-          <button className="btn small primary" disabled={working || !!waiting} onClick={() => act(() => onDecide(s, 'approve'))}>✅ موافقة</button>
+          <button className="btn small primary" disabled={working || !!waiting || unanswered > 0} title={unanswered ? 'أجب عن الناقص أولاً' : undefined} onClick={() => act(() => onDecide(s, 'approve', missing.length ? answers : undefined))}>✅ موافقة</button>
           <button className="btn small ghost" disabled={working} onClick={() => act(() => onDecide(s, 'reject'))}>❌ رفض</button>
           {!editing && s.action !== 'edit' && <button className="btn small ghost" disabled={working} onClick={() => setEditing(true)}>✏️ تعديل</button>}
         </div>
@@ -429,5 +445,39 @@ function ImportSheet({ onClose }: { onClose: (msg?: string) => void }) {
         </div>
       )}
     </Sheet>
+  );
+}
+
+/**
+ * Questions added after a new thing was written (or things added after a new question): it could not
+ * answer them, so the owner does before approving, instead of a silent «لا».
+ */
+function MissingAnswers({ ids, names, kind, answers, onAnswer }: {
+  ids: string[];
+  names: Record<string, string>;
+  kind: 'item' | 'question';
+  answers: Record<string, Answer>;
+  onAnswer: (id: string, a: Answer) => void;
+}) {
+  const left = ids.filter((id) => !answers[id]).length;
+  return (
+    <div className="review-missing" data-testid="review-missing">
+      <p className="small">
+        ⚠️ {kind === 'item' ? `أُضيف ${ids.length} سؤال بعد كتابة هذا الشيء، فلا يعرف إجابته:` : `أُضيف ${ids.length} شيء بعد كتابة هذا السؤال، فلا يعرف إجابته لها:`}
+        {left > 0 && <b> بقي {left}</b>}
+      </p>
+      <ul>
+        {ids.map((id) => (
+          <li key={id}>
+            <span>{names[id] ?? id}</span>
+            <span className="review-answer" role="group" aria-label={names[id] ?? id}>
+              {(['yes', 'sometimes', 'no'] as const).map((a) => (
+                <button key={a} className={`pill ${a}${answers[id] === a ? ' on' : ''}`} aria-pressed={answers[id] === a} onClick={() => onAnswer(id, a)}>{ANSWER[a]}</button>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

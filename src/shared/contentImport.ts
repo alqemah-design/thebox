@@ -66,7 +66,18 @@ const ICON = /^\p{Extended_Pictographic}/u;
 const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
 /** The suggestions an imported file makes, against the content as it is now. */
-export function readImport(raw: unknown, pack: ContentPack): ImportResult {
+/** The snapshot number a file was written against (the «ref» copied from the instructions or the export). */
+export function importRef(raw: unknown): number | null {
+  const n = Number((raw as { ref?: unknown } | null)?.ref);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+/**
+ * The suggestions an imported file makes, against the content as it is now. `ref` is the snapshot its
+ * answers were written against (kept in each suggestion, see missingAnswers).
+ */
+export function readImport(raw: unknown, pack: ContentPack, ref?: number): ImportResult {
+  const stamp = ref ? { ref } : {};
   const out: ImportResult = { suggestions: [], skipped: [], warnings: [] };
   const r = (Array.isArray(raw) ? { items: raw } : raw ?? {}) as Record<string, unknown>;
   const rawItems = list(r.items ?? r.things);
@@ -125,7 +136,7 @@ export function readImport(raw: unknown, pack: ContentPack): ImportResult {
       out.skipped.push({ what, reason: 'كل إجاباته «لا»: غالباً خطأ في الملف' });
       return false;
     }
-    const data: EditData = { targetId: item.id, name: item.name, yes, sometimes, ...(aliases.length ? { aliases } : {}), ...(t.reason ? { reason: cleanText(t.reason, 120) } : {}) };
+    const data: EditData = { targetId: item.id, name: item.name, yes, sometimes, ...(aliases.length ? { aliases } : {}), ...(t.reason ? { reason: cleanText(t.reason, 120) } : {}), ...stamp };
     push('item', 'edit', data);
     return true;
   };
@@ -163,6 +174,7 @@ export function readImport(raw: unknown, pack: ContentPack): ImportResult {
       sometimes,
       pending: false,
       ...(t.reason ? { reason: cleanText(t.reason, 120) } : {}),
+      ...stamp,
     };
     push('item', 'new', data);
   }
@@ -214,6 +226,7 @@ export function readImport(raw: unknown, pack: ContentPack): ImportResult {
       sometimes,
       pending: false,
       ...(t.reason ? { reason: cleanText(t.reason, 120) } : {}),
+      ...stamp,
     };
     push('question', 'new', data);
   }
@@ -222,10 +235,11 @@ export function readImport(raw: unknown, pack: ContentPack): ImportResult {
 
 /* ---------------- Export: the everyday section in the same format ---------------- */
 
-export function exportPack(pack: ContentPack, now = new Date()) {
+export function exportPack(pack: ContentPack, now = new Date(), ref?: number) {
   const byAttr = new Map(generalQuestions(pack).map((q) => [q.attr, q.text]));
   return {
     format: IMPORT_FORMAT,
+    ...(ref ? { ref } : {}),
     exported: now.toISOString().slice(0, 10),
     properties: generalAttributes(pack).map((a) => ({ id: a.id, question: byAttr.get(a.id) ?? a.label })),
     categories: categoriesOf(pack),
@@ -247,8 +261,10 @@ const propertyLines = (pack: ContentPack) => {
 };
 
 /** Instructions for an AI chat, with what it needs of the content and the exact file to give back. */
-export function importPrompt(kind: PromptKind, pack: ContentPack, count = kind === 'questions' ? 5 : 20): string {
-  const end = `\n\nأعطني النتيجة ملف JSON واحداً فقط (بدون أي شرح قبله أو بعده)، بهذا الشكل بالضبط:`;
+export function importPrompt(kind: PromptKind, pack: ContentPack, ref?: number, count = kind === 'questions' ? 5 : 20): string {
+  const refNote = ref ? `\nانسخ "ref": ${ref} كما هو في أول الملف${kind === 'review' ? ' (أو الرقم الموجود في ملف التصدير)' : ''}: تعرف به اللعبة ما أُضيف بعد هذه التعليمات.` : '';
+  const end = `${refNote}\n\nأعطني النتيجة ملف JSON واحداً فقط (بدون أي شرح قبله أو بعده)، بهذا الشكل بالضبط:`;
+  const head = `{"format": "${IMPORT_FORMAT}"${ref ? `, "ref": ${ref}` : ''}`;
   if (kind === 'items') {
     return `${GAME_AR}
 
@@ -270,7 +286,7 @@ ${generalItems(pack).map((i) => i.name).join('، ')}
 - yes: معرّفات الصفات التي إجابتها «نعم» بوضوح.
 - sometimes: معرّفات الصفات التي إجابتها «أحياناً» (تختلف حسب النوع أو الحالة).
 - كل صفة غير مذكورة تُعتبر «لا». استخدم المعرّفات من القائمة فقط، وفكّر في الشيء كما يعرفه أغلب الناس.${end}
-{"format": "${IMPORT_FORMAT}", "items": [{"name": "مهفة", "aliases": ["مروحة يد"], "icon": "🪭", "category": "متفرقات", "yes": ["معرّف", "معرّف"], "sometimes": ["معرّف"]}]}`;
+${head}, "items": [{"name": "مهفة", "aliases": ["مروحة يد"], "icon": "🪭", "category": "متفرقات", "yes": ["معرّف", "معرّف"], "sometimes": ["معرّف"]}]}`;
   }
   if (kind === 'questions') {
     return `${GAME_AR}
@@ -290,7 +306,7 @@ ${generalItems(pack).map((i) => `${i.id} | ${i.name}`).join('\n')}
 - yes: معرّفات الأشياء التي إجابتها «نعم».
 - sometimes: معرّفات الأشياء التي إجابتها «أحياناً».
 - كل شيء غير مذكور إجابته «لا». استخدم المعرّفات من القائمة فقط.${end}
-{"format": "${IMPORT_FORMAT}", "questions": [{"text": "هل يباع في الصيدلية؟", "label": "من الصيدلية", "variants": ["نلقاه بالصيدلية"], "yes": ["معرّف"], "sometimes": ["معرّف"]}]}`;
+${head}, "questions": [{"text": "هل يباع في الصيدلية؟", "label": "من الصيدلية", "variants": ["نلقاه بالصيدلية"], "yes": ["معرّف"], "sometimes": ["معرّف"]}]}`;
   }
   return `${GAME_AR}
 
@@ -299,5 +315,5 @@ ${generalItems(pack).map((i) => `${i.id} | ${i.name}`).join('\n')}
 
 أعد فقط الأشياء التي فيها خطأ واضح، كل واحد بإجاباته الكاملة بعد التصحيح (كل yes وكل sometimes، لا الفرق فقط)،
 مع سبب مختصر بالعربية. لا تغيّر المعرّفات (id)، ولا تضف صفات غير موجودة.${end}
-{"format": "${IMPORT_FORMAT}", "edits": [{"id": "spoon", "name": "ملعقة", "yes": ["معرّف"], "sometimes": ["معرّف"], "reason": "الملعقة قد تكون بلاستيك"}]}`;
+${head}, "edits": [{"id": "spoon", "name": "ملعقة", "yes": ["معرّف"], "sometimes": ["معرّف"], "reason": "الملعقة قد تكون بلاستيك"}]}`;
 }

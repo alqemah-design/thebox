@@ -32,6 +32,8 @@ export interface NewItemData {
   /** What players typed for it. */
   typed?: string[];
   reason?: string;
+  /** The content snapshot its answers were written against (questions added after it are unknown to it). */
+  ref?: number;
 }
 /** A new question, with the property it asks about and which things are «yes» / «sometimes». */
 export interface NewQuestionData {
@@ -44,6 +46,8 @@ export interface NewQuestionData {
   tries?: number;
   typed?: string[];
   reason?: string;
+  /** The content snapshot its answers were written against (things added after it are unknown to it). */
+  ref?: number;
 }
 /** Another name for an existing thing, or another wording of an existing question. */
 export interface MergeData {
@@ -63,6 +67,8 @@ export interface EditData {
   sometimes: string[];
   aliases?: string[];
   reason?: string;
+  /** The content snapshot it was written against: answers to questions added after it are kept. */
+  ref?: number;
 }
 
 export type SuggestionData = NewItemData | NewQuestionData | MergeData | EditData;
@@ -398,12 +404,46 @@ function freshId(prefix: string, used: Set<string>, seed: number) {
   return `${prefix}${slug(n)}`;
 }
 
+/* ---------------- Snapshots: what a suggestion's answers knew ---------------- */
+
+/** The everyday properties and things that existed when a suggestion's answers were written. */
+export interface Snapshot { attrs: string[]; items: string[] }
+export type Answer = 'yes' | 'sometimes' | 'no';
+
+export const snapshotOf = (pack: ContentPack): Snapshot => ({ attrs: generalAttributes(pack).map((a) => a.id), items: generalItems(pack).map((i) => i.id) });
+
+/**
+ * What a new thing / question could not answer, because it was written before: the properties
+ * (questions) added since, for a thing; the things added since, for a question. The owner answers
+ * them before approving, so none is a silent «لا».
+ */
+export function missingAnswers(pack: ContentPack, s: Pick<Suggestion, 'kind' | 'action'>, known: Snapshot | null | undefined): string[] {
+  if (!known || s.action !== 'new') return [];
+  if (s.kind === 'item') {
+    const had = new Set(known.attrs);
+    return generalAttributes(pack).map((a) => a.id).filter((id) => !had.has(id));
+  }
+  const had = new Set(known.items);
+  return generalItems(pack).map((i) => i.id).filter((id) => !had.has(id));
+}
+
+export interface ApplyOptions {
+  /** The snapshot the suggestion was written against (missing answers, kept answers). */
+  known?: Snapshot | null;
+  /** The owner's answers to what the suggestion could not know (property or thing id → answer). */
+  answers?: Record<string, Answer>;
+}
+
 /**
  * The content with one approved suggestion applied. Checks it still makes sense against the content
  * as it is now (the target may have been deleted, the name added meanwhile).
  */
-export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 'action' | 'data'>, seed = Date.now()): ContentPack {
+export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 'action' | 'data'>, seed = Date.now(), opts: ApplyOptions = {}): ContentPack {
   const next: ContentPack = JSON.parse(JSON.stringify(pack));
+  const missing = missingAnswers(pack, s, opts.known);
+  const unanswered = missing.filter((id) => !['yes', 'sometimes', 'no'].includes(opts.answers?.[id] ?? ''));
+  if (unanswered.length) throw new ApplyError(`أجب أولاً عن ${unanswered.length} ${s.kind === 'item' ? 'سؤالاً أُضيف' : 'شيئاً أُضيف'} بعد كتابة هذا الاقتراح`);
+  const answer = (id: string) => opts.answers?.[id];
   if (s.action === 'merge') {
     const d = s.data as MergeData;
     const text = cleanText(d.text, s.kind === 'item' ? NAME_MAX : 80);
@@ -426,9 +466,13 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
     const item = next.items.find((i) => i.id === d.targetId && sectionOf(i) === 'general');
     if (!item) throw new ApplyError('الشيء لم يعد موجوداً');
     const attrs = new Set(generalAttributes(next).map((a) => a.id));
-    const yes = [...new Set(d.yes)].filter((a) => attrs.has(a));
+    // Questions added after the correction was written: it could not answer them, so their answers stay.
+    const had = opts.known ? new Set(opts.known.attrs) : null;
+    const newer = (a: string) => had !== null && !had.has(a);
+    const yes = [...new Set([...d.yes.filter((a) => !newer(a)), ...item.yes.filter(newer)])].filter((a) => attrs.has(a));
+    const sometimes = [...new Set([...d.sometimes.filter((a) => !newer(a)), ...item.sometimes.filter(newer)])].filter((a) => attrs.has(a) && !yes.includes(a));
     item.yes = yes;
-    item.sometimes = [...new Set(d.sometimes)].filter((a) => attrs.has(a) && !yes.includes(a));
+    item.sometimes = sometimes;
     for (const alias of d.aliases ?? []) {
       const text = cleanText(alias, NAME_MAX);
       if (!text) continue;
@@ -446,7 +490,8 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
     const same = general.find((i) => [i.name, ...i.aliases].some((n) => normalizeArabic(n) === normalizeArabic(name)));
     if (same) throw new ApplyError(`«${name}» موجود: ${same.name}`);
     const attrs = new Set(generalAttributes(next).map((a) => a.id));
-    const yes = d.yes.filter((a) => attrs.has(a));
+    const yes = [...d.yes, ...missing.filter((a) => answer(a) === 'yes')].filter((a) => attrs.has(a));
+    const sometimesAll = [...d.sometimes, ...missing.filter((a) => answer(a) === 'sometimes')];
     const item: Item = {
       id: freshId('ai_', new Set(next.items.map((i) => i.id)), seed),
       name,
@@ -454,7 +499,7 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
       icon: d.icon || '📦',
       category: d.category || 'متفرقات',
       yes,
-      sometimes: d.sometimes.filter((a) => attrs.has(a) && !yes.includes(a)),
+      sometimes: sometimesAll.filter((a) => attrs.has(a) && !yes.includes(a)),
     };
     // After the other general things (before the football ones), like a thing added from the panel.
     const at = next.items.findIndex((i) => sectionOf(i) !== 'general');
@@ -475,8 +520,8 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
     attr: attrId,
     variants: d.variants.map((v) => cleanText(v, 80)).filter(Boolean).slice(0, 60),
   };
-  const yes = new Set(d.yes);
-  const sometimes = new Set(d.sometimes.filter((i) => !yes.has(i)));
+  const yes = new Set([...d.yes, ...missing.filter((i) => answer(i) === 'yes')]);
+  const sometimes = new Set([...d.sometimes, ...missing.filter((i) => answer(i) === 'sometimes')].filter((i) => !yes.has(i)));
   for (const item of next.items) {
     if (sectionOf(item) !== 'general') continue;
     if (yes.has(item.id)) item.yes = [...item.yes, attrId];

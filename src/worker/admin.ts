@@ -16,8 +16,8 @@ import {
 } from '../shared/footballAi';
 import { AiError, type AiJson } from './footballAi';
 import { ReviewStore, reviewStep } from './contentReview';
-import { ApplyError, NAME_MAX, TEXT_MAX, applySuggestion, type EditData, type MergeData, type NewItemData, type NewQuestionData } from '../shared/contentReview';
-import { IMPORT_MAX_CHARS, ImportError, exportPack, importPrompt, parseImportText, readImport } from '../shared/contentImport';
+import { ApplyError, NAME_MAX, TEXT_MAX, applySuggestion, missingAnswers, type Answer, type EditData, type Snapshot, type MergeData, type NewItemData, type NewQuestionData } from '../shared/contentReview';
+import { IMPORT_MAX_CHARS, ImportError, exportPack, importPrompt, importRef, parseImportText, readImport } from '../shared/contentImport';
 import { cleanText } from '../shared/sanitize';
 import { WikidataError, checkOnWikidata } from './wikidataCheck';
 import { json } from './http';
@@ -57,8 +57,8 @@ export interface AdminDeps {
   ip: string;
 }
 
-async function body(req: Request): Promise<Record<string, unknown> | null> {
-  if (Number(req.headers.get('content-length') ?? 0) > 8192) return null;
+async function body(req: Request, max = 8192): Promise<Record<string, unknown> | null> {
+  if (Number(req.headers.get('content-length') ?? 0) > max) return null;
   try {
     const b = await req.json();
     return b && typeof b === 'object' ? (b as Record<string, unknown>) : {};
@@ -287,18 +287,31 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         if (t) targets[`${s.kind}:${id}`] = 'name' in t ? `${t.icon} ${t.name}` : t.text;
         if (s.action === 'edit' && t && 'name' in t) current[id] = { yes: t.yes, sometimes: t.sometimes, aliases: t.aliases };
       }
+      // What each new thing / question could not answer (added after it was written): the owner answers it.
+      const missing: Record<number, string[]> = {};
+      const snaps = new Map<number, Snapshot | null>();
+      for (const s of suggestions) {
+        const ref = (s.data as { ref?: number }).ref;
+        if (s.status !== 'pending' || s.action !== 'new' || !ref) continue;
+        if (!snaps.has(ref)) snaps.set(ref, await store.snapshotById(ref));
+        const m = missingAnswers(pack, s, snaps.get(ref));
+        if (m.length) missing[s.id] = m;
+      }
+      const asks = Object.fromEntries(pack.questions.filter((q) => !q.section).map((q) => [q.attr, q.text]));
       const attrs = Object.fromEntries(pack.attributes.map((a) => [a.id, a.label]));
       const items = Object.fromEntries(pack.items.filter((i) => !i.section).map((i) => [i.id, `${i.icon} ${i.name}`]));
-      return reply({ ok: true, suggestions, counts, terms, targets, current, attrs, items, aiReady: settings.footballAiEngine === 'claude' && !!settings.claudeApiKey });
+      return reply({ ok: true, suggestions, counts, terms, targets, current, missing, asks, attrs, items, aiReady: settings.footballAiEngine === 'claude' && !!settings.claudeApiKey });
     }
     // ----- Content made with an AI outside the panel: instructions, export, import (no key needed) -----
     if (path === '/review/prompt' && req.method === 'GET') {
       const kind = new URL(req.url).searchParams.get('kind');
       if (kind !== 'items' && kind !== 'questions' && kind !== 'review') return reply({ ok: false, error: 'نوع غير معروف' }, 400);
-      return reply({ ok: true, text: importPrompt(kind, await d.content.get()) });
+      const pack = await d.content.get();
+      return reply({ ok: true, text: importPrompt(kind, pack, await new ReviewStore(d.db).snapshot(pack, Date.now())) });
     }
     if (path === '/review/export' && req.method === 'GET') {
-      return reply({ ok: true, file: exportPack(await d.content.get()) });
+      const pack = await d.content.get();
+      return reply({ ok: true, file: exportPack(pack, new Date(), await new ReviewStore(d.db).snapshot(pack, Date.now())) });
     }
     if (path === '/review/import' && req.method === 'POST') {
       if (Number(req.headers.get('content-length') ?? 0) > IMPORT_MAX_CHARS * 4) return reply({ ok: false, error: 'الملف أكبر من المسموح (١ ميجابايت)' }, 413);
@@ -309,15 +322,22 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         return reply({ ok: false, error: 'طلب غير صالح' }, 400);
       }
       if (typeof text !== 'string' || !text.trim()) return reply({ ok: false, error: 'الملف فارغ' }, 400);
+      const store = new ReviewStore(d.db);
+      const now = Date.now();
+      const pack = await d.content.get();
       let result;
       try {
-        result = readImport(parseImportText(text), await d.content.get());
+        const raw = parseImportText(text);
+        // The snapshot its answers were written against; without one (no «ref», or too old), as of now.
+        let ref = importRef(raw);
+        const known = ref ? await store.snapshotById(ref) : null;
+        if (!known) ref = await store.snapshot(pack, now);
+        result = readImport(raw, pack, ref ?? undefined);
+        if (!known) result.warnings.unshift('الملف بلا رقم «ref» صالح: اعتُبرت إجاباته مكتوبة الآن، فراجع أن النموذج عرف كل الأسئلة والأشياء الحالية');
       } catch (err) {
         if (err instanceof ImportError) return reply({ ok: false, error: err.message }, 400);
         throw err;
       }
-      const store = new ReviewStore(d.db);
-      const now = Date.now();
       const added = { new: 0, merge: 0, edit: 0 };
       let waiting = 0;
       let decided = 0;
@@ -357,7 +377,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       return reply({ ok: true });
     }
     if (path === '/review/decide' && req.method === 'POST') {
-      const b = (await body(req)) ?? {};
+      const b = (await body(req, 200_000)) ?? {}; // the owner's answers can cover many things
       const store = new ReviewStore(d.db);
       const s = await store.get(Number(b.id));
       if (!s || s.status !== 'pending') return reply({ ok: false, error: 'الاقتراح غير موجود أو تقرر من قبل' }, 404);
@@ -368,7 +388,12 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       if (b.decision !== 'approve') return reply({ ok: false, error: 'طلب غير صالح' }, 400);
       let pack: ContentPack;
       try {
-        pack = tidyContent(applySuggestion(await d.content.get(), s));
+        const known = await store.snapshotById((s.data as { ref?: number }).ref);
+        const answers: Record<string, Answer> = {};
+        if (b.answers && typeof b.answers === 'object') {
+          for (const [k, v] of Object.entries(b.answers as Record<string, unknown>)) if (v === 'yes' || v === 'sometimes' || v === 'no') answers[k] = v;
+        }
+        pack = tidyContent(applySuggestion(await d.content.get(), s, Date.now(), { known, answers }));
       } catch (err) {
         if (err instanceof ApplyError) return reply({ ok: false, error: err.message }, 409);
         throw err;

@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONTENT } from '../src/shared/builtinContent';
 import type { ContentPack } from '../src/shared/content';
 import { checkContent, tidyContent } from '../src/shared/contentCheck';
-import { IMPORT_FORMAT, ImportError, exportPack, importPrompt, parseImportText, readImport } from '../src/shared/contentImport';
-import { applySuggestion, generalAttributes, type EditData, type MergeData, type NewItemData, type NewQuestionData } from '../src/shared/contentReview';
+import { IMPORT_FORMAT, ImportError, exportPack, importPrompt, importRef, parseImportText, readImport } from '../src/shared/contentImport';
+import { applySuggestion, generalAttributes, missingAnswers, snapshotOf, type EditData, type MergeData, type NewItemData, type NewQuestionData } from '../src/shared/contentReview';
 import { ReviewStore } from '../src/worker/contentReview';
 import { withMigrations } from './helpers/sqliteD1';
 
@@ -164,5 +164,68 @@ describe('repeats in one file', () => {
     const r = readImport({ items: [{ name: s.name, yes: s.yes, sometimes: s.sometimes }], edits: [{ id: 'spoon', yes: [...s.yes, extra], sometimes: s.sometimes }, { id: 'spoon', yes: s.yes.slice(1), sometimes: s.sometimes }] }, pack());
     expect(r.suggestions.map((x) => x.action)).toEqual(['edit']);
     expect(r.skipped.map((x) => x.reason)).toEqual(['موجود في اللعبة', 'مكرر في الملف']);
+  });
+});
+
+describe('new with new: what a suggestion could not know', () => {
+  // A new question approved after a new thing was written (and the reverse).
+  const withQuestion = () => tidyContent(applySuggestion(pack(), { kind: 'question', action: 'new', data: { text: 'هل يستخدم في الألعاب؟', label: 'للألعاب', variants: [], yes: ['spoon'], sometimes: [] } }, 5));
+  const newAttr = (p: ContentPack) => p.questions.find((q) => q.text === 'هل يستخدم في الألعاب؟')!.attr;
+  const dice = (): NewItemData => ({ name: 'حجر نرد', aliases: [], icon: '🎲', category: 'متفرقات', yes: ['handheld'], sometimes: [] });
+
+  it('a thing written before a new question must get its answer from the owner', () => {
+    const before = snapshotOf(pack());
+    const p = withQuestion();
+    const s = { kind: 'item' as const, action: 'new' as const, data: dice() };
+    expect(missingAnswers(p, s, before)).toEqual([newAttr(p)]);
+    expect(() => applySuggestion(p, s, 1, { known: before })).toThrow(/أجب أولاً/);
+    const next = applySuggestion(p, s, 1, { known: before, answers: { [newAttr(p)]: 'yes' } });
+    expect(next.items.find((i) => i.name === 'حجر نرد')!.yes).toContain(newAttr(p));
+    // Written after the question: nothing missing.
+    expect(missingAnswers(p, s, snapshotOf(p))).toEqual([]);
+    // No snapshot (older suggestions): no check, as before.
+    expect(missingAnswers(p, s, null)).toEqual([]);
+  });
+
+  it('a question written before a new thing must get that thing\'s answer from the owner', () => {
+    const before = snapshotOf(pack());
+    const p = applySuggestion(pack(), { kind: 'item', action: 'new', data: dice() }, 3);
+    const diceId = p.items.find((i) => i.name === 'حجر نرد')!.id;
+    const s = { kind: 'question' as const, action: 'new' as const, data: { text: 'هل يستخدم في الألعاب؟', label: 'للألعاب', variants: [], yes: ['spoon'], sometimes: [] } as NewQuestionData };
+    expect(missingAnswers(p, s, before)).toEqual([diceId]);
+    const next = applySuggestion(p, s, 9, { known: before, answers: { [diceId]: 'sometimes' } });
+    const attr = newAttr(next);
+    expect(next.items.find((i) => i.id === diceId)!.sometimes).toContain(attr);
+    expect(next.items.find((i) => i.id === 'spoon')!.yes).toContain(attr);
+  });
+
+  it('a correction written before a new question keeps that question\'s answer', () => {
+    const before = snapshotOf(pack());
+    const p = withQuestion();
+    const s = spoon();
+    const next = applySuggestion(p, { kind: 'item', action: 'edit', data: { targetId: 'spoon', name: s.name, yes: s.yes.slice(1), sometimes: s.sometimes } }, 1, { known: before });
+    const after = next.items.find((i) => i.id === 'spoon')!;
+    expect(after.yes).toContain(newAttr(p)); // kept, though the correction did not list it
+    expect(after.yes).not.toContain(s.yes[0]); // the correction itself applied
+  });
+
+  it('the file carries the snapshot number from the instructions', () => {
+    expect(importPrompt('items', pack(), 42)).toContain('"ref": 42');
+    expect(exportPack(pack(), new Date(), 7).ref).toBe(7);
+    expect(importRef(parseImportText('```json\n{"ref": 42, "items": []}\n```'))).toBe(42);
+    expect(importRef({ ref: 'x' })).toBeNull();
+    const r = readImport({ ref: 42, items: [dice()] }, pack(), 42);
+    expect((r.suggestions[0].data as NewItemData).ref).toBe(42);
+  });
+
+  it('snapshots: one per change of content, old ones dropped', async () => {
+    const store = new ReviewStore(withMigrations('0001_init.sql', '0002_content.sql', '0008_content_parts.sql', '0009_content_review.sql', '0010_content_snapshots.sql'));
+    const a = await store.snapshot(pack(), 1);
+    expect(await store.snapshot(pack(), 2)).toBe(a);
+    const b = await store.snapshot(withQuestion(), 3);
+    expect(b).toBeGreaterThan(a);
+    expect((await store.snapshotById(a))!.attrs).toEqual(snapshotOf(pack()).attrs);
+    expect(await store.snapshotById(999)).toBeNull();
+    expect(await store.snapshotById('nope')).toBeNull();
   });
 });
