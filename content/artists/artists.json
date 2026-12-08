@@ -1,1 +1,5024 @@
-[]
+[
+ {
+  "id": "art_q1110560",
+  "name": "أم كلثوم",
+  "aliases": [
+   "كوكب الشرق ام كلثوم",
+   "كوكب الشرق",
+   "فاطمة البلتاجي",
+   "ثومة",
+   "الست",
+   "فاطمة بنت إبراهيم السيد البلتاجي"
+  ],
+  "facts": {
+   "born": 1898,
+   "died": 1975,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1923,
+   "qid": "Q1110560"
+  }
+ },
+ {
+  "id": "art_q774155",
+  "name": "نانسي عجرم",
+  "aliases": [
+   "نانسي نبيل عجرم"
+  ],
+  "facts": {
+   "born": 1983,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer"
+   ],
+   "start": 1998,
+   "qid": "Q774155"
+  }
+ },
+ {
+  "id": "art_q3247658",
+  "name": "فيروز",
+  "aliases": [
+   "نهاد حداد",
+   "نهاد وديع حداد"
+  ],
+  "facts": {
+   "born": 1935,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1957,
+   "qid": "Q3247658"
+  }
+ },
+ {
+  "id": "art_q477461",
+  "name": "عمرو دياب",
+  "aliases": [
+   "عمرو عبد الباسط عبد العزيز دياب",
+   "الهضبة"
+  ],
+  "facts": {
+   "born": 1961,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1983,
+   "qid": "Q477461"
+  }
+ },
+ {
+  "id": "art_q651785",
+  "name": "هيفاء وهبي",
+  "aliases": [],
+  "facts": {
+   "born": 1972,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2002,
+   "qid": "Q651785"
+  }
+ },
+ {
+  "id": "art_q1118831",
+  "name": "إليسا",
+  "aliases": [
+   "إليسار زكريا خوري‎"
+  ],
+  "facts": {
+   "born": 1971,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer"
+   ],
+   "start": 1992,
+   "qid": "Q1118831"
+  }
+ },
+ {
+  "id": "art_q307786",
+  "name": "عبد الحليم حافظ",
+  "aliases": [],
+  "facts": {
+   "born": 1929,
+   "died": 1977,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1952,
+   "qid": "Q307786"
+  }
+ },
+ {
+  "id": "art_q1197287",
+  "name": "نجوى كرم",
+  "aliases": [],
+  "facts": {
+   "born": 1966,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer"
+   ],
+   "start": 1989,
+   "qid": "Q1197287"
+  }
+ },
+ {
+  "id": "art_q1395526",
+  "name": "ميريام فارس",
+  "aliases": [
+   "ملكة المسرح"
+  ],
+  "facts": {
+   "born": 1983,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer"
+   ],
+   "start": 2003,
+   "qid": "Q1395526"
+  }
+ },
+ {
+  "id": "art_q441266",
+  "name": "شاب مامي",
+  "aliases": [
+   "محمد خليفاتي"
+  ],
+  "facts": {
+   "born": 1966,
+   "gender": "m",
+   "country": "dz",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1982,
+   "qid": "Q441266"
+  }
+ },
+ {
+  "id": "art_q353690",
+  "name": "عادل إمام",
+  "aliases": [
+   "الزعيم"
+  ],
+  "facts": {
+   "born": 1940,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "comedian",
+    "actor"
+   ],
+   "start": 1958,
+   "qid": "Q353690"
+  }
+ },
+ {
+  "id": "art_q569049",
+  "name": "أحلام الشامسي",
+  "aliases": [
+   "أحلام بنت علي بن حازم الشامسي",
+   "أحلام",
+   "فنانة العرب",
+   "الملكة",
+   "فنانة الخليج الأفضل"
+  ],
+  "facts": {
+   "born": 1968,
+   "gender": "f",
+   "country": "ae",
+   "roles": [
+    "singer"
+   ],
+   "start": 1995,
+   "qid": "Q569049"
+  }
+ },
+ {
+  "id": "art_q1362223",
+  "name": "كاظم الساهر",
+  "aliases": [],
+  "facts": {
+   "born": 1957,
+   "gender": "m",
+   "country": "iq",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1980,
+   "qid": "Q1362223"
+  }
+ },
+ {
+  "id": "art_q2916301",
+  "name": "كارول سماحة",
+  "aliases": [],
+  "facts": {
+   "born": 1972,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1999,
+   "qid": "Q2916301"
+  }
+ },
+ {
+  "id": "art_q12240786",
+  "name": "محمد عساف",
+  "aliases": [],
+  "facts": {
+   "born": 1989,
+   "gender": "m",
+   "country": "ps",
+   "roles": [
+    "singer"
+   ],
+   "start": 2008,
+   "qid": "Q12240786"
+  }
+ },
+ {
+  "id": "art_q1391164",
+  "name": "تامر حسني",
+  "aliases": [],
+  "facts": {
+   "born": 1977,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 2000,
+   "qid": "Q1391164"
+  }
+ },
+ {
+  "id": "art_q2732233",
+  "name": "يسرا",
+  "aliases": [],
+  "facts": {
+   "born": 1955,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1980,
+   "qid": "Q2732233"
+  }
+ },
+ {
+  "id": "art_q1117206",
+  "name": "وائل كفوري",
+  "aliases": [],
+  "facts": {
+   "born": 1974,
+   "gender": "m",
+   "country": "lb",
+   "roles": [
+    "actor",
+    "composer",
+    "singer"
+   ],
+   "start": 1992,
+   "qid": "Q1117206"
+  }
+ },
+ {
+  "id": "art_q571707",
+  "name": "محمد منير",
+  "aliases": [],
+  "facts": {
+   "born": 1954,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1977,
+   "qid": "Q571707"
+  }
+ },
+ {
+  "id": "art_q4164801",
+  "name": "أحمد مكي",
+  "aliases": [],
+  "facts": {
+   "born": 1980,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 2003,
+   "qid": "Q4164801"
+  }
+ },
+ {
+  "id": "art_q1237110",
+  "name": "راغب علامة",
+  "aliases": [],
+  "facts": {
+   "born": 1962,
+   "gender": "m",
+   "country": "lb",
+   "roles": [
+    "singer"
+   ],
+   "start": 1982,
+   "qid": "Q1237110"
+  }
+ },
+ {
+  "id": "art_q8536372",
+  "name": "حسين الجسمي",
+  "aliases": [],
+  "facts": {
+   "born": 1979,
+   "gender": "m",
+   "country": "ae",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 2002,
+   "qid": "Q8536372"
+  }
+ },
+ {
+  "id": "art_q5316140",
+  "name": "دريد لحام",
+  "aliases": [
+   "غوار الطوشة"
+  ],
+  "facts": {
+   "born": 1934,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "actor"
+   ],
+   "start": 1958,
+   "qid": "Q5316140"
+  }
+ },
+ {
+  "id": "art_q591801",
+  "name": "أحمد حلمي",
+  "aliases": [],
+  "facts": {
+   "born": 1969,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 1993,
+   "qid": "Q591801"
+  }
+ },
+ {
+  "id": "art_q401563",
+  "name": "أحمد زكي",
+  "aliases": [
+   "أحمد زكي متولي عبد الرحمن بدوي‎"
+  ],
+  "facts": {
+   "born": 1949,
+   "died": 2005,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 1967,
+   "qid": "Q401563"
+  }
+ },
+ {
+  "id": "art_q4120181",
+  "name": "محمد حماقي",
+  "aliases": [
+   "محمد إبراهيم محمد الحماقي"
+  ],
+  "facts": {
+   "born": 1975,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1997,
+   "qid": "Q4120181"
+  }
+ },
+ {
+  "id": "art_q4120263",
+  "name": "منى زكي",
+  "aliases": [],
+  "facts": {
+   "born": 1976,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 1991,
+   "qid": "Q4120263"
+  }
+ },
+ {
+  "id": "art_q4695807",
+  "name": "أحمد عز",
+  "aliases": [
+   "أحمد عز الدين علي عزت‎"
+  ],
+  "facts": {
+   "born": 1971,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 1997,
+   "qid": "Q4695807"
+  }
+ },
+ {
+  "id": "art_q6370538",
+  "name": "كريم عبد العزيز",
+  "aliases": [
+   "كريم عبدالعزيز"
+  ],
+  "facts": {
+   "born": 1975,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q6370538"
+  }
+ },
+ {
+  "id": "art_q4116060",
+  "name": "مروان خوري",
+  "aliases": [],
+  "facts": {
+   "born": 1969,
+   "gender": "m",
+   "country": "lb",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1988,
+   "qid": "Q4116060"
+  }
+ },
+ {
+  "id": "art_q76796",
+  "name": "محمد عبده",
+  "aliases": [
+   "الفنان محمد عبده",
+   "فنان العرب",
+   "أبو نوره",
+   "ابو نوره",
+   "لـمحمد عبده"
+  ],
+  "facts": {
+   "born": 1949,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1961,
+   "qid": "Q76796"
+  }
+ },
+ {
+  "id": "art_q3280817",
+  "name": "ناصر القصبي",
+  "aliases": [
+   "القصبي"
+  ],
+  "facts": {
+   "born": 1961,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "actor",
+    "comedian"
+   ],
+   "qid": "Q3280817"
+  }
+ },
+ {
+  "id": "art_q3029094",
+  "name": "إلهام المدفعي",
+  "aliases": [
+   "إلهام مدفعي"
+  ],
+  "facts": {
+   "born": 1942,
+   "gender": "m",
+   "country": "jo",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1961,
+   "qid": "Q3029094"
+  }
+ },
+ {
+  "id": "art_q3259988",
+  "name": "لطفي بوشناق",
+  "aliases": [
+   "لطفي بو شناق"
+  ],
+  "facts": {
+   "born": 1954,
+   "gender": "m",
+   "country": "tn",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "qid": "Q3259988"
+  }
+ },
+ {
+  "id": "art_q10995100",
+  "name": "يحيى الفخراني",
+  "aliases": [
+   "عمرو اديب"
+  ],
+  "facts": {
+   "born": 1945,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 1972,
+   "qid": "Q10995100"
+  }
+ },
+ {
+  "id": "art_q4664655",
+  "name": "عبد الله الرويشد",
+  "aliases": [
+   "عبدالله رويشد",
+   "عبدالله الرويشد",
+   "عبدالله الروشيد"
+  ],
+  "facts": {
+   "born": 1961,
+   "gender": "m",
+   "country": "kw",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1975,
+   "qid": "Q4664655"
+  }
+ },
+ {
+  "id": "art_q6127617",
+  "name": "جمال سليمان",
+  "aliases": [],
+  "facts": {
+   "born": 1959,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "actor"
+   ],
+   "start": 1981,
+   "qid": "Q6127617"
+  }
+ },
+ {
+  "id": "art_q12219076",
+  "name": "شمة حمدان",
+  "aliases": [
+   "شمى حمدان",
+   "شما حمدان"
+  ],
+  "facts": {
+   "born": 1994,
+   "gender": "f",
+   "country": "ae",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "qid": "Q12219076"
+  }
+ },
+ {
+  "id": "art_q2887394",
+  "name": "باسم ياخور",
+  "aliases": [],
+  "facts": {
+   "born": 1971,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q2887394"
+  }
+ },
+ {
+  "id": "art_q4120152",
+  "name": "محمد سعد",
+  "aliases": [],
+  "facts": {
+   "born": 1968,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor",
+    "comedian"
+   ],
+   "start": 1988,
+   "qid": "Q4120152"
+  }
+ },
+ {
+  "id": "art_q7676148",
+  "name": "تيم حسن",
+  "aliases": [
+   "تيم الحسن"
+  ],
+  "facts": {
+   "born": 1976,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q7676148"
+  }
+ },
+ {
+  "id": "art_q7278668",
+  "name": "رابح صقر",
+  "aliases": [],
+  "facts": {
+   "born": 1964,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer"
+   ],
+   "start": 1983,
+   "qid": "Q7278668"
+  }
+ },
+ {
+  "id": "art_q5949646",
+  "name": "حسام الرسام",
+  "aliases": [],
+  "facts": {
+   "born": 1978,
+   "gender": "m",
+   "country": "iq",
+   "roles": [
+    "singer"
+   ],
+   "start": 2001,
+   "qid": "Q5949646"
+  }
+ },
+ {
+  "id": "art_q2831",
+  "name": "مايكل جاكسون",
+  "aliases": [
+   "ملك البوب",
+   "مايكل جوزيف جاكسون",
+   "Michael Jackson"
+  ],
+  "facts": {
+   "born": 1958,
+   "died": 2009,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1964,
+   "band": true,
+   "qid": "Q2831"
+  }
+ },
+ {
+  "id": "art_q882",
+  "name": "تشارلي تشابلن",
+  "aliases": [
+   "تارلي سبنسر تشابلن",
+   "تارلي شابلن",
+   "تارلي تشابلن",
+   "Charlie Chaplin"
+  ],
+  "facts": {
+   "born": 1889,
+   "died": 1977,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "actor",
+    "comedian"
+   ],
+   "start": 1899,
+   "qid": "Q882"
+  }
+ },
+ {
+  "id": "art_q4616",
+  "name": "مارلين مونرو",
+  "aliases": [
+   "Marilyn Monroe"
+  ],
+  "facts": {
+   "born": 1926,
+   "died": 1962,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1945,
+   "qid": "Q4616"
+  }
+ },
+ {
+  "id": "art_q34424",
+  "name": "شاكيرا",
+  "aliases": [
+   "شاكيرا إيزابيل مبارك ريبول",
+   "Shakira"
+  ],
+  "facts": {
+   "born": 1977,
+   "gender": "f",
+   "country": "co",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1990,
+   "qid": "Q34424"
+  }
+ },
+ {
+  "id": "art_q303",
+  "name": "إلفيس بريسلي",
+  "aliases": [
+   "إلفيس آرون بريسلي",
+   "Elvis Presley"
+  ],
+  "facts": {
+   "born": 1935,
+   "died": 1977,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1954,
+   "band": true,
+   "qid": "Q303"
+  }
+ },
+ {
+  "id": "art_q19848",
+  "name": "ليدي غاغا",
+  "aliases": [
+   "ستيفاني جيرمانوتا",
+   "لايدي غاغا",
+   "ليدي جاجا",
+   "ليدي گاگا"
+  ],
+  "facts": {
+   "born": 1986,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 2005,
+   "qid": "Q19848"
+  }
+ },
+ {
+  "id": "art_q1744",
+  "name": "مادونا",
+  "aliases": [
+   "مادونا لويز تشيكوني",
+   "Madonna"
+  ],
+  "facts": {
+   "born": 1958,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1979,
+   "band": true,
+   "qid": "Q1744"
+  }
+ },
+ {
+  "id": "art_q1203",
+  "name": "جون لينون",
+  "aliases": [
+   "لينون",
+   "John Lennon"
+  ],
+  "facts": {
+   "born": 1940,
+   "died": 1980,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1956,
+   "band": true,
+   "qid": "Q1203"
+  }
+ },
+ {
+  "id": "art_q26876",
+  "name": "تايلور سويفت",
+  "aliases": [
+   "تايلور أليسون سويفت",
+   "Taylor Swift"
+  ],
+  "facts": {
+   "born": 1989,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 2003,
+   "qid": "Q26876"
+  }
+ },
+ {
+  "id": "art_q34086",
+  "name": "جاستن بيبر",
+  "aliases": [
+   "جاستن درو بيبر"
+  ],
+  "facts": {
+   "born": 1994,
+   "gender": "m",
+   "country": "ca",
+   "roles": [
+    "singer"
+   ],
+   "start": 2007,
+   "qid": "Q34086"
+  }
+ },
+ {
+  "id": "art_q36153",
+  "name": "بيونسيه",
+  "aliases": [
+   "بيونسي",
+   "بيونسيه نويلز",
+   "بيونسيه نولز",
+   "بيونسيه نولس"
+  ],
+  "facts": {
+   "born": 1981,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1990,
+   "band": true,
+   "qid": "Q36153"
+  }
+ },
+ {
+  "id": "art_q83287",
+  "name": "سيلينا غوميز",
+  "aliases": [
+   "سيلينا ماري غوميز",
+   "Selena Gomez"
+  ],
+  "facts": {
+   "born": 1992,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2002,
+   "band": true,
+   "qid": "Q83287"
+  }
+ },
+ {
+  "id": "art_q15869",
+  "name": "فريدي ميركوري",
+  "aliases": [
+   "Freddie Mercury"
+  ],
+  "facts": {
+   "born": 1946,
+   "died": 1991,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "singer"
+   ],
+   "start": 1969,
+   "band": true,
+   "qid": "Q15869"
+  }
+ },
+ {
+  "id": "art_q5608",
+  "name": "إمينيم",
+  "aliases": [
+   "مارشال بروس ماذرز الثالث",
+   "مارشال ماذرز",
+   "Eminem"
+  ],
+  "facts": {
+   "born": 1972,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1988,
+   "band": true,
+   "qid": "Q5608"
+  }
+ },
+ {
+  "id": "art_q13909",
+  "name": "أنجلينا جولي",
+  "aliases": [
+   "أنجلينا جولي فويت",
+   "أنجلينا جولي بيت"
+  ],
+  "facts": {
+   "born": 1975,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1982,
+   "qid": "Q13909"
+  }
+ },
+ {
+  "id": "art_q16397",
+  "name": "بروس لي",
+  "aliases": [
+   "Bruce Lee"
+  ],
+  "facts": {
+   "born": 1940,
+   "died": 1973,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1950,
+   "qid": "Q16397"
+  }
+ },
+ {
+  "id": "art_q409",
+  "name": "بوب مارلي",
+  "aliases": [
+   "روبرت نيستا مارلي",
+   "Bob Marley"
+  ],
+  "facts": {
+   "born": 1945,
+   "died": 1981,
+   "gender": "m",
+   "country": "jm",
+   "roles": [
+    "singer"
+   ],
+   "start": 1962,
+   "band": true,
+   "qid": "Q409"
+  }
+ },
+ {
+  "id": "art_q36970",
+  "name": "جاكي شان",
+  "aliases": [
+   "جاكي تشان",
+   "شان كونغ سانغ",
+   "Jackie Chan"
+  ],
+  "facts": {
+   "born": 1954,
+   "gender": "m",
+   "country": "cn",
+   "roles": [
+    "actor"
+   ],
+   "start": 1962,
+   "qid": "Q36970"
+  }
+ },
+ {
+  "id": "art_q5105",
+  "name": "سيلين ديون",
+  "aliases": [
+   "Céline Dion"
+  ],
+  "facts": {
+   "born": 1968,
+   "gender": "f",
+   "country": "ca",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1980,
+   "qid": "Q5105"
+  }
+ },
+ {
+  "id": "art_q36844",
+  "name": "ريانا",
+  "aliases": [
+   "ريهانا",
+   "روبن ريانا فينتي",
+   "ريحانة",
+   "Rihanna"
+  ],
+  "facts": {
+   "born": 1988,
+   "gender": "f",
+   "country": "bb",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2003,
+   "band": true,
+   "qid": "Q36844"
+  }
+ },
+ {
+  "id": "art_q34012",
+  "name": "مارلون براندو",
+  "aliases": [
+   "مارلون براندو الابن",
+   "Marlon Brando"
+  ],
+  "facts": {
+   "born": 1924,
+   "died": 2004,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1944,
+   "qid": "Q34012"
+  }
+ },
+ {
+  "id": "art_q34436",
+  "name": "سكارليت جوهانسون",
+  "aliases": [
+   "Scarlett Johansson"
+  ],
+  "facts": {
+   "born": 1984,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1994,
+   "qid": "Q34436"
+  }
+ },
+ {
+  "id": "art_q2685",
+  "name": "أرنولد شوارزنيجر",
+  "aliases": [
+   "Arnold Schwarzenegger"
+  ],
+  "facts": {
+   "born": 1947,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1969,
+   "qid": "Q2685"
+  }
+ },
+ {
+  "id": "art_q42786",
+  "name": "أودري هيبورن",
+  "aliases": [
+   "أودري هابيرون",
+   "أودري هبورن",
+   "Audrey Hepburn"
+  ],
+  "facts": {
+   "born": 1929,
+   "died": 1993,
+   "gender": "f",
+   "country": "gb",
+   "roles": [
+    "actor"
+   ],
+   "start": 1948,
+   "qid": "Q42786"
+  }
+ },
+ {
+  "id": "art_q38111",
+  "name": "ليوناردو دي كابريو",
+  "aliases": [
+   "ليوناردو ديكابريو",
+   "Leonardo DiCaprio"
+  ],
+  "facts": {
+   "born": 1974,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1989,
+   "qid": "Q38111"
+  }
+ },
+ {
+  "id": "art_q2599",
+  "name": "بول مكارتني",
+  "aliases": [
+   "Paul McCartney"
+  ],
+  "facts": {
+   "born": 1942,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "singer"
+   ],
+   "start": 1957,
+   "band": true,
+   "qid": "Q2599"
+  }
+ },
+ {
+  "id": "art_q11975",
+  "name": "بريتني سبيرز",
+  "aliases": [
+   "Britney Spears"
+  ],
+  "facts": {
+   "born": 1981,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1992,
+   "band": true,
+   "qid": "Q11975"
+  }
+ },
+ {
+  "id": "art_q35332",
+  "name": "براد بيت",
+  "aliases": [
+   "براد بت",
+   "ويليام برادلي بيت",
+   "وليام برادلي بيت",
+   "Brad Pitt"
+  ],
+  "facts": {
+   "born": 1963,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1987,
+   "qid": "Q35332"
+  }
+ },
+ {
+  "id": "art_q37175",
+  "name": "جوني ديب",
+  "aliases": [
+   "Johnny Depp"
+  ],
+  "facts": {
+   "born": 1963,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1984,
+   "qid": "Q37175"
+  }
+ },
+ {
+  "id": "art_q1631",
+  "name": "إديث بياف",
+  "aliases": [
+   "Édith Piaf"
+  ],
+  "facts": {
+   "born": 1915,
+   "died": 1963,
+   "gender": "f",
+   "country": "fr",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1935,
+   "qid": "Q1631"
+  }
+ },
+ {
+  "id": "art_q39476",
+  "name": "إيما واتسون",
+  "aliases": [
+   "Emma Watson"
+  ],
+  "facts": {
+   "born": 1990,
+   "gender": "f",
+   "country": "gb",
+   "roles": [
+    "actor"
+   ],
+   "start": 1999,
+   "qid": "Q39476"
+  }
+ },
+ {
+  "id": "art_q151892",
+  "name": "أريانا غراندي",
+  "aliases": [
+   "Ariana Grande"
+  ],
+  "facts": {
+   "born": 1993,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2008,
+   "qid": "Q151892"
+  }
+ },
+ {
+  "id": "art_q40912",
+  "name": "فرانك سيناترا",
+  "aliases": [
+   "فرانك سيناتر",
+   "Frank Sinatra"
+  ],
+  "facts": {
+   "born": 1915,
+   "died": 1998,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1935,
+   "band": true,
+   "qid": "Q40912"
+  }
+ },
+ {
+  "id": "art_q36949",
+  "name": "روبرت دي نيرو",
+  "aliases": [
+   "روبيرت دي نيرو",
+   "Robert De Niro"
+  ],
+  "facts": {
+   "born": 1943,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1963,
+   "qid": "Q36949"
+  }
+ },
+ {
+  "id": "art_q40715",
+  "name": "جينيفر لوبيز",
+  "aliases": [
+   "جنيفر لوبيز",
+   "Jennifer Lopez"
+  ],
+  "facts": {
+   "born": 1969,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1986,
+   "qid": "Q40715"
+  }
+ },
+ {
+  "id": "art_q42493",
+  "name": "كيتي بيري",
+  "aliases": [
+   "كاتي بيري",
+   "كايتي بري",
+   "Katy Perry"
+  ],
+  "facts": {
+   "born": 1984,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2001,
+   "qid": "Q42493"
+  }
+ },
+ {
+  "id": "art_q23215",
+  "name": "أديل",
+  "aliases": [
+   "أديل أدكنز",
+   "أديل لوري بلو أدكنز",
+   "Adele"
+  ],
+  "facts": {
+   "born": 1988,
+   "gender": "f",
+   "country": "gb",
+   "roles": [
+    "singer"
+   ],
+   "start": 2006,
+   "qid": "Q23215"
+  }
+ },
+ {
+  "id": "art_q34389",
+  "name": "ويتني هيوستن",
+  "aliases": [
+   "ويتني هيوستون",
+   "وتني هيوستن",
+   "Whitney Houston"
+  ],
+  "facts": {
+   "born": 1963,
+   "died": 2012,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1976,
+   "qid": "Q34389"
+  }
+ },
+ {
+  "id": "art_q2263",
+  "name": "توم هانكس",
+  "aliases": [
+   "Tom Hanks"
+  ],
+  "facts": {
+   "born": 1956,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1977,
+   "qid": "Q2263"
+  }
+ },
+ {
+  "id": "art_q40096",
+  "name": "ويل سميث",
+  "aliases": [
+   "ويلارد سميث",
+   "ويلارد كارول سميث الثاني",
+   "Will Smith"
+  ],
+  "facts": {
+   "born": 1968,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1985,
+   "band": true,
+   "qid": "Q40096"
+  }
+ },
+ {
+  "id": "art_q9535",
+  "name": "شاه روخ خان",
+  "aliases": [
+   "شاروخ خان",
+   "شاروخان",
+   "Shah Rukh Khan"
+  ],
+  "facts": {
+   "born": 1965,
+   "gender": "m",
+   "country": "in",
+   "roles": [
+    "actor"
+   ],
+   "start": 1988,
+   "qid": "Q9535"
+  }
+ },
+ {
+  "id": "art_q55800",
+  "name": "أوبرا وينفري",
+  "aliases": [
+   "أوبرا",
+   "Oprah Winfrey"
+  ],
+  "facts": {
+   "born": 1954,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "presenter"
+   ],
+   "start": 1967,
+   "qid": "Q55800"
+  }
+ },
+ {
+  "id": "art_q6107",
+  "name": "توباك شاكور",
+  "aliases": [
+   "توباك أمارو شاكور",
+   "توباك",
+   "Tupac Shakur"
+  ],
+  "facts": {
+   "born": 1971,
+   "died": 1996,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1989,
+   "band": true,
+   "qid": "Q6107"
+  }
+ },
+ {
+  "id": "art_q873",
+  "name": "ميريل ستريب",
+  "aliases": [
+   "ميرل ستريب"
+  ],
+  "facts": {
+   "born": 1949,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1975,
+   "qid": "Q873"
+  }
+ },
+ {
+  "id": "art_q37459",
+  "name": "نيكول كيدمان",
+  "aliases": [
+   "Nicole Kidman"
+  ],
+  "facts": {
+   "born": 1967,
+   "gender": "f",
+   "country": "au",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1983,
+   "qid": "Q37459"
+  }
+ },
+ {
+  "id": "art_q41163",
+  "name": "آل باتشينو",
+  "aliases": [
+   "ألفريدو جيمس باتشينو",
+   "Al Pacino"
+  ],
+  "facts": {
+   "born": 1940,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1967,
+   "qid": "Q41163"
+  }
+ },
+ {
+  "id": "art_q40523",
+  "name": "جوليا روبرتس",
+  "aliases": [
+   "Julia Roberts"
+  ],
+  "facts": {
+   "born": 1967,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1987,
+   "qid": "Q40523"
+  }
+ },
+ {
+  "id": "art_q8446",
+  "name": "كيرت كوبين",
+  "aliases": [
+   "كيرت دونالد كوبين",
+   "Kurt Cobain"
+  ],
+  "facts": {
+   "born": 1967,
+   "died": 1994,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1982,
+   "band": true,
+   "qid": "Q8446"
+  }
+ },
+ {
+  "id": "art_q37079",
+  "name": "توم كروز",
+  "aliases": [
+   "قائمة أفلام توم كروز",
+   "Tom Cruise"
+  ],
+  "facts": {
+   "born": 1962,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1981,
+   "qid": "Q37079"
+  }
+ },
+ {
+  "id": "art_q48337",
+  "name": "مورغان فريمان",
+  "aliases": [
+   "مورغن فريمان",
+   "مورجان فريمان",
+   "ڨ",
+   "Morgan Freeman"
+  ],
+  "facts": {
+   "born": 1937,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1964,
+   "qid": "Q48337"
+  }
+ },
+ {
+  "id": "art_q32522",
+  "name": "جينيفر أنيستون",
+  "aliases": [
+   "Jennifer Aniston"
+  ],
+  "facts": {
+   "born": 1969,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1987,
+   "qid": "Q32522"
+  }
+ },
+ {
+  "id": "art_q41076",
+  "name": "ماريا كاري",
+  "aliases": [
+   "Mariah Carey"
+  ],
+  "facts": {
+   "born": 1969,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1988,
+   "band": true,
+   "qid": "Q41076"
+  }
+ },
+ {
+  "id": "art_q29564107",
+  "name": "بيلي إيليش",
+  "aliases": [
+   "بيلي إيليش بايرت بيرد أوكونيل",
+   "بيلي إيليش أوكونيل",
+   "Billie Eillish"
+  ],
+  "facts": {
+   "born": 2001,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 2015,
+   "qid": "Q29564107"
+  }
+ },
+ {
+  "id": "art_q9570",
+  "name": "أميتاب بجن",
+  "aliases": [
+   "أميتاب باتشان",
+   "Amitabh Bachchan"
+  ],
+  "facts": {
+   "born": 1942,
+   "gender": "m",
+   "country": "in",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1969,
+   "qid": "Q9570"
+  }
+ },
+ {
+  "id": "art_q40026",
+  "name": "سيلفستر ستالون",
+  "aliases": [
+   "سيلفستر ستالوني",
+   "سلفستر ستالون",
+   "سلفستر ستالونى",
+   "Sylvester Stallone"
+  ],
+  "facts": {
+   "born": 1946,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1968,
+   "qid": "Q40026"
+  }
+ },
+ {
+  "id": "art_q40504",
+  "name": "جيم كاري",
+  "aliases": [
+   "جيمس كاري",
+   "جيمس يوجين كاري",
+   "Jim Carrey"
+  ],
+  "facts": {
+   "born": 1962,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor",
+    "comedian"
+   ],
+   "start": 1981,
+   "qid": "Q40504"
+  }
+ },
+ {
+  "id": "art_q11998",
+  "name": "كايلي مينوغ",
+  "aliases": [
+   "كايلي مينوج",
+   "كايلى مينوج",
+   "Kylie Minogue"
+  ],
+  "facts": {
+   "born": 1968,
+   "gender": "f",
+   "country": "au",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1979,
+   "qid": "Q11998"
+  }
+ },
+ {
+  "id": "art_q43416",
+  "name": "كيانو ريفز",
+  "aliases": [
+   "كيانو تشارلز ريفز",
+   "Keanu Reeves"
+  ],
+  "facts": {
+   "born": 1964,
+   "gender": "m",
+   "country": "ca",
+   "roles": [
+    "actor"
+   ],
+   "start": 1984,
+   "band": true,
+   "qid": "Q43416"
+  }
+ },
+ {
+  "id": "art_q23760",
+  "name": "روان أتكينسون",
+  "aliases": [
+   "mr bean",
+   "Rowan Atkinson"
+  ],
+  "facts": {
+   "born": 1955,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "actor",
+    "comedian"
+   ],
+   "start": 1979,
+   "qid": "Q23760"
+  }
+ },
+ {
+  "id": "art_q159577",
+  "name": "جت لي",
+  "aliases": [
+   "جيت لي",
+   "Jet Li"
+  ],
+  "facts": {
+   "born": 1963,
+   "gender": "m",
+   "country": "cn",
+   "roles": [
+    "actor"
+   ],
+   "start": 1982,
+   "qid": "Q159577"
+  }
+ },
+ {
+  "id": "art_q39666",
+  "name": "بينيلوبي كروز",
+  "aliases": [
+   "بينالوبي كروز",
+   "بينلوبي كروز",
+   "Penélope Cruz"
+  ],
+  "facts": {
+   "born": 1974,
+   "gender": "f",
+   "country": "es",
+   "roles": [
+    "actor"
+   ],
+   "start": 1989,
+   "qid": "Q39666"
+  }
+ },
+ {
+  "id": "art_q2023710",
+  "name": "توم هولاند",
+  "aliases": [
+   "Tom Holland"
+  ],
+  "facts": {
+   "born": 1996,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "actor"
+   ],
+   "start": 2008,
+   "qid": "Q2023710"
+  }
+ },
+ {
+  "id": "art_q2808",
+  "name": "إلتون جون",
+  "aliases": [
+   "Elton John"
+  ],
+  "facts": {
+   "born": 1947,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1962,
+   "band": true,
+   "qid": "Q2808"
+  }
+ },
+ {
+  "id": "art_q42229",
+  "name": "ميل غيبسون",
+  "aliases": [
+   "ميل جبسون",
+   "ميل غبسون",
+   "Mel Gibson"
+  ],
+  "facts": {
+   "born": 1956,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1977,
+   "qid": "Q42229"
+  }
+ },
+ {
+  "id": "art_q37615",
+  "name": "لوتشانو بافاروتي",
+  "aliases": [
+   "لوتشيانو بافاروتي",
+   "لوسيانو بافاروتي",
+   "بافاروتي",
+   "لوشيانو بافاروتي"
+  ],
+  "facts": {
+   "born": 1935,
+   "died": 2007,
+   "gender": "m",
+   "country": "it",
+   "roles": [
+    "singer"
+   ],
+   "start": 1955,
+   "qid": "Q37615"
+  }
+ },
+ {
+  "id": "art_q21914464",
+  "name": "دوا ليبا",
+  "aliases": [],
+  "facts": {
+   "born": 1995,
+   "gender": "f",
+   "country": "gb",
+   "roles": [
+    "singer"
+   ],
+   "start": 2014,
+   "qid": "Q21914464"
+  }
+ },
+ {
+  "id": "art_q162202",
+  "name": "نيكي ميناج",
+  "aliases": [],
+  "facts": {
+   "born": 1982,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 2002,
+   "band": true,
+   "qid": "Q162202"
+  }
+ },
+ {
+  "id": "art_q175535",
+  "name": "مات ديمون",
+  "aliases": [
+   "Matt Damon"
+  ],
+  "facts": {
+   "born": 1970,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1988,
+   "qid": "Q175535"
+  }
+ },
+ {
+  "id": "art_q10738",
+  "name": "دوين جونسون",
+  "aliases": [
+   "Dwayne Johnson"
+  ],
+  "facts": {
+   "born": 1972,
+   "gender": "m",
+   "country": "ca",
+   "roles": [
+    "actor"
+   ],
+   "start": 1990,
+   "qid": "Q10738"
+  }
+ },
+ {
+  "id": "art_q42101",
+  "name": "دنزل واشنطن",
+  "aliases": [
+   "دنزيل واشنطن",
+   "دينزل واشنطن"
+  ],
+  "facts": {
+   "born": 1954,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1974,
+   "qid": "Q42101"
+  }
+ },
+ {
+  "id": "art_q165219",
+  "name": "روبرت داوني جونيور",
+  "aliases": [
+   "روبرت دوني جونير",
+   "روبرت جون داوني جونيور",
+   "روبرت جون داوني",
+   "روبرت جونيور",
+   "Robert Downey Jr."
+  ],
+  "facts": {
+   "born": 1965,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1970,
+   "qid": "Q165219"
+  }
+ },
+ {
+  "id": "art_q38119",
+  "name": "دانيال رادكليف",
+  "aliases": [
+   "دانييل رادكليف",
+   "دانيال جاكوب رادكليف",
+   "دانييل جاكوب رادكليف",
+   "Daniel Radcliffe"
+  ],
+  "facts": {
+   "born": 1989,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "actor"
+   ],
+   "start": 1999,
+   "qid": "Q38119"
+  }
+ },
+ {
+  "id": "art_q15935",
+  "name": "كانييه ويست",
+  "aliases": [
+   "مالكوم ويست",
+   "يي",
+   "ييزوس",
+   "ييزي",
+   "Kanye West"
+  ],
+  "facts": {
+   "born": 1977,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1993,
+   "band": true,
+   "qid": "Q15935"
+  }
+ },
+ {
+  "id": "art_q43874",
+  "name": "إيدي ميرفي",
+  "aliases": [
+   "إيدي مورفي",
+   "Eddie Murphy"
+  ],
+  "facts": {
+   "born": 1961,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "comedian",
+    "actor"
+   ],
+   "start": 1976,
+   "qid": "Q43874"
+  }
+ },
+ {
+  "id": "art_q158957",
+  "name": "بريانكا شوبرا",
+  "aliases": [
+   "بريانكا تشوبرا",
+   "Priyanka Chopra"
+  ],
+  "facts": {
+   "born": 1982,
+   "gender": "f",
+   "country": "in",
+   "roles": [
+    "actor"
+   ],
+   "start": 2002,
+   "qid": "Q158957"
+  }
+ },
+ {
+  "id": "art_q1450",
+  "name": "برونو مارس",
+  "aliases": [
+   "بيتر هيرنانديز",
+   "بيتر جين هيرنانديز"
+  ],
+  "facts": {
+   "born": 1985,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1990,
+   "band": true,
+   "qid": "Q1450"
+  }
+ },
+ {
+  "id": "art_q9543",
+  "name": "سلمان خان",
+  "aliases": [
+   "Salman Khan"
+  ],
+  "facts": {
+   "born": 1965,
+   "gender": "m",
+   "country": "in",
+   "roles": [
+    "actor",
+    "presenter"
+   ],
+   "start": 1988,
+   "qid": "Q9543"
+  }
+ },
+ {
+  "id": "art_q129591",
+  "name": "هيو جاكمان",
+  "aliases": [
+   "Hugh Jackman"
+  ],
+  "facts": {
+   "born": 1968,
+   "gender": "m",
+   "country": "au",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1994,
+   "qid": "Q129591"
+  }
+ },
+ {
+  "id": "art_q178166",
+  "name": "فين ديزل",
+  "aliases": [
+   "فين ديزيل",
+   "ڤن ديزل",
+   "فان ديزل",
+   "Vin Diesel"
+  ],
+  "facts": {
+   "born": 1967,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1990,
+   "qid": "Q178166"
+  }
+ },
+ {
+  "id": "art_q189489",
+  "name": "زيندايا",
+  "aliases": [
+   "Zendaya"
+  ],
+  "facts": {
+   "born": 1996,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 2009,
+   "qid": "Q189489"
+  }
+ },
+ {
+  "id": "art_q9557",
+  "name": "عامر خان",
+  "aliases": [
+   "أمير خان",
+   "Aamir Khan"
+  ],
+  "facts": {
+   "born": 1965,
+   "gender": "m",
+   "country": "in",
+   "roles": [
+    "actor"
+   ],
+   "start": 1973,
+   "qid": "Q9557"
+  }
+ },
+ {
+  "id": "art_q12237722",
+  "name": "ليال عبود",
+  "aliases": [
+   "ليال",
+   "ليال منير عبود"
+  ],
+  "facts": {
+   "born": 1982,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "composer",
+    "singer"
+   ],
+   "start": 2007,
+   "qid": "Q12237722"
+  }
+ },
+ {
+  "id": "art_q41548",
+  "name": "أنتونيو بانديراس",
+  "aliases": [
+   "أنطونيو بانديرس",
+   "انطونيو بانديراس",
+   "أنطونيو بانديراس",
+   "أنطونيو باندرياس",
+   "Antonio Banderas"
+  ],
+  "facts": {
+   "born": 1960,
+   "gender": "m",
+   "country": "es",
+   "roles": [
+    "actor"
+   ],
+   "start": 1979,
+   "qid": "Q41548"
+  }
+ },
+ {
+  "id": "art_q121507",
+  "name": "أليشيا كيز",
+  "aliases": [],
+  "facts": {
+   "born": 1981,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1985,
+   "qid": "Q121507"
+  }
+ },
+ {
+  "id": "art_q714",
+  "name": "ستيفي وندر",
+  "aliases": [
+   "ستيفلاند هارداواي موريس",
+   "ستيفلاند موريس",
+   "ستيفلاند هارداواي جودكينس",
+   "Stevie Wonder"
+  ],
+  "facts": {
+   "born": 1950,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1961,
+   "qid": "Q714"
+  }
+ },
+ {
+  "id": "art_q1785",
+  "name": "شارل أزنافور",
+  "aliases": [
+   "شاهنور فاغيناك أزنافوريان",
+   "Charles Aznavour"
+  ],
+  "facts": {
+   "born": 1924,
+   "died": 2018,
+   "gender": "m",
+   "country": "fr",
+   "roles": [
+    "singer"
+   ],
+   "start": 1933,
+   "qid": "Q1785"
+  }
+ },
+ {
+  "id": "art_q172678",
+  "name": "صامويل جاكسون",
+  "aliases": [
+   "صاموئيل جاكسون",
+   "صامويل ال جاكسون",
+   "سامويل ال جاكسون",
+   "سامويل إل جاكسون",
+   "صامويل إل جاكسون",
+   "Samuel L. Jackson"
+  ],
+  "facts": {
+   "born": 1948,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "actor"
+   ],
+   "start": 1972,
+   "qid": "Q172678"
+  }
+ },
+ {
+  "id": "art_q6096",
+  "name": "سنوب دوغ",
+  "aliases": [
+   "كالفن كوردوزار برودوس",
+   "كالفن كوردوزار",
+   "كالفن برودوس",
+   "سنوب لايون",
+   "Snoop Dogg"
+  ],
+  "facts": {
+   "born": 1971,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1991,
+   "band": true,
+   "qid": "Q6096"
+  }
+ },
+ {
+  "id": "art_q42402",
+  "name": "أندريا بوتشيلي",
+  "aliases": [
+   "أندريا بوتشلي",
+   "أندريا بوتشللي",
+   "Andrea Bocelli"
+  ],
+  "facts": {
+   "born": 1958,
+   "gender": "m",
+   "country": "it",
+   "roles": [
+    "singer"
+   ],
+   "start": 1992,
+   "qid": "Q42402"
+  }
+ },
+ {
+  "id": "art_q169963",
+  "name": "جيسون ستاثام",
+  "aliases": [
+   "جيسون ستاتوم",
+   "Jason Statham",
+   "جيسن ستاتهام"
+  ],
+  "facts": {
+   "born": 1967,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "actor"
+   ],
+   "start": 1998,
+   "qid": "Q169963"
+  }
+ },
+ {
+  "id": "art_q47447",
+  "name": "إد شيران",
+  "aliases": [
+   "إدوارد كريستوفر شيران",
+   "إدوارد شيران",
+   "Ed Sheeran"
+  ],
+  "facts": {
+   "born": 1991,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "singer"
+   ],
+   "start": 2004,
+   "qid": "Q47447"
+  }
+ },
+ {
+  "id": "art_q483325",
+  "name": "ألين دي جينيريس",
+  "aliases": [
+   "Ellen DeGeneres"
+  ],
+  "facts": {
+   "born": 1958,
+   "gender": "f",
+   "country": "us",
+   "roles": [
+    "presenter",
+    "comedian"
+   ],
+   "start": 1978,
+   "qid": "Q483325"
+  }
+ },
+ {
+  "id": "art_q47122",
+  "name": "إنريكيه إغليسياس",
+  "aliases": [
+   "إنريكيه إيجلسياس",
+   "إنريكي إجليسياس",
+   "Enrique Iglesias"
+  ],
+  "facts": {
+   "born": 1975,
+   "gender": "m",
+   "country": "es",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1995,
+   "qid": "Q47122"
+  }
+ },
+ {
+  "id": "art_q54314",
+  "name": "كريس هيمسوورث",
+  "aliases": [
+   "Chris Hemsworth"
+  ],
+  "facts": {
+   "born": 1983,
+   "gender": "m",
+   "country": "au",
+   "roles": [
+    "actor"
+   ],
+   "start": 2002,
+   "qid": "Q54314"
+  }
+ },
+ {
+  "id": "art_q1924847",
+  "name": "مارغو روبي",
+  "aliases": [
+   "مارغو إليز روبي",
+   "Margot Robbie"
+  ],
+  "facts": {
+   "born": 1990,
+   "gender": "f",
+   "country": "au",
+   "roles": [
+    "actor"
+   ],
+   "start": 2008,
+   "qid": "Q1924847"
+  }
+ },
+ {
+  "id": "art_q192682",
+  "name": "رايان رينولدز",
+  "aliases": [],
+  "facts": {
+   "born": 1976,
+   "gender": "m",
+   "country": "ca",
+   "roles": [
+    "actor"
+   ],
+   "start": 1997,
+   "qid": "Q192682"
+  }
+ },
+ {
+  "id": "art_q170515",
+  "name": "عمر الشريف",
+  "aliases": [
+   "ميشيل ديمتري شلهوب",
+   "ميشيل يوسف ديمتري شلهوب"
+  ],
+  "facts": {
+   "born": 1932,
+   "died": 2015,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 1954,
+   "qid": "Q170515"
+  }
+ },
+ {
+  "id": "art_q33240",
+  "name": "دريك",
+  "aliases": [
+   "أوبري غراهام",
+   "أوبري دريك غراهام",
+   "تشامبين بابي",
+   "دريزي",
+   "Drake"
+  ],
+  "facts": {
+   "born": 1986,
+   "gender": "m",
+   "country": "ca",
+   "roles": [
+    "singer"
+   ],
+   "start": 2001,
+   "band": true,
+   "qid": "Q33240"
+  }
+ },
+ {
+  "id": "art_q244674",
+  "name": "بيندكت كامبرباتش",
+  "aliases": [
+   "Benedict Cumberbatch"
+  ],
+  "facts": {
+   "born": 1976,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "actor"
+   ],
+   "start": 2001,
+   "qid": "Q244674"
+  }
+ },
+ {
+  "id": "art_q32849",
+  "name": "إيكون",
+  "aliases": [
+   "اكون"
+  ],
+  "facts": {
+   "born": 1973,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1996,
+   "qid": "Q32849"
+  }
+ },
+ {
+  "id": "art_q62766",
+  "name": "جاي-زي",
+  "aliases": [
+   "شون كارتر",
+   "جيغا",
+   "هوفا",
+   "جايهوفا",
+   "يونغ هوف",
+   "Jay-Z"
+  ],
+  "facts": {
+   "born": 1969,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1986,
+   "band": true,
+   "qid": "Q62766"
+  }
+ },
+ {
+  "id": "art_q122003",
+  "name": "خوليو إجلسياس",
+  "aliases": [
+   "Julio Iglesias"
+  ],
+  "facts": {
+   "born": 1943,
+   "gender": "m",
+   "country": "es",
+   "roles": [
+    "singer"
+   ],
+   "start": 1968,
+   "band": true,
+   "qid": "Q122003"
+  }
+ },
+ {
+  "id": "art_q128799",
+  "name": "ريكي مارتن",
+  "aliases": [
+   "إنريكي مارتن موراليس",
+   "إنريكي خوسيه مارتن موراليس"
+  ],
+  "facts": {
+   "born": 1971,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor",
+    "composer"
+   ],
+   "start": 1984,
+   "band": true,
+   "qid": "Q128799"
+  }
+ },
+ {
+  "id": "art_q156347",
+  "name": "لاتا مانغيشكار",
+  "aliases": [
+   "اتا مانجيشكار",
+   "Lata Mangeshkar"
+  ],
+  "facts": {
+   "born": 1929,
+   "died": 2022,
+   "gender": "f",
+   "country": "in",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1942,
+   "qid": "Q156347"
+  }
+ },
+ {
+  "id": "art_q83484",
+  "name": "أنتوني كوين",
+  "aliases": [
+   "أنطوني كوين",
+   "انطونى كوين",
+   "انطوني كوين",
+   "Anthony Quinn"
+  ],
+  "facts": {
+   "born": 1915,
+   "died": 2001,
+   "gender": "m",
+   "country": "mx",
+   "roles": [
+    "actor"
+   ],
+   "start": 1936,
+   "qid": "Q83484"
+  }
+ },
+ {
+  "id": "art_q3626966",
+  "name": "هاري ستايلز",
+  "aliases": [
+   "هاري إدوارد ستايلز",
+   "Harry Styles"
+  ],
+  "facts": {
+   "born": 1994,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2010,
+   "band": true,
+   "qid": "Q3626966"
+  }
+ },
+ {
+  "id": "art_q18810940",
+  "name": "كاميلا كابيو",
+  "aliases": [
+   "كارلا كاميلا كابيو استراباو",
+   "Camila Cabello"
+  ],
+  "facts": {
+   "born": 1997,
+   "gender": "f",
+   "country": "mx",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2012,
+   "band": true,
+   "qid": "Q18810940"
+  }
+ },
+ {
+  "id": "art_q155700",
+  "name": "كريس براون",
+  "aliases": [
+   "كريستوفر موريس \"كريس\" براون",
+   "كريستوفوس براون",
+   "كريستوفر موريس براون",
+   "كريستوفر براون"
+  ],
+  "facts": {
+   "born": 1989,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 2002,
+   "qid": "Q155700"
+  }
+ },
+ {
+  "id": "art_q80758",
+  "name": "لي مين هو",
+  "aliases": [
+   "Lee Min-ho"
+  ],
+  "facts": {
+   "born": 1987,
+   "gender": "m",
+   "country": "kr",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1995,
+   "qid": "Q80758"
+  }
+ },
+ {
+  "id": "art_q150916",
+  "name": "جون بون جوفي",
+  "aliases": [
+   "Jon Bon Jovi"
+  ],
+  "facts": {
+   "born": 1962,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1983,
+   "band": true,
+   "qid": "Q150916"
+  }
+ },
+ {
+  "id": "art_q539171",
+  "name": "داليدا",
+  "aliases": [
+   "يولاندا كريستينا جيجليوتي",
+   "يولاندا جيجليوتي"
+  ],
+  "facts": {
+   "born": 1933,
+   "died": 1987,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1954,
+   "qid": "Q539171"
+  }
+ },
+ {
+  "id": "art_q2121062",
+  "name": "ذا ويكند",
+  "aliases": [
+   "ذا ويكيند",
+   "أبيل تسفاي"
+  ],
+  "facts": {
+   "born": 1990,
+   "gender": "m",
+   "country": "ca",
+   "roles": [
+    "singer"
+   ],
+   "start": 2009,
+   "qid": "Q2121062"
+  }
+ },
+ {
+  "id": "art_q17198340",
+  "name": "شون مينديز",
+  "aliases": [
+   "Shawn Mendes"
+  ],
+  "facts": {
+   "born": 1998,
+   "gender": "m",
+   "country": "ca",
+   "roles": [
+    "singer"
+   ],
+   "start": 2013,
+   "qid": "Q17198340"
+  }
+ },
+ {
+  "id": "art_q44333953",
+  "name": "باد باني",
+  "aliases": [
+   "بينيتو أنطونيو مارتينيز أوكاسيو",
+   "بينيتو أنطونيو",
+   "Bad Bunny"
+  ],
+  "facts": {
+   "born": 1994,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 2013,
+   "qid": "Q44333953"
+  }
+ },
+ {
+  "id": "art_q108560",
+  "name": "أي.أر. رحمان",
+  "aliases": [
+   "الله ركا رحمان",
+   "A. R. Rahman"
+  ],
+  "facts": {
+   "born": 1966,
+   "gender": "m",
+   "country": "in",
+   "roles": [
+    "composer"
+   ],
+   "start": 1985,
+   "qid": "Q108560"
+  }
+ },
+ {
+  "id": "art_q485771",
+  "name": "تاركان",
+  "aliases": [
+   "Tarkan"
+  ],
+  "facts": {
+   "born": 1972,
+   "gender": "m",
+   "country": "tr",
+   "roles": [
+    "singer"
+   ],
+   "start": 1991,
+   "qid": "Q485771"
+  }
+ },
+ {
+  "id": "art_q618352",
+  "name": "كيفن هارت",
+  "aliases": [
+   "Kevin Hart:كيفن هارت",
+   "Kevin Hart"
+  ],
+  "facts": {
+   "born": 1979,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "comedian",
+    "actor"
+   ],
+   "start": 2001,
+   "qid": "Q618352"
+  }
+ },
+ {
+  "id": "art_q187844",
+  "name": "بيتبول",
+  "aliases": [
+   "أرماندو كريستيان بيريز"
+  ],
+  "facts": {
+   "born": 1981,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1998,
+   "qid": "Q187844"
+  }
+ },
+ {
+  "id": "art_q1387726",
+  "name": "لويس فونسي",
+  "aliases": [
+   "لويس ألفونسو رودريغيز لوبيز سيبيرو",
+   "Luis Fonsi"
+  ],
+  "facts": {
+   "born": 1978,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 2020,
+   "qid": "Q1387726"
+  }
+ },
+ {
+  "id": "art_q272591",
+  "name": "دادي يانكي",
+  "aliases": [
+   "رامون أيالا",
+   "رامون لويس أيالا رودريغيز",
+   "Daddy Yankee"
+  ],
+  "facts": {
+   "born": 1976,
+   "gender": "m",
+   "country": "us",
+   "roles": [
+    "singer"
+   ],
+   "start": 1994,
+   "qid": "Q272591"
+  }
+ },
+ {
+  "id": "art_q312609",
+  "name": "شاب خالد",
+  "aliases": [
+   "خالد حاج إبراهيم",
+   "الشاب خالد",
+   "خالد"
+  ],
+  "facts": {
+   "born": 1960,
+   "gender": "m",
+   "country": "dz",
+   "roles": [
+    "singer"
+   ],
+   "start": 1970,
+   "qid": "Q312609"
+  }
+ },
+ {
+  "id": "art_q461073",
+  "name": "كيفانش تاتليتوغ",
+  "aliases": [
+   "مهند شاد اوغلو",
+   "مهند التركي",
+   "مهند",
+   "Kıvanç Tatlıtuğ"
+  ],
+  "facts": {
+   "born": 1983,
+   "gender": "m",
+   "country": "tr",
+   "roles": [
+    "actor"
+   ],
+   "start": 2005,
+   "qid": "Q461073"
+  }
+ },
+ {
+  "id": "art_q957091",
+  "name": "براق أوزجوید",
+  "aliases": [
+   "بوراك أوزتشيفيت",
+   "براق أزجيفيت",
+   "Burak Özçivit"
+  ],
+  "facts": {
+   "born": 1984,
+   "gender": "m",
+   "country": "tr",
+   "roles": [
+    "actor"
+   ],
+   "start": 2004,
+   "qid": "Q957091"
+  }
+ },
+ {
+  "id": "art_q323470",
+  "name": "ريدوان",
+  "aliases": [
+   "ريد- وان",
+   "نادر خياط",
+   "رد ون",
+   "ريد وان",
+   "ريد-وان"
+  ],
+  "facts": {
+   "born": 1972,
+   "gender": "m",
+   "country": "ma",
+   "roles": [
+    "singer"
+   ],
+   "start": 1991,
+   "qid": "Q323470"
+  }
+ },
+ {
+  "id": "art_q558226",
+  "name": "سامي يوسف",
+  "aliases": [
+   "Sami Yusuf"
+  ],
+  "facts": {
+   "born": 1980,
+   "gender": "m",
+   "country": "gb",
+   "roles": [
+    "singer"
+   ],
+   "start": 2003,
+   "qid": "Q558226"
+  }
+ },
+ {
+  "id": "art_q258777",
+  "name": "صوفيا بوتلة",
+  "aliases": [],
+  "facts": {
+   "born": 1982,
+   "gender": "f",
+   "country": "dz",
+   "roles": [
+    "actor"
+   ],
+   "start": 1998,
+   "qid": "Q258777"
+  }
+ },
+ {
+  "id": "art_q266539",
+  "name": "نادين لبكي",
+  "aliases": [
+   "نادين اللبكي",
+   "نادين أنطوان لبكي"
+  ],
+  "facts": {
+   "born": 1974,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "actor"
+   ],
+   "start": 1997,
+   "qid": "Q266539"
+  }
+ },
+ {
+  "id": "art_q233968",
+  "name": "فريدا بوكارا",
+  "aliases": [],
+  "facts": {
+   "born": 1940,
+   "died": 1996,
+   "gender": "f",
+   "country": "ma",
+   "roles": [
+    "singer"
+   ],
+   "start": 1959,
+   "qid": "Q233968"
+  }
+ },
+ {
+  "id": "art_q578416",
+  "name": "سميرة سعيد",
+  "aliases": [
+   "سميرة بن سعيد",
+   "سميرة عبد الرزاق بن سعيد"
+  ],
+  "facts": {
+   "born": 1958,
+   "gender": "f",
+   "country": "ma",
+   "roles": [
+    "singer"
+   ],
+   "start": 1975,
+   "qid": "Q578416"
+  }
+ },
+ {
+  "id": "art_q2424957",
+  "name": "فاتن حمامة",
+  "aliases": [
+   "فاتن أحمد حمامة",
+   "سيدة الشاشة العربية"
+  ],
+  "facts": {
+   "born": 1931,
+   "died": 2015,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 1939,
+   "qid": "Q2424957"
+  }
+ },
+ {
+  "id": "art_q502990",
+  "name": "رشيد طه",
+  "aliases": [],
+  "facts": {
+   "born": 1958,
+   "died": 2018,
+   "gender": "m",
+   "country": "dz",
+   "roles": [
+    "singer"
+   ],
+   "start": 1980,
+   "band": true,
+   "qid": "Q502990"
+  }
+ },
+ {
+  "id": "art_q546669",
+  "name": "غسان مسعود",
+  "aliases": [],
+  "facts": {
+   "born": 1958,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q546669"
+  }
+ },
+ {
+  "id": "art_q2600118",
+  "name": "صباح",
+  "aliases": [
+   "جانيت جرجس فغالي",
+   "الشحرورة"
+  ],
+  "facts": {
+   "born": 1927,
+   "died": 2014,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1943,
+   "qid": "Q2600118"
+  }
+ },
+ {
+  "id": "art_q467895",
+  "name": "محمد عبد الوهاب",
+  "aliases": [
+   "محمد عبدالوهاب"
+  ],
+  "facts": {
+   "born": 1898,
+   "died": 1991,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1917,
+   "qid": "Q467895"
+  }
+ },
+ {
+  "id": "art_q236370",
+  "name": "سعاد ماسي",
+  "aliases": [],
+  "facts": {
+   "born": 1972,
+   "gender": "f",
+   "country": "dz",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1989,
+   "qid": "Q236370"
+  }
+ },
+ {
+  "id": "art_q463514",
+  "name": "زهرة هندي",
+  "aliases": [],
+  "facts": {
+   "born": 1979,
+   "gender": "f",
+   "country": "ma",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2009,
+   "qid": "Q463514"
+  }
+ },
+ {
+  "id": "art_q4165830",
+  "name": "شادية",
+  "aliases": [
+   "فاطمة أحمد كمال"
+  ],
+  "facts": {
+   "born": 1931,
+   "died": 2017,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1948,
+   "qid": "Q4165830"
+  }
+ },
+ {
+  "id": "art_q1455261",
+  "name": "فرنتش مونتانا",
+  "aliases": [
+   "كريم خربوش‎"
+  ],
+  "facts": {
+   "born": 1984,
+   "gender": "m",
+   "country": "ma",
+   "roles": [
+    "singer"
+   ],
+   "start": 2002,
+   "qid": "Q1455261"
+  }
+ },
+ {
+  "id": "art_q1391669",
+  "name": "فريد الأطرش",
+  "aliases": [
+   "ملك العود",
+   "أمير الفن",
+   "الموسيقار فريد الاطرش"
+  ],
+  "facts": {
+   "born": 1917,
+   "died": 1974,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1930,
+   "qid": "Q1391669"
+  }
+ },
+ {
+  "id": "art_q3092023",
+  "name": "سعاد حسني",
+  "aliases": [
+   "سندريلا الشاشة العربية"
+  ],
+  "facts": {
+   "born": 1943,
+   "died": 2001,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1959,
+   "qid": "Q3092023"
+  }
+ },
+ {
+  "id": "art_q260778",
+  "name": "ياسمين لافيت",
+  "aliases": [],
+  "facts": {
+   "born": 1973,
+   "gender": "f",
+   "country": "ma",
+   "roles": [
+    "actor"
+   ],
+   "start": 2004,
+   "qid": "Q260778"
+  }
+ },
+ {
+  "id": "art_q454911",
+  "name": "صوفيا السعيدي",
+  "aliases": [],
+  "facts": {
+   "born": 1984,
+   "gender": "f",
+   "country": "ma",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 2003,
+   "qid": "Q454911"
+  }
+ },
+ {
+  "id": "art_q19630169",
+  "name": "سعد لمجرد",
+  "aliases": [
+   "سعد المجرد"
+  ],
+  "facts": {
+   "born": 1985,
+   "gender": "m",
+   "country": "ma",
+   "roles": [
+    "actor",
+    "singer",
+    "composer"
+   ],
+   "start": 2007,
+   "qid": "Q19630169"
+  }
+ },
+ {
+  "id": "art_q3575465",
+  "name": "زياد الرحباني",
+  "aliases": [
+   "زياد رحباني"
+  ],
+  "facts": {
+   "born": 1956,
+   "died": 2025,
+   "gender": "m",
+   "country": "lb",
+   "roles": [
+    "composer",
+    "singer"
+   ],
+   "start": 1973,
+   "qid": "Q3575465"
+  }
+ },
+ {
+  "id": "art_q177993",
+  "name": "هيام عباس",
+  "aliases": [],
+  "facts": {
+   "born": 1960,
+   "gender": "f",
+   "country": "ps",
+   "roles": [
+    "actor"
+   ],
+   "start": 1987,
+   "qid": "Q177993"
+  }
+ },
+ {
+  "id": "art_q13817318",
+  "name": "مروان كنزاري",
+  "aliases": [],
+  "facts": {
+   "born": 1983,
+   "gender": "m",
+   "country": "tn",
+   "roles": [
+    "actor"
+   ],
+   "start": 2009,
+   "qid": "Q13817318"
+  }
+ },
+ {
+  "id": "art_q1756790",
+  "name": "ماجدة الرومي",
+  "aliases": [],
+  "facts": {
+   "born": 1956,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1975,
+   "qid": "Q1756790"
+  }
+ },
+ {
+  "id": "art_q97319251",
+  "name": "مي القلماوي",
+  "aliases": [],
+  "facts": {
+   "born": 1986,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q97319251"
+  }
+ },
+ {
+  "id": "art_q602231",
+  "name": "عمرو واكد",
+  "aliases": [
+   "عمر واكد"
+  ],
+  "facts": {
+   "born": 1973,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "start": 1999,
+   "qid": "Q602231"
+  }
+ },
+ {
+  "id": "art_q2380190",
+  "name": "أنغام",
+  "aliases": [],
+  "facts": {
+   "born": 1972,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "singer"
+   ],
+   "start": 1986,
+   "qid": "Q2380190"
+  }
+ },
+ {
+  "id": "art_q3183321",
+  "name": "شيرين عبد الوهاب",
+  "aliases": [],
+  "facts": {
+   "born": 1980,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "singer"
+   ],
+   "start": 2001,
+   "qid": "Q3183321"
+  }
+ },
+ {
+  "id": "art_q2043799",
+  "name": "عبد المجيد لكحل",
+  "aliases": [
+   "عبدالمجيد لكحل"
+  ],
+  "facts": {
+   "born": 1939,
+   "died": 2014,
+   "gender": "m",
+   "country": "tn",
+   "roles": [
+    "actor"
+   ],
+   "start": 1948,
+   "qid": "Q2043799"
+  }
+ },
+ {
+  "id": "art_q2353139",
+  "name": "أصالة نصري",
+  "aliases": [],
+  "facts": {
+   "born": 1969,
+   "gender": "f",
+   "country": "sy",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1990,
+   "qid": "Q2353139"
+  }
+ },
+ {
+  "id": "art_q2642090",
+  "name": "سيرين عبد النور",
+  "aliases": [
+   "سيرين عبدالنور"
+  ],
+  "facts": {
+   "born": 1977,
+   "gender": "f",
+   "country": "lb",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1992,
+   "qid": "Q2642090"
+  }
+ },
+ {
+  "id": "art_q1827410",
+  "name": "ليلى مراد",
+  "aliases": [
+   "ليليان مراد",
+   "ليليان زكي إبراهيم مراد مردخاي"
+  ],
+  "facts": {
+   "born": 1918,
+   "died": 1995,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1934,
+   "qid": "Q1827410"
+  }
+ },
+ {
+  "id": "art_q1395632",
+  "name": "لطيفة",
+  "aliases": [
+   "لطيفة بنت عليه العرفاوي‎",
+   "لطيفة العرفاوي‎"
+  ],
+  "facts": {
+   "born": 1961,
+   "gender": "f",
+   "country": "tn",
+   "roles": [
+    "singer"
+   ],
+   "start": 1980,
+   "qid": "Q1395632"
+  }
+ },
+ {
+  "id": "art_q1009512",
+  "name": "جورج وسوف",
+  "aliases": [],
+  "facts": {
+   "born": 1961,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "singer"
+   ],
+   "start": 1970,
+   "qid": "Q1009512"
+  }
+ },
+ {
+  "id": "art_q432780",
+  "name": "هند صبري",
+  "aliases": [
+   "هند محمد المولدي صبري"
+  ],
+  "facts": {
+   "born": 1979,
+   "gender": "f",
+   "country": "tn",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q432780"
+  }
+ },
+ {
+  "id": "art_q619303",
+  "name": "عمر سليمان",
+  "aliases": [],
+  "facts": {
+   "born": 1966,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "singer"
+   ],
+   "start": 1994,
+   "qid": "Q619303"
+  }
+ },
+ {
+  "id": "art_q2736035",
+  "name": "ريم بنا",
+  "aliases": [
+   "ريم البنا"
+  ],
+  "facts": {
+   "born": 1966,
+   "died": 2018,
+   "gender": "f",
+   "country": "ps",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1985,
+   "qid": "Q2736035"
+  }
+ },
+ {
+  "id": "art_q3056176",
+  "name": "نعيمة عاكف",
+  "aliases": [],
+  "facts": {
+   "born": 1929,
+   "died": 1966,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q3056176"
+  }
+ },
+ {
+  "id": "art_q1103528",
+  "name": "حمزة نمرة",
+  "aliases": [],
+  "facts": {
+   "born": 1980,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2000,
+   "qid": "Q1103528"
+  }
+ },
+ {
+  "id": "art_q3734530",
+  "name": "روبي",
+  "aliases": [],
+  "facts": {
+   "born": 1981,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2001,
+   "qid": "Q3734530"
+  }
+ },
+ {
+  "id": "art_q12208559",
+  "name": "حلا الترك",
+  "aliases": [],
+  "facts": {
+   "born": 2002,
+   "gender": "f",
+   "country": "bh",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 2009,
+   "qid": "Q12208559"
+  }
+ },
+ {
+  "id": "art_q6957693",
+  "name": "نادية جمال",
+  "aliases": [],
+  "facts": {
+   "born": 1934,
+   "died": 1990,
+   "gender": "f",
+   "country": "eg",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q6957693"
+  }
+ },
+ {
+  "id": "art_q1036918",
+  "name": "هشام عباس",
+  "aliases": [],
+  "facts": {
+   "born": 1963,
+   "gender": "m",
+   "country": "eg",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1977,
+   "qid": "Q1036918"
+  }
+ },
+ {
+  "id": "art_q2866447",
+  "name": "أسيل عمران",
+  "aliases": [],
+  "facts": {
+   "born": 1989,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 2007,
+   "qid": "Q2866447"
+  }
+ },
+ {
+  "id": "art_q625702",
+  "name": "ارام تيغران",
+  "aliases": [],
+  "facts": {
+   "born": 1934,
+   "died": 2009,
+   "gender": "m",
+   "country": "sy",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q625702"
+  }
+ },
+ {
+  "id": "art_q1827299",
+  "name": "فايزة أحمد",
+  "aliases": [],
+  "facts": {
+   "born": 1934,
+   "died": 1983,
+   "gender": "f",
+   "country": "sy",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1945,
+   "qid": "Q1827299"
+  }
+ },
+ {
+  "id": "art_q4115537",
+  "name": "أحمد بوخاطر",
+  "aliases": [
+   "ابو خاطر",
+   "أحمد بو خاطر"
+  ],
+  "facts": {
+   "born": 1975,
+   "gender": "m",
+   "country": "ae",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1989,
+   "qid": "Q4115537"
+  }
+ },
+ {
+  "id": "art_q22713657",
+  "name": "دينا شهابي",
+  "aliases": [],
+  "facts": {
+   "born": 1989,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "actor"
+   ],
+   "start": 2009,
+   "qid": "Q22713657"
+  }
+ },
+ {
+  "id": "art_q107037238",
+  "name": "زيارعلي",
+  "aliases": [],
+  "facts": {
+   "born": 1999,
+   "gender": "m",
+   "country": "iq",
+   "roles": [
+    "singer"
+   ],
+   "start": 2017,
+   "qid": "Q107037238"
+  }
+ },
+ {
+  "id": "art_q2583955",
+  "name": "لينا شاماميان",
+  "aliases": [
+   "لینا شمامیان",
+   "لينا شماميان"
+  ],
+  "facts": {
+   "born": 1980,
+   "gender": "f",
+   "country": "sy",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 2005,
+   "qid": "Q2583955"
+  }
+ },
+ {
+  "id": "art_q6030503",
+  "name": "سليم بيرقدار",
+  "aliases": [],
+  "facts": {
+   "born": 1975,
+   "gender": "m",
+   "country": "iq",
+   "roles": [
+    "actor"
+   ],
+   "start": 2006,
+   "qid": "Q6030503"
+  }
+ },
+ {
+  "id": "art_q12238123",
+  "name": "ماجد المهندس",
+  "aliases": [
+   "ماجد عبد الأمير عذير العتابي",
+   "ماجد عبد الأمير العتابي"
+  ],
+  "facts": {
+   "born": 1971,
+   "gender": "m",
+   "country": "iq",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1992,
+   "qid": "Q12238123"
+  }
+ },
+ {
+  "id": "art_q272136",
+  "name": "دانة حسين",
+  "aliases": [
+   "دانا عبد الرازق",
+   "دانا عبدالرزاق"
+  ],
+  "facts": {
+   "born": 1986,
+   "gender": "f",
+   "country": "iq",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q272136"
+  }
+ },
+ {
+  "id": "art_q7283471",
+  "name": "رحمة رياض",
+  "aliases": [
+   "رحمة رياض أحمد"
+  ],
+  "facts": {
+   "born": 1987,
+   "gender": "f",
+   "country": "iq",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2004,
+   "qid": "Q7283471"
+  }
+ },
+ {
+  "id": "art_q444162",
+  "name": "فاطمة الحمروش",
+  "aliases": [
+   "فاطمة حمروش"
+  ],
+  "facts": {
+   "born": 1959,
+   "gender": "f",
+   "country": "ly",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q444162"
+  }
+ },
+ {
+  "id": "art_q4165378",
+  "name": "طلال مداح",
+  "aliases": [],
+  "facts": {
+   "born": 1940,
+   "died": 2000,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1958,
+   "qid": "Q4165378"
+  }
+ },
+ {
+  "id": "art_q67530600",
+  "name": "سحر مقدس",
+  "aliases": [
+   "سحر"
+  ],
+  "facts": {
+   "born": 1985,
+   "gender": "f",
+   "country": "ae",
+   "roles": [
+    "singer"
+   ],
+   "start": 2002,
+   "qid": "Q67530600"
+  }
+ },
+ {
+  "id": "art_q470354",
+  "name": "ديانا كرزون",
+  "aliases": [
+   "ديانا محمد سميح كرزون"
+  ],
+  "facts": {
+   "born": 1983,
+   "gender": "f",
+   "country": "jo",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 2003,
+   "qid": "Q470354"
+  }
+ },
+ {
+  "id": "art_q7487681",
+  "name": "شمس الكويتية",
+  "aliases": [],
+  "facts": {
+   "born": 1980,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "singer"
+   ],
+   "start": 2000,
+   "qid": "Q7487681"
+  }
+ },
+ {
+  "id": "art_q12209738",
+  "name": "حياة الفهد",
+  "aliases": [
+   "حياة أحمد يوسف الفهد"
+  ],
+  "facts": {
+   "born": 1948,
+   "died": 2026,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "start": 1963,
+   "qid": "Q12209738"
+  }
+ },
+ {
+  "id": "art_q12199113",
+  "name": "بلقيس",
+  "aliases": [
+   "بلقيس أحمد فتحي",
+   "بلقيس فتحي"
+  ],
+  "facts": {
+   "born": 1984,
+   "gender": "f",
+   "country": "ye",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 2011,
+   "qid": "Q12199113"
+  }
+ },
+ {
+  "id": "art_q979285",
+  "name": "نديم صوالحة",
+  "aliases": [],
+  "facts": {
+   "born": 1935,
+   "gender": "m",
+   "country": "jo",
+   "roles": [
+    "actor"
+   ],
+   "start": 1964,
+   "qid": "Q979285"
+  }
+ },
+ {
+  "id": "art_q12246707",
+  "name": "ميس حمدان",
+  "aliases": [
+   "ميس عبد الجبار حمدان سليم"
+  ],
+  "facts": {
+   "born": 1982,
+   "gender": "f",
+   "country": "jo",
+   "roles": [
+    "actor",
+    "singer",
+    "presenter"
+   ],
+   "start": 2003,
+   "qid": "Q12246707"
+  }
+ },
+ {
+  "id": "art_q12222088",
+  "name": "عائشة الفلاتية",
+  "aliases": [
+   "عشة الفلاتية"
+  ],
+  "facts": {
+   "born": 1905,
+   "died": 1974,
+   "gender": "f",
+   "country": "sd",
+   "roles": [
+    "singer"
+   ],
+   "start": 1942,
+   "qid": "Q12222088"
+  }
+ },
+ {
+  "id": "art_q5429493",
+  "name": "فهد البتيري",
+  "aliases": [],
+  "facts": {
+   "born": 1985,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "presenter",
+    "comedian"
+   ],
+   "qid": "Q5429493"
+  }
+ },
+ {
+  "id": "art_q16231904",
+  "name": "ريم عبد الله",
+  "aliases": [
+   "ريم عبدالله"
+  ],
+  "facts": {
+   "born": 1987,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "actor"
+   ],
+   "start": 2007,
+   "qid": "Q16231904"
+  }
+ },
+ {
+  "id": "art_q20420866",
+  "name": "عهد كامل",
+  "aliases": [
+   "عهد"
+  ],
+  "facts": {
+   "born": 1980,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "actor"
+   ],
+   "start": 2007,
+   "qid": "Q20420866"
+  }
+ },
+ {
+  "id": "art_q4119052",
+  "name": "إيما شاه",
+  "aliases": [
+   "ايما"
+  ],
+  "facts": {
+   "born": 1981,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "qid": "Q4119052"
+  }
+ },
+ {
+  "id": "art_q27087956",
+  "name": "ليلى كليف",
+  "aliases": [],
+  "facts": {
+   "born": 1971,
+   "gender": "f",
+   "country": "ae",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q27087956"
+  }
+ },
+ {
+  "id": "art_q7456321",
+  "name": "سيتا هاكوبيان",
+  "aliases": [],
+  "facts": {
+   "born": 1950,
+   "gender": "f",
+   "country": "iq",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1968,
+   "qid": "Q7456321"
+  }
+ },
+ {
+  "id": "art_q42582927",
+  "name": "سارة عيدان",
+  "aliases": [],
+  "facts": {
+   "born": 1990,
+   "gender": "f",
+   "country": "iq",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "qid": "Q42582927"
+  }
+ },
+ {
+  "id": "art_q15149967",
+  "name": "علاء وردي",
+  "aliases": [],
+  "facts": {
+   "born": 1987,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 2011,
+   "qid": "Q15149967"
+  }
+ },
+ {
+  "id": "art_q4164488",
+  "name": "عبد الحسين عبد الرضا",
+  "aliases": [
+   "عبدالحسين عبدالرضا"
+  ],
+  "facts": {
+   "born": 1939,
+   "died": 2017,
+   "gender": "m",
+   "country": "kw",
+   "roles": [
+    "comedian",
+    "actor"
+   ],
+   "start": 1961,
+   "qid": "Q4164488"
+  }
+ },
+ {
+  "id": "art_q12213948",
+  "name": "رويدا محروقي",
+  "aliases": [
+   "رويدة المحروقي"
+  ],
+  "facts": {
+   "born": 1975,
+   "gender": "f",
+   "country": "ae",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1999,
+   "qid": "Q12213948"
+  }
+ },
+ {
+  "id": "art_q1567846",
+  "name": "رضا العبد الله",
+  "aliases": [
+   "رضا العبدالله"
+  ],
+  "facts": {
+   "born": 1966,
+   "gender": "m",
+   "country": "iq",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1999,
+   "qid": "Q1567846"
+  }
+ },
+ {
+  "id": "art_q12227408",
+  "name": "عفيفة إسكندر",
+  "aliases": [],
+  "facts": {
+   "born": 1921,
+   "died": 2012,
+   "gender": "f",
+   "country": "iq",
+   "roles": [
+    "singer"
+   ],
+   "start": 1935,
+   "qid": "Q12227408"
+  }
+ },
+ {
+  "id": "art_q17156044",
+  "name": "عمر بركان الغلا",
+  "aliases": [],
+  "facts": {
+   "born": 1989,
+   "gender": "m",
+   "country": "iq",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q17156044"
+  }
+ },
+ {
+  "id": "art_q79468264",
+  "name": "آسيا عبد الماجد",
+  "aliases": [
+   "آسيا محمد توم الطاهر الكتيابي"
+  ],
+  "facts": {
+   "born": 1943,
+   "died": 2023,
+   "gender": "f",
+   "country": "sd",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q79468264"
+  }
+ },
+ {
+  "id": "art_q7959377",
+  "name": "وعد",
+  "aliases": [
+   "حنان بكر يونس"
+  ],
+  "facts": {
+   "born": 1971,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 2001,
+   "qid": "Q7959377"
+  }
+ },
+ {
+  "id": "art_q6982855",
+  "name": "نوال الكويتية",
+  "aliases": [
+   "نوال"
+  ],
+  "facts": {
+   "born": 1966,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1983,
+   "qid": "Q6982855"
+  }
+ },
+ {
+  "id": "art_q12249854",
+  "name": "هدى حسين",
+  "aliases": [
+   "دور الفنانة هدى حسين في مسرح الطفل"
+  ],
+  "facts": {
+   "born": 1965,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "start": 1972,
+   "qid": "Q12249854"
+  }
+ },
+ {
+  "id": "art_q3548114",
+  "name": "عبد المجيد عبد الله",
+  "aliases": [
+   "عبدالمجيد عبدالله",
+   "عبد المجيد عبدالله"
+  ],
+  "facts": {
+   "born": 1962,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer",
+    "composer"
+   ],
+   "start": 1984,
+   "qid": "Q3548114"
+  }
+ },
+ {
+  "id": "art_q4120213",
+  "name": "راشد الماجد",
+  "aliases": [],
+  "facts": {
+   "born": 1969,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "qid": "Q4120213"
+  }
+ },
+ {
+  "id": "art_q16297557",
+  "name": "بدر الحمود",
+  "aliases": [],
+  "facts": {
+   "born": 1985,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "actor"
+   ],
+   "start": 2008,
+   "qid": "Q16297557"
+  }
+ },
+ {
+  "id": "art_q42760915",
+  "name": "فاطمة البنوي",
+  "aliases": [],
+  "facts": {
+   "born": 1988,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q42760915"
+  }
+ },
+ {
+  "id": "art_q1882499",
+  "name": "بهية الحمد",
+  "aliases": [
+   "بهية منصور الحمد"
+  ],
+  "facts": {
+   "born": 1992,
+   "gender": "f",
+   "country": "qa",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q1882499"
+  }
+ },
+ {
+  "id": "art_q8973423",
+  "name": "زينب العسكري",
+  "aliases": [],
+  "facts": {
+   "born": 1974,
+   "gender": "f",
+   "country": "bh",
+   "roles": [
+    "actor"
+   ],
+   "start": 1990,
+   "qid": "Q8973423"
+  }
+ },
+ {
+  "id": "art_q4059062",
+  "name": "أيوب طارش",
+  "aliases": [],
+  "facts": {
+   "born": 1942,
+   "gender": "m",
+   "country": "ye",
+   "roles": [
+    "composer",
+    "singer"
+   ],
+   "qid": "Q4059062"
+  }
+ },
+ {
+  "id": "art_q12224312",
+  "name": "عتاب",
+  "aliases": [
+   "غير مجنسة"
+  ],
+  "facts": {
+   "born": 1947,
+   "died": 2006,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q12224312"
+  }
+ },
+ {
+  "id": "art_q12250125",
+  "name": "هند محمد",
+  "aliases": [],
+  "facts": {
+   "born": 1974,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "actor"
+   ],
+   "start": 2006,
+   "qid": "Q12250125"
+  }
+ },
+ {
+  "id": "art_q22688002",
+  "name": "داليا مبارك",
+  "aliases": [],
+  "facts": {
+   "born": 1991,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2012,
+   "qid": "Q22688002"
+  }
+ },
+ {
+  "id": "art_q12249618",
+  "name": "هاشم أسد الله",
+  "aliases": [],
+  "facts": {
+   "born": 1985,
+   "gender": "m",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q12249618"
+  }
+ },
+ {
+  "id": "art_q4868006",
+  "name": "بسام الذوادي",
+  "aliases": [],
+  "facts": {
+   "born": 1960,
+   "gender": "m",
+   "country": "bh",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q4868006"
+  }
+ },
+ {
+  "id": "art_q5765817",
+  "name": "هند البحرينية",
+  "aliases": [],
+  "facts": {
+   "born": 1979,
+   "gender": "f",
+   "country": "bh",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2000,
+   "qid": "Q5765817"
+  }
+ },
+ {
+  "id": "art_q1656020",
+  "name": "إبراهيم الحكمي",
+  "aliases": [],
+  "facts": {
+   "born": 1979,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "qid": "Q1656020"
+  }
+ },
+ {
+  "id": "art_q6892898",
+  "name": "محمد المفرح",
+  "aliases": [
+   "أبو مسامح",
+   "محمد سعد المفرح"
+  ],
+  "facts": {
+   "born": 1945,
+   "died": 2018,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q6892898"
+  }
+ },
+ {
+  "id": "art_q12218425",
+  "name": "شجون الهاجري",
+  "aliases": [
+   "شجون هاجري"
+  ],
+  "facts": {
+   "born": 1988,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "actor",
+    "singer"
+   ],
+   "start": 1995,
+   "qid": "Q12218425"
+  }
+ },
+ {
+  "id": "art_q12229394",
+  "name": "غانم الصالح",
+  "aliases": [],
+  "facts": {
+   "born": 1943,
+   "died": 2010,
+   "gender": "m",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "start": 1958,
+   "qid": "Q12229394"
+  }
+ },
+ {
+  "id": "art_q12230150",
+  "name": "فاطمة الصفي",
+  "aliases": [],
+  "facts": {
+   "born": 1981,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q12230150"
+  }
+ },
+ {
+  "id": "art_q7285491",
+  "name": "رجاء محمد",
+  "aliases": [
+   "الفنانة رجاء محمد",
+   "رجاء محمد زنبوعة"
+  ],
+  "facts": {
+   "born": 1962,
+   "died": 2026,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "start": 1978,
+   "qid": "Q7285491"
+  }
+ },
+ {
+  "id": "art_q16297597",
+  "name": "حمود الخضر",
+  "aliases": [
+   "حمود خضر"
+  ],
+  "facts": {
+   "born": 1989,
+   "gender": "m",
+   "country": "kw",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 2009,
+   "qid": "Q16297597"
+  }
+ },
+ {
+  "id": "art_q6892895",
+  "name": "محمد المنصور",
+  "aliases": [],
+  "facts": {
+   "born": 1948,
+   "gender": "m",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q6892895"
+  }
+ },
+ {
+  "id": "art_q12197723",
+  "name": "بدرية أحمد",
+  "aliases": [],
+  "facts": {
+   "born": 1969,
+   "gender": "f",
+   "country": "ae",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q12197723"
+  }
+ },
+ {
+  "id": "art_q7462455",
+  "name": "شيلاء سبت",
+  "aliases": [],
+  "facts": {
+   "born": 1989,
+   "gender": "f",
+   "country": "bh",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q7462455"
+  }
+ },
+ {
+  "id": "art_q6532055",
+  "name": "ابتسام لطفي",
+  "aliases": [],
+  "facts": {
+   "born": 1950,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q6532055"
+  }
+ },
+ {
+  "id": "art_q4119029",
+  "name": "هشام الهويش",
+  "aliases": [
+   "هشام عبد الرحمن الهويش",
+   "هشام بن عبد الرحمن الهويش",
+   "هشام عبدالرحمن الهويش",
+   "هشام عبدالرحمن"
+  ],
+  "facts": {
+   "born": 1980,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "actor",
+    "presenter"
+   ],
+   "start": 2005,
+   "qid": "Q4119029"
+  }
+ },
+ {
+  "id": "art_q12210117",
+  "name": "خالد عبد الرحمن",
+  "aliases": [
+   "خالد عبدالرحمن",
+   "مخاوي الليل"
+  ],
+  "facts": {
+   "born": 1965,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer",
+    "actor"
+   ],
+   "start": 1980,
+   "qid": "Q12210117"
+  }
+ },
+ {
+  "id": "art_q12246987",
+  "name": "ناجية الربيع",
+  "aliases": [],
+  "facts": {
+   "born": 1955,
+   "gender": "f",
+   "country": "sa",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q12246987"
+  }
+ },
+ {
+  "id": "art_q18359298",
+  "name": "سكيني",
+  "aliases": [],
+  "facts": {
+   "born": 1990,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q18359298"
+  }
+ },
+ {
+  "id": "art_q26884242",
+  "name": "عايض",
+  "aliases": [
+   "عائض يوسف",
+   "عايض القرني"
+  ],
+  "facts": {
+   "born": 1996,
+   "gender": "m",
+   "country": "sa",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q26884242"
+  }
+ },
+ {
+  "id": "art_q1033841",
+  "name": "سعاد عبد الله",
+  "aliases": [
+   "سعاد عبدالله",
+   "سعاد العبدالله"
+  ],
+  "facts": {
+   "born": 1950,
+   "gender": "f",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "start": 1963,
+   "qid": "Q1033841"
+  }
+ },
+ {
+  "id": "art_q12215912",
+  "name": "سعد الفرج",
+  "aliases": [
+   "سعدالفرج"
+  ],
+  "facts": {
+   "born": 1938,
+   "gender": "m",
+   "country": "kw",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q12215912"
+  }
+ },
+ {
+  "id": "art_q12222954",
+  "name": "عبد العزيز جاسم الجاسم",
+  "aliases": [
+   "عبدالعزيز جاسم",
+   "عبد العزيز الجاسم"
+  ],
+  "facts": {
+   "born": 1960,
+   "died": 2018,
+   "gender": "m",
+   "country": "qa",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q12222954"
+  }
+ },
+ {
+  "id": "art_q84293878",
+  "name": "دانا الفردان",
+  "aliases": [],
+  "facts": {
+   "born": 1985,
+   "gender": "f",
+   "country": "qa",
+   "roles": [
+    "composer",
+    "singer"
+   ],
+   "qid": "Q84293878"
+  }
+ },
+ {
+  "id": "art_q668684",
+  "name": "لمياء المغيري",
+  "aliases": [],
+  "facts": {
+   "born": 1973,
+   "died": 2009,
+   "gender": "f",
+   "country": "om",
+   "roles": [
+    "singer"
+   ],
+   "start": 1987,
+   "band": true,
+   "qid": "Q668684"
+  }
+ },
+ {
+  "id": "art_q19896065",
+  "name": "سالم راشد الصوري",
+  "aliases": [],
+  "facts": {
+   "born": 1910,
+   "died": 1979,
+   "gender": "m",
+   "country": "om",
+   "roles": [
+    "singer"
+   ],
+   "qid": "Q19896065"
+  }
+ },
+ {
+  "id": "art_q12240296",
+  "name": "محمد بوجسوم",
+  "aliases": [
+   "محمد أبو جسوم",
+   "محمد ابو جسوم"
+  ],
+  "facts": {
+   "born": 1948,
+   "died": 2025,
+   "gender": "m",
+   "country": "qa",
+   "roles": [
+    "actor"
+   ],
+   "qid": "Q12240296"
+  }
+ },
+ {
+  "id": "art_q12219107",
+  "name": "شمعة محمد",
+  "aliases": [
+   "شمعة محمد عبد الله الهوتي"
+  ],
+  "facts": {
+   "born": 1958,
+   "died": 2022,
+   "gender": "f",
+   "country": "om",
+   "roles": [
+    "actor"
+   ],
+   "start": 1975,
+   "qid": "Q12219107"
+  }
+ }
+]

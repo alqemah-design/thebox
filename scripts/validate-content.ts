@@ -34,13 +34,18 @@ for (const q of QUESTIONS) {
 }
 
 // Two items with identical answers on every attribute can never be told apart.
+// (Artists are people guessed by name: two American singers born in the 70s answer alike, which only
+// makes the guess harder. Counted as a warning.)
 const signatures = new Map<string, string>();
+let artistTwins = 0;
 for (const item of ITEMS) {
   const sig = sectionOf(item) + ATTRIBUTES.map((a) => answerFor(item, a.id)[0]).join('');
   const other = signatures.get(sig);
-  if (other) errors.push(`الصنفان ${other} و ${item.id} متطابقان في كل الصفات`);
+  if (other && sectionOf(item) === 'artists') artistTwins++;
+  else if (other) errors.push(`الصنفان ${other} و ${item.id} متطابقان في كل الصفات`);
   signatures.set(sig, item.id);
 }
+if (artistTwins) warnings.push(`${artistTwins} فناناً لهم نفس إجابات فنان آخر على كل الأسئلة (يُفرَّق بينهم بالاسم عند التخمين)`);
 
 // Balance warnings for the everyday section (football has a question for every club and league,
 // most of them true for few players).

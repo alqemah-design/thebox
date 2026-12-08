@@ -142,13 +142,13 @@ describe('the built-in artists', () => {
 });
 
 describe('adding and editing artists from the panel', () => {
-  const input = { name: '  راشد الماجد ', aliases: ['الماجد', 'راشد الماجد', ''], facts: { born: 1969, gender: 'm', country: 'sa', roles: ['singer'] } };
+  const input = { name: '  مطرب الاختبار ', aliases: ['مطرب التجربة', 'مطرب الاختبار', ''], facts: { born: 1969, gender: 'm', country: 'sa', roles: ['singer'] } };
 
   it('adds one with a fresh id, today\'s check date and its answers', () => {
     const { pack, item } = upsertSectionItem(DEFAULT_CONTENT, 'artists', input, NOW, () => 0.5);
     expect(item.id).toMatch(/^art_n[a-z0-9]{6}$/);
-    expect(item.name).toBe('راشد الماجد');
-    expect(item.aliases).toEqual(['الماجد']);
+    expect(item.name).toBe('مطرب الاختبار');
+    expect(item.aliases).toEqual(['مطرب التجربة']);
     expect((item.facts as ArtistFacts).checked).toBe('2026-11');
     expect(item.yes).toEqual(expect.arrayContaining(['ar_role_singer', 'ar_cty_sa']));
     expect(pack.items).toHaveLength(DEFAULT_CONTENT.items.length + 1);
@@ -169,7 +169,7 @@ describe('adding and editing artists from the panel', () => {
     expect(() => upsertSectionItem(DEFAULT_CONTENT, 'artists', { ...input, facts: { born: 1969 } }, NOW)).toThrow(SectionItemError);
     expect(() => upsertSectionItem(DEFAULT_CONTENT, 'artists', { ...input, name: '' }, NOW)).toThrow(SectionItemError);
     const { pack } = upsertSectionItem(DEFAULT_CONTENT, 'artists', input, NOW);
-    expect(() => upsertSectionItem(pack, 'artists', { ...input, name: 'غيره', aliases: ['الماجد'] }, NOW)).toThrow(/مستخدم/);
+    expect(() => upsertSectionItem(pack, 'artists', { ...input, name: 'غيره', aliases: ['مطرب التجربة'] }, NOW)).toThrow(/مستخدم/);
     expect(() => upsertSectionItem(DEFAULT_CONTENT, 'football', input, NOW)).toThrow(SectionItemError);
     expect(() => upsertSectionItem(DEFAULT_CONTENT, 'general', input, NOW)).toThrow(SectionItemError);
     expect(() => upsertSectionItem(DEFAULT_CONTENT, 'artists', { ...input, id: 'art_missing' }, NOW)).toThrow(SectionItemError);
