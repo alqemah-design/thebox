@@ -25,8 +25,9 @@ import type { Attribute, Item, Question, SectionId } from './types';
  * 5: 100 more hidden items (281 in all), answered on every question; a few names moved to their own item.
  * 6: the football section: footballers, and questions about nationality, clubs, leagues, position,
  *    age and trophies.
+ * 9: «مغرفة» is no longer another name for the spoon (the ladle is its own thing).
  */
-export const CONTENT_REVISION = 8;
+export const CONTENT_REVISION = 9;
 
 /** Other names that now belong to their own built-in item (e.g. «فنجان» is no longer the cup). */
 const RETIRED_ALIASES: Record<string, string[]> = {
@@ -38,6 +39,8 @@ const RETIRED_ALIASES: Record<string, string[]> = {
   mabkhara: ['بخور'],
   // «طاقية» became its own thing (taqiyah).
   cap: ['طاقية'],
+  // A ladle is not a spoon; «مغرفة» is left free for its own item.
+  spoon: ['مغرفة', 'مغرفه'],
 };
 
 /** Wordings that now belong to a newer, more precise question (removed from the old one on merge). */

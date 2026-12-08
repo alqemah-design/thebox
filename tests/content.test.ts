@@ -147,6 +147,16 @@ describe('merging corrections of the built-in answers into saved content', () =>
     expect(merged.items.some((i) => i.id === 'goat')).toBe(false);
   });
 
+  it('the spoon no longer answers to «مغرفة» in saved content', async () => {
+    const { DEFAULT_CONTENT, mergeBuiltInFixes } = await import('../src/shared/builtinContent');
+    const pack = JSON.parse(JSON.stringify(DEFAULT_CONTENT));
+    pack.items.find((i: { id: string }) => i.id === 'spoon').aliases.push('مغرفة', 'مغرفه', 'ملعقتي');
+    const spoon = mergeBuiltInFixes(pack).pack.items.find((i) => i.id === 'spoon')!;
+    expect(spoon.aliases).not.toContain('مغرفة');
+    expect(spoon.aliases).not.toContain('مغرفه');
+    expect(spoon.aliases).toContain('ملعقتي');
+  });
+
   it('built-in bathroom items are inside the house', async () => {
     const { DEFAULT_CONTENT } = await import('../src/shared/builtinContent');
     for (const id of ['toothbrush', 'toothpaste', 'soap', 'towel', 'shampoo', 'nail_clipper']) {
