@@ -7,7 +7,7 @@ import type { ContentPack } from '../shared/content';
 import {
   FILL_BATCH, GENERATE_TOOL, ITEMS_TOOL, QUESTION_TOOL, SORT_BATCH, SORT_TOOL,
   generalItems, generalQuestions, generatePrompt, generateSchema, itemsPrompt, itemsSchema, questionPrompt, questionSchema,
-  readIdeas, readItems, readQuestion, readSorting, sortPrompt, sortSchema, suggestionKey,
+  readIdeas, readItems, readQuestion, readSorting, snapshotOf, sortPrompt, sortSchema, suggestionKey, type Snapshot,
   type MergeData, type NewItemData, type NewQuestionData, type Suggestion, type SuggestionAction, type SuggestionData,
   type SuggestionKind, type SuggestionOrigin, type SuggestionStatus, type Term,
 } from '../shared/contentReview';
@@ -26,6 +26,10 @@ interface Row {
   created_at: number;
 }
 const fromRow = (r: Row): Suggestion => ({ id: r.id, kind: r.kind, action: r.action, origin: r.origin, key: r.key, data: JSON.parse(r.data), count: r.count, status: r.status, createdAt: r.created_at });
+
+export type AddResult = 'added' | 'waiting' | 'decided';
+/** Snapshots kept: enough for every suggestion still waiting (one is made per change of content). */
+export const SNAPSHOTS_KEPT = 1000;
 
 export class ReviewStore {
   constructor(private db: Db) {}
@@ -63,25 +67,27 @@ export class ReviewStore {
 
   /**
    * Add a suggestion, or (same thing suggested again) add to its count and typed texts. One the owner
-   * already rejected or approved is not suggested again. Returns whether a new one was added.
+   * already rejected or approved is not suggested again. Returns what happened: added, already
+   * waiting for review (its count grew), or already decided by the owner.
    */
-  async add(kind: SuggestionKind, action: SuggestionAction, origin: SuggestionOrigin, data: SuggestionData, count: number, now: number): Promise<boolean> {
+  async add(kind: SuggestionKind, action: SuggestionAction, origin: SuggestionOrigin, data: SuggestionData, count: number, now: number): Promise<AddResult> {
     const key = suggestionKey(kind, action, data);
-    if (!key) return false;
+    if (!key) return 'decided';
     const old = await this.db.prepare('SELECT * FROM content_suggestions WHERE kind = ? AND action = ? AND key = ?').bind(kind, action, key).first<Row>();
     if (old) {
       if (old.status === 'pending') {
         const d = JSON.parse(old.data) as { typed?: string[] };
         const typed = [...new Set([...(d.typed ?? []), ...((data as { typed?: string[] }).typed ?? [])])].slice(0, 20);
         await this.db.prepare('UPDATE content_suggestions SET count = count + ?, data = ? WHERE id = ?').bind(count, JSON.stringify({ ...d, typed }), old.id).run();
+        return 'waiting';
       }
-      return false;
+      return 'decided';
     }
     await this.db
       .prepare('INSERT INTO content_suggestions (kind, action, origin, key, data, count, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(kind, action, origin, key, JSON.stringify(data), count, 'pending', now)
       .run();
-    return true;
+    return 'added';
   }
 
   async list(status: SuggestionStatus | 'all', limit = 500): Promise<Suggestion[]> {
@@ -109,6 +115,29 @@ export class ReviewStore {
 
   async setData(id: number, data: SuggestionData) {
     await this.db.prepare('UPDATE content_suggestions SET data = ? WHERE id = ?').bind(JSON.stringify(data), id).run();
+  }
+
+  /**
+   * The id of a snapshot of what the everyday section holds now (the newest one when nothing
+   * changed since). Only the newest SNAPSHOTS_KEPT are kept.
+   */
+  async snapshot(pack: ContentPack, now: number): Promise<number> {
+    const snap = snapshotOf(pack);
+    const attrs = JSON.stringify(snap.attrs);
+    const items = JSON.stringify(snap.items);
+    const last = await this.db.prepare('SELECT id, attrs, items FROM content_snapshots ORDER BY id DESC LIMIT 1').first<{ id: number; attrs: string; items: string }>();
+    if (last && last.attrs === attrs && last.items === items) return last.id;
+    const row = await this.db.prepare('INSERT INTO content_snapshots (attrs, items, created_at) VALUES (?, ?, ?) RETURNING id').bind(attrs, items, now).first<{ id: number }>();
+    await this.db.prepare('DELETE FROM content_snapshots WHERE id <= ?').bind(row!.id - SNAPSHOTS_KEPT).run();
+    return row!.id;
+  }
+
+  /** A snapshot by id (null when unknown or too old). */
+  async snapshotById(id: unknown): Promise<Snapshot | null> {
+    const n = Number(id);
+    if (!Number.isInteger(n) || n <= 0) return null;
+    const r = await this.db.prepare('SELECT attrs, items FROM content_snapshots WHERE id = ?').bind(n).first<{ attrs: string; items: string }>();
+    return r ? { attrs: JSON.parse(r.attrs), items: JSON.parse(r.items) } : null;
   }
 
   /** New things / questions whose answers the AI has not filled in yet. */
@@ -166,11 +195,11 @@ export async function reviewStep(store: ReviewStore, pack: ContentPack, ai: AiJs
     let added = 0;
     for (const t of ideas.items) {
       const data: NewItemData = { name: t.name, aliases: [], icon: '📦', category: 'متفرقات', yes: [], sometimes: [], pending: true, reason: t.reason };
-      if (await store.add('item', 'new', 'generated', data, 0, o.now)) added++;
+      if ((await store.add('item', 'new', 'generated', data, 0, o.now)) === 'added') added++;
     }
     for (const q of ideas.questions) {
       const data: NewQuestionData = { text: q.text, label: '', variants: [], yes: [], sometimes: [], pending: true, reason: q.reason };
-      if (await store.add('question', 'new', 'generated', data, 0, o.now)) added++;
+      if ((await store.add('question', 'new', 'generated', data, 0, o.now)) === 'added') added++;
     }
     return { done: false, did: 'generate', count: ideas.items.length + ideas.questions.length, added, left: await left() };
   }
@@ -191,14 +220,14 @@ export async function reviewStep(store: ReviewStore, pack: ContentPack, ai: AiJs
         const names = target ? ('name' in target ? [target.name, ...target.aliases] : [target.text, ...target.variants]) : [];
         if (names.some((n) => normalizeArabic(n) === normalizeArabic(g.clean))) continue;
         const data: MergeData = { targetId: g.targetId, text: g.clean, typed, reason: g.reason };
-        if (await store.add(kind, 'merge', 'players', data, count, o.now)) added++;
+        if ((await store.add(kind, 'merge', 'players', data, count, o.now)) === 'added') added++;
       } else if (g.decision === 'new') {
         if (kind === 'item' ? isKnownName(pack, g.clean) : isKnownQuestion(pack, g.clean)) continue;
         const data: SuggestionData =
           kind === 'item'
             ? ({ name: g.clean, aliases: [], icon: '📦', category: 'متفرقات', yes: [], sometimes: [], pending: true, typed, reason: g.reason } satisfies NewItemData)
             : ({ text: g.clean, label: '', variants: [], yes: [], sometimes: [], pending: true, typed, reason: g.reason } satisfies NewQuestionData);
-        if (await store.add(kind, 'new', 'players', data, count, o.now)) added++;
+        if ((await store.add(kind, 'new', 'players', data, count, o.now)) === 'added') added++;
       }
     }
     await store.markTerms(kind, groups.flatMap((g) => g.terms.map((t) => ({ norm: t.norm, rejected: g.decision === 'reject' }))));
@@ -213,7 +242,8 @@ export async function reviewStep(store: ReviewStore, pack: ContentPack, ai: AiJs
     const wanted = items.map((s) => s.data as NewItemData);
     const raw = await ai({ prompt: itemsPrompt(wanted.map((d) => d.name), pack), tool: ITEMS_TOOL, description: 'Save the new things with their answers', schema: itemsSchema(), search: false });
     const filled = readItems(raw, wanted, pack);
-    for (const [n, data] of filled) await store.setData(items[n].id, data);
+    const ref = filled.size ? await store.snapshot(pack, o.now) : 0;
+    for (const [n, data] of filled) await store.setData(items[n].id, { ...data, ref });
     // Left out by the AI twice: give up on it (shown with empty answers the owner can reject).
     for (const [n, s] of items.entries()) {
       if (filled.has(n)) continue;
@@ -227,7 +257,7 @@ export async function reviewStep(store: ReviewStore, pack: ContentPack, ai: AiJs
     const wanted = q.data as NewQuestionData;
     const raw = await ai({ prompt: questionPrompt(wanted.text, pack), tool: QUESTION_TOOL, description: 'Save the new question with its answers', schema: questionSchema(), search: false });
     const filled = readQuestion(raw, wanted, pack);
-    await store.setData(q.id, filled ?? { ...wanted, tries: (wanted.tries ?? 0) + 1, pending: (wanted.tries ?? 0) + 1 < 2 });
+    await store.setData(q.id, filled ? { ...filled, ref: await store.snapshot(pack, o.now) } : { ...wanted, tries: (wanted.tries ?? 0) + 1, pending: (wanted.tries ?? 0) + 1 < 2 });
     return { done: false, did: 'fill', kind: 'question', count: filled ? 1 : 0, added: 0, left: await left() };
   }
   return { done: true, did: 'nothing', count: 0, added: 0, left: await left() };

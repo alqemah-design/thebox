@@ -14,7 +14,7 @@ import { Stats } from '../src/worker/stats';
 import { withMigrations } from './helpers/sqliteD1';
 
 const pack = (): ContentPack => JSON.parse(JSON.stringify(DEFAULT_CONTENT));
-const fresh = () => withMigrations('0001_init.sql', '0002_content.sql', '0006_stats.sql', '0007_cards.sql', '0008_content_parts.sql', '0009_content_review.sql');
+const fresh = () => withMigrations('0001_init.sql', '0002_content.sql', '0006_stats.sql', '0007_cards.sql', '0008_content_parts.sql', '0009_content_review.sql', '0010_content_snapshots.sql');
 /** The number the prompt gave to the typed text containing `part`. */
 const num = (t: AiTask, part: string) => Number(t.prompt.user.split('\n').find((l) => /^\d+\. /.test(l) && l.includes(part))!.split('.')[0]);
 const term = (typed: string, count = 1): Term => ({ kind: 'item', norm: typed, typed, count });
@@ -170,13 +170,13 @@ describe('collecting and reviewing in D1', () => {
     const db = fresh();
     const store = new ReviewStore(db);
     const data: MergeData = { targetId: 'spoon', text: 'خاشوقة', typed: ['خاشوقه'] };
-    expect(await store.add('item', 'merge', 'players', data, 2, 1)).toBe(true);
-    expect(await store.add('item', 'merge', 'players', { ...data, typed: ['خاشوقة'] }, 3, 2)).toBe(false);
+    expect(await store.add('item', 'merge', 'players', data, 2, 1)).toBe('added');
+    expect(await store.add('item', 'merge', 'players', { ...data, typed: ['خاشوقة'] }, 3, 2)).toBe('waiting');
     const [s] = await store.list('pending');
     expect(s.count).toBe(5);
     expect((s.data as MergeData).typed).toEqual(['خاشوقه', 'خاشوقة']);
     await store.decide(s.id, 'rejected', 3);
-    expect(await store.add('item', 'merge', 'players', data, 1, 4)).toBe(false);
+    expect(await store.add('item', 'merge', 'players', data, 1, 4)).toBe('decided');
     expect(await store.list('pending')).toEqual([]);
   });
 

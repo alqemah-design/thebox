@@ -875,3 +875,19 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .review-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .review-pills .pill { font-size: .8rem; font-weight: 700; }
 .review-card small.block { display: block; overflow-wrap: anywhere; }
+.review-diff { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.review-diff .pill { font-size: .8rem; font-weight: 700; }
+.pill.imported { background: var(--card2); font-size: .75rem; }
+.review-outside { margin: 12px 0; padding: 8px 12px; border-radius: 10px; background: var(--card); }
+.review-outside summary { cursor: pointer; font-weight: 700; }
+.review-kind { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; }
+.review-kind select { flex: 1 1 auto; min-width: 0; }
+.review-text { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: .8rem; direction: ltr; margin: 8px 0; }
+.review-missing { margin-top: 8px; padding: 8px 10px; border-radius: 8px; border-inline-start: 4px solid var(--accent); background: var(--card2); }
+.review-missing p { margin: 0 0 6px; }
+.review-missing ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.review-missing li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; overflow-wrap: anywhere; }
+.review-answer { display: inline-flex; gap: 4px; }
+.review-answer .pill { border: 0; cursor: pointer; opacity: .45; font-weight: 700; font-size: .8rem; color: inherit; }
+.review-answer .pill.yes { color: #04281a; }
+.review-answer .pill.on { opacity: 1; outline: 2px solid var(--text, #fff); }
