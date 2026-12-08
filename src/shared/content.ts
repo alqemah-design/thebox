@@ -4,7 +4,7 @@
 // setSectionContent() swap it in place, so every module that imported these arrays and maps sees
 // the new content without re-importing. The built-in JSON is NOT imported here, so it stays out of
 // the game's bundle.
-import { deriveAnswers, withFootballAnswers } from './football';
+import { derivedAnswers, withDerivedAnswers } from './sections';
 import { AVATARS } from './sanitize';
 import type { Answer, Attribute, Item, Question, SectionId } from './types';
 
@@ -36,7 +36,7 @@ let version = 0;
 /** Version of the content currently loaded (0 = built-in). */
 export const contentVersion = () => version;
 
-// Day (UTC) the footballers' answers were last worked out with a running clock.
+// Day (UTC) the facts sections' answers were last worked out with a running clock.
 let answersDay = '';
 
 /**
@@ -48,7 +48,10 @@ export function refreshDatedAnswers(now = new Date()) {
   if (now.getUTCFullYear() < 2020) return; // the clock is not running yet
   const day = now.toISOString().slice(0, 10);
   if (day === answersDay) return;
-  for (const item of ITEMS) if (item.facts) Object.assign(item, deriveAnswers(item.facts, now));
+  for (const item of ITEMS) {
+    const a = derivedAnswers(item, now);
+    if (a) Object.assign(item, a);
+  }
   answersDay = day;
 }
 
@@ -67,7 +70,7 @@ export function setContent(pack: ContentPack, opts: { keepMissing?: boolean } = 
   }
   ATTRIBUTES.splice(0, ATTRIBUTES.length, ...c.attributes);
   // Footballers' answers are worked out again from their facts (the age changes every year).
-  ITEMS.splice(0, ITEMS.length, ...withFootballAnswers(c.items));
+  ITEMS.splice(0, ITEMS.length, ...withDerivedAnswers(c.items));
   QUESTIONS.splice(0, QUESTIONS.length, ...c.questions);
   ITEMS_BY_ID.clear();
   for (const i of ITEMS) ITEMS_BY_ID.set(i.id, i);
@@ -93,7 +96,7 @@ export function setSectionContent(b: { section: string; version: number; avatars
   const other = (x: { section?: SectionId }) => sectionOf(x) !== c.section;
   if (c.section !== 'meta') {
     ATTRIBUTES.splice(0, ATTRIBUTES.length, ...ATTRIBUTES.filter(other), ...c.attributes);
-    ITEMS.splice(0, ITEMS.length, ...ITEMS.filter(other), ...withFootballAnswers(c.items));
+    ITEMS.splice(0, ITEMS.length, ...ITEMS.filter(other), ...withDerivedAnswers(c.items));
     QUESTIONS.splice(0, QUESTIONS.length, ...QUESTIONS.filter(other), ...c.questions);
     ITEMS_BY_ID.clear();
     for (const i of ITEMS) ITEMS_BY_ID.set(i.id, i);

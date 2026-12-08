@@ -19,6 +19,7 @@ import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './sock
 import { useGameFeedback } from './useGameFeedback';
 import { sectionLoaded, syncSection, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
+import { PLAYABLE_SECTIONS, SECTION_LABELS, sectionAccess } from '../../src/shared/sectionLabels';
 
 type State = PublicState & { serverNow: number };
 
@@ -498,7 +499,7 @@ function ItemPicker({ onPick, placeholder, actionLabel, section, suggest = true 
           </div>
         </>
       )}
-      {suggest && <button className="link" onClick={() => setBrowse((b) => !b)}>{browse ? 'إخفاء القائمة' : section === 'football' ? 'تصفح كل اللاعبين' : 'تصفح كل الأصناف'}</button>}
+      {suggest && <button className="link" onClick={() => setBrowse((b) => !b)}>{browse ? 'إخفاء القائمة' : section === 'general' ? 'تصفح كل الأصناف' : `تصفح كل ${SECTION_LABELS[section].many}`}</button>}
       {suggest && browse && categories.map((c) => (
         <div key={c}>
           <h4>{c}</h4>
@@ -573,7 +574,7 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
   const hidden = mine.itemId ? ITEMS_BY_ID.get(mine.itemId) : null;
   const myIndex = s.players.findIndex((p) => p.id === s.you);
   const section = sectionOfState(s);
-  const football = section === 'football';
+  const labels = SECTION_LABELS[section];
   const [ideas, setIdeas] = useState(() => shuffle(hardItems(section)).slice(0, 4));
   const cv = useContentVersion();
   // The section arrived after this screen opened: offer its ideas.
@@ -592,7 +593,7 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
 
   return (
     <main className="screen">
-      <div className="top"><h2>{football ? 'خبّئ لاعباً في صندوقك ⚽' : 'خبّئ شيئاً في صندوقك'}</h2><Timer deadline={s.deadline} offset={offset} /></div>
+      <div className="top"><h2>{labels.hideTitle}</h2><Timer deadline={s.deadline} offset={offset} /></div>
       {hidden ? (
         <div className="hidden-card">
           <GiftBox theme={myIndex} open icon={hidden.icon} size={120} />
@@ -603,13 +604,13 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
       ) : (
         <div className="hidden-card">
           <GiftBox theme={myIndex} size={120} />
-          <p className="muted">{football ? 'اكتب اسم لاعب حالي أو معتزل' : 'اكتب اسم الشيء'}، ولا تخلي أحد يشوف شاشتك 🤫</p>
+          <p className="muted">{labels.hideLine}، ولا تخلي أحد يشوف شاشتك 🤫</p>
           {cards && <p className="muted small">بعدها تسحب كرت مساعدة 🃏</p>}
         </div>
       )}
       {hidden && <CardDraw s={s} notify={notify} />}
-      {!sectionLoaded(section) && <p className="hint" role="status">⏳ جارٍ تحميل {football ? 'اللاعبين' : 'الأشياء'}…</p>}
-      <ItemPicker onPick={pick} section={section} suggest={hideSuggest} placeholder={football ? 'مثلاً: ميسي، سالم الدوسري، صلاح…' : 'مثلاً: ملعقة، سيارة، قطة…'} actionLabel="خبّئه" />
+      {!sectionLoaded(section) && <p className="hint" role="status">⏳ جارٍ تحميل {labels.many}…</p>}
+      <ItemPicker onPick={pick} section={section} suggest={hideSuggest} placeholder={labels.placeholder} actionLabel="خبّئه" />
       {!hideSuggest ? null : s.perks?.hardItemsLocked ? (
         <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الروم مشتركاً</span></div>
       ) : (
@@ -1348,15 +1349,10 @@ function ModePicker({ s, notify }: { s: PublicState; notify: Notify }) {
   );
 }
 
-const SECTIONS: { id: SectionId; icon: string; title: string; text: string }[] = [
-  { id: 'general', icon: '📦', title: 'أشياء عامة', text: 'من البيت والمطبخ والحيوانات والأكل' },
-  { id: 'football', icon: '⚽', title: 'كرة القدم', text: 'لاعبون حاليون ومعتزلون: الجنسية والنادي والمركز والبطولات' },
-  { id: 'free', icon: '✍️', title: 'اللعب الحر', text: 'اكتب أي شيء تخبّيه واسأل أي سؤال، واللاعبون يجاوبون عن صناديقهم بأنفسهم' },
-];
-
-/** Lobby: what is hidden this round. Shown when the owner has football or free play on. */
+/** Lobby: what is hidden this round. Shown when the owner has another section (football, artists, free play) on. */
 function SectionPicker({ s, notify }: { s: PublicState; notify: Notify }) {
-  const shown = SECTIONS.filter((x) => x.id === 'general' || (x.id === 'football' ? s.perks?.footballAvailable : s.perks?.freeAvailable));
+  const shown = PLAYABLE_SECTIONS.map((id) => SECTION_LABELS[id])
+    .filter((x) => x.id === 'general' || (x.id === 'free' ? s.perks?.freeAvailable : sectionAccess(s.perks, x.id).available));
   if (shown.length < 2) return null;
   const isHost = s.hostId === s.you;
   const current = sectionOfState(s);
@@ -1368,7 +1364,7 @@ function SectionPicker({ s, notify }: { s: PublicState; notify: Notify }) {
   return (
     <div className="modes sections" role="radiogroup" aria-label="القسم">
       {shown.map((x) => {
-        const locked = x.id === 'football' && !!s.perks?.footballLocked;
+        const locked = x.id !== 'general' && x.id !== 'free' && sectionAccess(s.perks, x.id).locked;
         return (
           <button
             key={x.id}

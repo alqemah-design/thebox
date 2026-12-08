@@ -8,11 +8,12 @@ import { normalizeArabic } from '../shared/arabicNormalize';
 import { CARD_IDS } from '../shared/cards';
 import { ITEM_EXACT_SCORE, matchItems, matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
-import type { GameState, Perks } from '../shared/types';
+import type { GameState, Perks, SectionId } from '../shared/types';
+import { factSection, isSectionId, sectionAccess } from '../shared/sections';
 import { AccountError } from '../server/accountsCore';
 import { EVENT_LIMITS, MAX_MESSAGE_BYTES, RateLimiter } from '../server/limits';
 import type { Env } from './env';
-import { timingsFrom } from '../server/settingsCore';
+import { OWN_SETTING_SECTIONS, sectionSetting, timingsFrom } from '../server/settingsCore';
 import { ensureSchema } from './schema';
 import { Stats, newRoomStats, onPhaseChange, type RoomStats } from './stats';
 import { D1Accounts, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken, sectionContentVersion } from './stores';
@@ -247,12 +248,14 @@ export class GameRoom extends DurableObject<Env> {
       }
       case 'room:section': {
         const asked = clean(p.section, 20);
-        const section = asked === 'football' || asked === 'free' ? asked : 'general';
-        if (section === 'free' && !(await this.perks()).freeAvailable) throw new engine.GameError('اللعب الحر غير متاح الآن');
-        if (section === 'football') {
-          const perks = await this.perks();
-          if (!perks.footballAvailable) throw new engine.GameError('قسم كرة القدم غير متاح الآن');
-          if (perks.footballLocked) throw new AccountError('قسم كرة القدم ⚽ متاح للمشتركين', 'payment_required');
+        const section = isSectionId(asked) ? asked : 'general';
+        const perks = await this.perks();
+        if (section === 'free' && !perks.freeAvailable) throw new engine.GameError('اللعب الحر غير متاح الآن');
+        const def = factSection(section);
+        if (def) {
+          const { available, locked } = sectionAccess(perks, section);
+          if (!available) throw new engine.GameError(`قسم ${def.name} غير متاح الآن`);
+          if (locked) throw new AccountError(`قسم ${def.name} ${def.icon} متاح للمشتركين`, 'payment_required');
         }
         await this.commit(engine.setSection(state(), me(), section));
         reply({ ok: true });
@@ -296,10 +299,14 @@ export class GameRoom extends DurableObject<Env> {
       case 'game:start': {
         const s = state();
         const perks = await this.perks();
-        // The owner may have turned the football section off (or made it paid) since it was chosen.
-        if (engine.sectionOfGame(s) === 'football' && (!perks.footballAvailable || perks.footballLocked)) {
-          await this.commit(engine.setSection(s, me(), 'general'));
-          throw new engine.GameError('قسم كرة القدم لم يعد متاحاً لهذا الروم، فرجعنا للقسم العام');
+        // The owner may have turned the section off (or made it paid) since it was chosen.
+        const def = factSection(engine.sectionOfGame(s));
+        if (def) {
+          const { available, locked } = sectionAccess(perks, def.id);
+          if (!available || locked) {
+            await this.commit(engine.setSection(s, me(), 'general'));
+            throw new engine.GameError(`قسم ${def.name} لم يعد متاحاً لهذا الروم، فرجعنا للقسم العام`);
+          }
         }
         if (engine.isFree(s) && !perks.freeAvailable) {
           await this.commit(engine.setSection(s, me(), 'general'));
@@ -557,6 +564,10 @@ export class GameRoom extends DurableObject<Env> {
       cardsLocked: !paid && s.cardsPaidOnly,
       footballAvailable: s.footballEnabled && sectionPlayable('football'),
       footballLocked: !paid && s.footballPaidOnly,
+      sections: Object.fromEntries(OWN_SETTING_SECTIONS.map((id) => {
+        const set = sectionSetting(s, id);
+        return [id, { available: set.enabled && sectionPlayable(id as SectionId), locked: !paid && set.paidOnly }];
+      })),
       freeAvailable: s.freeEnabled !== false,
       hideSuggestions: s.hideSuggestions,
       guessSuggestions: s.guessSuggestions,

@@ -19,6 +19,8 @@ import { ReviewStore, reviewStep } from './contentReview';
 import { ApplyError, NAME_MAX, TEXT_MAX, applySuggestion, missingAnswers, type Answer, type EditData, type Snapshot, type MergeData, type NewItemData, type NewQuestionData } from '../shared/contentReview';
 import { IMPORT_MAX_CHARS, ImportError, exportPack, importPrompt, importRef, parseImportText, readImport } from '../shared/contentImport';
 import { cleanText } from '../shared/sanitize';
+import { SectionItemError, setSectionItemDisabled, upsertSectionItem, type SectionItemInput } from '../shared/sectionAdmin';
+import type { SectionId } from '../shared/types';
 import { WikidataError, checkOnWikidata } from './wikidataCheck';
 import { json } from './http';
 import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
@@ -193,6 +195,43 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         return reply({ ok: true, version });
       } catch (err) {
         if (err instanceof PlayerError) return reply({ ok: false, error: err.message }, 400);
+        throw err;
+      }
+    }
+    // ----- Other facts sections (artists…): one item at a time -----
+    if (path === '/section/item' && req.method === 'PUT') {
+      if (Number(req.headers.get('content-length') ?? 0) > 32_000) return reply({ ok: false, error: 'طلب كبير جداً' }, 413);
+      let raw: { section?: string; item?: SectionItemInput };
+      try {
+        raw = await req.json();
+      } catch {
+        return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      }
+      if (!raw?.item || typeof raw.item !== 'object') return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      try {
+        const { pack, item } = upsertSectionItem(await d.content.get(), String(raw.section ?? '') as SectionId, raw.item);
+        const tidy = tidyContent(pack);
+        const report = checkContent(tidy);
+        if (report.errors.length) return reply({ ok: false, error: report.errors[0] }, 400);
+        const version = await d.content.put(tidy);
+        invalidateContent();
+        return reply({ ok: true, version, item });
+      } catch (err) {
+        if (err instanceof SectionItemError) return reply({ ok: false, error: err.message }, 400);
+        throw err;
+      }
+    }
+    if (path === '/section/item/disabled' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      try {
+        const pack = tidyContent(setSectionItemDisabled(await d.content.get(), String(b.section ?? '') as SectionId, String(b.id ?? ''), b.disabled === true));
+        const report = checkContent(pack);
+        if (report.errors.length) return reply({ ok: false, error: report.errors[0] }, 400);
+        const version = await d.content.put(pack);
+        invalidateContent();
+        return reply({ ok: true, version });
+      } catch (err) {
+        if (err instanceof SectionItemError) return reply({ ok: false, error: err.message }, 400);
         throw err;
       }
     }

@@ -6,10 +6,11 @@ export type ShownAnswer = Answer | 'masked';
 export type CardId = 'shield' | 'silence' | 'secret' | 'hint' | 'lock' | 'extra' | 'safe' | 'luck';
 
 /**
- * Content sections: the everyday things (default), footballers, and free play (players hide
+ * Content sections: the everyday things (default), footballers, artists, and free play (players hide
  * anything they like, ask any question, and answer for their own box: nothing comes from the game).
+ * Footballers and artists are «facts» sections (see sections.ts).
  */
-export type SectionId = 'general' | 'football' | 'free';
+export type SectionId = 'general' | 'football' | 'artists' | 'free';
 
 export interface Attribute {
   id: string;
@@ -33,8 +34,8 @@ export interface Item {
   disabled?: boolean;
   /** Absent for the general section. */
   section?: SectionId;
-  /** Football: the facts its answers are worked out from (yes/sometimes are derived, see football.ts). */
-  facts?: import('./football').PlayerFacts;
+  /** Facts sections: the facts its answers are worked out from (yes/sometimes are derived, see sections.ts). */
+  facts?: import('./football').PlayerFacts | import('./artists').ArtistFacts;
 }
 
 export interface Question {
@@ -222,6 +223,8 @@ export interface Perks {
   footballAvailable?: boolean;
   /** The football section is only for rooms owned by paid accounts, and this one is not. */
   footballLocked?: boolean;
+  /** The other facts sections (artists…): on and playable, and locked for this room (paid only). */
+  sections?: Record<string, { available: boolean; locked: boolean }>;
   /** Free play is on (players write the things, the questions and the answers). */
   freeAvailable?: boolean;
   /** Suggestions and the browse list while hiding / guessing (absent = shown). */

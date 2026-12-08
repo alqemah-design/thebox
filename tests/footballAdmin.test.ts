@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type ContentPack } from '../src/shared/content';
+import type { PlayerFacts } from '../src/shared/football';
 import { DEFAULT_CONTENT } from '../src/shared/builtinContent';
 import { checkContent, tidyContent } from '../src/shared/contentCheck';
 import { PlayerError, keepServerFootball, monthOf, newPlayerId, setPlayerDisabled, upsertPlayer } from '../src/shared/footballAdmin';
@@ -23,7 +24,7 @@ describe('adding and editing footballers', () => {
 
   it('edits a player in place (a transfer is one change)', () => {
     const messi = DEFAULT_CONTENT.items.find((i) => i.id === 'fb_messi')!;
-    const { pack, item } = upsertPlayer(DEFAULT_CONTENT, { id: 'fb_messi', name: messi.name, aliases: messi.aliases, facts: { ...messi.facts!, club: 'barcelona' } }, NOW);
+    const { pack, item } = upsertPlayer(DEFAULT_CONTENT, { id: 'fb_messi', name: messi.name, aliases: messi.aliases, facts: { ...(messi.facts as PlayerFacts), club: 'barcelona' } }, NOW);
     expect(pack.items).toHaveLength(DEFAULT_CONTENT.items.length);
     expect(item.yes).toContain('fb_now_barcelona');
     expect(item.yes).not.toContain('fb_now_inter_miami');
