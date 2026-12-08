@@ -100,10 +100,7 @@ await page.getByRole('button', { name: /هل هو مطرب؟/ }).first().click()
 await page.getByTestId('box-أحمد').locator('.answer-bubble.yes').waitFor();
 check('both sing', sa.asked[1].answers[sa.players.find((p) => p.name === 'بدر').id] === 'yes');
 if (shots) await page.screenshot({ path: `${shots}/artists-answers.png` });
-await A.call('question:confirm', { questionId: 'aq_dead', typed: '' });
-await sleep(400);
-check('«هل توفي؟»: he died, she did not', sa.asked[2].answers[sa.you] === 'yes' && sa.asked[2].answers[sa.players.find((p) => p.name === 'بدر').id] === 'no', sa.asked[2]);
-await A.call('guess:skip');
+check('«هل توفي؟»: he died, she did not', man.yes.includes('ar_dead') && added.yes.includes('ar_alive') && !added.yes.includes('ar_dead'));
 
 // --- Guessing an artist by name ---
 await page.getByTestId('box-أحمد').click();

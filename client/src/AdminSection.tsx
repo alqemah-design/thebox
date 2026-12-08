@@ -61,14 +61,14 @@ export function SectionTab({ section, settings, onSaved }: { section: 'artists';
   return (
     <section className="admin-section">
       <p className="hint">
-        في قسم {labels.title} يخبّئ كل لاعب مطرباً أو ممثلاً، عربياً أو عالمياً، ويسأل الباقون عن بلده وجنسه وعمره ومهنته.
+        في قسم {labels.many} يخبّئ كل لاعب مطرباً أو ممثلاً، عربياً أو عالمياً، ويسأل الباقون عن بلده وجنسه وعمره ومهنته.
         لكل {labels.one} معلومات قليلة، واللعبة تحسب منها إجابات كل الأسئلة، والعمر يُحسب لليوم تلقائياً.
       </p>
-      <Toggle label={`قسم ${labels.title} في اللعبة`} help="يظهر للمضيف في اللوبي بين الأقسام" checked={setting.enabled} onChange={(v) => saveSetting({ enabled: v })} />
+      <Toggle label={`قسم ${labels.many} في اللعبة`} help="يظهر للمضيف في اللوبي بين الأقسام" checked={setting.enabled} onChange={(v) => saveSetting({ enabled: v })} />
       {setting.enabled && (
         <>
           <h2>لمن القسم؟</h2>
-          <div className="choice-cards" role="radiogroup" aria-label={`لمن قسم ${labels.title}`}>
+          <div className="choice-cards" role="radiogroup" aria-label={`لمن قسم ${labels.many}`}>
             <button role="radio" aria-checked={!setting.paidOnly} className={`choice-card ${!setting.paidOnly ? 'on' : ''}`} onClick={() => saveSetting({ paidOnly: false })}>
               <strong>🎁 مجاني للجميع</strong>
               <small>كل الرومات تستطيع اختياره</small>
