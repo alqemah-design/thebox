@@ -480,7 +480,11 @@ export function playerItem(p: { id: string; name: string; aliases: string[]; fac
 
 /** Recompute the answers of football items (the age changes every year). Other items as they are. */
 export function withFootballAnswers(items: Item[], now = today()): Item[] {
-  return items.map((i) => (i.facts ? { ...i, ...deriveAnswers(i.facts, now), icon: NATIONS[i.facts.nation]?.flag ?? i.icon } : i));
+  return items.map((i) => {
+    if (!i.facts || i.section !== FOOTBALL) return i;
+    const f = i.facts as PlayerFacts;
+    return { ...i, ...deriveAnswers(f, now), icon: NATIONS[f.nation]?.flag ?? i.icon };
+  });
 }
 
 /** 💡 card for a player: one fact about them, chosen at random. */

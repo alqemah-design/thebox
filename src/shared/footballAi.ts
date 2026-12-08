@@ -27,7 +27,7 @@ export function nationsOf(group: PlayerGroup): string[] {
 export function neediestGroup(pack: ContentPack): PlayerGroup {
   const active = pack.items.filter((i) => i.section === 'football' && i.facts && !i.disabled);
   const count: Record<PlayerGroup, number> = { world: 0, saudi: 0, arab: 0 };
-  for (const i of active) count[playerGroup(i.facts!)]++;
+  for (const i of active) count[playerGroup(i.facts as PlayerFacts)]++;
   const total = Math.max(1, active.length);
   return (Object.keys(GROUP_TARGET) as PlayerGroup[]).sort((a, b) => count[a] / total - GROUP_TARGET[a] / 100 - (count[b] / total - GROUP_TARGET[b] / 100))[0];
 }

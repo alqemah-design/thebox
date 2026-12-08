@@ -3,6 +3,7 @@
 import type { ContentPack } from './content';
 import { normalizeArabic } from './arabicNormalize';
 import { cleanFacts, playerItem, today, type PlayerFacts } from './football';
+import { factSection } from './sections';
 import type { Item } from './types';
 
 export interface PlayerInput {
@@ -63,10 +64,10 @@ export function setPlayerDisabled(pack: ContentPack, id: string, disabled: boole
 }
 
 /**
- * The content tab edits everyday things only: when it saves, the footballers stay as they are on
- * the server (they may have been changed in the football tab meanwhile).
+ * The content tab edits everyday things only: when it saves, the footballers, artists… stay as they
+ * are on the server (they may have been changed in their own tab meanwhile).
  */
 export function keepServerFootball(incoming: ContentPack, saved: ContentPack): ContentPack {
-  const football = (i: Item) => i.section === 'football';
-  return { ...incoming, items: [...incoming.items.filter((i) => !football(i)), ...saved.items.filter(football)] };
+  const facts = (i: Item) => !!factSection(i.section);
+  return { ...incoming, items: [...incoming.items.filter((i) => !facts(i)), ...saved.items.filter(facts)] };
 }

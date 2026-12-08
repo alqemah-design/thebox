@@ -12,7 +12,7 @@ import { DEFAULT_CONTENT, withBuiltInSections } from '../shared/builtinContent';
 import { ATTRIBUTES, ITEMS, QUESTIONS, sectionOf, setContent, type ContentPack } from '../shared/content';
 import { CHUNK_BYTES, byteLength, packToParts, samePart, partVersions, partsToPack, sectionBundle, sectionVersion, type PartRow } from '../shared/contentParts';
 import { AVATARS } from '../shared/sanitize';
-import { withFootballAnswers } from '../shared/football';
+import { withDerivedAnswers } from '../shared/sections';
 
 /** The part of D1's API this store uses (a D1Database, or a SQLite stand-in in the tests). */
 export interface Stmt {
@@ -69,7 +69,7 @@ export class D1Content {
     if (!rows.length) return DEFAULT_CONTENT;
     const pack = withBuiltInSections(partsToPack(rows));
     // Footballers' answers for today (worked out from their facts).
-    return { ...pack, items: withFootballAnswers(pack.items) };
+    return { ...pack, items: withDerivedAnswers(pack.items) };
   }
 
   /**

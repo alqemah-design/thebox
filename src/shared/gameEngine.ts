@@ -2,7 +2,7 @@
 import { SHIELD_QUESTIONS } from './cards';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, answerFor, itemOrUnknown, enabledItems, enabledQuestions, sectionOf } from './content';
 import { normalizeArabic } from './arabicNormalize';
-import { footballHint } from './football';
+import { factSection, isSectionId } from './sections';
 import { AVATARS, cleanAvatar, cleanName, cleanText, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
 import type { Answer, CardId, CardSecret, GameMode, GameState, Item, Player, PublicState, SectionId, ShownAnswer } from './types';
@@ -201,11 +201,11 @@ export function setMode(s: GameState, byId: string, mode: GameMode): GameState {
 /** The section a game is played in. */
 export const sectionOfGame = (s: Pick<GameState, 'section'>): SectionId => s.section ?? 'general';
 
-/** Lobby: the host picks what is hidden: everyday things or footballers. */
+/** Lobby: the host picks what is hidden: everyday things, footballers, artists, or free play. */
 export function setSection(s: GameState, byId: string, section: SectionId): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يختار القسم');
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
-  if (section !== 'general' && section !== 'football' && section !== 'free') fail('قسم غير معروف');
+  if (!isSectionId(section)) fail('قسم غير معروف');
   // Free play has no game item to put in a shared box: classic only.
   return { ...s, section, ...(section === 'free' ? { mode: 'classic' as const } : {}) };
 }
@@ -214,7 +214,7 @@ export function setSection(s: GameState, byId: string, section: SectionId): Game
 const sectionItem = (s: GameState, itemId: string): Item => {
   if (isFree(s)) fail('اكتب الشيء بنفسك في اللعب الحر');
   const item = ITEMS_BY_ID.get(itemId);
-  if (!item || sectionOf(item) !== sectionOfGame(s)) fail(sectionOfGame(s) === 'football' ? 'لاعب غير معروف' : 'صنف غير معروف');
+  if (!item || sectionOf(item) !== sectionOfGame(s)) fail(factSection(sectionOfGame(s)) ? `${factSection(sectionOfGame(s))!.one} غير معروف` : 'صنف غير معروف');
   return item!;
 };
 
@@ -468,7 +468,8 @@ const GENERIC_CATEGORIES = new Set(['متفرقات', 'أشياء صعبة 🔥'
 
 /** 💡: the item's category, or (when that says nothing) one thing that is true about it. */
 export function hintFor(item: Item, rng: () => number = Math.random): string {
-  if (item.facts) return footballHint(item.facts, rng);
+  const def = item.facts ? factSection(item.section) : undefined;
+  if (def && item.facts) return def.hint(item.facts, rng);
   if (item.category && !GENERIC_CATEGORIES.has(item.category)) return `من فئة «${item.category}»`;
   const facts = item.yes.map((attr) => enabledQuestions(sectionOf(item)).find((q) => q.attr === attr)).filter((q): q is NonNullable<typeof q> => !!q);
   const fact = facts[Math.floor(rng() * facts.length)];

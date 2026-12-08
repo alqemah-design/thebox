@@ -2,7 +2,7 @@
 // Errors block saving (the game would misbehave); warnings are shown but allowed.
 import { normalizeArabic } from './arabicNormalize';
 import { answerFor, sectionOf, type ContentPack } from './content';
-import { cleanFacts, playerItem } from './football';
+import { CONTENT_SECTIONS, factSection } from './sections';
 import type { Item, SectionId } from './types';
 import { truncate } from './sanitize';
 
@@ -26,11 +26,12 @@ export function tidyContent(pack: ContentPack): ContentPack {
     attributes: (pack.attributes ?? []).map((a) => ({ id: t(a.id, 40), label: t(a.label, 40), ...section(a) })),
     items: (pack.items ?? []).map((i): Item => {
       const base = { id: t(i.id, 40), name: t(i.name, 40), aliases: list(i.aliases, 20, 40), ...(i.hard ? { hard: true } : {}), ...(i.disabled ? { disabled: true } : {}) };
-      // A footballer: kept as facts, its answers worked out from them. Invalid facts are dropped,
-      // and checkContent then reports the item.
-      if (sectionOf(i) === 'football') {
-        const facts = cleanFacts(i.facts);
-        return facts ? playerItem({ ...base, facts }) : { ...base, icon: '⚽', category: 'لاعبون', yes: [], sometimes: [], section: 'football' };
+      // A footballer, an artist…: kept as facts, its answers worked out from them. Invalid facts are
+      // dropped, and checkContent then reports the item.
+      const def = factSection(i.section);
+      if (def) {
+        const facts = def.clean(i.facts);
+        return facts ? def.item({ ...base, facts }) : { ...base, icon: def.icon, category: def.name, yes: [], sometimes: [], section: def.id };
       }
       return { ...base, icon: t(i.icon, 8), category: t(i.category, 30), yes: list(i.yes, 200, 40), sometimes: list(i.sometimes, 200, 40) };
     }),
@@ -47,7 +48,7 @@ export function tidyContent(pack: ContentPack): ContentPack {
   };
 }
 
-const section = (x: { section?: unknown }) => (x.section === 'football' ? { section: 'football' as SectionId } : {});
+const section = (x: { section?: unknown }) => (x.section && CONTENT_SECTIONS.includes(x.section as SectionId) && x.section !== 'general' ? { section: x.section as SectionId } : {});
 
 export function checkContent(pack: ContentPack): ContentReport {
   const errors: string[] = [];
@@ -69,7 +70,10 @@ export function checkContent(pack: ContentPack): ContentReport {
     if (itemIds.has(i.id)) errors.push(`شيء مكرر: ${i.id}`);
     itemIds.add(i.id);
     if (!i.name) errors.push(`الشيء ${i.id} بدون اسم`);
-    if (sectionOf(i) === 'football' && !cleanFacts(i.facts)) errors.push(`اللاعب «${i.name}»: معلوماته ناقصة أو غير صحيحة (الميلاد والجنسية والمركز مطلوبة)`);
+    const def = factSection(i.section);
+    if (def && !def.clean(i.facts)) {
+      errors.push(def.id === 'football' ? `اللاعب «${i.name}»: معلوماته ناقصة أو غير صحيحة (الميلاد والجنسية والمركز مطلوبة)` : `${def.one} «${i.name}»: معلوماته ناقصة أو غير صحيحة`);
+    }
     if (!i.icon) errors.push(`«${i.name}» بدون أيقونة`);
     if (!i.category) errors.push(`«${i.name}» بدون تصنيف`);
     for (const a of [...i.yes, ...i.sometimes]) if (!attrIds.has(a)) errors.push(`«${i.name}» يستخدم صفة غير موجودة: ${a}`);
@@ -85,7 +89,7 @@ export function checkContent(pack: ContentPack): ContentReport {
   }
 
   const qIds = new Set<string>();
-  const askedAttrs: Record<SectionId, Set<string>> = { general: new Set(), football: new Set(), free: new Set() };
+  const askedAttrs: Record<SectionId, Set<string>> = { general: new Set(), football: new Set(), artists: new Set(), free: new Set() };
   for (const q of pack.questions) {
     if (!ID_RE.test(q.id)) errors.push(`معرّف سؤال غير صالح: «${q.id}»`);
     if (qIds.has(q.id)) errors.push(`سؤال مكرر: ${q.id}`);
@@ -101,7 +105,7 @@ export function checkContent(pack: ContentPack): ContentReport {
   if (askedAttrs.general.size < MIN_ENABLED_QUESTIONS) errors.push(`يجب أن يبقى ${MIN_ENABLED_QUESTIONS} أسئلة مفعّلة على الأقل`);
   if (pack.avatars.length < MIN_AVATARS) errors.push(`يجب أن تبقى ${MIN_AVATARS} أيقونات لاعبين على الأقل`);
 
-  for (const sec of ['general', 'football'] as const) {
+  for (const sec of CONTENT_SECTIONS) {
     const active = pack.items.filter((i) => !i.disabled && sectionOf(i) === sec);
     // Two active items with the same answers to every active question cannot be told apart.
     const seen = new Map<string, string>();
@@ -111,8 +115,8 @@ export function checkContent(pack: ContentPack): ContentReport {
       if (other) warnings.push(`«${other}» و«${i.name}» لهما نفس الإجابات على كل الأسئلة، فلا يمكن التفريق بينهما`);
       seen.set(sig, i.name);
     }
-    // (Football has a question for every club and league, most of them true for nobody yet.)
-    if (sec === 'football') continue;
+    // (Facts sections have a question for every club, country…, most of them true for nobody yet.)
+    if (factSection(sec)) continue;
     for (const a of pack.attributes) {
       if (!askedAttrs[sec].has(a.id)) continue;
       const yes = active.filter((i) => answerFor(i, a.id) !== 'no').length;

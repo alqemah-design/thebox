@@ -103,7 +103,7 @@ describe('the built-in football section', () => {
     const tidy = tidyContent(DEFAULT_CONTENT);
     const m = tidy.items.find((i) => i.id === 'fb_messi')!;
     expect(m.section).toBe('football');
-    expect(m.facts?.club).toBe('inter_miami');
+    expect((m.facts as PlayerFacts | undefined)?.club).toBe('inter_miami');
     expect(m.icon).toBe('🇦🇷');
     expect(tidy.questions.find((q) => q.id === 'fq_nat_br')?.section).toBe('football');
   });
@@ -152,8 +152,8 @@ describe('the built-in football section', () => {
     expect(upPele.disabled).toBe(true);
     const upTorres = up.items.find((i) => i.id === 'fb_torres')!;
     expect(upTorres.name).toBe('توريس');
-    expect(upTorres.facts!.club).toBe('atletico');
-    expect(torres.facts!.club).toBeUndefined();
+    expect((upTorres.facts as PlayerFacts).club).toBe('atletico');
+    expect((torres.facts as PlayerFacts).club).toBeUndefined();
   });
 
   it('works out the age again when content is loaded', () => {
@@ -260,7 +260,7 @@ describe('player names typed the way fans write them', () => {
 
 describe('ages and the Workers clock', () => {
   afterEach(() => vi.useRealTimers());
-  const torres = () => DEFAULT_CONTENT.items.find((i) => i.id === 'fb_torres')!.facts!;
+  const torres = () => DEFAULT_CONTENT.items.find((i) => i.id === 'fb_torres')!.facts as PlayerFacts;
 
   it('never takes a stopped clock (1970) for today: a retired star is not «under 25»', () => {
     vi.useFakeTimers();
@@ -290,12 +290,12 @@ describe('ages and the Workers clock', () => {
 
   it('knows the legends who died: «هل توفي؟», and the age they reached', () => {
     const now = new Date(Date.UTC(2026, 11, 1));
-    const pele = DEFAULT_CONTENT.items.find((i) => i.id === 'fb_pele')!.facts!;
+    const pele = DEFAULT_CONTENT.items.find((i) => i.id === 'fb_pele')!.facts as PlayerFacts;
     expect(pele.died).toBe(2022);
     expect(ageOf(pele, now)).toBe(82);
     const { yes } = deriveAnswers(pele, now);
     expect(yes).toEqual(expect.arrayContaining(['fb_dead', 'fb_retired', 'fb_age_o40']));
-    expect(deriveAnswers(DEFAULT_CONTENT.items.find((i) => i.id === 'fb_messi')!.facts!, now).yes).not.toContain('fb_dead');
+    expect(deriveAnswers(DEFAULT_CONTENT.items.find((i) => i.id === 'fb_messi')!.facts as PlayerFacts, now).yes).not.toContain('fb_dead');
     expect(matchQuestion('هل اللاعب متوفى', enabledQuestions('football')).candidates[0].value.id).toBe('fq_dead');
     expect(matchQuestion('مات؟', enabledQuestions('football')).candidates[0].value.id).toBe('fq_dead');
     // A death year makes the player retired; an impossible one is dropped.

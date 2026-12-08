@@ -6,6 +6,9 @@ import attributesJson from '../../content/attributes.json';
 import itemsJson from '../../content/items.json';
 import questionsJson from '../../content/questions.json';
 import playersJson from '../../content/football/players.json';
+import artistsJson from '../../content/artists/artists.json';
+import { artistItem, artistsContent, type ArtistFacts } from './artists';
+import { FACT_SECTION_IDS } from './sections';
 import { normalizeArabic } from './arabicNormalize';
 import { sectionOf, setContent, type ContentPack } from './content';
 import { footballContent, playerItem, type PlayerFacts } from './football';
@@ -62,28 +65,34 @@ const REWORDED: Record<string, [string, string]> = {
 
 
 const FOOTBALL_CONTENT = footballContent();
+const ARTISTS_CONTENT = artistsContent();
 type PlayerJson = { id: string; name: string; aliases: string[]; facts: PlayerFacts; hard?: boolean };
+type ArtistJson = { id: string; name: string; aliases: string[]; facts: ArtistFacts; hard?: boolean };
 
-/** The built-in content shipped with the game: everyday things, and the football section. */
+/** The built-in content shipped with the game: everyday things, and the football and artists sections. */
 export const DEFAULT_CONTENT: ContentPack = Object.freeze({
   version: 0,
-  attributes: [...(attributesJson as Attribute[]), ...FOOTBALL_CONTENT.attributes],
-  items: [...(itemsJson as Item[]), ...(playersJson as PlayerJson[]).map((p) => playerItem(p))],
-  questions: [...(questionsJson as Question[]), ...FOOTBALL_CONTENT.questions],
+  attributes: [...(attributesJson as Attribute[]), ...FOOTBALL_CONTENT.attributes, ...ARTISTS_CONTENT.attributes],
+  items: [...(itemsJson as Item[]), ...(playersJson as PlayerJson[]).map((p) => playerItem(p)), ...(artistsJson as ArtistJson[]).map((p) => artistItem(p))],
+  questions: [...(questionsJson as Question[]), ...FOOTBALL_CONTENT.questions, ...ARTISTS_CONTENT.questions],
   avatars: DEFAULT_AVATARS,
   baseRevision: CONTENT_REVISION,
 }) as ContentPack;
 
 
 /**
- * Content saved from the admin panel before the football section existed has none of it: it gets
- * the built-in section as it is (nothing of the owner's is changed). Packs that have it are returned
- * unchanged, so the owner's own football edits are kept.
+ * Content saved from the admin panel before a facts section (football, artists…) existed has none of
+ * it: it gets the built-in section as it is (nothing of the owner's is changed). Packs that have it
+ * keep the owner's own edits.
  */
 export function withBuiltInSections(pack: ContentPack): ContentPack {
-  const isFootball = (x: { section?: SectionId }) => x.section === 'football';
+  return FACT_SECTION_IDS.reduce((p, id) => withBuiltInSection(p, id), pack);
+}
+
+function withBuiltInSection(pack: ContentPack, id: SectionId): ContentPack {
+  const isFootball = (x: { section?: SectionId }) => x.section === id;
   const builtIn = <T extends { section?: SectionId }>(list: T[]) => list.filter(isFootball);
-  // The football properties and questions are generated from the code's tables (the owner does not
+  // The section's properties and questions are generated from the code's tables (the owner does not
   // edit them): always the code's, with wordings added from the panel kept.
   const saved = new Map(pack.questions.filter(isFootball).map((q) => [q.id, q]));
   const questions = builtIn(DEFAULT_CONTENT.questions).map((q) => {

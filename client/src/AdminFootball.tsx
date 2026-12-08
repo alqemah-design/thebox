@@ -8,7 +8,9 @@ import {
 import { findPlayer, footballNames, type Draft } from '../../src/shared/footballAi';
 import type { ContentPack } from '../../src/shared/content';
 import type { WikidataCheck } from '../../src/shared/wikidata';
-import type { Attribute, Item } from '../../src/shared/types';
+import type { Attribute, Item as AnyItem } from '../../src/shared/types';
+/** A football item: its facts are a player's. */
+type Item = Omit<AnyItem, 'facts'> & { facts?: PlayerFacts };
 import { api, Field, Toggle, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
 

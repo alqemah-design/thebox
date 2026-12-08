@@ -38,6 +38,11 @@ export interface Settings {
   footballEnabled: boolean;
   /** The football section is only for rooms owned by paid accounts. */
   footballPaidOnly: boolean;
+  /**
+   * The other facts sections (artists…), each on or off and free or for subscribers. A section
+   * missing here uses SECTION_DEFAULT. (Football keeps its own two settings above.)
+   */
+  sections: Record<string, SectionSetting>;
   /** The football tab's optional AI check of a player (web search): off, or Claude with the owner's key.
    *  The players themselves come from Wikidata. */
   footballAiEngine: 'none' | 'claude';
@@ -94,6 +99,17 @@ export interface Settings {
   mailFrom: string;
 }
 
+export interface SectionSetting {
+  enabled: boolean;
+  paidOnly: boolean;
+}
+/** A new section is on and free until the owner says otherwise. */
+export const SECTION_DEFAULT: SectionSetting = { enabled: true, paidOnly: false };
+/** The sections set through `sections` (football has its own settings). */
+export const OWN_SETTING_SECTIONS = ['artists'];
+/** A section's settings (saved, or the default). */
+export const sectionSetting = (s: Pick<Settings, 'sections'>, id: string): SectionSetting => ({ ...SECTION_DEFAULT, ...(s.sections?.[id] ?? {}) });
+
 export const DEFAULTS: Settings = {
   requireAccount: false,
   freeGames: 3,
@@ -112,6 +128,7 @@ export const DEFAULTS: Settings = {
   footballEnabled: true,
   footballPaidOnly: false,
   footballAiEngine: 'none',
+  sections: {},
   claudeApiKey: '',
   claudeModel: 'claude-opus-5-5',
   announcement: '',
@@ -196,6 +213,18 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('freeEnabled' in patch) next.freeEnabled = patch.freeEnabled !== false;
   if ('hideSuggestions' in patch) next.hideSuggestions = patch.hideSuggestions !== false;
   if ('guessSuggestions' in patch) next.guessSuggestions = patch.guessSuggestions !== false;
+  if ('sections' in patch) {
+    const raw = patch.sections;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SettingsError('إعدادات الأقسام غير صالحة');
+    const sections = { ...current.sections };
+    for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (!OWN_SETTING_SECTIONS.includes(id) || !v || typeof v !== 'object') continue;
+      const o = v as Record<string, unknown>;
+      const was = sectionSetting(current, id);
+      sections[id] = { enabled: 'enabled' in o ? o.enabled === true : was.enabled, paidOnly: 'paidOnly' in o ? o.paidOnly === true : was.paidOnly };
+    }
+    next.sections = sections;
+  }
   if ('footballAiEngine' in patch) {
     // "workers" (the free Cloudflare models, removed: they made players up) is read as off.
     const e = String(patch.footballAiEngine);
