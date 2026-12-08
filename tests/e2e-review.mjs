@@ -258,6 +258,40 @@ check('approved suggestions are kept in their own list', r.suggestions.length ==
   check('the question kept its own answers', c.items.find((i) => i.id === 'spoon').yes.includes(attr));
 }
 
+// --- 6. The other sections: pick «🎤 فنانين», copy its instructions, import names with facts ---
+{
+  await page.getByText('📥 من ذكاء اصطناعي خارجي (ملف)').click();
+  await page.getByRole('radio', { name: /فنانين/ }).click();
+  check('the artists section has no kind or export', (await page.getByLabel('نوع التعليمات').count()) === 0 && (await page.getByTestId('review-export').count()) === 0);
+  const prompt = await admin('/review/prompt?section=artists');
+  check('the artists instructions ask for facts in the game\'s codes', prompt.ok && prompt.text.includes('singer | مطرب') && prompt.text.includes('"section": "artists"'), prompt.text?.slice(-300));
+  const file = { format: 'albox-content-v1', section: 'artists', items: [
+    { name: 'فنانة الملف', aliases: ['مطربة الملف'], born: 1988, gender: 'f', country: 'ae', roles: ['singer'], start: 2008 },
+    { name: 'فنان بلا مهنة', born: 1970, gender: 'm', country: 'sa' },
+  ] };
+  await page.getByTestId('review-import').click();
+  await page.getByText('📥 استيراد ملف · 🎤 فنانين').waitFor();
+  await page.getByLabel('نص الملف').fill(JSON.stringify(file));
+  await page.getByTestId('import-send').click();
+  const report = page.getByTestId('import-report');
+  await report.waitFor();
+  const reportText = await report.innerText();
+  check('the artists file: one added, one skipped with its reason', /أُضيف 1 للمراجعة/.test(reportText) && /المهنة/.test(reportText), reportText);
+  await report.getByRole('button', { name: 'تم' }).click();
+  const card = newCards.filter({ hasText: 'فنانة الملف' });
+  await card.waitFor();
+  check('the card says it is an artist', /فنان ·/.test(await card.innerText()), await card.innerText());
+  await card.getByRole('button', { name: '✅ موافقة' }).click();
+  await page.getByText('أُضيف «فنانة الملف» للعبة ✅').waitFor();
+  const c = (await admin('/content')).content;
+  const added = c.items.find((i) => i.name === 'فنانة الملف');
+  check('the approved artist is in the artists section with her answers', added?.section === 'artists' && added.facts?.country === 'ae' && added.yes.includes('ar_female') && added.aliases.includes('مطربة الملف'), added);
+  const wrong = await admin('/review/import', { method: 'POST', body: JSON.stringify({ text: JSON.stringify(file), section: 'football' }) });
+  check('an artists file imported as players is refused', wrong.ok === false && /قسم آخر/.test(wrong.error), wrong);
+  const wrongGeneral = await admin('/review/import', { method: 'POST', body: JSON.stringify({ text: JSON.stringify(file) }) });
+  check('an artists file imported as general things is refused', wrongGeneral.ok === false && /قسم آخر/.test(wrongGeneral.error), wrongGeneral);
+}
+
 check('no page errors', errors.length === 0, errors);
 await browser.close();
 claude.close();

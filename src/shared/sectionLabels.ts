@@ -20,15 +20,15 @@ export interface SectionLabels {
 
 export const SECTION_LABELS: Record<SectionId, SectionLabels> = {
   general: {
-    id: 'general', icon: '📦', title: 'أشياء عامة', text: 'من البيت والمطبخ والحيوانات والأكل',
+    id: 'general', icon: '📦', title: 'عام', text: 'من البيت والمطبخ والحيوانات والأكل',
     hideTitle: 'خبّئ شيئاً في صندوقك', hideLine: 'اكتب اسم الشيء', placeholder: 'مثلاً: ملعقة، سيارة، قطة…', many: 'الأشياء', one: 'صنف',
   },
   football: {
-    id: 'football', icon: '⚽', title: 'كرة القدم', text: 'لاعبون حاليون ومعتزلون: الجنسية والنادي والمركز والبطولات',
+    id: 'football', icon: '⚽', title: 'لاعبين', text: 'لاعبون حاليون ومعتزلون: الجنسية والنادي والمركز والبطولات',
     hideTitle: 'خبّئ لاعباً في صندوقك ⚽', hideLine: 'اكتب اسم لاعب حالي أو معتزل', placeholder: 'مثلاً: ميسي، سالم الدوسري، صلاح…', many: 'اللاعبين', one: 'لاعب',
   },
   artists: {
-    id: 'artists', icon: '🎤', title: 'الفنانون', text: 'مطربون وممثلون عرب وعالميون: البلد والمهنة والعمر وبداية المشوار',
+    id: 'artists', icon: '🎤', title: 'فنانين', text: 'مطربون وممثلون عرب وعالميون: البلد والمهنة والعمر وبداية المشوار',
     hideTitle: 'خبّئ فناناً في صندوقك 🎤', hideLine: 'اكتب اسم مطرب أو ممثل', placeholder: 'مثلاً: محمد عبده، عادل إمام، شاكيرا…', many: 'الفنانين', one: 'فنان',
   },
   free: {

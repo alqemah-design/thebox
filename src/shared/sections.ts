@@ -36,7 +36,7 @@ export interface FactSection {
 export const FACT_SECTIONS: Record<'football' | 'artists', FactSection> = {
   football: {
     id: FOOTBALL,
-    name: 'كرة القدم',
+    name: 'لاعبين',
     icon: '⚽',
     hideTitle: 'خبّئ لاعباً ⚽',
     placeholder: 'مثلاً: سالم الدوسري، ميسي…',
@@ -50,7 +50,7 @@ export const FACT_SECTIONS: Record<'football' | 'artists', FactSection> = {
   },
   artists: {
     id: ARTISTS,
-    name: 'الفنانون',
+    name: 'فنانين',
     icon: '🎤',
     hideTitle: 'خبّئ فناناً 🎤',
     placeholder: 'مثلاً: محمد عبده، عادل إمام…',

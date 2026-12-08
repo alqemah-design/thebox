@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONTENT } from '../src/shared/builtinContent';
 import type { ContentPack } from '../src/shared/content';
 import { checkContent, tidyContent } from '../src/shared/contentCheck';
-import { IMPORT_FORMAT, ImportError, exportPack, importPrompt, importRef, parseImportText, readImport } from '../src/shared/contentImport';
+import { IMPORT_FORMAT, ImportError, exportPack, importPrompt, importRef, parseImportText, readFactsImport, readImport, sectionImportPrompt } from '../src/shared/contentImport';
 import { applySuggestion, generalAttributes, missingAnswers, snapshotOf, type EditData, type MergeData, type NewItemData, type NewQuestionData } from '../src/shared/contentReview';
 import { ReviewStore } from '../src/worker/contentReview';
 import { withMigrations } from './helpers/sqliteD1';
@@ -227,5 +227,67 @@ describe('new with new: what a suggestion could not know', () => {
     expect((await store.snapshotById(a))!.attrs).toEqual(snapshotOf(pack()).attrs);
     expect(await store.snapshotById(999)).toBeNull();
     expect(await store.snapshotById('nope')).toBeNull();
+  });
+});
+
+describe('importing footballers and artists', () => {
+  const pack = (): ContentPack => JSON.parse(JSON.stringify(DEFAULT_CONTENT));
+
+  it('the instructions list the section codes and the names already in the game', () => {
+    const p = pack();
+    const fb = sectionImportPrompt('football', p);
+    expect(fb).toContain('al_hilal | الهلال');
+    expect(fb).toContain('"section": "football"');
+    expect(fb).toContain(p.items.find((i) => i.section === 'football')!.name);
+    const art = sectionImportPrompt('artists', p);
+    expect(art).toContain('singer | مطرب');
+    expect(art).toContain(p.items.find((i) => i.section === 'artists')!.name);
+  });
+
+  it('reads names and facts, works out the answers, and skips what cannot be used', () => {
+    const p = pack();
+    const known = p.items.find((i) => i.section === 'artists')!;
+    const { suggestions, skipped, warnings } = readFactsImport({
+      section: 'artists',
+      items: [
+        { name: 'فنانة مستوردة', aliases: ['مطربة مستوردة', known.name], born: 1985, gender: 'f', country: 'kw', roles: ['singer', 'actor'], start: 2005 },
+        { name: 'فنان بمعلومات داخلية', facts: { born: 1950, died: 2010, gender: 'm', country: 'eg', roles: ['actor'] } },
+        { name: 'فنانة مستوردة', born: 1985, gender: 'f', country: 'kw', roles: ['singer'] },
+        { name: known.name, born: 1960, gender: 'm', country: 'sa', roles: ['singer'] },
+        { name: 'بلا دولة', born: 1960, gender: 'm', roles: ['singer'] },
+      ],
+    }, p, 'artists');
+    expect(suggestions.map((s) => (s.data as NewItemData).name)).toEqual(['فنانة مستوردة', 'فنان بمعلومات داخلية']);
+    const d = suggestions[0].data as NewItemData;
+    expect(d.section).toBe('artists');
+    expect(d.aliases).toEqual(['مطربة مستوردة']);
+    expect(d.yes).toContain('ar_female');
+    expect(d.icon).toBe('🇰🇼');
+    expect(skipped.map((x) => x.reason)).toEqual([expect.stringContaining('مكرر'), expect.stringContaining('موجود'), expect.stringContaining('الدولة')]);
+    expect(warnings[0]).toContain(known.name);
+  });
+
+  it('an approved footballer goes to the section, not checked yet', () => {
+    const p = pack();
+    const { suggestions } = readFactsImport({ items: [{ name: 'لاعب مستورد', born: 1995, nation: 'sa', pos: ['fw'], club: 'al_hilal', clubs: ['al_hilal'], checked: '2026-01' }] }, p, 'football');
+    expect(missingAnswers(p, { ...suggestions[0] }, snapshotOf(p))).toEqual([]);
+    const next = tidyContent(applySuggestion(p, suggestions[0]));
+    const item = next.items.find((i) => i.name === 'لاعب مستورد')!;
+    expect(item.section).toBe('football');
+    expect((item.facts as { checked?: string }).checked).toBeUndefined();
+    expect(item.yes).toEqual(expect.arrayContaining((suggestions[0].data as NewItemData).yes));
+    expect(checkContent(next).errors).toEqual([]);
+    expect(() => applySuggestion(next, suggestions[0])).toThrow(/مستخدم/);
+  });
+
+  it('an approved artist goes to the artists section', () => {
+    const p = pack();
+    const { suggestions } = readFactsImport({ items: [{ name: 'فنان مستورد', born: 1970, gender: 'm', country: 'sa', roles: ['singer'] }] }, p, 'artists');
+    const next = applySuggestion(p, suggestions[0]);
+    expect(next.items.find((i) => i.name === 'فنان مستورد')?.section).toBe('artists');
+  });
+
+  it('a file with nothing in it is refused', () => {
+    expect(() => readFactsImport({ items: [] }, pack(), 'football')).toThrow(ImportError);
   });
 });

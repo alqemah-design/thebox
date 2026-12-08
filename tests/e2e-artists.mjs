@@ -1,5 +1,5 @@
 // The artists section end to end, against wrangler dev with ADMIN_PASSWORD=test-pass on a fresh
-// database. The owner adds an artist from the panel's «🎤 الفنانون» tab (in a browser) and one through
+// database. The owner adds an artist from the panel's «🎤 فنانين» tab (in a browser) and one through
 // the API; A (socket) hosts, B plays in a phone browser; the owner switches the section off and on.
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -23,7 +23,7 @@ adminPage.on('pageerror', (e) => errors.push(e.message));
 await adminPage.goto(`${URL_BASE}/admin`);
 await adminPage.getByLabel('كلمة المرور').fill('test-pass');
 await adminPage.getByRole('button', { name: /دخول/ }).click();
-await adminPage.getByRole('tab', { name: '🎤 الفنانون' }).click();
+await adminPage.getByRole('tab', { name: '🎤 فنانين' }).click();
 await adminPage.getByRole('list', { name: 'الفنانين' }).waitFor();
 const builtIn = (await admin('/content')).content.items.filter((i) => i.section === 'artists' && !i.disabled);
 check('the built-in artists are there', builtIn.length >= 100, builtIn.length);
@@ -69,10 +69,10 @@ await page.goto(`${URL_BASE}/?room=${code}`);
 await page.getByLabel('اسمك').fill('بدر');
 await page.getByRole('button', { name: 'دخول' }).click();
 await page.getByText('غرفة الانتظار').waitFor();
-await page.getByRole('radio', { name: /الفنانون/ }).waitFor();
+await page.getByRole('radio', { name: /فنانين/ }).waitFor();
 check('players see the artists section in the picker', true);
 check('host picks artists', (await A.call('room:section', { section: 'artists' })).ok);
-await page.getByRole('radio', { name: /الفنانون/, checked: true }).waitFor();
+await page.getByRole('radio', { name: /فنانين/, checked: true }).waitFor();
 if (shots) await page.screenshot({ path: `${shots}/artists-lobby.png` });
 
 // --- Hiding: the socket hides the API artist, the browser types the panel's one ---
@@ -118,7 +118,7 @@ await sleep(3500);
 await A.call('room:mode', { mode: 'classic' }); // any change re-sends the room's perks
 await page.getByText('غرفة الانتظار').waitFor();
 await page.waitForTimeout(500);
-check('the picker hides the section when it is off', (await page.getByRole('radio', { name: /الفنانون/ }).count()) === 0);
+check('the picker hides the section when it is off', (await page.getByRole('radio', { name: /فنانين/ }).count()) === 0);
 const start = await A.call('game:start');
 check('starting a round falls back to everyday things', !start.ok && sa.section === 'general', start);
 check('picking artists is refused while it is off', !(await A.call('room:section', { section: 'artists' })).ok);

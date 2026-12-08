@@ -13,7 +13,10 @@ import {
   NAME_MAX, TEXT_MAX, categoriesOf, generalAttributes, generalItems, generalQuestions,
   type EditData, type MergeData, type NewItemData, type NewQuestionData, type SuggestionAction, type SuggestionData, type SuggestionKind,
 } from './contentReview';
+import { COUNTRIES, ROLES } from './artists';
+import { AWARDS, CLUBS, LEAGUES, NATIONS, POSITIONS } from './football';
 import { cleanText } from './sanitize';
+import { factSection } from './sections';
 import type { Item } from './types';
 
 export const IMPORT_FORMAT = 'albox-content-v1';
@@ -317,4 +320,153 @@ ${head}, "questions": [{"text": "هل يباع في الصيدلية؟", "label"
 أعد فقط الأشياء التي فيها خطأ واضح، كل واحد بإجاباته الكاملة بعد التصحيح (كل yes وكل sometimes، لا الفرق فقط)،
 مع سبب مختصر بالعربية. لا تغيّر المعرّفات (id)، ولا تضف صفات غير موجودة.${end}
 ${head}, "edits": [{"id": "spoon", "name": "ملعقة", "yes": ["معرّف"], "sometimes": ["معرّف"], "reason": "الملعقة قد تكون بلاستيك"}]}`;
+}
+
+/* ---------------- Footballers, artists…: names and facts, the answers worked out by the game ---------------- */
+
+export type FactImportSection = 'football' | 'artists';
+export const isFactImportSection = (x: unknown): x is FactImportSection => x === 'football' || x === 'artists';
+
+/** Why an entry's facts could not be used, per section. */
+const FACTS_NEEDED: Record<FactImportSection, string> = {
+  football: 'معلومات ناقصة أو غير صحيحة: سنة الميلاد والجنسية (nation) والمركز (pos) مطلوبة',
+  artists: 'معلومات ناقصة أو غير صحيحة: سنة الميلاد والجنس (gender) والدولة (country) والمهنة (roles) مطلوبة',
+};
+const NAME_FIELDS = new Set(['name', 'aliases', 'facts', 'reason', 'id']);
+
+/**
+ * The suggestions a file of footballers / artists makes: each with its name, other names and facts.
+ * The facts are checked like those typed in the panel, and the answers are worked out from them.
+ */
+export function readFactsImport(raw: unknown, pack: ContentPack, section: FactImportSection, now = new Date()): ImportResult {
+  const def = factSection(section)!;
+  const out: ImportResult = { suggestions: [], skipped: [], warnings: [] };
+  const r = (Array.isArray(raw) ? { items: raw } : raw ?? {}) as Record<string, unknown>;
+  const entries = list(r.items ?? r.players ?? r.artists);
+  if (!entries.length) throw new ImportError(`الملف لا يحتوي ${def.one === 'لاعب' ? 'لاعبين' : 'فنانين'} (items)`);
+  if (entries.length > IMPORT_MAX_ENTRIES) throw new ImportError(`الملف فيه أكثر من ${IMPORT_MAX_ENTRIES} عنصر: قسّمه إلى عدة ملفات`);
+  const byName = new Map<string, Item>();
+  for (const i of pack.items) if (i.section === section) for (const n of [i.name, ...i.aliases]) byName.set(normalizeArabic(n), i);
+  const seen = new Set<string>();
+  for (const t of entries) {
+    const name = cleanText(t.name, NAME_MAX);
+    if (!name) { out.skipped.push({ what: `${def.one} بلا اسم`, reason: 'بلا اسم' }); continue; }
+    const key = normalizeArabic(name);
+    if (seen.has(key)) { out.skipped.push({ what: name, reason: 'مكرر في الملف' }); continue; }
+    seen.add(key);
+    const existing = byName.get(key);
+    if (existing) { out.skipped.push({ what: name, reason: `موجود في اللعبة${existing.disabled ? ' (مؤرشف)' : ''}: ${existing.name}` }); continue; }
+    // The facts: in «facts», or next to the name.
+    const given = t.facts && typeof t.facts === 'object' ? t.facts as Record<string, unknown> : Object.fromEntries(Object.entries(t).filter(([k]) => !NAME_FIELDS.has(k)));
+    const { checked: _checked, ...rest } = given;
+    const facts = def.clean(rest);
+    if (!facts) { out.skipped.push({ what: name, reason: FACTS_NEEDED[section] }); continue; }
+    const aliases: string[] = [];
+    for (const a of strings(t.aliases).map((x) => cleanText(x, NAME_MAX)).filter(Boolean)) {
+      const n = normalizeArabic(a);
+      const other = byName.get(n);
+      if (other) out.warnings.push(`«${a}» اسم لـ${def.one} موجود (${other.name}): لم يُضف كاسم لـ ${name}`);
+      else if (n !== key && !aliases.some((x) => normalizeArabic(x) === n)) aliases.push(a);
+    }
+    const item = def.item({ id: 'import', name, aliases, facts });
+    if (out.suggestions.length >= IMPORT_MAX_SUGGESTIONS) throw new ImportError(`الملف فيه أكثر من ${IMPORT_MAX_SUGGESTIONS} اقتراح: قسّمه إلى عدة ملفات`);
+    const answers = def.derive(facts, now);
+    const data: NewItemData = {
+      name,
+      aliases: aliases.slice(0, 10),
+      icon: item.icon,
+      category: item.category,
+      yes: answers.yes,
+      sometimes: answers.sometimes,
+      pending: false,
+      section,
+      facts,
+      ...(t.reason ? { reason: cleanText(t.reason, 120) } : {}),
+    };
+    out.suggestions.push({ kind: 'item', action: 'new', data });
+  }
+  return out;
+}
+
+const SECTION_GAME: Record<FactImportSection, string> = {
+  football: `«الصندوق» لعبة جماعية عربية للعائلة والأصدقاء تُلعب على الجوال (السعودية والخليج غالباً).
+في قسم «لاعبين» يخبّئ كل لاعب لاعبَ كرة قدم مشهوراً (حالياً أو معتزلاً) في صندوقه، والباقون يسألون أسئلة نعم/لا
+عن جنسيته وناديه ومركزه وعمره وبطولاته. اللعبة تحسب الإجابات من معلومات اللاعب، فالمهم أن تكون المعلومات صحيحة.`,
+  artists: `«الصندوق» لعبة جماعية عربية للعائلة والأصدقاء تُلعب على الجوال (السعودية والخليج غالباً).
+في قسم «فنانين» يخبّئ كل لاعب فناناً مشهوراً (مطرباً أو ممثلاً أو كوميدياً أو مقدم برامج أو ملحناً، عربياً أو عالمياً) في صندوقه،
+والباقون يسألون أسئلة نعم/لا عن جنسه ومهنته وبلده وعمره وبداية مشواره. اللعبة تحسب الإجابات من معلومات الفنان، فالمهم أن تكون المعلومات صحيحة.`,
+};
+
+const codes = (table: Record<string, { name: string }>) => Object.entries(table).map(([id, x]) => `${id} | ${x.name}`).join('\n');
+
+/** Instructions for an AI chat: new footballers / artists, with their facts in the game's codes. */
+export function sectionImportPrompt(section: FactImportSection, pack: ContentPack, count = 20): string {
+  const existing = pack.items.filter((i) => i.section === section).map((i) => i.name).join('، ');
+  const head = `{"format": "${IMPORT_FORMAT}", "section": "${section}"`;
+  const end = `
+
+لا تخترع معلومة: إن لم تكن متأكداً من حقل اختياري فاحذفه، وإن لم تكن متأكداً من الحقول المطلوبة فلا تضف الاسم.
+أعطني النتيجة ملف JSON واحداً فقط (بدون أي شرح قبله أو بعده)، بهذا الشكل بالضبط:`;
+  if (section === 'football') {
+    return `${SECTION_GAME.football}
+
+المطلوب: اقترح ${count} لاعبين مشهورين عند الجمهور العربي والخليجي غير موجودين في اللعبة، مع معلوماتهم.
+
+اللاعبون الموجودون (لا تكررهم):
+${existing}
+
+لكل لاعب:
+- name: الاسم بالعربية كما يعرفه الجمهور العربي (مثل «سالم الدوسري»، «ميسي»).
+- aliases: حتى ٦ أسماء أخرى يكتبها الناس (الاسم الكامل، اللقب، أخطاء إملائية شائعة).
+- born: سنة الميلاد (مطلوب).
+- nation: رمز المنتخب من قائمة المنتخبات (مطلوب).
+- pos: المراكز من قائمة المراكز، الأساسي أولاً (مطلوب).
+- foot: "L" أو "R" إن كانت قدمه المفضلة معروفة.
+- club: ناديه الحالي (المعرّف من قائمة الأندية إن وُجد، وإلا الاسم بالعربية). احذفه إن اعتزل.
+- clubs: كل الأندية التي لعب لها، بنفس الطريقة، والحالي منها.
+- leagues: رموز الدوريات التي لعب فيها مع أندية غير موجودة في قائمة الأندية.
+- awards: رموز البطولات والجوائز التي فاز بها، من القائمة.
+- wc: true إن لعب في كأس العالم.
+- retired: سنة الاعتزال إن اعتزل. coach: true إن صار مدرباً. died: سنة الوفاة إن توفي.
+
+المنتخبات (الرمز | الاسم):
+${codes(NATIONS)}
+
+المراكز:
+${codes(POSITIONS)}
+
+الأندية:
+${codes(CLUBS)}
+
+الدوريات:
+${codes(LEAGUES)}
+
+البطولات والجوائز:
+${codes(AWARDS)}${end}
+${head}, "items": [{"name": "اسم اللاعب", "aliases": ["اسم آخر"], "born": 1991, "nation": "sa", "pos": ["wing"], "foot": "L", "club": "al_hilal", "clubs": ["al_hilal"], "awards": ["acl"], "wc": true}]}`;
+  }
+  return `${SECTION_GAME.artists}
+
+المطلوب: اقترح ${count} فنانين مشهورين عند الجمهور العربي والخليجي غير موجودين في اللعبة، مع معلوماتهم.
+
+الفنانون الموجودون (لا تكررهم):
+${existing}
+
+لكل فنان:
+- name: الاسم بالعربية كما يعرفه الجمهور العربي.
+- aliases: حتى ٦ أسماء أخرى يكتبها الناس (الاسم الكامل، اللقب، أخطاء إملائية شائعة).
+- born: سنة الميلاد (مطلوب).
+- gender: "m" للرجل أو "f" للمرأة (مطلوب).
+- country: رمز بلده من قائمة الدول (مطلوب).
+- roles: ما يُعرف به من قائمة المهن، الأشهر أولاً، والمهن الرئيسية فقط (مطلوب).
+- start: سنة بداية مشواره الفني (أول ألبوم أو عمل) إن عُرفت.
+- band: true إن كان عضواً في فرقة.
+- died: سنة الوفاة إن توفي.
+
+الدول (الرمز | الاسم):
+${codes(COUNTRIES)}
+
+المهن:
+${codes(ROLES)}${end}
+${head}, "items": [{"name": "اسم الفنان", "aliases": ["اسم آخر"], "born": 1970, "gender": "m", "country": "sa", "roles": ["singer"], "start": 1990}]}`;
 }

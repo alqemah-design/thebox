@@ -8,9 +8,12 @@
 // change an approved suggestion makes. The everyday section only: football has its own tools.
 import { normalizeArabic } from './arabicNormalize';
 import { sectionOf, type ContentPack } from './content';
+import { PlayerError, upsertPlayer } from './footballAdmin';
+import type { PlayerFacts } from './football';
 import type { Prompt } from './footballAi';
+import { SectionItemError, upsertSectionItem } from './sectionAdmin';
 import { cleanText } from './sanitize';
-import type { Attribute, Item, Question } from './types';
+import type { Attribute, Item, Question, SectionId } from './types';
 
 export type SuggestionKind = 'item' | 'question';
 export type SuggestionAction = 'new' | 'merge' | 'edit';
@@ -34,6 +37,12 @@ export interface NewItemData {
   reason?: string;
   /** The content snapshot its answers were written against (questions added after it are unknown to it). */
   ref?: number;
+  /**
+   * A footballer, an artist…: the section and the facts its answers are worked out from (imported
+   * from a file). Its yes / sometimes are shown for review; the approved item is built from the facts.
+   */
+  section?: SectionId;
+  facts?: object;
 }
 /** A new question, with the property it asks about and which things are «yes» / «sometimes». */
 export interface NewQuestionData {
@@ -389,6 +398,7 @@ export function suggestionKey(kind: SuggestionKind, action: SuggestionAction, da
     const d = data as EditData;
     return `${d.targetId}:${[...d.yes].sort().join(',')}|${[...d.sometimes].sort().join(',')}|${(d.aliases ?? []).map(normalizeArabic).sort().join(',')}`;
   }
+  if (kind === 'item' && (data as NewItemData).section) return `${(data as NewItemData).section}:${normalizeArabic((data as NewItemData).name)}`;
   return normalizeArabic(kind === 'item' ? (data as NewItemData).name : (data as NewQuestionData).text);
 }
 
@@ -417,8 +427,10 @@ export const snapshotOf = (pack: ContentPack): Snapshot => ({ attrs: generalAttr
  * (questions) added since, for a thing; the things added since, for a question. The owner answers
  * them before approving, so none is a silent «لا».
  */
-export function missingAnswers(pack: ContentPack, s: Pick<Suggestion, 'kind' | 'action'>, known: Snapshot | null | undefined): string[] {
+export function missingAnswers(pack: ContentPack, s: Pick<Suggestion, 'kind' | 'action'> & { data?: SuggestionData }, known: Snapshot | null | undefined): string[] {
   if (!known || s.action !== 'new') return [];
+  // Footballers, artists…: their answers are worked out from their facts, for every question.
+  if ((s.data as NewItemData | undefined)?.section) return [];
   if (s.kind === 'item') {
     const had = new Set(known.attrs);
     return generalAttributes(pack).map((a) => a.id).filter((id) => !had.has(id));
@@ -481,6 +493,7 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
     }
     return next;
   }
+  if (s.kind === 'item' && (s.data as NewItemData).section) return applySectionItem(next, s.data as NewItemData);
   if (s.kind === 'item') {
     const d = s.data as NewItemData;
     if (d.pending) throw new ApplyError('إجابات هذا الشيء لم تكتمل بعد');
@@ -532,4 +545,24 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
   const atQ = next.questions.findIndex((q) => sectionOf(q) !== 'general');
   next.questions.splice(atQ < 0 ? next.questions.length : atQ, 0, question);
   return next;
+}
+
+/**
+ * An imported footballer / artist, added like one added from its tab (the name must be free in its
+ * section). Its facts came from an AI, so they are not marked as checked: the football tab lists the
+ * player under «يحتاج تحقق».
+ */
+function applySectionItem(pack: ContentPack, d: NewItemData): ContentPack {
+  const input = { name: d.name, aliases: d.aliases, facts: (d.facts ?? {}) as Record<string, unknown> };
+  try {
+    const { pack: next, item } = d.section === 'football'
+      ? upsertPlayer(pack, { ...input, facts: input.facts as unknown as PlayerFacts })
+      : upsertSectionItem(pack, d.section!, input);
+    const facts = { ...(item.facts as unknown as Record<string, unknown>) };
+    delete facts.checked;
+    return { ...next, items: next.items.map((i) => (i.id === item.id ? { ...i, facts: facts as unknown as Item['facts'] } : i)) };
+  } catch (err) {
+    if (err instanceof PlayerError || err instanceof SectionItemError) throw new ApplyError(err.message);
+    throw err;
+  }
 }
