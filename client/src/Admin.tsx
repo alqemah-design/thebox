@@ -4,6 +4,7 @@ import type { CardId } from '../../src/shared/types';
 import { CardsTab } from './AdminCards';
 import { ContentTab } from './AdminContent';
 import { FootballTab } from './AdminFootball';
+import { SectionTab } from './AdminSection';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
 import { ReviewTab } from './AdminReview';
 import { StatsTab } from './AdminStats';
@@ -23,6 +24,8 @@ export interface Settings {
   disabledCards: CardId[];
   footballEnabled: boolean;
   footballPaidOnly: boolean;
+  /** The other facts sections (artists…): on or off, free or for subscribers. */
+  sections?: Record<string, { enabled: boolean; paidOnly: boolean }>;
   hideSuggestions: boolean;
   freeEnabled: boolean;
   guessSuggestions: boolean;
@@ -103,13 +106,14 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
   ['content', 'المحتوى'],
   ['review', '🤖 الاقتراحات'],
   ['football', 'كرة القدم'],
+  ['artists', '🎤 الفنانون'],
   ['cards', 'الكروت'],
   ['timers', 'المؤقتات والاقتراحات'],
   ['rooms', 'الرومات'],
@@ -175,6 +179,7 @@ export function AdminPanel() {
           {tab === 'review' && <ReviewTab settings={data.settings} onSaved={load} />}
           {tab === 'cards' && <CardsTab settings={data.settings} onSaved={load} />}
           {tab === 'football' && <FootballTab settings={data.settings} onSaved={load} />}
+          {tab === 'artists' && <SectionTab section="artists" settings={data.settings} onSaved={load} />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
           {tab === 'log' && <LogTab />}

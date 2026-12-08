@@ -56,9 +56,15 @@ for (const [id, n] of Object.entries(QUOTA)) {
   for (const r of rows) if (!picked.has(r.q)) picked.set(r.q, { links: r.links, country: id });
 }
 const worldIds = Object.entries(COUNTRIES).filter(([, c]) => !c.region);
-const worldRows = await topOf(worldIds.flatMap(([, c]) => [c.qid, ...(c.qids ?? [])]), WORLD * 3, 60);
-log(`world: ${worldRows.length} candidates`);
-for (const r of worldRows) if (!picked.has(r.q)) picked.set(r.q, { links: r.links, country: '' });
+// One query per country (one query for all of them is too heavy for the query service).
+let worldCount = 0;
+for (const [id, c] of worldIds) {
+  const rows = await topOf([c.qid, ...(c.qids ?? [])], 30, 60);
+  worldCount += rows.length;
+  log(`${id}: ${rows.length} world candidates`);
+  for (const r of rows) if (!picked.has(r.q)) picked.set(r.q, { links: r.links, country: '' });
+}
+log(`world: ${worldCount} candidates`);
 
 // 2. Their records.
 const people = await wd.entities([...picked.keys()], { props: ['P21', 'P569', 'P570', 'P27', 'P106', 'P2031', 'P463', 'P31'] });

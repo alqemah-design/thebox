@@ -301,10 +301,12 @@ export function artistItem(p: { id: string; name: string; aliases: string[]; fac
 /** 💡 card for an artist: one fact about them, chosen at random. */
 export function artistHint(f: ArtistFacts, rng: () => number = Math.random): string {
   const c = COUNTRIES[f.country];
+  const she = f.gender === 'f';
+  const role = ROLES[f.roles[0]].name;
   const options = [
-    c && (c.region ? 'فنان عربي' : `من ${ART_CONTINENTS[c.cont].name}`),
-    `يُعرف بأنه ${ROLES[f.roles[0]].name}`,
-    f.died ? 'رحل عن عالمنا' : 'على قيد الحياة',
+    c && (c.region ? (she ? 'فنانة عربية' : 'فنان عربي') : `من ${ART_CONTINENTS[c.cont].name}`),
+    she ? `تُعرف بأنها ${role.replace(/^(\S+)/, '$1ة')}` : `يُعرف بأنه ${role}`,
+    f.died ? (she ? 'رحلت عن عالمنا' : 'رحل عن عالمنا') : 'على قيد الحياة',
   ].filter(Boolean) as string[];
   return options[Math.floor(rng() * options.length)];
 }
