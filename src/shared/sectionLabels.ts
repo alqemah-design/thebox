@@ -31,6 +31,10 @@ export const SECTION_LABELS: Record<SectionId, SectionLabels> = {
     id: 'artists', icon: '🎤', title: 'فنانين', text: 'مطربون وممثلون عرب وعالميون: البلد والمهنة والعمر وبداية المشوار',
     hideTitle: 'خبّئ فناناً في صندوقك 🎤', hideLine: 'اكتب اسم مطرب أو ممثل', placeholder: 'مثلاً: محمد عبده، عادل إمام، شاكيرا…', many: 'الفنانين', one: 'فنان',
   },
+  cities: {
+    id: 'cities', icon: '🏙️', title: 'عواصم', text: 'عواصم دول العالم: القارة والدولة واللغة والبحر وعدد السكان',
+    hideTitle: 'خبّئ عاصمة في صندوقك 🏙️', hideLine: 'اكتب اسم عاصمة أي دولة', placeholder: 'مثلاً: الرياض، القاهرة، باريس، طوكيو…', many: 'العواصم', one: 'عاصمة',
+  },
   free: {
     id: 'free', icon: '✍️', title: 'اللعب الحر', text: 'اكتب أي شيء تخبّيه واسأل أي سؤال، واللاعبون يجاوبون عن صناديقهم بأنفسهم',
     hideTitle: 'خبّئ أي شيء في صندوقك', hideLine: 'اكتب أي شيء', placeholder: '', many: 'الأشياء', one: 'شيء',
@@ -38,7 +42,7 @@ export const SECTION_LABELS: Record<SectionId, SectionLabels> = {
 };
 
 /** Lobby order. */
-export const PLAYABLE_SECTIONS: SectionId[] = ['general', 'football', 'artists', 'free'];
+export const PLAYABLE_SECTIONS: SectionId[] = ['general', 'football', 'artists', 'cities', 'free'];
 export const isSectionId = (x: unknown): x is SectionId => PLAYABLE_SECTIONS.includes(x as SectionId);
 
 /** Whether a room can pick a facts section, from its perks (football keeps its own two fields). */

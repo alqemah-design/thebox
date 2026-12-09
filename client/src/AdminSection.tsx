@@ -16,9 +16,44 @@ const GROUP_LABEL = { arab: '🌙 عرب', world: '🌍 عالميون' } as con
 const ROLE_IDS = Object.keys(ROLES) as Role[];
 const sortedCountries = Object.entries(COUNTRIES).sort((a, b) => Number(!a[1].region) - Number(!b[1].region) || a[1].name.localeCompare(b[1].name, 'ar'));
 
-export function SectionTab({ section, settings, onSaved }: { section: 'artists'; settings: Settings; onSaved: () => void }) {
+/** A facts section's switch and «free / subscribers only» choice (saved in settings.sections). */
+export function SectionSettings({ section, settings, onSaved, onMsg }: {
+  section: 'artists' | 'cities'; settings: Settings; onSaved: () => void; onMsg: (msg: string) => void;
+}) {
   const labels = SECTION_LABELS[section];
   const setting = { enabled: true, paidOnly: false, ...(settings.sections?.[section] ?? {}) };
+  const saveSetting = async (patch: Partial<typeof setting>) => {
+    const res = await api('/settings', { method: 'PUT', body: JSON.stringify({ sections: { [section]: patch } }) });
+    onMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الرومات خلال ثوانٍ' : `❌ ${res.error}`);
+    if (res.ok) onSaved();
+  };
+  return (
+    <>
+      <Toggle label={`قسم ${labels.many} في اللعبة`} help="يظهر للمضيف في اللوبي بين الأقسام" checked={setting.enabled} onChange={(v) => saveSetting({ enabled: v })} />
+      {setting.enabled && (
+        <>
+          <h2>لمن القسم؟</h2>
+          <div className="choice-cards" role="radiogroup" aria-label={`لمن قسم ${labels.many}`}>
+            <button role="radio" aria-checked={!setting.paidOnly} className={`choice-card ${!setting.paidOnly ? 'on' : ''}`} onClick={() => saveSetting({ paidOnly: false })}>
+              <strong>🎁 مجاني للجميع</strong>
+              <small>كل الرومات تستطيع اختياره</small>
+            </button>
+            <button role="radio" aria-checked={setting.paidOnly} className={`choice-card ${setting.paidOnly ? 'on' : ''}`} onClick={() => saveSetting({ paidOnly: true })}>
+              <strong>⭐ للمشتركين فقط</strong>
+              <small>يظهر 🔒 في رومات الحسابات المجانية</small>
+            </button>
+          </div>
+          {setting.paidOnly && !settings.requireAccount && (
+            <p className="hint warn-text">⚠️ «للمشتركين فقط» لا يعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً». حالياً اللعبة مفتوحة، فالقسم متاح للجميع.</p>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+export function SectionTab({ section, settings, onSaved }: { section: 'artists'; settings: Settings; onSaved: () => void }) {
+  const labels = SECTION_LABELS[section];
   const [items, setItems] = useState<Item[] | null>(null);
   const [attributes, setAttributes] = useState<Attribute[]>([]);
   const [msg, setMsg] = useState('');
@@ -34,11 +69,6 @@ export function SectionTab({ section, settings, onSaved }: { section: 'artists';
   };
   useEffect(() => { load(); }, []);
 
-  const saveSetting = async (patch: Partial<typeof setting>) => {
-    const res = await api('/settings', { method: 'PUT', body: JSON.stringify({ sections: { [section]: patch } }) });
-    setMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الرومات خلال ثوانٍ' : `❌ ${res.error}`);
-    if (res.ok) onSaved();
-  };
 
   const active = (items ?? []).filter((i) => !i.disabled);
   const counts = useMemo(() => {
@@ -64,25 +94,7 @@ export function SectionTab({ section, settings, onSaved }: { section: 'artists';
         في قسم {labels.many} يخبّئ كل لاعب مطرباً أو ممثلاً، عربياً أو عالمياً، ويسأل الباقون عن بلده وجنسه وعمره ومهنته.
         لكل {labels.one} معلومات قليلة، واللعبة تحسب منها إجابات كل الأسئلة، والعمر يُحسب لليوم تلقائياً.
       </p>
-      <Toggle label={`قسم ${labels.many} في اللعبة`} help="يظهر للمضيف في اللوبي بين الأقسام" checked={setting.enabled} onChange={(v) => saveSetting({ enabled: v })} />
-      {setting.enabled && (
-        <>
-          <h2>لمن القسم؟</h2>
-          <div className="choice-cards" role="radiogroup" aria-label={`لمن قسم ${labels.many}`}>
-            <button role="radio" aria-checked={!setting.paidOnly} className={`choice-card ${!setting.paidOnly ? 'on' : ''}`} onClick={() => saveSetting({ paidOnly: false })}>
-              <strong>🎁 مجاني للجميع</strong>
-              <small>كل الرومات تستطيع اختياره</small>
-            </button>
-            <button role="radio" aria-checked={setting.paidOnly} className={`choice-card ${setting.paidOnly ? 'on' : ''}`} onClick={() => saveSetting({ paidOnly: true })}>
-              <strong>⭐ للمشتركين فقط</strong>
-              <small>يظهر 🔒 في رومات الحسابات المجانية</small>
-            </button>
-          </div>
-          {setting.paidOnly && !settings.requireAccount && (
-            <p className="hint warn-text">⚠️ «للمشتركين فقط» لا يعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً». حالياً اللعبة مفتوحة، فالقسم متاح للجميع.</p>
-          )}
-        </>
-      )}
+      <SectionSettings section={section} settings={settings} onSaved={onSaved} onMsg={setMsg} />
       {msg && <p role="status">{msg}</p>}
 
       <h2>{labels.many} ({active.length})</h2>

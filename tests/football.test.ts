@@ -148,7 +148,7 @@ describe('the built-in football section', () => {
     };
     const up = withBuiltInSections(saved);
     const upPele = up.items.find((i) => i.id === 'fb_pele')!;
-    expect(upPele.facts!.died).toBe(pele.facts!.died);
+    expect((upPele.facts as { died?: number }).died).toBe((pele.facts as { died?: number }).died);
     expect(upPele.disabled).toBe(true);
     const upTorres = up.items.find((i) => i.id === 'fb_torres')!;
     expect(upTorres.name).toBe('توريس');

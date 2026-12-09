@@ -89,7 +89,7 @@ export function checkContent(pack: ContentPack): ContentReport {
   }
 
   const qIds = new Set<string>();
-  const askedAttrs: Record<SectionId, Set<string>> = { general: new Set(), football: new Set(), artists: new Set(), free: new Set() };
+  const askedAttrs: Record<SectionId, Set<string>> = { general: new Set(), football: new Set(), artists: new Set(), cities: new Set(), free: new Set() };
   for (const q of pack.questions) {
     if (!ID_RE.test(q.id)) errors.push(`معرّف سؤال غير صالح: «${q.id}»`);
     if (qIds.has(q.id)) errors.push(`سؤال مكرر: ${q.id}`);

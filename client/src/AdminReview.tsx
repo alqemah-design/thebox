@@ -305,8 +305,8 @@ function EditDetails({ d, before, attrs }: { d: EditData; before?: { yes: string
 }
 
 type PromptKind = 'items' | 'questions' | 'review';
-type ImportSection = 'general' | 'football' | 'artists';
-const IMPORT_SECTIONS: ImportSection[] = ['general', 'football', 'artists'];
+type ImportSection = 'general' | 'football' | 'artists' | 'cities';
+const IMPORT_SECTIONS: ImportSection[] = ['general', 'football', 'artists', 'cities'];
 const PROMPT_KINDS: [PromptKind, string][] = [['items', 'أشياء جديدة'], ['questions', 'أسئلة جديدة'], ['review', 'راجع إجابات أشياء موجودة']];
 interface ImportReply {
   added: { new: number; merge: number; edit: number };
@@ -370,7 +370,7 @@ function OutsideAi({ onImported }: { onImported: (msg: string) => void }) {
       </div>
       {!general && (
         <p className="hint small">
-          يقترح النموذج أسماء {SECTION_LABELS[section].many} مع معلوماتهم (سنة الميلاد، البلد…)، واللعبة تحسب الإجابات منها.
+          يقترح النموذج أسماء {SECTION_LABELS[section].many} مع معلوماتها (البلد، سنة الميلاد، عدد السكان…)، واللعبة تحسب الإجابات منها.
           راجع المعلومات قبل الموافقة: عند الموافقة يُضاف لتبويب «{SECTION_LABELS[section].icon} {SECTION_LABELS[section].title}».
         </p>
       )}

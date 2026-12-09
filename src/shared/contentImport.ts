@@ -16,6 +16,8 @@ import {
 import { COUNTRIES, ROLES } from './artists';
 import { AWARDS, CLUBS, LEAGUES, NATIONS, POSITIONS } from './football';
 import { cleanText } from './sanitize';
+import { CITY_COUNTRIES } from './cities';
+import { SECTION_LABELS } from './sectionLabels';
 import { factSection } from './sections';
 import type { Item } from './types';
 
@@ -324,13 +326,14 @@ ${head}, "edits": [{"id": "spoon", "name": "ملعقة", "yes": ["معرّف"], 
 
 /* ---------------- Footballers, artists…: names and facts, the answers worked out by the game ---------------- */
 
-export type FactImportSection = 'football' | 'artists';
-export const isFactImportSection = (x: unknown): x is FactImportSection => x === 'football' || x === 'artists';
+export type FactImportSection = 'football' | 'artists' | 'cities';
+export const isFactImportSection = (x: unknown): x is FactImportSection => x === 'football' || x === 'artists' || x === 'cities';
 
 /** Why an entry's facts could not be used, per section. */
 const FACTS_NEEDED: Record<FactImportSection, string> = {
   football: 'معلومات ناقصة أو غير صحيحة: سنة الميلاد والجنسية (nation) والمركز (pos) مطلوبة',
   artists: 'معلومات ناقصة أو غير صحيحة: سنة الميلاد والجنس (gender) والدولة (country) والمهنة (roles) مطلوبة',
+  cities: 'معلومات ناقصة أو غير صحيحة: الدولة (country) وعدد السكان (pop) وخط العرض (lat) مطلوبة',
 };
 const NAME_FIELDS = new Set(['name', 'aliases', 'facts', 'reason', 'id']);
 
@@ -343,7 +346,7 @@ export function readFactsImport(raw: unknown, pack: ContentPack, section: FactIm
   const out: ImportResult = { suggestions: [], skipped: [], warnings: [] };
   const r = (Array.isArray(raw) ? { items: raw } : raw ?? {}) as Record<string, unknown>;
   const entries = list(r.items ?? r.players ?? r.artists);
-  if (!entries.length) throw new ImportError(`الملف لا يحتوي ${def.one === 'لاعب' ? 'لاعبين' : 'فنانين'} (items)`);
+  if (!entries.length) throw new ImportError(`الملف لا يحتوي ${SECTION_LABELS[section].many} (items)`);
   if (entries.length > IMPORT_MAX_ENTRIES) throw new ImportError(`الملف فيه أكثر من ${IMPORT_MAX_ENTRIES} عنصر: قسّمه إلى عدة ملفات`);
   const byName = new Map<string, Item>();
   for (const i of pack.items) if (i.section === section) for (const n of [i.name, ...i.aliases]) byName.set(normalizeArabic(n), i);
@@ -389,6 +392,9 @@ export function readFactsImport(raw: unknown, pack: ContentPack, section: FactIm
 }
 
 const SECTION_GAME: Record<FactImportSection, string> = {
+  cities: `«الصندوق» لعبة جماعية عربية للعائلة والأصدقاء تُلعب على الجوال (السعودية والخليج غالباً).
+في قسم «عواصم» يخبّئ كل لاعب مدينة (عاصمة دولة غالباً) في صندوقه، والباقون يسألون أسئلة نعم/لا
+عن قارتها ودولتها ولغتها وبحرها ونهرها وعدد سكانها. اللعبة تحسب الإجابات من معلومات المدينة، فالمهم أن تكون المعلومات صحيحة.`,
   football: `«الصندوق» لعبة جماعية عربية للعائلة والأصدقاء تُلعب على الجوال (السعودية والخليج غالباً).
 في قسم «لاعبين» يخبّئ كل لاعب لاعبَ كرة قدم مشهوراً (حالياً أو معتزلاً) في صندوقه، والباقون يسألون أسئلة نعم/لا
 عن جنسيته وناديه ومركزه وعمره وبطولاته. اللعبة تحسب الإجابات من معلومات اللاعب، فالمهم أن تكون المعلومات صحيحة.`,
@@ -444,6 +450,30 @@ ${codes(LEAGUES)}
 البطولات والجوائز:
 ${codes(AWARDS)}${end}
 ${head}, "items": [{"name": "اسم اللاعب", "aliases": ["اسم آخر"], "born": 1991, "nation": "sa", "pos": ["wing"], "foot": "L", "club": "al_hilal", "clubs": ["al_hilal"], "awards": ["acl"], "wc": true}]}`;
+  }
+  if (section === 'cities') {
+    return `${SECTION_GAME.cities}
+
+المطلوب: اقترح ${count} مدن مشهورة عند الجمهور العربي والخليجي غير موجودة في اللعبة، مع معلوماتها.
+
+المدن الموجودة (لا تكررها):
+${existing}
+
+لكل مدينة:
+- name: الاسم بالعربية كما يكتبه الناس (مثل «الرياض»، «باريس»).
+- aliases: حتى ٦ أسماء أخرى يكتبها الناس (أخطاء إملائية شائعة، اسم قديم معروف).
+- country: رمز دولتها من قائمة الدول (مطلوب).
+- capital: true إن كانت عاصمة الدولة، وإلا احذف الحقل.
+- pop: عدد سكان المدينة نفسها، رقماً صحيحاً (مطلوب).
+- lat: خط العرض بالدرجات، شمالاً موجب وجنوباً سالب، برقم عشري واحد (مطلوب).
+- elev: الارتفاع عن سطح البحر بالمتر إن عُرف.
+- coast: true إن كانت تطل على بحر أو محيط أو خليج منه.
+- river: true إن كان يمر بها نهر معروف.
+- samename: true إن كان اسمها نفس اسم دولتها (مثل الكويت وجيبوتي).
+
+الدول (الرمز | الاسم):
+${codes(CITY_COUNTRIES)}${end}
+${head}, "items": [{"name": "جدة", "aliases": ["جده"], "country": "sa", "pop": 3750000, "lat": 21.5, "elev": 12, "coast": true}]}`;
   }
   return `${SECTION_GAME.artists}
 

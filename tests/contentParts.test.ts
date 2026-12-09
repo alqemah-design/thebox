@@ -10,7 +10,7 @@ const rowsOf = (parts: Map<string, string[]>, version = 1): PartRow[] =>
 describe('content in parts', () => {
   it('splits a pack into meta, questions and one part per section, and back without losing anything', () => {
     const parts = packToParts({ ...DEFAULT_CONTENT, version: 4 });
-    expect([...parts.keys()]).toEqual([META_PART, QUESTIONS_PART, itemsPart('general'), itemsPart('football'), itemsPart('artists')]);
+    expect([...parts.keys()]).toEqual([META_PART, QUESTIONS_PART, itemsPart('general'), itemsPart('football'), itemsPart('artists'), itemsPart('cities')]);
     const back = partsToPack(rowsOf(parts, 4));
     expect(back).toEqual({ ...DEFAULT_CONTENT, version: 4 });
   });
