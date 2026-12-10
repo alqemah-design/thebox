@@ -1,0 +1,3027 @@
+[
+ {
+  "id": "cy_ae",
+  "name": "أبو ظبي",
+  "aliases": [
+   "أبوظبي",
+   "بوظبي"
+  ],
+  "facts": {
+   "country": "ae",
+   "capital": true,
+   "pop": 1570000,
+   "lat": 24.5,
+   "elev": 14,
+   "coast": true,
+   "qid": "Q1519"
+  }
+ },
+ {
+  "id": "cy_ng",
+  "name": "أبوجا",
+  "aliases": [],
+  "facts": {
+   "country": "ng",
+   "capital": true,
+   "pop": 1693400,
+   "lat": 9.1,
+   "elev": 360,
+   "qid": "Q3787"
+  }
+ },
+ {
+  "id": "cy_ws",
+  "name": "أبيا",
+  "aliases": [],
+  "facts": {
+   "country": "ws",
+   "capital": true,
+   "pop": 37708,
+   "lat": -13.8,
+   "elev": 2,
+   "coast": true,
+   "qid": "Q36260"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_gr",
+  "name": "أثينا",
+  "aliases": [],
+  "facts": {
+   "country": "gr",
+   "capital": true,
+   "pop": 643452,
+   "lat": 38,
+   "elev": 74,
+   "coast": true,
+   "qid": "Q1524"
+  }
+ },
+ {
+  "id": "cy_et",
+  "name": "أديس أبابا",
+  "aliases": [],
+  "facts": {
+   "country": "et",
+   "capital": true,
+   "pop": 5704000,
+   "lat": 9,
+   "elev": 2355,
+   "qid": "Q3624"
+  }
+ },
+ {
+  "id": "cy_kz",
+  "name": "أستانة",
+  "aliases": [
+   "أقمولة",
+   "الأستانة",
+   "نور سلطان"
+  ],
+  "facts": {
+   "country": "kz",
+   "capital": true,
+   "pop": 1239744,
+   "lat": 51.1,
+   "elev": 347,
+   "river": true,
+   "qid": "Q1520"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_pk",
+  "name": "إسلام آباد",
+  "aliases": [],
+  "facts": {
+   "country": "pk",
+   "capital": true,
+   "pop": 1014825,
+   "lat": 33.7,
+   "elev": 490,
+   "qid": "Q1362"
+  }
+ },
+ {
+  "id": "cy_er",
+  "name": "أسمرة",
+  "aliases": [],
+  "facts": {
+   "country": "er",
+   "capital": true,
+   "pop": 963000,
+   "lat": 15.3,
+   "elev": 2325,
+   "qid": "Q3642"
+  }
+ },
+ {
+  "id": "cy_py",
+  "name": "أسونسيون",
+  "aliases": [],
+  "facts": {
+   "country": "py",
+   "capital": true,
+   "pop": 462241,
+   "lat": -25.3,
+   "elev": 43,
+   "river": true,
+   "qid": "Q2933"
+  }
+ },
+ {
+  "id": "cy_gh",
+  "name": "أكرا",
+  "aliases": [
+   "عاصمة غانا"
+  ],
+  "facts": {
+   "country": "gh",
+   "capital": true,
+   "pop": 1782150,
+   "lat": 5.6,
+   "elev": 61,
+   "coast": true,
+   "qid": "Q3761"
+  }
+ },
+ {
+  "id": "cy_dz",
+  "name": "الجزائر العاصمة",
+  "aliases": [
+   "الجزائر",
+   "مدينة الجزائر"
+  ],
+  "facts": {
+   "country": "dz",
+   "capital": true,
+   "pop": 3415811,
+   "lat": 36.8,
+   "elev": 0,
+   "coast": true,
+   "samename": true,
+   "qid": "Q3561"
+  }
+ },
+ {
+  "id": "cy_sd",
+  "name": "الخرطوم",
+  "aliases": [
+   "مدينة الخرطوم"
+  ],
+  "facts": {
+   "country": "sd",
+   "capital": true,
+   "pop": 5345000,
+   "lat": 15.6,
+   "elev": 382,
+   "river": true,
+   "qid": "Q1963"
+  }
+ },
+ {
+  "id": "cy_qa",
+  "name": "الدوحة",
+  "aliases": [],
+  "facts": {
+   "country": "qa",
+   "capital": true,
+   "pop": 1186023,
+   "lat": 25.3,
+   "elev": 0,
+   "coast": true,
+   "qid": "Q3861"
+  }
+ },
+ {
+  "id": "cy_ma",
+  "name": "الرباط",
+  "aliases": [
+   "جماعة الرباط",
+   "رباط الفتح"
+  ],
+  "facts": {
+   "country": "ma",
+   "capital": true,
+   "pop": 515619,
+   "lat": 34,
+   "elev": 87,
+   "coast": true,
+   "river": true,
+   "qid": "Q3551"
+  }
+ },
+ {
+  "id": "cy_sa",
+  "name": "الرياض",
+  "aliases": [
+   "اليمامة",
+   "رياض",
+   "العاصمة السعودية",
+   "عاصمة السعودية"
+  ],
+  "facts": {
+   "country": "sa",
+   "capital": true,
+   "pop": 7009100,
+   "lat": 24.6,
+   "elev": 612,
+   "qid": "Q3692"
+  }
+ },
+ {
+  "id": "cy_va",
+  "name": "الفاتيكان",
+  "aliases": [
+   "دولة مدينة الفاتيكان"
+  ],
+  "facts": {
+   "country": "va",
+   "capital": true,
+   "pop": 949,
+   "lat": 41.9,
+   "samename": true,
+   "qid": "Q237"
+  }
+ },
+ {
+  "id": "cy_eg",
+  "name": "القاهرة",
+  "aliases": [
+   "قاهرة المعز",
+   "مدينة الالف مئذنة",
+   "مدينة القاهرة"
+  ],
+  "facts": {
+   "country": "eg",
+   "capital": true,
+   "pop": 10248385,
+   "lat": 30,
+   "elev": 23,
+   "river": true,
+   "qid": "Q85"
+  }
+ },
+ {
+  "id": "cy_ps",
+  "name": "القدس",
+  "aliases": [
+   "بيت المقدس",
+   "القدس الشريف",
+   "القدس الشرقية"
+  ],
+  "facts": {
+   "country": "ps",
+   "capital": true,
+   "pop": 980000,
+   "lat": 31.8,
+   "elev": 760,
+   "qid": "Q212938"
+  }
+ },
+ {
+  "id": "cy_kw",
+  "name": "الكويت",
+  "aliases": [
+   "مدينة الكويت",
+   "الكويت العاصمة",
+   "كويت"
+  ],
+  "facts": {
+   "country": "kw",
+   "capital": true,
+   "pop": 2989000,
+   "lat": 29.4,
+   "elev": 16,
+   "coast": true,
+   "samename": true,
+   "qid": "Q35178"
+  }
+ },
+ {
+  "id": "cy_bh",
+  "name": "المنامة",
+  "aliases": [],
+  "facts": {
+   "country": "bh",
+   "capital": true,
+   "pop": 297502,
+   "lat": 26.2,
+   "coast": true,
+   "qid": "Q3882"
+  }
+ },
+ {
+  "id": "cy_nl",
+  "name": "أمستردام",
+  "aliases": [
+   "أمستردم"
+  ],
+  "facts": {
+   "country": "nl",
+   "capital": true,
+   "pop": 921468,
+   "lat": 52.4,
+   "elev": -2,
+   "river": true,
+   "qid": "Q727"
+  }
+ },
+ {
+  "id": "cy_mg",
+  "name": "أنتاناناريفو",
+  "aliases": [
+   "أنتانانريفو",
+   "تاناناريف"
+  ],
+  "facts": {
+   "country": "mg",
+   "capital": true,
+   "pop": 1275207,
+   "lat": -18.9,
+   "elev": 1276,
+   "river": true,
+   "qid": "Q3915"
+  }
+ },
+ {
+  "id": "cy_td",
+  "name": "إنجامينا",
+  "aliases": [
+   "انجمينا",
+   "نجامينا"
+  ],
+  "facts": {
+   "country": "td",
+   "capital": true,
+   "pop": 1092066,
+   "lat": 12.1,
+   "elev": 298,
+   "river": true,
+   "qid": "Q3659"
+  }
+ },
+ {
+  "id": "cy_ad",
+  "name": "أندورا لا فيلا",
+  "aliases": [
+   "أندورا لا فيل"
+  ],
+  "facts": {
+   "country": "ad",
+   "capital": true,
+   "pop": 24042,
+   "lat": 42.5,
+   "elev": 1022,
+   "river": true,
+   "qid": "Q1863"
+  }
+ },
+ {
+  "id": "cy_tr",
+  "name": "أنقرة",
+  "aliases": [],
+  "facts": {
+   "country": "tr",
+   "capital": true,
+   "pop": 5803482,
+   "lat": 39.9,
+   "elev": 938,
+   "river": true,
+   "qid": "Q3640"
+  }
+ },
+ {
+  "id": "cy_ca",
+  "name": "أوتاوا",
+  "aliases": [],
+  "facts": {
+   "country": "ca",
+   "capital": true,
+   "pop": 1017449,
+   "lat": 45.4,
+   "elev": 70,
+   "river": true,
+   "qid": "Q1930"
+  }
+ },
+ {
+  "id": "cy_no",
+  "name": "أوسلو",
+  "aliases": [],
+  "facts": {
+   "country": "no",
+   "capital": true,
+   "pop": 717710,
+   "lat": 59.9,
+   "elev": 23,
+   "coast": true,
+   "river": true,
+   "qid": "Q585"
+  }
+ },
+ {
+  "id": "cy_mn",
+  "name": "أولان باتور",
+  "aliases": [
+   "أولان بطار",
+   "أولانباتور"
+  ],
+  "facts": {
+   "country": "mn",
+   "capital": true,
+   "pop": 1515593,
+   "lat": 47.9,
+   "elev": 1350,
+   "river": true,
+   "qid": "Q23430"
+  }
+ },
+ {
+  "id": "cy_sr",
+  "name": "باراماريبو",
+  "aliases": [],
+  "facts": {
+   "country": "sr",
+   "capital": true,
+   "pop": 223757,
+   "lat": 5.9,
+   "elev": 3,
+   "coast": true,
+   "river": true,
+   "qid": "Q3001"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_fr",
+  "name": "باريس",
+  "aliases": [],
+  "facts": {
+   "country": "fr",
+   "capital": true,
+   "pop": 2103778,
+   "lat": 48.9,
+   "elev": 48,
+   "river": true,
+   "qid": "Q90"
+  }
+ },
+ {
+  "id": "cy_kn",
+  "name": "باستير",
+  "aliases": [],
+  "facts": {
+   "country": "kn",
+   "capital": true,
+   "pop": 12920,
+   "lat": 17.3,
+   "elev": 15,
+   "coast": true,
+   "qid": "Q41295"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_az",
+  "name": "باكو",
+  "aliases": [],
+  "facts": {
+   "country": "az",
+   "capital": true,
+   "pop": 2300500,
+   "lat": 40.4,
+   "elev": -28,
+   "coast": true,
+   "qid": "Q9248"
+  }
+ },
+ {
+  "id": "cy_fm",
+  "name": "باليكير",
+  "aliases": [],
+  "facts": {
+   "country": "fm",
+   "capital": true,
+   "pop": 6227,
+   "lat": 6.9,
+   "elev": 80,
+   "qid": "Q42751"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_ml",
+  "name": "باماكو",
+  "aliases": [
+   "بامكو"
+  ],
+  "facts": {
+   "country": "ml",
+   "capital": true,
+   "pop": 4227569,
+   "lat": 12.6,
+   "elev": 350,
+   "river": true,
+   "qid": "Q3703"
+  }
+ },
+ {
+  "id": "cy_gm",
+  "name": "بانجول",
+  "aliases": [],
+  "facts": {
+   "country": "gm",
+   "capital": true,
+   "pop": 31356,
+   "lat": 13.5,
+   "elev": 0,
+   "coast": true,
+   "river": true,
+   "qid": "Q3726"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_cf",
+  "name": "بانغي",
+  "aliases": [
+   "بنغي",
+   "بانجي"
+  ],
+  "facts": {
+   "country": "cf",
+   "capital": true,
+   "pop": 889231,
+   "lat": 4.4,
+   "elev": 369,
+   "river": true,
+   "qid": "Q3832"
+  }
+ },
+ {
+  "id": "cy_th",
+  "name": "بانكوك",
+  "aliases": [
+   "بنكوك"
+  ],
+  "facts": {
+   "country": "th",
+   "capital": true,
+   "pop": 10500000,
+   "lat": 13.8,
+   "elev": 2,
+   "river": true,
+   "qid": "Q1861"
+  }
+ },
+ {
+  "id": "cy_sk",
+  "name": "براتيسلافا",
+  "aliases": [],
+  "facts": {
+   "country": "sk",
+   "capital": true,
+   "pop": 480902,
+   "lat": 48.2,
+   "elev": 152,
+   "river": true,
+   "qid": "Q1780"
+  }
+ },
+ {
+  "id": "cy_cg",
+  "name": "برازافيل",
+  "aliases": [],
+  "facts": {
+   "country": "cg",
+   "capital": true,
+   "pop": 2145783,
+   "lat": -4.3,
+   "elev": 320,
+   "river": true,
+   "qid": "Q3844"
+  }
+ },
+ {
+  "id": "cy_br",
+  "name": "برازيليا",
+  "aliases": [],
+  "facts": {
+   "country": "br",
+   "capital": true,
+   "pop": 2996899,
+   "lat": -15.8,
+   "elev": 1171,
+   "qid": "Q2844"
+  }
+ },
+ {
+  "id": "cy_cz",
+  "name": "براغ",
+  "aliases": [
+   "براها"
+  ],
+  "facts": {
+   "country": "cz",
+   "capital": true,
+   "pop": 1397880,
+   "lat": 50.1,
+   "elev": 235,
+   "river": true,
+   "qid": "Q1085"
+  }
+ },
+ {
+  "id": "cy_cv",
+  "name": "برايا",
+  "aliases": [],
+  "facts": {
+   "country": "cv",
+   "capital": true,
+   "pop": 159050,
+   "lat": 14.9,
+   "elev": 1,
+   "coast": true,
+   "qid": "Q3751"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_de",
+  "name": "برلين",
+  "aliases": [
+   "برلين ألمانيا",
+   "عاصمة ألمانيا",
+   "مدينة برلين",
+   "ولاية برلين"
+  ],
+  "facts": {
+   "country": "de",
+   "capital": true,
+   "pop": 3913644,
+   "lat": 52.5,
+   "elev": 34,
+   "river": true,
+   "qid": "Q64"
+  }
+ },
+ {
+  "id": "cy_ch",
+  "name": "برن",
+  "aliases": [
+   "بيرن"
+  ],
+  "facts": {
+   "country": "ch",
+   "capital": true,
+   "pop": 138562,
+   "lat": 46.9,
+   "elev": 542,
+   "river": true,
+   "qid": "Q70"
+  }
+ },
+ {
+  "id": "cy_be",
+  "name": "بروكسل",
+  "aliases": [
+   "بروكسيل",
+   "مدينة بروكسل"
+  ],
+  "facts": {
+   "country": "be",
+   "capital": true,
+   "pop": 1250000,
+   "lat": 50.8,
+   "elev": 70,
+   "qid": "Q239"
+  }
+ },
+ {
+  "id": "cy_za",
+  "name": "بريتوريا",
+  "aliases": [],
+  "facts": {
+   "country": "za",
+   "capital": true,
+   "pop": 741651,
+   "lat": -25.7,
+   "elev": 1332,
+   "qid": "Q3926"
+  }
+ },
+ {
+  "id": "cy_bb",
+  "name": "بريدج تاون",
+  "aliases": [],
+  "facts": {
+   "country": "bb",
+   "capital": true,
+   "pop": 98511,
+   "lat": 13.1,
+   "elev": 1,
+   "coast": true,
+   "river": true,
+   "qid": "Q36168"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_iq",
+  "name": "بغداد",
+  "aliases": [
+   "مدينة السلام",
+   "بغداد الرشيد"
+  ],
+  "facts": {
+   "country": "iq",
+   "capital": true,
+   "pop": 8126755,
+   "lat": 33.3,
+   "elev": 34,
+   "river": true,
+   "qid": "Q1530"
+  }
+ },
+ {
+  "id": "cy_cn",
+  "name": "بكين",
+  "aliases": [
+   "بيجين",
+   "بيجينغ"
+  ],
+  "facts": {
+   "country": "cn",
+   "capital": true,
+   "pop": 21893095,
+   "lat": 39.9,
+   "elev": 43,
+   "qid": "Q956"
+  }
+ },
+ {
+  "id": "cy_rs",
+  "name": "بلغراد",
+  "aliases": [
+   "بيلغراد",
+   "بلجراد"
+  ],
+  "facts": {
+   "country": "rs",
+   "capital": true,
+   "pop": 1197714,
+   "lat": 44.8,
+   "elev": 117,
+   "river": true,
+   "qid": "Q3711"
+  }
+ },
+ {
+  "id": "cy_bz",
+  "name": "بلموبان",
+  "aliases": [],
+  "facts": {
+   "country": "bz",
+   "capital": true,
+   "pop": 20754,
+   "lat": 17.3,
+   "elev": 76,
+   "river": true,
+   "qid": "Q3043"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_bn",
+  "name": "بندر سري بكاوان",
+  "aliases": [],
+  "facts": {
+   "country": "bn",
+   "capital": true,
+   "pop": 50000,
+   "lat": 4.9,
+   "elev": 14,
+   "coast": true,
+   "river": true,
+   "qid": "Q9279"
+  }
+ },
+ {
+  "id": "cy_kh",
+  "name": "بنوم بنه",
+  "aliases": [],
+  "facts": {
+   "country": "kh",
+   "capital": true,
+   "pop": 2129371,
+   "lat": 11.6,
+   "elev": 11,
+   "river": true,
+   "qid": "Q1850"
+  }
+ },
+ {
+  "id": "cy_ro",
+  "name": "بوخارست",
+  "aliases": [
+   "بوخاريست"
+  ],
+  "facts": {
+   "country": "ro",
+   "capital": true,
+   "pop": 1716961,
+   "lat": 44.4,
+   "elev": 70,
+   "river": true,
+   "qid": "Q19660"
+  }
+ },
+ {
+  "id": "cy_hu",
+  "name": "بودابست",
+  "aliases": [],
+  "facts": {
+   "country": "hu",
+   "capital": true,
+   "pop": 1675777,
+   "lat": 47.5,
+   "elev": 117,
+   "river": true,
+   "qid": "Q1781"
+  }
+ },
+ {
+  "id": "cy_me",
+  "name": "بودغوريتسا",
+  "aliases": [
+   "بودغوريتشا",
+   "بودغوريكا",
+   "بدغورتسة"
+  ],
+  "facts": {
+   "country": "me",
+   "capital": true,
+   "pop": 150977,
+   "lat": 42.4,
+   "elev": 49,
+   "river": true,
+   "qid": "Q23564"
+  }
+ },
+ {
+  "id": "cy_ht",
+  "name": "بورت أو برانس",
+  "aliases": [
+   "بورتو برنس"
+  ],
+  "facts": {
+   "country": "ht",
+   "capital": true,
+   "pop": 987310,
+   "lat": 18.5,
+   "elev": 98,
+   "coast": true,
+   "qid": "Q34261"
+  }
+ },
+ {
+  "id": "cy_tt",
+  "name": "بورت أوف سبين",
+  "aliases": [],
+  "facts": {
+   "country": "tt",
+   "capital": true,
+   "pop": 49031,
+   "lat": 10.7,
+   "elev": 3,
+   "coast": true,
+   "qid": "Q39178"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_vu",
+  "name": "بورت فيلا",
+  "aliases": [],
+  "facts": {
+   "country": "vu",
+   "capital": true,
+   "pop": 49034,
+   "lat": -17.7,
+   "elev": 59,
+   "coast": true,
+   "qid": "Q37806"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_mu",
+  "name": "بورت لويس",
+  "aliases": [],
+  "facts": {
+   "country": "mu",
+   "capital": true,
+   "pop": 149194,
+   "lat": -20.2,
+   "elev": 134,
+   "coast": true,
+   "qid": "Q3929"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_pg",
+  "name": "بورت مورسبي",
+  "aliases": [],
+  "facts": {
+   "country": "pg",
+   "capital": true,
+   "pop": 317374,
+   "lat": -9.5,
+   "elev": 74,
+   "coast": true,
+   "qid": "Q36526"
+  }
+ },
+ {
+  "id": "cy_bj",
+  "name": "بورتو نوفو",
+  "aliases": [
+   "هوجبونو"
+  ],
+  "facts": {
+   "country": "bj",
+   "capital": true,
+   "pop": 234168,
+   "lat": 6.5,
+   "elev": 38,
+   "coast": true,
+   "qid": "Q3799"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_co",
+  "name": "بوغوتا",
+  "aliases": [
+   "بوجوتا",
+   "بوقوتا"
+  ],
+  "facts": {
+   "country": "co",
+   "capital": true,
+   "pop": 8034649,
+   "lat": 4.6,
+   "elev": 2582,
+   "qid": "Q2841"
+  }
+ },
+ {
+  "id": "cy_ar",
+  "name": "بوينس آيرس",
+  "aliases": [
+   "بيونس آيرس"
+  ],
+  "facts": {
+   "country": "ar",
+   "capital": true,
+   "pop": 3121707,
+   "lat": -34.6,
+   "elev": 25,
+   "coast": true,
+   "river": true,
+   "qid": "Q1486"
+  }
+ },
+ {
+  "id": "cy_lb",
+  "name": "بيروت",
+  "aliases": [],
+  "facts": {
+   "country": "lb",
+   "capital": true,
+   "pop": 2421354,
+   "lat": 33.9,
+   "elev": 0,
+   "coast": true,
+   "qid": "Q3820"
+  }
+ },
+ {
+  "id": "cy_gw",
+  "name": "بيساو",
+  "aliases": [],
+  "facts": {
+   "country": "gw",
+   "capital": true,
+   "pop": 492004,
+   "lat": 11.9,
+   "elev": 0,
+   "coast": true,
+   "river": true,
+   "qid": "Q3739"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_kg",
+  "name": "بيشكك",
+  "aliases": [],
+  "facts": {
+   "country": "kg",
+   "capital": true,
+   "pop": 1191000,
+   "lat": 42.9,
+   "elev": 750,
+   "river": true,
+   "qid": "Q9361"
+  }
+ },
+ {
+  "id": "cy_kp",
+  "name": "بيونغيانغ",
+  "aliases": [
+   "بيونغ يانغ",
+   "بيونج يانج"
+  ],
+  "facts": {
+   "country": "kp",
+   "capital": true,
+   "pop": 2863000,
+   "lat": 39,
+   "elev": 38,
+   "river": true,
+   "qid": "Q18808"
+  }
+ },
+ {
+  "id": "cy_ki",
+  "name": "تاراوا",
+  "aliases": [
+   "جنوب تاراوا"
+  ],
+  "facts": {
+   "country": "ki",
+   "capital": true,
+   "pop": 63439,
+   "lat": 1.3,
+   "elev": 3,
+   "coast": true,
+   "qid": "Q131233"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_ee",
+  "name": "تالين",
+  "aliases": [],
+  "facts": {
+   "country": "ee",
+   "capital": true,
+   "pop": 457572,
+   "lat": 59.4,
+   "elev": 28,
+   "coast": true,
+   "qid": "Q1770"
+  }
+ },
+ {
+  "id": "cy_ge",
+  "name": "تبليسي",
+  "aliases": [],
+  "facts": {
+   "country": "ge",
+   "capital": true,
+   "pop": 1331485,
+   "lat": 41.7,
+   "elev": 575,
+   "river": true,
+   "qid": "Q994"
+  }
+ },
+ {
+  "id": "cy_tn",
+  "name": "تونس",
+  "aliases": [
+   "تونس العاصمة",
+   "مدينة تونس"
+  ],
+  "facts": {
+   "country": "tn",
+   "capital": true,
+   "pop": 602560,
+   "lat": 36.8,
+   "elev": 4,
+   "coast": true,
+   "samename": true,
+   "qid": "Q3572"
+  }
+ },
+ {
+  "id": "cy_al",
+  "name": "تيرانا",
+  "aliases": [],
+  "facts": {
+   "country": "al",
+   "capital": true,
+   "pop": 389323,
+   "lat": 41.3,
+   "elev": 110,
+   "river": true,
+   "qid": "Q19689"
+  }
+ },
+ {
+  "id": "cy_hn",
+  "name": "تيغوسيغالبا",
+  "aliases": [],
+  "facts": {
+   "country": "hn",
+   "capital": true,
+   "pop": 850848,
+   "lat": 14.1,
+   "elev": 990,
+   "river": true,
+   "qid": "Q3238"
+  }
+ },
+ {
+  "id": "cy_bt",
+  "name": "تيمفو",
+  "aliases": [],
+  "facts": {
+   "country": "bt",
+   "capital": true,
+   "pop": 114551,
+   "lat": 27.5,
+   "elev": 2321,
+   "river": true,
+   "qid": "Q9270"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_id",
+  "name": "جاكرتا",
+  "aliases": [
+   "بيتافيا",
+   "جاكارتا"
+  ],
+  "facts": {
+   "country": "id",
+   "capital": true,
+   "pop": 11135191,
+   "lat": -6.2,
+   "elev": 91,
+   "coast": true,
+   "river": true,
+   "qid": "Q3630"
+  }
+ },
+ {
+  "id": "cy_ss",
+  "name": "جوبا",
+  "aliases": [],
+  "facts": {
+   "country": "ss",
+   "capital": true,
+   "pop": 500088,
+   "lat": 4.9,
+   "elev": 550,
+   "river": true,
+   "qid": "Q1947"
+  }
+ },
+ {
+  "id": "cy_gy",
+  "name": "جورج تاون",
+  "aliases": [],
+  "facts": {
+   "country": "gy",
+   "capital": true,
+   "pop": 235017,
+   "lat": 6.8,
+   "elev": 0,
+   "coast": true,
+   "river": true,
+   "qid": "Q10717"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_dj",
+  "name": "جيبوتي",
+  "aliases": [],
+  "facts": {
+   "country": "dj",
+   "capital": true,
+   "pop": 603900,
+   "lat": 11.6,
+   "elev": 14,
+   "coast": true,
+   "samename": true,
+   "qid": "Q3604"
+  }
+ },
+ {
+  "id": "cy_sn",
+  "name": "داكار",
+  "aliases": [
+   "دكار"
+  ],
+  "facts": {
+   "country": "sn",
+   "capital": true,
+   "pop": 1438725,
+   "lat": 14.7,
+   "elev": 10,
+   "coast": true,
+   "qid": "Q3718"
+  }
+ },
+ {
+  "id": "cy_ie",
+  "name": "دبلن",
+  "aliases": [
+   "دوبلن"
+  ],
+  "facts": {
+   "country": "ie",
+   "capital": true,
+   "pop": 592713,
+   "lat": 53.3,
+   "elev": 20,
+   "coast": true,
+   "river": true,
+   "qid": "Q1761"
+  }
+ },
+ {
+  "id": "cy_bd",
+  "name": "دكا",
+  "aliases": [
+   "داكا",
+   "ضاكا"
+  ],
+  "facts": {
+   "country": "bd",
+   "capital": true,
+   "pop": 16800000,
+   "lat": 23.7,
+   "elev": 4,
+   "river": true,
+   "qid": "Q1354"
+  }
+ },
+ {
+  "id": "cy_sy",
+  "name": "دمشق",
+  "aliases": [
+   "مدينة الياسمين",
+   "الشام"
+  ],
+  "facts": {
+   "country": "sy",
+   "capital": true,
+   "pop": 2685360,
+   "lat": 33.5,
+   "elev": 680,
+   "river": true,
+   "qid": "Q3766"
+  }
+ },
+ {
+  "id": "cy_tz",
+  "name": "دودوما",
+  "aliases": [],
+  "facts": {
+   "country": "tz",
+   "capital": true,
+   "pop": 213636,
+   "lat": -6.2,
+   "elev": 1120,
+   "qid": "Q3866"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_tj",
+  "name": "دوشنبة",
+  "aliases": [
+   "دوشانبي",
+   "دوشب"
+  ],
+  "facts": {
+   "country": "tj",
+   "capital": true,
+   "pop": 1201800,
+   "lat": 38.6,
+   "elev": 706,
+   "river": true,
+   "qid": "Q9365"
+  }
+ },
+ {
+  "id": "cy_tl",
+  "name": "ديلي",
+  "aliases": [],
+  "facts": {
+   "country": "tl",
+   "capital": true,
+   "pop": 222323,
+   "lat": -8.6,
+   "elev": 11,
+   "coast": true,
+   "qid": "Q9310"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_dm",
+  "name": "روسو",
+  "aliases": [],
+  "facts": {
+   "country": "dm",
+   "capital": true,
+   "pop": 16571,
+   "lat": 15.3,
+   "elev": 43,
+   "coast": true,
+   "river": true,
+   "qid": "Q36281"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_it",
+  "name": "روما",
+  "aliases": [
+   "رومية",
+   "رومة"
+  ],
+  "facts": {
+   "country": "it",
+   "capital": true,
+   "pop": 2743851,
+   "lat": 41.9,
+   "elev": 21,
+   "river": true,
+   "qid": "Q220"
+  }
+ },
+ {
+  "id": "cy_lv",
+  "name": "ريغا",
+  "aliases": [],
+  "facts": {
+   "country": "lv",
+   "capital": true,
+   "pop": 588911,
+   "lat": 56.9,
+   "elev": 6,
+   "coast": true,
+   "river": true,
+   "qid": "Q1773"
+  }
+ },
+ {
+  "id": "cy_is",
+  "name": "ريكيافيك",
+  "aliases": [
+   "ريكجافيك",
+   "ريجيافيك"
+  ],
+  "facts": {
+   "country": "is",
+   "capital": true,
+   "pop": 138772,
+   "lat": 64.1,
+   "elev": 8,
+   "coast": true,
+   "qid": "Q1764"
+  }
+ },
+ {
+  "id": "cy_hr",
+  "name": "زغرب",
+  "aliases": [],
+  "facts": {
+   "country": "hr",
+   "capital": true,
+   "pop": 767131,
+   "lat": 45.8,
+   "elev": 127,
+   "river": true,
+   "qid": "Q1435"
+  }
+ },
+ {
+  "id": "cy_cr",
+  "name": "سان خوسيه",
+  "aliases": [],
+  "facts": {
+   "country": "cr",
+   "capital": true,
+   "pop": 335007,
+   "lat": 9.9,
+   "elev": 1161,
+   "qid": "Q3070"
+  }
+ },
+ {
+  "id": "cy_sv",
+  "name": "سان سلفادور",
+  "aliases": [],
+  "facts": {
+   "country": "sv",
+   "capital": true,
+   "pop": 330543,
+   "lat": 13.7,
+   "elev": 670,
+   "qid": "Q3110"
+  }
+ },
+ {
+  "id": "cy_sm",
+  "name": "سان مارينو",
+  "aliases": [
+   "مدينة سان مارينو"
+  ],
+  "facts": {
+   "country": "sm",
+   "capital": true,
+   "pop": 3997,
+   "lat": 43.9,
+   "elev": 675,
+   "samename": true,
+   "qid": "Q1848"
+  }
+ },
+ {
+  "id": "cy_gd",
+  "name": "سانت جورجز",
+  "aliases": [],
+  "facts": {
+   "country": "gd",
+   "capital": true,
+   "pop": 33734,
+   "lat": 12.1,
+   "elev": 30,
+   "coast": true,
+   "qid": "Q41547"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_ag",
+  "name": "سانت جونز",
+  "aliases": [],
+  "facts": {
+   "country": "ag",
+   "capital": true,
+   "pop": 21394,
+   "lat": 17.1,
+   "elev": 0,
+   "coast": true,
+   "qid": "Q36262"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_do",
+  "name": "سانتو دومينغو",
+  "aliases": [
+   "سان دمنجو",
+   "سانت دومينغو",
+   "سانتو دومنجو"
+  ],
+  "facts": {
+   "country": "do",
+   "capital": true,
+   "pop": 2201941,
+   "lat": 18.5,
+   "elev": 14,
+   "coast": true,
+   "river": true,
+   "qid": "Q34820"
+  }
+ },
+ {
+  "id": "cy_cl",
+  "name": "سانتياغو",
+  "aliases": [
+   "سانتياجو",
+   "سنتياغو"
+  ],
+  "facts": {
+   "country": "cl",
+   "capital": true,
+   "pop": 6257516,
+   "lat": -33.4,
+   "elev": 575,
+   "river": true,
+   "qid": "Q2887"
+  }
+ },
+ {
+  "id": "cy_st",
+  "name": "ساو تومي",
+  "aliases": [],
+  "facts": {
+   "country": "st",
+   "capital": true,
+   "pop": 71868,
+   "lat": 0.3,
+   "elev": 137,
+   "coast": true,
+   "qid": "Q3932"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_se",
+  "name": "ستوكهولم",
+  "aliases": [],
+  "facts": {
+   "country": "se",
+   "capital": true,
+   "pop": 984748,
+   "lat": 59.3,
+   "coast": true,
+   "qid": "Q1754"
+  }
+ },
+ {
+  "id": "cy_ba",
+  "name": "سراييفو",
+  "aliases": [
+   "سراي بوسنة"
+  ],
+  "facts": {
+   "country": "ba",
+   "capital": true,
+   "pop": 275524,
+   "lat": 43.9,
+   "elev": 527,
+   "river": true,
+   "qid": "Q11194"
+  }
+ },
+ {
+  "id": "cy_mk",
+  "name": "سكوبيه",
+  "aliases": [
+   "إسكوبية",
+   "سكوبي"
+  ],
+  "facts": {
+   "country": "mk",
+   "capital": true,
+   "pop": 422540,
+   "lat": 42,
+   "elev": 251,
+   "river": true,
+   "qid": "Q384"
+  }
+ },
+ {
+  "id": "cy_sg",
+  "name": "سنغافورة",
+  "aliases": [],
+  "facts": {
+   "country": "sg",
+   "capital": true,
+   "pop": 5866139,
+   "lat": 1.3,
+   "coast": true,
+   "river": true,
+   "samename": true,
+   "qid": "Q334"
+  }
+ },
+ {
+  "id": "cy_fj",
+  "name": "سوفا",
+  "aliases": [
+   "سيوفا"
+  ],
+  "facts": {
+   "country": "fj",
+   "capital": true,
+   "pop": 88271,
+   "lat": -18.1,
+   "elev": 0,
+   "coast": true,
+   "qid": "Q38807"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_bo",
+  "name": "سوكري",
+  "aliases": [],
+  "facts": {
+   "country": "bo",
+   "capital": true,
+   "pop": 360544,
+   "lat": -19,
+   "elev": 2810,
+   "qid": "Q2907"
+  }
+ },
+ {
+  "id": "cy_kr",
+  "name": "سيول",
+  "aliases": [
+   "سول",
+   "سيئول"
+  ],
+  "facts": {
+   "country": "kr",
+   "capital": true,
+   "pop": 9668465,
+   "lat": 37.6,
+   "elev": 38,
+   "river": true,
+   "qid": "Q8684"
+  }
+ },
+ {
+  "id": "cy_ye",
+  "name": "صنعاء",
+  "aliases": [
+   "مدينة سام"
+  ],
+  "facts": {
+   "country": "ye",
+   "capital": true,
+   "pop": 2957000,
+   "lat": 15.4,
+   "elev": 2150,
+   "qid": "Q2471"
+  }
+ },
+ {
+  "id": "cy_bg",
+  "name": "صوفيا",
+  "aliases": [],
+  "facts": {
+   "country": "bg",
+   "capital": true,
+   "pop": 1213134,
+   "lat": 42.7,
+   "elev": 560,
+   "river": true,
+   "qid": "Q472"
+  }
+ },
+ {
+  "id": "cy_ly",
+  "name": "طرابلس",
+  "aliases": [],
+  "facts": {
+   "country": "ly",
+   "capital": true,
+   "pop": 1176000,
+   "lat": 32.9,
+   "elev": 81,
+   "coast": true,
+   "qid": "Q3579"
+  }
+ },
+ {
+  "id": "cy_uz",
+  "name": "طشقند",
+  "aliases": [
+   "الشاش",
+   "شاش"
+  ],
+  "facts": {
+   "country": "uz",
+   "capital": true,
+   "pop": 2956384,
+   "lat": 41.3,
+   "elev": 455,
+   "river": true,
+   "qid": "Q269"
+  }
+ },
+ {
+  "id": "cy_ir",
+  "name": "طهران",
+  "aliases": [
+   "تهران"
+  ],
+  "facts": {
+   "country": "ir",
+   "capital": true,
+   "pop": 8693706,
+   "lat": 35.7,
+   "elev": 1179,
+   "qid": "Q3616"
+  }
+ },
+ {
+  "id": "cy_jp",
+  "name": "طوكيو",
+  "aliases": [
+   "محافظة طوكيو",
+   "توكيو",
+   "محافظة توكيو"
+  ],
+  "facts": {
+   "country": "jp",
+   "capital": true,
+   "pop": 14264798,
+   "lat": 35.7,
+   "elev": 6,
+   "coast": true,
+   "river": true,
+   "qid": "Q1490"
+  }
+ },
+ {
+  "id": "cy_tm",
+  "name": "عشق آباد",
+  "aliases": [
+   "عشقآباد"
+  ],
+  "facts": {
+   "country": "tm",
+   "capital": true,
+   "pop": 1030063,
+   "lat": 38,
+   "elev": 219,
+   "qid": "Q23438"
+  }
+ },
+ {
+  "id": "cy_jo",
+  "name": "عمّان",
+  "aliases": [
+   "مدينة عمّان"
+  ],
+  "facts": {
+   "country": "jo",
+   "capital": true,
+   "pop": 4007526,
+   "lat": 31.9,
+   "elev": 776,
+   "qid": "Q3805"
+  }
+ },
+ {
+  "id": "cy_bw",
+  "name": "غابورون",
+  "aliases": [
+   "عاصمة بوتسوانا"
+  ],
+  "facts": {
+   "country": "bw",
+   "capital": true,
+   "pop": 246325,
+   "lat": -24.7,
+   "elev": 1014,
+   "qid": "Q3919"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_gt",
+  "name": "غواتيمالا العاصمة",
+  "aliases": [
+   "غواتيمالا",
+   "جواتيمالا",
+   "مدينة غواتيمالا"
+  ],
+  "facts": {
+   "country": "gt",
+   "capital": true,
+   "pop": 994938,
+   "lat": 14.6,
+   "elev": 1500,
+   "samename": true,
+   "qid": "Q1555"
+  }
+ },
+ {
+  "id": "cy_bi",
+  "name": "غيتيغا",
+  "aliases": [
+   "جيتيغا",
+   "عاصمة بوروندي",
+   "غيتغا"
+  ],
+  "facts": {
+   "country": "bi",
+   "capital": true,
+   "pop": 135467,
+   "lat": -3.4,
+   "elev": 1504,
+   "qid": "Q167551"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_li",
+  "name": "فادوز",
+  "aliases": [
+   "فادوتس"
+  ],
+  "facts": {
+   "country": "li",
+   "capital": true,
+   "pop": 5668,
+   "lat": 47.1,
+   "elev": 455,
+   "river": true,
+   "qid": "Q1844"
+  }
+ },
+ {
+  "id": "cy_mt",
+  "name": "فاليتا",
+  "aliases": [
+   "البلد"
+  ],
+  "facts": {
+   "country": "mt",
+   "capital": true,
+   "pop": 5197,
+   "lat": 35.9,
+   "elev": 56,
+   "coast": true,
+   "qid": "Q23800"
+  }
+ },
+ {
+  "id": "cy_sl",
+  "name": "فريتاون",
+  "aliases": [
+   "فريتون"
+  ],
+  "facts": {
+   "country": "sl",
+   "capital": true,
+   "pop": 1055964,
+   "lat": 8.5,
+   "elev": 26,
+   "coast": true,
+   "river": true,
+   "qid": "Q3780"
+  }
+ },
+ {
+  "id": "cy_sc",
+  "name": "فكتوريا",
+  "aliases": [],
+  "facts": {
+   "country": "sc",
+   "capital": true,
+   "pop": 24701,
+   "lat": -4.6,
+   "coast": true,
+   "qid": "Q3940"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_tv",
+  "name": "فونافوتي",
+  "aliases": [],
+  "facts": {
+   "country": "tv",
+   "capital": true,
+   "pop": 6025,
+   "lat": -8.5,
+   "coast": true,
+   "qid": "Q34126"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_lt",
+  "name": "فيلنيوس",
+  "aliases": [],
+  "facts": {
+   "country": "lt",
+   "capital": true,
+   "pop": 619405,
+   "lat": 54.7,
+   "elev": 98,
+   "river": true,
+   "qid": "Q216"
+  }
+ },
+ {
+  "id": "cy_at",
+  "name": "فيينا",
+  "aliases": [],
+  "facts": {
+   "country": "at",
+   "capital": true,
+   "pop": 2028289,
+   "lat": 48.2,
+   "elev": 151,
+   "river": true,
+   "qid": "Q1741"
+  }
+ },
+ {
+  "id": "cy_la",
+  "name": "فيينتيان",
+  "aliases": [],
+  "facts": {
+   "country": "la",
+   "capital": true,
+   "pop": 1003004,
+   "lat": 18,
+   "elev": 174,
+   "river": true,
+   "qid": "Q9326"
+  }
+ },
+ {
+  "id": "cy_af",
+  "name": "كابل",
+  "aliases": [
+   "كابول"
+  ],
+  "facts": {
+   "country": "af",
+   "capital": true,
+   "pop": 5333284,
+   "lat": 34.5,
+   "elev": 1790,
+   "river": true,
+   "qid": "Q5838"
+  }
+ },
+ {
+  "id": "cy_np",
+  "name": "كاتماندو",
+  "aliases": [
+   "كتمندو"
+  ],
+  "facts": {
+   "country": "np",
+   "capital": true,
+   "pop": 845767,
+   "lat": 27.7,
+   "elev": 1300,
+   "river": true,
+   "qid": "Q3037"
+  }
+ },
+ {
+  "id": "cy_ve",
+  "name": "كاراكاس",
+  "aliases": [
+   "كراكاس"
+  ],
+  "facts": {
+   "country": "ve",
+   "capital": true,
+   "pop": 2245744,
+   "lat": 10.5,
+   "elev": 920,
+   "river": true,
+   "qid": "Q1533"
+  }
+ },
+ {
+  "id": "cy_lc",
+  "name": "كاستريس",
+  "aliases": [],
+  "facts": {
+   "country": "lc",
+   "capital": true,
+   "pop": 20000,
+   "lat": 14,
+   "elev": 2,
+   "coast": true,
+   "qid": "Q41699"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_ug",
+  "name": "كامبالا",
+  "aliases": [
+   "كمبالا"
+  ],
+  "facts": {
+   "country": "ug",
+   "capital": true,
+   "pop": 1797722,
+   "lat": 0.3,
+   "elev": 1190,
+   "qid": "Q3894"
+  }
+ },
+ {
+  "id": "cy_au",
+  "name": "كانبرا",
+  "aliases": [
+   "كانبيرا"
+  ],
+  "facts": {
+   "country": "au",
+   "capital": true,
+   "pop": 473855,
+   "lat": -35.3,
+   "elev": 578,
+   "qid": "Q3114"
+  }
+ },
+ {
+  "id": "cy_my",
+  "name": "كوالالمبور",
+  "aliases": [
+   "كوالا لمبور",
+   "كوالالامبور"
+  ],
+  "facts": {
+   "country": "my",
+   "capital": true,
+   "pop": 2000000,
+   "lat": 3.1,
+   "elev": 50,
+   "river": true,
+   "qid": "Q1865"
+  }
+ },
+ {
+  "id": "cy_dk",
+  "name": "كوبنهاغن",
+  "aliases": [
+   "كوبنهاجن",
+   "كوبنهاقن"
+  ],
+  "facts": {
+   "country": "dk",
+   "capital": true,
+   "pop": 667099,
+   "lat": 55.7,
+   "elev": 14,
+   "coast": true,
+   "qid": "Q1748"
+  }
+ },
+ {
+  "id": "cy_lk",
+  "name": "كولمبو",
+  "aliases": [
+   "كولومبو"
+  ],
+  "facts": {
+   "country": "lk",
+   "capital": true,
+   "pop": 647557,
+   "lat": 6.9,
+   "elev": 1,
+   "coast": true,
+   "river": true,
+   "qid": "Q35381"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_gn",
+  "name": "كوناكري",
+  "aliases": [
+   "تيمبو",
+   "تومبو",
+   "عاصمة غينيا",
+   "كونكاري"
+  ],
+  "facts": {
+   "country": "gn",
+   "capital": true,
+   "pop": 1667864,
+   "lat": 9.5,
+   "elev": 13,
+   "coast": true,
+   "qid": "Q3733"
+  }
+ },
+ {
+  "id": "cy_ec",
+  "name": "كيتو",
+  "aliases": [],
+  "facts": {
+   "country": "ec",
+   "capital": true,
+   "pop": 1763275,
+   "lat": -0.2,
+   "elev": 2850,
+   "qid": "Q2900"
+  }
+ },
+ {
+  "id": "cy_md",
+  "name": "كيشيناو",
+  "aliases": [
+   "كيشينف",
+   "كيشينيف"
+  ],
+  "facts": {
+   "country": "md",
+   "capital": true,
+   "pop": 567038,
+   "lat": 47,
+   "elev": 85,
+   "river": true,
+   "qid": "Q21197"
+  }
+ },
+ {
+  "id": "cy_rw",
+  "name": "كيغالي",
+  "aliases": [
+   "عاصمة رواندا",
+   "كيجالي"
+  ],
+  "facts": {
+   "country": "rw",
+   "capital": true,
+   "pop": 1745555,
+   "lat": -2,
+   "elev": 1567,
+   "river": true,
+   "qid": "Q3859"
+  }
+ },
+ {
+  "id": "cy_cd",
+  "name": "كينشاسا",
+  "aliases": [],
+  "facts": {
+   "country": "cd",
+   "capital": true,
+   "pop": 14565700,
+   "lat": -4.3,
+   "elev": 240,
+   "river": true,
+   "qid": "Q3838"
+  }
+ },
+ {
+  "id": "cy_vc",
+  "name": "كينغستاون",
+  "aliases": [],
+  "facts": {
+   "country": "vc",
+   "capital": true,
+   "pop": 24518,
+   "lat": 13.2,
+   "elev": 1,
+   "coast": true,
+   "qid": "Q41474"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_jm",
+  "name": "كينغستون",
+  "aliases": [],
+  "facts": {
+   "country": "jm",
+   "capital": true,
+   "pop": 937700,
+   "lat": 18,
+   "elev": 9,
+   "coast": true,
+   "qid": "Q34692"
+  }
+ },
+ {
+  "id": "cy_ua",
+  "name": "كييف",
+  "aliases": [
+   "كيف",
+   "كييڤ"
+  ],
+  "facts": {
+   "country": "ua",
+   "capital": true,
+   "pop": 2952301,
+   "lat": 50.5,
+   "elev": 179,
+   "river": true,
+   "qid": "Q1899"
+  }
+ },
+ {
+  "id": "cy_pt",
+  "name": "لشبونة",
+  "aliases": [],
+  "facts": {
+   "country": "pt",
+   "capital": true,
+   "pop": 545796,
+   "lat": 38.7,
+   "elev": 100,
+   "coast": true,
+   "river": true,
+   "qid": "Q597"
+  }
+ },
+ {
+  "id": "cy_gb",
+  "name": "لندن",
+  "aliases": [],
+  "facts": {
+   "country": "gb",
+   "capital": true,
+   "pop": 8799728,
+   "lat": 51.5,
+   "elev": 4,
+   "river": true,
+   "qid": "Q84"
+  }
+ },
+ {
+  "id": "cy_ao",
+  "name": "لواندا",
+  "aliases": [],
+  "facts": {
+   "country": "ao",
+   "capital": true,
+   "pop": 2487444,
+   "lat": -8.8,
+   "elev": 6,
+   "coast": true,
+   "qid": "Q3897"
+  }
+ },
+ {
+  "id": "cy_zm",
+  "name": "لوساكا",
+  "aliases": [],
+  "facts": {
+   "country": "zm",
+   "capital": true,
+   "pop": 2204059,
+   "lat": -15.4,
+   "elev": 1279,
+   "qid": "Q3881"
+  }
+ },
+ {
+  "id": "cy_lu",
+  "name": "لوكسمبورغ",
+  "aliases": [
+   "لوكسمبورج",
+   "مدينة لوكسمبورغ",
+   "لوكسمبورغ العاصمة"
+  ],
+  "facts": {
+   "country": "lu",
+   "capital": true,
+   "pop": 137678,
+   "lat": 49.6,
+   "elev": 300,
+   "river": true,
+   "samename": true,
+   "qid": "Q1842"
+  }
+ },
+ {
+  "id": "cy_tg",
+  "name": "لومي",
+  "aliases": [
+   "عاصمة توغو"
+  ],
+  "facts": {
+   "country": "tg",
+   "capital": true,
+   "pop": 2188376,
+   "lat": 6.1,
+   "elev": 10,
+   "coast": true,
+   "qid": "Q3792"
+  }
+ },
+ {
+  "id": "cy_ga",
+  "name": "ليبرفيل",
+  "aliases": [
+   "عاصمة الغابون",
+   "لبرفيل"
+  ],
+  "facts": {
+   "country": "ga",
+   "capital": true,
+   "pop": 899000,
+   "lat": 0.4,
+   "elev": 13,
+   "coast": true,
+   "qid": "Q3825"
+  }
+ },
+ {
+  "id": "cy_mw",
+  "name": "ليلونغوي",
+  "aliases": [],
+  "facts": {
+   "country": "mw",
+   "capital": true,
+   "pop": 989318,
+   "lat": -14,
+   "elev": 1050,
+   "river": true,
+   "qid": "Q3876"
+  }
+ },
+ {
+  "id": "cy_pe",
+  "name": "ليما",
+  "aliases": [],
+  "facts": {
+   "country": "pe",
+   "capital": true,
+   "pop": 9943800,
+   "lat": -12.1,
+   "elev": 154,
+   "coast": true,
+   "river": true,
+   "qid": "Q2868"
+  }
+ },
+ {
+  "id": "cy_si",
+  "name": "ليوبليانا",
+  "aliases": [
+   "لبلانة"
+  ],
+  "facts": {
+   "country": "si",
+   "capital": true,
+   "pop": 284293,
+   "lat": 46.1,
+   "elev": 309,
+   "river": true,
+   "qid": "Q437"
+  }
+ },
+ {
+  "id": "cy_mz",
+  "name": "مابوتو",
+  "aliases": [],
+  "facts": {
+   "country": "mz",
+   "capital": true,
+   "pop": 1133200,
+   "lat": -26,
+   "elev": 31,
+   "coast": true,
+   "qid": "Q3889"
+  }
+ },
+ {
+  "id": "cy_mh",
+  "name": "ماجورو",
+  "aliases": [],
+  "facts": {
+   "country": "mh",
+   "capital": true,
+   "pop": 30000,
+   "lat": 7.1,
+   "elev": 3,
+   "coast": true,
+   "qid": "Q12919"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_ls",
+  "name": "ماسيرو",
+  "aliases": [],
+  "facts": {
+   "country": "ls",
+   "capital": true,
+   "pop": 343541,
+   "lat": -29.3,
+   "elev": 1600,
+   "river": true,
+   "qid": "Q3909"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_gq",
+  "name": "مالابو",
+  "aliases": [],
+  "facts": {
+   "country": "gq",
+   "capital": true,
+   "pop": 297000,
+   "lat": 3.8,
+   "elev": 40,
+   "coast": true,
+   "qid": "Q1140136"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_mv",
+  "name": "ماليه",
+  "aliases": [],
+  "facts": {
+   "country": "mv",
+   "capital": true,
+   "pop": 252768,
+   "lat": 4.2,
+   "elev": 2,
+   "coast": true,
+   "qid": "Q9347"
+  }
+ },
+ {
+  "id": "cy_ni",
+  "name": "ماناغوا",
+  "aliases": [],
+  "facts": {
+   "country": "ni",
+   "capital": true,
+   "pop": 1055000,
+   "lat": 12.1,
+   "elev": 83,
+   "qid": "Q131546626"
+  }
+ },
+ {
+  "id": "cy_ph",
+  "name": "مانيلا",
+  "aliases": [],
+  "facts": {
+   "country": "ph",
+   "capital": true,
+   "pop": 1902590,
+   "lat": 14.6,
+   "elev": 9,
+   "coast": true,
+   "river": true,
+   "qid": "Q1461"
+  }
+ },
+ {
+  "id": "cy_sz",
+  "name": "مبابان",
+  "aliases": [],
+  "facts": {
+   "country": "sz",
+   "capital": true,
+   "pop": 76218,
+   "lat": -26.3,
+   "elev": 1243,
+   "river": true,
+   "qid": "Q3904"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_es",
+  "name": "مدريد",
+  "aliases": [
+   "مدريت",
+   "مجريط"
+  ],
+  "facts": {
+   "country": "es",
+   "capital": true,
+   "pop": 3506730,
+   "lat": 40.4,
+   "elev": 663,
+   "river": true,
+   "qid": "Q2807"
+  }
+ },
+ {
+  "id": "cy_pa",
+  "name": "مدينة بنما",
+  "aliases": [
+   "بنما",
+   "بنما سيتي"
+  ],
+  "facts": {
+   "country": "pa",
+   "capital": true,
+   "pop": 1540000,
+   "lat": 9,
+   "elev": 20,
+   "coast": true,
+   "samename": true,
+   "qid": "Q3306"
+  }
+ },
+ {
+  "id": "cy_mx",
+  "name": "مدينة مكسيكو",
+  "aliases": [
+   "مكسيكو",
+   "مكسيكو سيتي",
+   "ميكسيكو سيتي",
+   "مدينة المكسيك",
+   "ميهكو سيتي"
+  ],
+  "facts": {
+   "country": "mx",
+   "capital": true,
+   "pop": 9209944,
+   "lat": 19.4,
+   "elev": 2240,
+   "qid": "Q1489"
+  }
+ },
+ {
+  "id": "cy_om",
+  "name": "مسقط",
+  "aliases": [],
+  "facts": {
+   "country": "om",
+   "capital": true,
+   "pop": 1421409,
+   "lat": 23.6,
+   "elev": 69,
+   "coast": true,
+   "qid": "Q3826"
+  }
+ },
+ {
+  "id": "cy_so",
+  "name": "مقديشو",
+  "aliases": [],
+  "facts": {
+   "country": "so",
+   "capital": true,
+   "pop": 2330708,
+   "lat": 2,
+   "elev": 9,
+   "coast": true,
+   "qid": "Q2449"
+  }
+ },
+ {
+  "id": "cy_km",
+  "name": "موروني",
+  "aliases": [],
+  "facts": {
+   "country": "km",
+   "capital": true,
+   "pop": 85400,
+   "lat": -11.7,
+   "elev": 29,
+   "coast": true,
+   "qid": "Q3901"
+  }
+ },
+ {
+  "id": "cy_ru",
+  "name": "موسكو",
+  "aliases": [
+   "موسكوا"
+  ],
+  "facts": {
+   "country": "ru",
+   "capital": true,
+   "pop": 13274285,
+   "lat": 55.8,
+   "elev": 156,
+   "river": true,
+   "qid": "Q649"
+  }
+ },
+ {
+  "id": "cy_mc",
+  "name": "موناكو",
+  "aliases": [
+   "إمارة موناكو"
+  ],
+  "facts": {
+   "country": "mc",
+   "capital": true,
+   "pop": 38857,
+   "lat": 43.7,
+   "coast": true,
+   "samename": true,
+   "qid": "Q235"
+  }
+ },
+ {
+  "id": "cy_uy",
+  "name": "مونتيفيديو",
+  "aliases": [
+   "مونتفيدو"
+  ],
+  "facts": {
+   "country": "uy",
+   "capital": true,
+   "pop": 1302954,
+   "lat": -34.9,
+   "elev": 41,
+   "coast": true,
+   "river": true,
+   "qid": "Q1335"
+  }
+ },
+ {
+  "id": "cy_lr",
+  "name": "مونروفيا",
+  "aliases": [],
+  "facts": {
+   "country": "lr",
+   "capital": true,
+   "pop": 1761032,
+   "lat": 6.3,
+   "coast": true,
+   "river": true,
+   "qid": "Q3748"
+  }
+ },
+ {
+  "id": "cy_by",
+  "name": "مينسك",
+  "aliases": [],
+  "facts": {
+   "country": "by",
+   "capital": true,
+   "pop": 1995091,
+   "lat": 53.9,
+   "elev": 280,
+   "river": true,
+   "qid": "Q2280"
+  }
+ },
+ {
+  "id": "cy_bs",
+  "name": "ناساو",
+  "aliases": [
+   "ناسو",
+   "جزيرة ناسو"
+  ],
+  "facts": {
+   "country": "bs",
+   "capital": true,
+   "pop": 227940,
+   "lat": 25.1,
+   "elev": 34,
+   "coast": true,
+   "qid": "Q2467"
+  }
+ },
+ {
+  "id": "cy_mm",
+  "name": "نايبيداو",
+  "aliases": [
+   "نايابيداو",
+   "نايبيدو",
+   "نايبييدو",
+   "نيابايداو"
+  ],
+  "facts": {
+   "country": "mm",
+   "capital": true,
+   "pop": 1160242,
+   "lat": 19.7,
+   "elev": 115,
+   "qid": "Q37400"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_pw",
+  "name": "نجيرولمود",
+  "aliases": [
+   "نغيرولمود",
+   "ملكيوك"
+  ],
+  "facts": {
+   "country": "pw",
+   "capital": true,
+   "pop": 400,
+   "lat": 7.5,
+   "elev": 60,
+   "qid": "Q515229"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_mr",
+  "name": "نواكشوط",
+  "aliases": [
+   "انواكشوط",
+   "عاصمة موريتانيا",
+   "نواقشط",
+   "نواقشوط",
+   "نواكشط",
+   "نوق الشط"
+  ],
+  "facts": {
+   "country": "mr",
+   "capital": true,
+   "pop": 1446761,
+   "lat": 18.1,
+   "elev": 7,
+   "coast": true,
+   "qid": "Q3688"
+  }
+ },
+ {
+  "id": "cy_to",
+  "name": "نوكو ألوفا",
+  "aliases": [
+   "نوكو الفاو"
+  ],
+  "facts": {
+   "country": "to",
+   "capital": true,
+   "pop": 23221,
+   "lat": -21.1,
+   "elev": 3,
+   "coast": true,
+   "qid": "Q38834"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_ne",
+  "name": "نيامي",
+  "aliases": [],
+  "facts": {
+   "country": "ne",
+   "capital": true,
+   "pop": 1496260,
+   "lat": 13.5,
+   "elev": 207,
+   "river": true,
+   "qid": "Q3674"
+  }
+ },
+ {
+  "id": "cy_ke",
+  "name": "نيروبي",
+  "aliases": [
+   "نايروبي"
+  ],
+  "facts": {
+   "country": "ke",
+   "capital": true,
+   "pop": 5545000,
+   "lat": -1.3,
+   "elev": 1661,
+   "qid": "Q3870"
+  }
+ },
+ {
+  "id": "cy_cy",
+  "name": "نيقوسيا",
+  "aliases": [
+   "الأفقوسية"
+  ],
+  "facts": {
+   "country": "cy",
+   "capital": true,
+   "pop": 330000,
+   "lat": 35.2,
+   "elev": 220,
+   "qid": "Q3856"
+  }
+ },
+ {
+  "id": "cy_in",
+  "name": "نيودلهي",
+  "aliases": [
+   "نيو دلهي",
+   "دلهي",
+   "دلهي الجديدة"
+  ],
+  "facts": {
+   "country": "in",
+   "capital": true,
+   "pop": 16800000,
+   "lat": 28.6,
+   "elev": 216,
+   "river": true,
+   "qid": "Q987"
+  }
+ },
+ {
+  "id": "cy_cu",
+  "name": "هافانا",
+  "aliases": [
+   "لا هافانا"
+  ],
+  "facts": {
+   "country": "cu",
+   "capital": true,
+   "pop": 2492618,
+   "lat": 23.1,
+   "elev": 59,
+   "coast": true,
+   "qid": "Q1563"
+  }
+ },
+ {
+  "id": "cy_vn",
+  "name": "هانوي",
+  "aliases": [],
+  "facts": {
+   "country": "vn",
+   "capital": true,
+   "pop": 8717600,
+   "lat": 21,
+   "elev": 16,
+   "river": true,
+   "qid": "Q1858"
+  }
+ },
+ {
+  "id": "cy_zw",
+  "name": "هراري",
+  "aliases": [
+   "عاصمة زيمبابوي"
+  ],
+  "facts": {
+   "country": "zw",
+   "capital": true,
+   "pop": 2150000,
+   "lat": -17.8,
+   "elev": 1492,
+   "qid": "Q3921"
+  }
+ },
+ {
+  "id": "cy_fi",
+  "name": "هلسنكي",
+  "aliases": [],
+  "facts": {
+   "country": "fi",
+   "capital": true,
+   "pop": 694392,
+   "lat": 60.2,
+   "elev": 17,
+   "coast": true,
+   "qid": "Q1757"
+  }
+ },
+ {
+  "id": "cy_sb",
+  "name": "هونيارا",
+  "aliases": [],
+  "facts": {
+   "country": "sb",
+   "capital": true,
+   "pop": 84520,
+   "lat": -9.4,
+   "elev": 29,
+   "coast": true,
+   "river": true,
+   "qid": "Q40921"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_pl",
+  "name": "وارسو",
+  "aliases": [
+   "وارشو",
+   "وارشفا",
+   "فرصوفيا",
+   "فرصوفية"
+  ],
+  "facts": {
+   "country": "pl",
+   "capital": true,
+   "pop": 1862402,
+   "lat": 52.2,
+   "elev": 118,
+   "river": true,
+   "qid": "Q270"
+  }
+ },
+ {
+  "id": "cy_us",
+  "name": "واشنطن",
+  "aliases": [
+   "واشنطن العاصمة",
+   "واشنطن دي سي"
+  ],
+  "facts": {
+   "country": "us",
+   "capital": true,
+   "pop": 689545,
+   "lat": 38.9,
+   "elev": 72,
+   "river": true,
+   "qid": "Q61"
+  }
+ },
+ {
+  "id": "cy_bf",
+  "name": "واغادوغو",
+  "aliases": [],
+  "facts": {
+   "country": "bf",
+   "capital": true,
+   "pop": 2453496,
+   "lat": 12.4,
+   "elev": 305,
+   "qid": "Q3777"
+  }
+ },
+ {
+  "id": "cy_nz",
+  "name": "ويلينغتون",
+  "aliases": [
+   "ولينغتون",
+   "ويلينجتون",
+   "ويلنغتون"
+  ],
+  "facts": {
+   "country": "nz",
+   "capital": true,
+   "pop": 216200,
+   "lat": -41.3,
+   "elev": 0,
+   "coast": true,
+   "qid": "Q23661"
+  }
+ },
+ {
+  "id": "cy_na",
+  "name": "ويندهوك",
+  "aliases": [],
+  "facts": {
+   "country": "na",
+   "capital": true,
+   "pop": 486169,
+   "lat": -22.6,
+   "elev": 1650,
+   "qid": "Q3935"
+  }
+ },
+ {
+  "id": "cy_nr",
+  "name": "يارين",
+  "aliases": [
+   "ضاحية يارين"
+  ],
+  "facts": {
+   "country": "nr",
+   "capital": true,
+   "pop": 747,
+   "lat": -0.5,
+   "elev": 25,
+   "coast": true,
+   "qid": "Q31026"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_ci",
+  "name": "ياموسوكرو",
+  "aliases": [],
+  "facts": {
+   "country": "ci",
+   "capital": true,
+   "pop": 340234,
+   "lat": 6.8,
+   "elev": 214,
+   "qid": "Q3768"
+  },
+  "hard": true
+ },
+ {
+  "id": "cy_cm",
+  "name": "ياوندي",
+  "aliases": [],
+  "facts": {
+   "country": "cm",
+   "capital": true,
+   "pop": 2440462,
+   "lat": 3.9,
+   "elev": 764,
+   "qid": "Q3808"
+  }
+ },
+ {
+  "id": "cy_am",
+  "name": "يريفان",
+  "aliases": [
+   "يريڤان"
+  ],
+  "facts": {
+   "country": "am",
+   "capital": true,
+   "pop": 1106300,
+   "lat": 40.2,
+   "elev": 987,
+   "river": true,
+   "qid": "Q1953"
+  }
+ }
+]

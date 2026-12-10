@@ -24,7 +24,7 @@ const wide = async (where) => {
 await page.goto(`${URL_BASE}/admin`);
 await page.getByLabel('كلمة المرور').fill('test-pass');
 await page.getByRole('button', { name: 'دخول' }).click();
-await page.getByRole('tab', { name: 'كرة القدم' }).click();
+await page.getByRole('tab', { name: '⚽ لاعبين' }).click();
 await page.getByLabel('توزيع اللاعبين').waitFor();
 const split = await page.getByLabel('توزيع اللاعبين').textContent();
 check('shows the world / Saudi / Arab split with the targets', /الهدف 60٪/.test(split) && /الهدف 30٪/.test(split) && /الهدف 10٪/.test(split), split);
@@ -93,7 +93,7 @@ const after = (await admin('/content')).content;
 check('saving everyday content never drops the footballers', put.ok && after.items.some((i) => i.id === added.id) && after.items.filter((i) => i.section === 'football').length === before.items.filter((i) => i.section === 'football').length);
 
 // --- Archive ---
-await page.getByRole('tab', { name: 'كرة القدم' }).click();
+await page.getByRole('tab', { name: '⚽ لاعبين' }).click();
 await page.getByLabel('ابحث عن لاعب').fill('مصعب');
 await page.getByRole('button', { name: 'تعديل مصعب الجوير' }).click();
 await page.getByRole('button', { name: 'أرشفة' }).click();
@@ -103,7 +103,7 @@ await page.getByRole('button', { name: 'تعديل مصعب الجوير' }).wai
 check('archived players are listed apart', true);
 
 // --- Section settings ---
-await page.getByRole('switch', { name: /قسم كرة القدم في اللعبة/ }).waitFor().catch(() => {});
+await page.getByRole('switch', { name: /قسم اللاعبين في اللعبة/ }).waitFor().catch(() => {});
 await page.getByRole('radio', { name: /للمشتركين فقط/ }).click();
 await page.getByText('✅ تم الحفظ').waitFor();
 check('free / subscribers choice saved', (await admin('/overview')).settings.footballPaidOnly === true);

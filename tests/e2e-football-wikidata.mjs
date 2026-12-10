@@ -70,7 +70,7 @@ const before = (await football()).length;
 await page.goto(`${URL_BASE}/admin`);
 await page.getByLabel('كلمة المرور').fill('test-pass');
 await page.getByRole('button', { name: 'دخول' }).click();
-await page.getByRole('tab', { name: 'كرة القدم' }).click();
+await page.getByRole('tab', { name: '⚽ لاعبين' }).click();
 
 // --- 1. The list: real players not in the game, the group furthest below its share first ---
 await page.getByRole('button', { name: 'اعرض القائمة' }).click();

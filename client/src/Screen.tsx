@@ -205,7 +205,7 @@ function TvHiding({ s }: { s: ScreenState }) {
   const cards = !!s.cardDeck?.length;
   return (
     <section className="tv-center">
-      <h2 className="tv-title">{s.section === 'football' ? 'كل لاعب يخبّئ لاعب كرة قدم في صندوقه ⚽' : s.section === 'artists' ? 'كل لاعب يخبّئ فناناً في صندوقه 🎤' : 'كل لاعب يخبّئ شيئاً في صندوقه 🤫'}{cards && ' ويسحب كرت مساعدة 🃏'}</h2>
+      <h2 className="tv-title">{s.section === 'football' ? 'كل لاعب يخبّئ لاعب كرة قدم في صندوقه ⚽' : s.section === 'artists' ? 'كل لاعب يخبّئ فناناً في صندوقه 🎤' : s.section === 'cities' ? 'كل لاعب يخبّئ عاصمة في صندوقه 🏙️' : 'كل لاعب يخبّئ شيئاً في صندوقه 🤫'}{cards && ' ويسحب كرت مساعدة 🃏'}</h2>
       <ul className="tv-players">
         {s.players.map((p, i) => (
           <li key={p.id} className={p.hasHidden && (!cards || p.hasCard) ? 'ready' : ''}>

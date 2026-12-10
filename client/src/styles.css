@@ -865,6 +865,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .review .warn { background: var(--card2); border-inline-start: 4px solid var(--accent); padding: 8px 12px; border-radius: 8px; }
 .review-tools { margin: 6px 0; }
 .review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.review-sections { margin: 8px 0; }
 .review-busy { font-weight: 700; }
 .review-section { margin-top: 16px; }
 .review-section h3 { margin: 0 0 4px; }

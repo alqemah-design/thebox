@@ -7,7 +7,9 @@ import itemsJson from '../../content/items.json';
 import questionsJson from '../../content/questions.json';
 import playersJson from '../../content/football/players.json';
 import artistsJson from '../../content/artists/artists.json';
+import citiesJson from '../../content/cities/cities.json';
 import { artistItem, artistsContent, type ArtistFacts } from './artists';
+import { cityItem, citiesContent, type CityFacts } from './cities';
 import { FACT_SECTION_IDS } from './sections';
 import { normalizeArabic } from './arabicNormalize';
 import { sectionOf, setContent, type ContentPack } from './content';
@@ -25,8 +27,9 @@ import type { Attribute, Item, Question, SectionId } from './types';
  * 5: 100 more hidden items (281 in all), answered on every question; a few names moved to their own item.
  * 6: the football section: footballers, and questions about nationality, clubs, leagues, position,
  *    age and trophies.
+ * 9: «مغرفة» is no longer another name for the spoon (the ladle is its own thing).
  */
-export const CONTENT_REVISION = 8;
+export const CONTENT_REVISION = 9;
 
 /** Other names that now belong to their own built-in item (e.g. «فنجان» is no longer the cup). */
 const RETIRED_ALIASES: Record<string, string[]> = {
@@ -38,6 +41,8 @@ const RETIRED_ALIASES: Record<string, string[]> = {
   mabkhara: ['بخور'],
   // «طاقية» became its own thing (taqiyah).
   cap: ['طاقية'],
+  // A ladle is not a spoon; «مغرفة» is left free for its own item.
+  spoon: ['مغرفة', 'مغرفه'],
 };
 
 /** Wordings that now belong to a newer, more precise question (removed from the old one on merge). */
@@ -66,15 +71,17 @@ const REWORDED: Record<string, [string, string]> = {
 
 const FOOTBALL_CONTENT = footballContent();
 const ARTISTS_CONTENT = artistsContent();
+const CITIES_CONTENT = citiesContent();
 type PlayerJson = { id: string; name: string; aliases: string[]; facts: PlayerFacts; hard?: boolean };
 type ArtistJson = { id: string; name: string; aliases: string[]; facts: ArtistFacts; hard?: boolean };
+type CityJson = { id: string; name: string; aliases: string[]; facts: CityFacts; hard?: boolean };
 
-/** The built-in content shipped with the game: everyday things, and the football and artists sections. */
+/** The built-in content shipped with the game: everyday things, and the football, artists and cities sections. */
 export const DEFAULT_CONTENT: ContentPack = Object.freeze({
   version: 0,
-  attributes: [...(attributesJson as Attribute[]), ...FOOTBALL_CONTENT.attributes, ...ARTISTS_CONTENT.attributes],
-  items: [...(itemsJson as Item[]), ...(playersJson as PlayerJson[]).map((p) => playerItem(p)), ...(artistsJson as ArtistJson[]).map((p) => artistItem(p))],
-  questions: [...(questionsJson as Question[]), ...FOOTBALL_CONTENT.questions, ...ARTISTS_CONTENT.questions],
+  attributes: [...(attributesJson as Attribute[]), ...FOOTBALL_CONTENT.attributes, ...ARTISTS_CONTENT.attributes, ...CITIES_CONTENT.attributes],
+  items: [...(itemsJson as Item[]), ...(playersJson as PlayerJson[]).map((p) => playerItem(p)), ...(artistsJson as ArtistJson[]).map((p) => artistItem(p)), ...(citiesJson as CityJson[]).map((p) => cityItem(p))],
+  questions: [...(questionsJson as Question[]), ...FOOTBALL_CONTENT.questions, ...ARTISTS_CONTENT.questions, ...CITIES_CONTENT.questions],
   avatars: DEFAULT_AVATARS,
   baseRevision: CONTENT_REVISION,
 }) as ContentPack;

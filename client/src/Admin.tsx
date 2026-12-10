@@ -5,6 +5,7 @@ import { CardsTab } from './AdminCards';
 import { ContentTab } from './AdminContent';
 import { FootballTab } from './AdminFootball';
 import { SectionTab } from './AdminSection';
+import { CitiesTab } from './AdminCities';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
 import { ReviewTab } from './AdminReview';
 import { StatsTab } from './AdminStats';
@@ -106,14 +107,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
   ['content', 'المحتوى'],
   ['review', '🤖 الاقتراحات'],
-  ['football', 'كرة القدم'],
-  ['artists', '🎤 الفنانون'],
+  ['football', '⚽ لاعبين'],
+  ['artists', '🎤 فنانين'],
+  ['cities', '🏙️ عواصم'],
   ['cards', 'الكروت'],
   ['timers', 'المؤقتات والاقتراحات'],
   ['rooms', 'الرومات'],
@@ -180,6 +182,7 @@ export function AdminPanel() {
           {tab === 'cards' && <CardsTab settings={data.settings} onSaved={load} />}
           {tab === 'football' && <FootballTab settings={data.settings} onSaved={load} />}
           {tab === 'artists' && <SectionTab section="artists" settings={data.settings} onSaved={load} />}
+          {tab === 'cities' && <CitiesTab settings={data.settings} onSaved={load} />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
           {tab === 'log' && <LogTab />}

@@ -45,5 +45,13 @@
     "MAILER": "console"
   },
 
+  // Cloudflare builds of other branches run `wrangler preview`, which needs its own values.
+  "previews": {
+    "vars": {
+      "ROOMS_PER_IP": "20",
+      "MAILER": "console"
+    }
+  },
+
   "observability": { "enabled": true }
 }

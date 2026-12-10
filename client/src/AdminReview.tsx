@@ -2,6 +2,7 @@
 // and other names / wordings of existing ones, plus ideas Claude suggests. The owner approves or rejects each one.
 import { useEffect, useRef, useState } from 'react';
 import type { Answer, EditData, MergeData, NewItemData, NewQuestionData, Suggestion, SuggestionStatus } from '../../src/shared/contentReview';
+import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import { api, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
 import { AiCheckSettings } from './AdminFootball';
@@ -204,7 +205,7 @@ function Card({ s, data, onDecide, onEdit }: {
     setWorking(true);
     try { await fn(); } finally { setWorking(false); }
   };
-  const kindLabel = s.kind === 'item' ? 'شيء' : 'سؤال';
+  const kindLabel = s.kind === 'question' ? 'سؤال' : d.section ? SECTION_LABELS[d.section].one : 'شيء';
   return (
     <li className="unmatched-item review-card" data-testid="review-card">
       <div className="unmatched-head">
@@ -304,6 +305,8 @@ function EditDetails({ d, before, attrs }: { d: EditData; before?: { yes: string
 }
 
 type PromptKind = 'items' | 'questions' | 'review';
+type ImportSection = 'general' | 'football' | 'artists' | 'cities';
+const IMPORT_SECTIONS: ImportSection[] = ['general', 'football', 'artists', 'cities'];
 const PROMPT_KINDS: [PromptKind, string][] = [['items', 'أشياء جديدة'], ['questions', 'أسئلة جديدة'], ['review', 'راجع إجابات أشياء موجودة']];
 interface ImportReply {
   added: { new: number; merge: number; edit: number };
@@ -318,7 +321,9 @@ interface ImportReply {
  * paste them in the chat, then import the file it gives back. Everything goes to the lists below.
  */
 function OutsideAi({ onImported }: { onImported: (msg: string) => void }) {
+  const [section, setSection] = useState<ImportSection>('general');
   const [kind, setKind] = useState<PromptKind>('items');
+  const general = section === 'general';
   const [note, setNote] = useState('');
   const [copyText, setCopyText] = useState('');
   const [open, setOpen] = useState(false);
@@ -326,11 +331,11 @@ function OutsideAi({ onImported }: { onImported: (msg: string) => void }) {
 
   const copy = async () => {
     setNote('');
-    const r = await api<{ text: string }>(`/review/prompt?kind=${kind}`);
+    const r = await api<{ text: string }>(general ? `/review/prompt?kind=${kind}` : `/review/prompt?section=${section}`);
     if (!r.ok) return setNote(r.error ?? 'تعذّر التحميل');
     try {
       await navigator.clipboard.writeText(r.text);
-      setNote(kind === 'review' ? 'نُسخت التعليمات ✅ الصقها في المحادثة وأرفق معها ملف «📤 صدّر».' : 'نُسخت التعليمات ✅ الصقها في أي محادثة ذكاء اصطناعي، ثم استورد الملف الذي يعطيك.');
+      setNote(general && kind === 'review' ? 'نُسخت التعليمات ✅ الصقها في المحادثة وأرفق معها ملف «📤 صدّر».' : 'نُسخت التعليمات ✅ الصقها في أي محادثة ذكاء اصطناعي، ثم استورد الملف الذي يعطيك.');
     } catch {
       setCopyText(r.text); // no clipboard (http, old browser): show it to copy by hand
     }
@@ -356,16 +361,31 @@ function OutsideAi({ onImported }: { onImported: (msg: string) => void }) {
         استخدم أي نموذج (مثل Claude أو ChatGPT في المتصفح) بلا مفتاح ولا تكلفة هنا: انسخ التعليمات، الصقها في المحادثة،
         ثم استورد الملف الذي يعطيك. كل ما في الملف يذهب للقوائم بالأسفل بشارة «مستورد»، ولا يُضاف شيء إلا بموافقتك.
       </p>
+      <div className="fb-chips review-sections" role="radiogroup" aria-label="القسم">
+        {IMPORT_SECTIONS.map((id) => (
+          <button key={id} role="radio" aria-checked={section === id} className={`fb-chip${section === id ? ' on' : ''}`} onClick={() => { setSection(id); setNote(''); }}>
+            {SECTION_LABELS[id].icon} {SECTION_LABELS[id].title}
+          </button>
+        ))}
+      </div>
+      {!general && (
+        <p className="hint small">
+          يقترح النموذج أسماء {SECTION_LABELS[section].many} مع معلوماتها (البلد، سنة الميلاد، عدد السكان…)، واللعبة تحسب الإجابات منها.
+          راجع المعلومات قبل الموافقة: عند الموافقة يُضاف لتبويب «{SECTION_LABELS[section].icon} {SECTION_LABELS[section].title}».
+        </p>
+      )}
       <div className="review-actions">
-        <label className="review-kind">
-          <span>المطلوب:</span>
-          <select value={kind} onChange={(e) => setKind(e.target.value as PromptKind)} aria-label="نوع التعليمات">
-            {PROMPT_KINDS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-          </select>
-        </label>
+        {general && (
+          <label className="review-kind">
+            <span>المطلوب:</span>
+            <select value={kind} onChange={(e) => setKind(e.target.value as PromptKind)} aria-label="نوع التعليمات">
+              {PROMPT_KINDS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+            </select>
+          </label>
+        )}
         <button className="btn" onClick={copy} data-testid="review-copy">📋 انسخ التعليمات</button>
         <button className="btn" onClick={() => setOpen(true)} data-testid="review-import">📥 استورد</button>
-        <button className="btn ghost" disabled={busy} onClick={download} data-testid="review-export">📤 صدّر</button>
+        {general && <button className="btn ghost" disabled={busy} onClick={download} data-testid="review-export">📤 صدّر</button>}
       </div>
       {note && <p role="status" className="small">{note}</p>}
       {copyText && (
@@ -376,12 +396,12 @@ function OutsideAi({ onImported }: { onImported: (msg: string) => void }) {
           <div className="sheet-actions"><button className="btn primary" onClick={() => setCopyText('')}>تم</button></div>
         </Sheet>
       )}
-      {open && <ImportSheet onClose={(m) => { setOpen(false); if (m) onImported(m); }} />}
+      {open && <ImportSheet section={section} onClose={(m) => { setOpen(false); if (m) onImported(m); }} />}
     </details>
   );
 }
 
-function ImportSheet({ onClose }: { onClose: (msg?: string) => void }) {
+function ImportSheet({ section, onClose }: { section: ImportSection; onClose: (msg?: string) => void }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -395,7 +415,7 @@ function ImportSheet({ onClose }: { onClose: (msg?: string) => void }) {
   const send = async () => {
     setErr('');
     setBusy(true);
-    const r = await api<ImportReply>('/review/import', { method: 'POST', body: JSON.stringify({ text }) });
+    const r = await api<ImportReply>('/review/import', { method: 'POST', body: JSON.stringify({ text, section }) });
     setBusy(false);
     if (!r.ok) return setErr(r.error ?? 'تعذّر الاستيراد');
     setReport(r);
@@ -415,7 +435,7 @@ function ImportSheet({ onClose }: { onClose: (msg?: string) => void }) {
 
   return (
     <Sheet label="استيراد ملف">
-      <h3>📥 استيراد ملف</h3>
+      <h3>📥 استيراد ملف · {SECTION_LABELS[section].icon} {SECTION_LABELS[section].title}</h3>
       {!report ? (
         <>
           <p className="hint small">اختر ملف JSON، أو الصق رد النموذج كما هو (حتى لو كان داخل ```json).</p>

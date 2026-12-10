@@ -6,11 +6,11 @@ export type ShownAnswer = Answer | 'masked';
 export type CardId = 'shield' | 'silence' | 'secret' | 'hint' | 'lock' | 'extra' | 'safe' | 'luck';
 
 /**
- * Content sections: the everyday things (default), footballers, artists, and free play (players hide
+ * Content sections: the everyday things (default), footballers, artists, cities, and free play (players hide
  * anything they like, ask any question, and answer for their own box: nothing comes from the game).
- * Footballers and artists are «facts» sections (see sections.ts).
+ * Footballers, artists and cities are «facts» sections (see sections.ts).
  */
-export type SectionId = 'general' | 'football' | 'artists' | 'free';
+export type SectionId = 'general' | 'football' | 'artists' | 'cities' | 'free';
 
 export interface Attribute {
   id: string;
@@ -35,7 +35,7 @@ export interface Item {
   /** Absent for the general section. */
   section?: SectionId;
   /** Facts sections: the facts its answers are worked out from (yes/sometimes are derived, see sections.ts). */
-  facts?: import('./football').PlayerFacts | import('./artists').ArtistFacts;
+  facts?: import('./football').PlayerFacts | import('./artists').ArtistFacts | import('./cities').CityFacts;
 }
 
 export interface Question {

@@ -5,6 +5,7 @@
 import {
   ARTISTS, artistGroup, artistHint, artistItem, artistsContent, cleanArtistFacts, deriveArtistAnswers, type ArtistFacts,
 } from './artists';
+import { CITIES, cityGroup, cityHint, cityItem, citiesContent, cleanCityFacts, deriveCityAnswers, type CityFacts } from './cities';
 import { FOOTBALL, cleanFacts, deriveAnswers, footballContent, footballHint, playerItem, type PlayerFacts } from './football';
 import type { Attribute, Item, Question, SectionId } from './types';
 
@@ -33,10 +34,10 @@ export interface FactSection {
   group(facts: object): string;
 }
 
-export const FACT_SECTIONS: Record<'football' | 'artists', FactSection> = {
+export const FACT_SECTIONS: Record<'football' | 'artists' | 'cities', FactSection> = {
   football: {
     id: FOOTBALL,
-    name: 'كرة القدم',
+    name: 'لاعبين',
     icon: '⚽',
     hideTitle: 'خبّئ لاعباً ⚽',
     placeholder: 'مثلاً: سالم الدوسري، ميسي…',
@@ -50,7 +51,7 @@ export const FACT_SECTIONS: Record<'football' | 'artists', FactSection> = {
   },
   artists: {
     id: ARTISTS,
-    name: 'الفنانون',
+    name: 'فنانين',
     icon: '🎤',
     hideTitle: 'خبّئ فناناً 🎤',
     placeholder: 'مثلاً: محمد عبده، عادل إمام…',
@@ -62,12 +63,26 @@ export const FACT_SECTIONS: Record<'football' | 'artists', FactSection> = {
     hint: (f, rng) => artistHint(f as ArtistFacts, rng),
     group: (f) => artistGroup(f as ArtistFacts),
   },
+  cities: {
+    id: CITIES,
+    name: 'عواصم',
+    icon: '🏙️',
+    hideTitle: 'خبّئ عاصمة 🏙️',
+    placeholder: 'مثلاً: الرياض، باريس…',
+    one: 'عاصمة',
+    content: citiesContent,
+    clean: (raw) => cleanCityFacts(raw),
+    derive: (f) => deriveCityAnswers(f as CityFacts),
+    item: (p) => cityItem({ ...p, facts: p.facts as CityFacts }),
+    hint: (f, rng) => cityHint(f as CityFacts, rng),
+    group: (f) => cityGroup(f as CityFacts),
+  },
 };
 
 /** Sections whose items are worked out from facts. */
 export const FACT_SECTION_IDS = Object.keys(FACT_SECTIONS) as (keyof typeof FACT_SECTIONS)[];
 /** Sections that hold content (items, properties, questions). */
-export const CONTENT_SECTIONS: SectionId[] = ['general', 'football', 'artists'];
+export const CONTENT_SECTIONS: SectionId[] = ['general', 'football', 'artists', 'cities'];
 
 export const factSection = (id: unknown): FactSection | undefined => FACT_SECTIONS[id as keyof typeof FACT_SECTIONS];
 export { PLAYABLE_SECTIONS, isSectionId, sectionAccess } from './sectionLabels';

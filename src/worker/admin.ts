@@ -17,7 +17,9 @@ import {
 import { AiError, type AiJson } from './footballAi';
 import { ReviewStore, reviewStep } from './contentReview';
 import { ApplyError, NAME_MAX, TEXT_MAX, applySuggestion, missingAnswers, type Answer, type EditData, type Snapshot, type MergeData, type NewItemData, type NewQuestionData } from '../shared/contentReview';
-import { IMPORT_MAX_CHARS, ImportError, exportPack, importPrompt, importRef, parseImportText, readImport } from '../shared/contentImport';
+import {
+  IMPORT_MAX_CHARS, ImportError, exportPack, importPrompt, importRef, isFactImportSection, parseImportText, sectionImportPrompt, readFactsImport, readImport,
+} from '../shared/contentImport';
 import { cleanText } from '../shared/sanitize';
 import { SectionItemError, setSectionItemDisabled, upsertSectionItem, type SectionItemInput } from '../shared/sectionAdmin';
 import type { SectionId } from '../shared/types';
@@ -343,7 +345,11 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
     }
     // ----- Content made with an AI outside the panel: instructions, export, import (no key needed) -----
     if (path === '/review/prompt' && req.method === 'GET') {
-      const kind = new URL(req.url).searchParams.get('kind');
+      const params = new URL(req.url).searchParams;
+      const section = params.get('section') ?? 'general';
+      if (isFactImportSection(section)) return reply({ ok: true, text: sectionImportPrompt(section, await d.content.get()) });
+      if (section !== 'general') return reply({ ok: false, error: 'قسم غير معروف' }, 400);
+      const kind = params.get('kind');
       if (kind !== 'items' && kind !== 'questions' && kind !== 'review') return reply({ ok: false, error: 'نوع غير معروف' }, 400);
       const pack = await d.content.get();
       return reply({ ok: true, text: importPrompt(kind, pack, await new ReviewStore(d.db).snapshot(pack, Date.now())) });
@@ -355,24 +361,35 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
     if (path === '/review/import' && req.method === 'POST') {
       if (Number(req.headers.get('content-length') ?? 0) > IMPORT_MAX_CHARS * 4) return reply({ ok: false, error: 'الملف أكبر من المسموح (١ ميجابايت)' }, 413);
       let text: unknown;
+      let section: unknown;
       try {
-        text = ((await req.json()) as { text?: unknown })?.text;
+        ({ text, section = 'general' } = (await req.json()) as { text?: unknown; section?: unknown });
       } catch {
         return reply({ ok: false, error: 'طلب غير صالح' }, 400);
       }
       if (typeof text !== 'string' || !text.trim()) return reply({ ok: false, error: 'الملف فارغ' }, 400);
+      if (section !== 'general' && !isFactImportSection(section)) return reply({ ok: false, error: 'قسم غير معروف' }, 400);
       const store = new ReviewStore(d.db);
       const now = Date.now();
       const pack = await d.content.get();
       let result;
       try {
         const raw = parseImportText(text);
-        // The snapshot its answers were written against; without one (no «ref», or too old), as of now.
-        let ref = importRef(raw);
-        const known = ref ? await store.snapshotById(ref) : null;
-        if (!known) ref = await store.snapshot(pack, now);
-        result = readImport(raw, pack, ref ?? undefined);
-        if (!known) result.warnings.unshift('الملف بلا رقم «ref» صالح: اعتُبرت إجاباته مكتوبة الآن، فراجع أن النموذج عرف كل الأسئلة والأشياء الحالية');
+        if (isFactImportSection(section)) {
+          // Footballers, artists: names and facts, the answers worked out from them (no snapshot needed).
+          const fileSection = (raw as { section?: unknown } | null)?.section;
+          if (fileSection !== undefined && fileSection !== section) throw new ImportError(`هذا الملف لقسم آخر (${String(fileSection)}): اختر القسم الصحيح قبل الاستيراد`);
+          result = readFactsImport(raw, pack, section);
+        } else {
+          const fileSection = (raw as { section?: unknown } | null)?.section;
+          if (isFactImportSection(fileSection)) throw new ImportError('هذا الملف لقسم آخر: اختر القسم الصحيح قبل الاستيراد');
+          // The snapshot its answers were written against; without one (no «ref», or too old), as of now.
+          let ref = importRef(raw);
+          const known = ref ? await store.snapshotById(ref) : null;
+          if (!known) ref = await store.snapshot(pack, now);
+          result = readImport(raw, pack, ref ?? undefined);
+          if (!known) result.warnings.unshift('الملف بلا رقم «ref» صالح: اعتُبرت إجاباته مكتوبة الآن، فراجع أن النموذج عرف كل الأسئلة والأشياء الحالية');
+        }
       } catch (err) {
         if (err instanceof ImportError) return reply({ ok: false, error: err.message }, 400);
         throw err;

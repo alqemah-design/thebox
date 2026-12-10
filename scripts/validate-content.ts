@@ -59,7 +59,7 @@ for (const a of ATTRIBUTES.filter((x) => sectionOf(x) === 'general')) {
 }
 
 const count = (list: { section?: string }[], sec: string) => list.filter((x) => sectionOf(x as never) === sec).length;
-console.log(`الأصناف: ${count(ITEMS, 'general')} | الأسئلة: ${count(QUESTIONS, 'general')} | لاعبو كرة القدم: ${count(ITEMS, 'football')} | أسئلة كرة القدم: ${count(QUESTIONS, 'football')}`);
+console.log(`الأصناف: ${count(ITEMS, 'general')} | الأسئلة: ${count(QUESTIONS, 'general')} | لاعبو كرة القدم: ${count(ITEMS, 'football')} | أسئلة كرة القدم: ${count(QUESTIONS, 'football')} | الفنانون: ${count(ITEMS, 'artists')} | العواصم: ${count(ITEMS, 'cities')} | أسئلة العواصم: ${count(QUESTIONS, 'cities')}`);
 for (const w of warnings) console.log(`⚠️  ${w}`);
 for (const e of errors) console.log(`❌ ${e}`);
 if (errors.length) process.exit(1);

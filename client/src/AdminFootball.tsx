@@ -82,7 +82,7 @@ export function FootballTab({ settings, onSaved }: { settings: Settings; onSaved
         في قسم كرة القدم يخبّئ كل لاعب نجم كرة قدم حالياً أو معتزلاً، ويسأل الباقون عن جنسيته وناديه ومركزه وعمره وبطولاته.
         لكل لاعب معلومات قليلة، واللعبة تحسب منها إجابات كل الأسئلة، والعمر يُحسب لليوم تلقائياً.
       </p>
-      <Toggle label="قسم كرة القدم في اللعبة" help="يظهر للمضيف في اللوبي ليختار بين «أشياء عامة» و«كرة القدم»" checked={settings.footballEnabled} onChange={(v) => saveSetting({ footballEnabled: v })} />
+      <Toggle label="قسم اللاعبين في اللعبة" help="يظهر للمضيف في اللوبي ليختار بين «عام» و«لاعبين» و«فنانين»" checked={settings.footballEnabled} onChange={(v) => saveSetting({ footballEnabled: v })} />
       {settings.footballEnabled && (
         <>
           <h2>لمن القسم؟</h2>

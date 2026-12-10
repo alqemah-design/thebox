@@ -1,0 +1,1405 @@
+{
+ "ad": {
+  "name": "أندورا",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true
+ },
+ "ae": {
+  "name": "الإمارات",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "also": [
+   "الامارات"
+  ],
+  "region": "gulf"
+ },
+ "af": {
+  "name": "أفغانستان",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "ag": {
+  "name": "أنتيغوا وباربودا",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "al": {
+  "name": "ألبانيا",
+  "cont": "eu",
+  "langs": []
+ },
+ "am": {
+  "name": "أرمينيا",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "ao": {
+  "name": "أنغولا",
+  "cont": "af",
+  "langs": [
+   "pt"
+  ]
+ },
+ "ar": {
+  "name": "الأرجنتين",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ]
+ },
+ "at": {
+  "name": "النمسا",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true,
+  "eu": true
+ },
+ "au": {
+  "name": "أستراليا",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ]
+ },
+ "az": {
+  "name": "أذربيجان",
+  "cont": "as",
+  "langs": []
+ },
+ "ba": {
+  "name": "البوسنة والهرسك",
+  "cont": "eu",
+  "langs": []
+ },
+ "bb": {
+  "name": "باربادوس",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "bd": {
+  "name": "بنغلاديش",
+  "cont": "as",
+  "langs": []
+ },
+ "be": {
+  "name": "بلجيكا",
+  "cont": "eu",
+  "langs": [
+   "fr"
+  ],
+  "eu": true
+ },
+ "bf": {
+  "name": "بوركينا فاسو",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ],
+  "landlocked": true
+ },
+ "bg": {
+  "name": "بلغاريا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "bh": {
+  "name": "البحرين",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "gulf",
+  "island": true
+ },
+ "bi": {
+  "name": "بوروندي",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "en"
+  ],
+  "landlocked": true
+ },
+ "bj": {
+  "name": "بنين",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ]
+ },
+ "bn": {
+  "name": "بروناي",
+  "cont": "as",
+  "langs": []
+ },
+ "bo": {
+  "name": "بوليفيا",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ],
+  "landlocked": true
+ },
+ "br": {
+  "name": "البرازيل",
+  "cont": "sa",
+  "langs": [
+   "pt"
+  ]
+ },
+ "bs": {
+  "name": "البهاما",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "bt": {
+  "name": "بوتان",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "bw": {
+  "name": "بوتسوانا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ],
+  "landlocked": true
+ },
+ "by": {
+  "name": "بيلاروس",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true
+ },
+ "bz": {
+  "name": "بليز",
+  "cont": "na",
+  "langs": [
+   "en"
+  ]
+ },
+ "ca": {
+  "name": "كندا",
+  "cont": "na",
+  "langs": [
+   "fr",
+   "en"
+  ]
+ },
+ "cd": {
+  "name": "الكونغو الديمقراطية",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ]
+ },
+ "cf": {
+  "name": "أفريقيا الوسطى",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ],
+  "landlocked": true
+ },
+ "cg": {
+  "name": "الكونغو",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ]
+ },
+ "ch": {
+  "name": "سويسرا",
+  "cont": "eu",
+  "langs": [
+   "fr"
+  ],
+  "landlocked": true
+ },
+ "ci": {
+  "name": "ساحل العاج",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ],
+  "also": [
+   "كوت ديفوار"
+  ]
+ },
+ "cl": {
+  "name": "تشيلي",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ]
+ },
+ "cm": {
+  "name": "الكاميرون",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "en"
+  ]
+ },
+ "cn": {
+  "name": "الصين",
+  "cont": "as",
+  "langs": []
+ },
+ "co": {
+  "name": "كولومبيا",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ]
+ },
+ "cr": {
+  "name": "كوستاريكا",
+  "cont": "na",
+  "langs": [
+   "es"
+  ]
+ },
+ "cu": {
+  "name": "كوبا",
+  "cont": "na",
+  "langs": [
+   "es"
+  ],
+  "island": true
+ },
+ "cv": {
+  "name": "الرأس الأخضر",
+  "cont": "af",
+  "langs": [
+   "pt"
+  ],
+  "island": true
+ },
+ "cy": {
+  "name": "قبرص",
+  "cont": "eu",
+  "langs": [],
+  "eu": true,
+  "island": true
+ },
+ "cz": {
+  "name": "التشيك",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true,
+  "eu": true
+ },
+ "de": {
+  "name": "ألمانيا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "dj": {
+  "name": "جيبوتي",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "ar"
+  ],
+  "region": "other"
+ },
+ "dk": {
+  "name": "الدنمارك",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "dm": {
+  "name": "دومينيكا",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "do": {
+  "name": "جمهورية الدومينيكان",
+  "cont": "na",
+  "langs": [
+   "es"
+  ],
+  "island": true
+ },
+ "dz": {
+  "name": "الجزائر",
+  "cont": "af",
+  "langs": [
+   "ar"
+  ],
+  "region": "maghreb"
+ },
+ "ec": {
+  "name": "الإكوادور",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ]
+ },
+ "ee": {
+  "name": "إستونيا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "eg": {
+  "name": "مصر",
+  "cont": "af",
+  "langs": [
+   "ar"
+  ],
+  "region": "egypt"
+ },
+ "er": {
+  "name": "إريتريا",
+  "cont": "af",
+  "langs": [
+   "en",
+   "ar"
+  ]
+ },
+ "es": {
+  "name": "إسبانيا",
+  "cont": "eu",
+  "langs": [
+   "es"
+  ],
+  "eu": true
+ },
+ "et": {
+  "name": "إثيوبيا",
+  "cont": "af",
+  "langs": [],
+  "landlocked": true
+ },
+ "fi": {
+  "name": "فنلندا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "fj": {
+  "name": "فيجي",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "fm": {
+  "name": "ميكرونيسيا",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "fr": {
+  "name": "فرنسا",
+  "cont": "eu",
+  "langs": [
+   "fr"
+  ],
+  "eu": true
+ },
+ "ga": {
+  "name": "الغابون",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ]
+ },
+ "gb": {
+  "name": "بريطانيا",
+  "cont": "eu",
+  "langs": [
+   "en"
+  ],
+  "also": [
+   "المملكة المتحدة",
+   "إنجلترا",
+   "انجلترا"
+  ],
+  "island": true
+ },
+ "gd": {
+  "name": "غرنادة",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "ge": {
+  "name": "جورجيا",
+  "cont": "as",
+  "langs": []
+ },
+ "gh": {
+  "name": "غانا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "gm": {
+  "name": "غامبيا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "gn": {
+  "name": "غينيا",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ]
+ },
+ "gq": {
+  "name": "غينيا الاستوائية",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "es",
+   "pt"
+  ]
+ },
+ "gr": {
+  "name": "اليونان",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "gt": {
+  "name": "غواتيمالا",
+  "cont": "na",
+  "langs": [
+   "es"
+  ]
+ },
+ "gw": {
+  "name": "غينيا بيساو",
+  "cont": "af",
+  "langs": [
+   "pt"
+  ]
+ },
+ "gy": {
+  "name": "غيانا",
+  "cont": "sa",
+  "langs": [
+   "en"
+  ]
+ },
+ "hn": {
+  "name": "هندوراس",
+  "cont": "na",
+  "langs": [
+   "es"
+  ]
+ },
+ "hr": {
+  "name": "كرواتيا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "ht": {
+  "name": "هايتي",
+  "cont": "na",
+  "langs": [
+   "fr"
+  ],
+  "island": true
+ },
+ "hu": {
+  "name": "المجر",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true,
+  "eu": true
+ },
+ "id": {
+  "name": "إندونيسيا",
+  "cont": "as",
+  "langs": [],
+  "island": true
+ },
+ "ie": {
+  "name": "أيرلندا",
+  "cont": "eu",
+  "langs": [
+   "en"
+  ],
+  "island": true,
+  "eu": true
+ },
+ "in": {
+  "name": "الهند",
+  "cont": "as",
+  "langs": [
+   "en"
+  ]
+ },
+ "iq": {
+  "name": "العراق",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "iraq"
+ },
+ "ir": {
+  "name": "إيران",
+  "cont": "as",
+  "langs": []
+ },
+ "is": {
+  "name": "آيسلندا",
+  "cont": "eu",
+  "langs": [],
+  "island": true
+ },
+ "it": {
+  "name": "إيطاليا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "jm": {
+  "name": "جامايكا",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "jo": {
+  "name": "الأردن",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "levant"
+ },
+ "jp": {
+  "name": "اليابان",
+  "cont": "as",
+  "langs": [],
+  "island": true
+ },
+ "ke": {
+  "name": "كينيا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "kg": {
+  "name": "قرغيزستان",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "kh": {
+  "name": "كمبوديا",
+  "cont": "as",
+  "langs": []
+ },
+ "ki": {
+  "name": "كيريباتي",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "km": {
+  "name": "جزر القمر",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "ar"
+  ],
+  "region": "other",
+  "island": true
+ },
+ "kn": {
+  "name": "سانت كيتس ونيفيس",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "kp": {
+  "name": "كوريا الشمالية",
+  "cont": "as",
+  "langs": []
+ },
+ "kr": {
+  "name": "كوريا الجنوبية",
+  "cont": "as",
+  "langs": []
+ },
+ "kw": {
+  "name": "الكويت",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "gulf"
+ },
+ "kz": {
+  "name": "كازاخستان",
+  "cont": "as",
+  "langs": []
+ },
+ "la": {
+  "name": "لاوس",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "lb": {
+  "name": "لبنان",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "levant"
+ },
+ "lc": {
+  "name": "سانت لوسيا",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "li": {
+  "name": "ليختنشتاين",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true
+ },
+ "lk": {
+  "name": "سريلانكا",
+  "cont": "as",
+  "langs": [],
+  "island": true
+ },
+ "lr": {
+  "name": "ليبيريا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "ls": {
+  "name": "ليسوتو",
+  "cont": "af",
+  "langs": [
+   "en"
+  ],
+  "landlocked": true
+ },
+ "lt": {
+  "name": "لتوانيا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "lu": {
+  "name": "لوكسمبورغ",
+  "cont": "eu",
+  "langs": [
+   "fr"
+  ],
+  "landlocked": true,
+  "eu": true
+ },
+ "lv": {
+  "name": "لاتفيا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "ly": {
+  "name": "ليبيا",
+  "cont": "af",
+  "langs": [
+   "ar"
+  ],
+  "region": "maghreb"
+ },
+ "ma": {
+  "name": "المغرب",
+  "cont": "af",
+  "langs": [
+   "ar"
+  ],
+  "region": "maghreb"
+ },
+ "mc": {
+  "name": "موناكو",
+  "cont": "eu",
+  "langs": [
+   "fr"
+  ]
+ },
+ "md": {
+  "name": "مولدوفا",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true
+ },
+ "me": {
+  "name": "الجبل الأسود",
+  "cont": "eu",
+  "langs": []
+ },
+ "mg": {
+  "name": "مدغشقر",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ],
+  "island": true
+ },
+ "mh": {
+  "name": "جزر مارشال",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "mk": {
+  "name": "مقدونيا الشمالية",
+  "cont": "eu",
+  "langs": [],
+  "also": [
+   "مقدونيا"
+  ],
+  "landlocked": true
+ },
+ "ml": {
+  "name": "مالي",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ],
+  "landlocked": true
+ },
+ "mm": {
+  "name": "ميانمار",
+  "cont": "as",
+  "langs": []
+ },
+ "mn": {
+  "name": "منغوليا",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "mr": {
+  "name": "موريتانيا",
+  "cont": "af",
+  "langs": [
+   "ar"
+  ],
+  "region": "maghreb"
+ },
+ "mt": {
+  "name": "مالطا",
+  "cont": "eu",
+  "langs": [
+   "en"
+  ],
+  "eu": true,
+  "island": true
+ },
+ "mu": {
+  "name": "موريشيوس",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "en"
+  ],
+  "island": true
+ },
+ "mv": {
+  "name": "المالديف",
+  "cont": "as",
+  "langs": [],
+  "island": true
+ },
+ "mw": {
+  "name": "ملاوي",
+  "cont": "af",
+  "langs": [
+   "en"
+  ],
+  "landlocked": true
+ },
+ "mx": {
+  "name": "المكسيك",
+  "cont": "na",
+  "langs": [
+   "es"
+  ]
+ },
+ "my": {
+  "name": "ماليزيا",
+  "cont": "as",
+  "langs": []
+ },
+ "mz": {
+  "name": "موزمبيق",
+  "cont": "af",
+  "langs": [
+   "pt"
+  ]
+ },
+ "na": {
+  "name": "ناميبيا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "ne": {
+  "name": "النيجر",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ],
+  "landlocked": true
+ },
+ "ng": {
+  "name": "نيجيريا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "ni": {
+  "name": "نيكاراغوا",
+  "cont": "na",
+  "langs": [
+   "es"
+  ]
+ },
+ "nl": {
+  "name": "هولندا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "no": {
+  "name": "النرويج",
+  "cont": "eu",
+  "langs": []
+ },
+ "np": {
+  "name": "نيبال",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "nr": {
+  "name": "ناورو",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "nz": {
+  "name": "نيوزيلندا",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "om": {
+  "name": "عُمان",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "also": [
+   "عمان"
+  ],
+  "region": "gulf"
+ },
+ "pa": {
+  "name": "بنما",
+  "cont": "na",
+  "langs": [
+   "es"
+  ]
+ },
+ "pe": {
+  "name": "بيرو",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ]
+ },
+ "pg": {
+  "name": "بابوا غينيا الجديدة",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "ph": {
+  "name": "الفلبين",
+  "cont": "as",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "pk": {
+  "name": "باكستان",
+  "cont": "as",
+  "langs": [
+   "en"
+  ]
+ },
+ "pl": {
+  "name": "بولندا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "ps": {
+  "name": "فلسطين",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "levant"
+ },
+ "pt": {
+  "name": "البرتغال",
+  "cont": "eu",
+  "langs": [
+   "pt"
+  ],
+  "eu": true
+ },
+ "pw": {
+  "name": "بالاو",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "py": {
+  "name": "باراغواي",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ],
+  "landlocked": true
+ },
+ "qa": {
+  "name": "قطر",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "gulf"
+ },
+ "ro": {
+  "name": "رومانيا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "rs": {
+  "name": "صربيا",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true
+ },
+ "ru": {
+  "name": "روسيا",
+  "cont": "eu",
+  "langs": []
+ },
+ "rw": {
+  "name": "رواندا",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "en"
+  ],
+  "landlocked": true
+ },
+ "sa": {
+  "name": "السعودية",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "gulf"
+ },
+ "sb": {
+  "name": "جزر سليمان",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "sc": {
+  "name": "سيشل",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "en"
+  ],
+  "island": true
+ },
+ "sd": {
+  "name": "السودان",
+  "cont": "af",
+  "langs": [
+   "en",
+   "ar"
+  ],
+  "region": "other"
+ },
+ "se": {
+  "name": "السويد",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "sg": {
+  "name": "سنغافورة",
+  "cont": "as",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "si": {
+  "name": "سلوفينيا",
+  "cont": "eu",
+  "langs": [],
+  "eu": true
+ },
+ "sk": {
+  "name": "سلوفاكيا",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true,
+  "eu": true
+ },
+ "sl": {
+  "name": "سيراليون",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "sm": {
+  "name": "سان مارينو",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true
+ },
+ "sn": {
+  "name": "السنغال",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ]
+ },
+ "so": {
+  "name": "الصومال",
+  "cont": "af",
+  "langs": [
+   "ar"
+  ],
+  "region": "other"
+ },
+ "sr": {
+  "name": "سورينام",
+  "cont": "sa",
+  "langs": []
+ },
+ "ss": {
+  "name": "جنوب السودان",
+  "cont": "af",
+  "langs": [
+   "en"
+  ],
+  "landlocked": true
+ },
+ "st": {
+  "name": "ساو تومي وبرينسيب",
+  "cont": "af",
+  "langs": [
+   "pt"
+  ],
+  "island": true
+ },
+ "sv": {
+  "name": "السلفادور",
+  "cont": "na",
+  "langs": [
+   "es"
+  ]
+ },
+ "sy": {
+  "name": "سوريا",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "levant"
+ },
+ "sz": {
+  "name": "إسواتيني",
+  "cont": "af",
+  "langs": [
+   "en"
+  ],
+  "also": [
+   "سوازيلاند"
+  ],
+  "landlocked": true
+ },
+ "td": {
+  "name": "تشاد",
+  "cont": "af",
+  "langs": [
+   "fr",
+   "ar"
+  ],
+  "landlocked": true
+ },
+ "tg": {
+  "name": "توغو",
+  "cont": "af",
+  "langs": [
+   "fr"
+  ]
+ },
+ "th": {
+  "name": "تايلاند",
+  "cont": "as",
+  "langs": []
+ },
+ "tj": {
+  "name": "طاجيكستان",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "tl": {
+  "name": "تيمور الشرقية",
+  "cont": "as",
+  "langs": [
+   "pt"
+  ],
+  "island": true
+ },
+ "tm": {
+  "name": "تركمانستان",
+  "cont": "as",
+  "langs": []
+ },
+ "tn": {
+  "name": "تونس",
+  "cont": "af",
+  "langs": [
+   "ar"
+  ],
+  "region": "maghreb"
+ },
+ "to": {
+  "name": "تونغا",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "tr": {
+  "name": "تركيا",
+  "cont": "as",
+  "langs": []
+ },
+ "tt": {
+  "name": "ترينيداد وتوباغو",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "tv": {
+  "name": "توفالو",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "tz": {
+  "name": "تنزانيا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "ua": {
+  "name": "أوكرانيا",
+  "cont": "eu",
+  "langs": []
+ },
+ "ug": {
+  "name": "أوغندا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ],
+  "landlocked": true
+ },
+ "us": {
+  "name": "أمريكا",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "also": [
+   "الولايات المتحدة",
+   "امريكا"
+  ]
+ },
+ "uy": {
+  "name": "الأوروغواي",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ],
+  "also": [
+   "الاوروغواي",
+   "أوروغواي"
+  ]
+ },
+ "uz": {
+  "name": "أوزبكستان",
+  "cont": "as",
+  "langs": [],
+  "landlocked": true
+ },
+ "va": {
+  "name": "الفاتيكان",
+  "cont": "eu",
+  "langs": [],
+  "landlocked": true
+ },
+ "vc": {
+  "name": "سانت فينسنت والغرينادين",
+  "cont": "na",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "ve": {
+  "name": "فنزويلا",
+  "cont": "sa",
+  "langs": [
+   "es"
+  ]
+ },
+ "vn": {
+  "name": "فيتنام",
+  "cont": "as",
+  "langs": []
+ },
+ "vu": {
+  "name": "فانواتو",
+  "cont": "oc",
+  "langs": [
+   "fr",
+   "en"
+  ],
+  "island": true
+ },
+ "ws": {
+  "name": "ساموا",
+  "cont": "oc",
+  "langs": [
+   "en"
+  ],
+  "island": true
+ },
+ "ye": {
+  "name": "اليمن",
+  "cont": "as",
+  "langs": [
+   "ar"
+  ],
+  "region": "other"
+ },
+ "za": {
+  "name": "جنوب أفريقيا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ]
+ },
+ "zm": {
+  "name": "زامبيا",
+  "cont": "af",
+  "langs": [
+   "en"
+  ],
+  "landlocked": true
+ },
+ "zw": {
+  "name": "زيمبابوي",
+  "cont": "af",
+  "langs": [
+   "en"
+  ],
+  "landlocked": true
+ }
+}

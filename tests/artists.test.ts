@@ -80,11 +80,11 @@ describe('artist facts', () => {
 
 describe('the sections registry', () => {
   it('lists the facts sections and their labels', () => {
-    expect(Object.keys(FACT_SECTIONS)).toEqual(['football', 'artists']);
+    expect(Object.keys(FACT_SECTIONS)).toEqual(['football', 'artists', 'cities']);
     expect(CONTENT_SECTIONS).toContain('artists');
     expect(PLAYABLE_SECTIONS).toContain('artists');
     expect(isSectionId('artists')).toBe(true);
-    expect(isSectionId('cities')).toBe(false);
+    expect(isSectionId('planets')).toBe(false);
     expect(factSection('general')).toBeUndefined();
     expect(SECTION_LABELS.artists.one).toBe('فنان');
   });
@@ -113,7 +113,7 @@ describe('section settings', () => {
   });
 
   it('ignores unknown sections and football (it has its own settings)', () => {
-    const s = validate({ sections: { football: { enabled: false }, cities: { enabled: true } } }, DEFAULTS);
+    const s = validate({ sections: { football: { enabled: false }, planets: { enabled: true } } }, DEFAULTS);
     expect(s.sections).toEqual({});
   });
 });

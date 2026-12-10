@@ -62,7 +62,7 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
         قسم يختاره المضيف في اللوبي: كل لاعب يكتب ما يخبّئه بحرية، ويسأل أي سؤال بكلماته، وأصحاب الصناديق يجاوبون بأنفسهم
         (نعم / لا / أحياناً). لا يعتمد على أشياء اللعبة ولا أسئلتها.
       </p>
-      <Toggle label="قسم اللعب الحر في اللعبة" help="يظهر للمضيف في اللوبي مع «أشياء عامة»" checked={settings.freeEnabled !== false} onChange={(v) => saveToggle({ freeEnabled: v })} />
+      <Toggle label="قسم اللعب الحر في اللعبة" help="يظهر للمضيف في اللوبي مع «عام»" checked={settings.freeEnabled !== false} onChange={(v) => saveToggle({ freeEnabled: v })} />
       {toggleMsg && <p role="status">{toggleMsg}</p>}
     </section>
   );

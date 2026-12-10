@@ -20,16 +20,20 @@ export interface SectionLabels {
 
 export const SECTION_LABELS: Record<SectionId, SectionLabels> = {
   general: {
-    id: 'general', icon: '📦', title: 'أشياء عامة', text: 'من البيت والمطبخ والحيوانات والأكل',
+    id: 'general', icon: '📦', title: 'عام', text: 'من البيت والمطبخ والحيوانات والأكل',
     hideTitle: 'خبّئ شيئاً في صندوقك', hideLine: 'اكتب اسم الشيء', placeholder: 'مثلاً: ملعقة، سيارة، قطة…', many: 'الأشياء', one: 'صنف',
   },
   football: {
-    id: 'football', icon: '⚽', title: 'كرة القدم', text: 'لاعبون حاليون ومعتزلون: الجنسية والنادي والمركز والبطولات',
+    id: 'football', icon: '⚽', title: 'لاعبين', text: 'لاعبون حاليون ومعتزلون: الجنسية والنادي والمركز والبطولات',
     hideTitle: 'خبّئ لاعباً في صندوقك ⚽', hideLine: 'اكتب اسم لاعب حالي أو معتزل', placeholder: 'مثلاً: ميسي، سالم الدوسري، صلاح…', many: 'اللاعبين', one: 'لاعب',
   },
   artists: {
-    id: 'artists', icon: '🎤', title: 'الفنانون', text: 'مطربون وممثلون عرب وعالميون: البلد والمهنة والعمر وبداية المشوار',
+    id: 'artists', icon: '🎤', title: 'فنانين', text: 'مطربون وممثلون عرب وعالميون: البلد والمهنة والعمر وبداية المشوار',
     hideTitle: 'خبّئ فناناً في صندوقك 🎤', hideLine: 'اكتب اسم مطرب أو ممثل', placeholder: 'مثلاً: محمد عبده، عادل إمام، شاكيرا…', many: 'الفنانين', one: 'فنان',
+  },
+  cities: {
+    id: 'cities', icon: '🏙️', title: 'عواصم', text: 'عواصم دول العالم: القارة والدولة واللغة والبحر وعدد السكان',
+    hideTitle: 'خبّئ عاصمة في صندوقك 🏙️', hideLine: 'اكتب اسم عاصمة أي دولة', placeholder: 'مثلاً: الرياض، القاهرة، باريس، طوكيو…', many: 'العواصم', one: 'عاصمة',
   },
   free: {
     id: 'free', icon: '✍️', title: 'اللعب الحر', text: 'اكتب أي شيء تخبّيه واسأل أي سؤال، واللاعبون يجاوبون عن صناديقهم بأنفسهم',
@@ -38,7 +42,7 @@ export const SECTION_LABELS: Record<SectionId, SectionLabels> = {
 };
 
 /** Lobby order. */
-export const PLAYABLE_SECTIONS: SectionId[] = ['general', 'football', 'artists', 'free'];
+export const PLAYABLE_SECTIONS: SectionId[] = ['general', 'football', 'artists', 'cities', 'free'];
 export const isSectionId = (x: unknown): x is SectionId => PLAYABLE_SECTIONS.includes(x as SectionId);
 
 /** Whether a room can pick a facts section, from its perks (football keeps its own two fields). */

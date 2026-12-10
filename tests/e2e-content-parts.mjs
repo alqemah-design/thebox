@@ -23,7 +23,7 @@ check('the everyday section has no footballers', g.body.items.length > 300 && !g
 const f = await get('/api/content/football');
 check('the football section has the owner\'s edit, and only footballers', f.body.items.find((i) => i.id === 'fb_messi')?.aliases.includes('ليونيل المالك') && f.body.items.every((i) => i.section === 'football'));
 const parts = sql('SELECT part, COUNT(*) AS chunks, MAX(version) AS v FROM content_parts GROUP BY part ORDER BY part');
-check('one row per part', JSON.stringify(parts.map((p) => p.part)) === JSON.stringify(['items:artists', 'items:football', 'items:general', 'legacy', 'meta', 'questions']), parts);
+check('one row per part', JSON.stringify(parts.map((p) => p.part)) === JSON.stringify(['items:artists', 'items:cities', 'items:football', 'items:general', 'legacy', 'meta', 'questions']), parts);
 const old = sql('SELECT version, updated_at, length(json) AS n FROM content WHERE id = 1')[0];
 check('the old table is kept as it was', old.version === 7 && old.updated_at === 1700000000000 && old.n > 300000, old);
 

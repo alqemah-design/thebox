@@ -106,7 +106,7 @@ export interface SectionSetting {
 /** A new section is on and free until the owner says otherwise. */
 export const SECTION_DEFAULT: SectionSetting = { enabled: true, paidOnly: false };
 /** The sections set through `sections` (football has its own settings). */
-export const OWN_SETTING_SECTIONS = ['artists'];
+export const OWN_SETTING_SECTIONS = ['artists', 'cities'];
 /** A section's settings (saved, or the default). */
 export const sectionSetting = (s: Pick<Settings, 'sections'>, id: string): SectionSetting => ({ ...SECTION_DEFAULT, ...(s.sections?.[id] ?? {}) });
 

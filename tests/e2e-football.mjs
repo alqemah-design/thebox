@@ -30,11 +30,11 @@ await page.getByRole('button', { name: 'دخول' }).click();
 await page.getByText('غرفة الانتظار').waitFor();
 
 // --- Lobby: the section picker; only the host chooses ---
-await page.getByRole('radio', { name: /كرة القدم/ }).waitFor();
-check('players see the section picker (disabled for non-hosts)', await page.getByRole('radio', { name: /كرة القدم/ }).isDisabled());
+await page.getByRole('radio', { name: /لاعبين/ }).waitFor();
+check('players see the section picker (disabled for non-hosts)', await page.getByRole('radio', { name: /لاعبين/ }).isDisabled());
 check('only the host may pick', !(await (async () => { const c = new Client(); const j = await c.call('room:join', { code, name: 'سلمى', avatar: 'box03' }); const r = await c.call('room:section', { section: 'football' }); await c.call('room:leave'); c.close(); return j.ok && r.ok; })()));
 check('host picks football', (await A.call('room:section', { section: 'football' })).ok);
-await page.getByRole('radio', { name: /كرة القدم/, checked: true }).waitFor();
+await page.getByRole('radio', { name: /لاعبين/, checked: true }).waitFor();
 await shot('football-lobby');
 
 // --- Hiding a footballer in the browser ---
@@ -115,7 +115,7 @@ await sleep(3500);
 await A.call('room:mode', { mode: 'classic' }); // any change re-sends the room's perks
 await page.getByText('غرفة الانتظار').waitFor();
 await page.waitForTimeout(500);
-check('the picker is gone when the section is off', (await page.getByRole('radio', { name: /كرة القدم/ }).count()) === 0);
+check('the picker is gone when the section is off', (await page.getByRole('radio', { name: /لاعبين/ }).count()) === 0);
 const start = await A.call('game:start');
 check('starting a round falls back to everyday things', !start.ok && sa.section === 'general', start);
 check('picking football is refused while it is off', !(await A.call('room:section', { section: 'football' })).ok);
