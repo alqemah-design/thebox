@@ -1,0 +1,3416 @@
+[
+ {
+  "id": "ca_landcruiser",
+  "name": "لاندكروزر",
+  "aliases": [
+   "لاند كروزر",
+   "لاندكروز",
+   "تويوتا لاندكروزر",
+   "جي اكس ار",
+   "GXR",
+   "في اكس ار"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1951,
+   "tags": [
+    "awd",
+    "offroad",
+    "seats7",
+    "family",
+    "gulf",
+    "police"
+   ],
+   "some": [
+    "v8",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_shas",
+  "name": "شاص",
+  "aliases": [
+   "لاندكروزر بيك اب",
+   "شاص تويوتا",
+   "لاندكروزر ونيت"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "pickup",
+   "cls": "economy",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1984,
+   "tags": [
+    "awd",
+    "offroad",
+    "gulf"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_fj",
+  "name": "إف جي كروزر",
+  "aliases": [
+   "اف جي",
+   "FJ",
+   "اف جي كروزر",
+   "إف جي"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2006,
+   "to": 2023,
+   "tags": [
+    "awd",
+    "offroad",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_prado",
+  "name": "برادو",
+  "aliases": [
+   "تويوتا برادو",
+   "لاندكروزر برادو"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1990,
+   "tags": [
+    "awd",
+    "offroad",
+    "seats7",
+    "family",
+    "gulf"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_camry",
+  "name": "كامري",
+  "aliases": [
+   "تويوتا كامري",
+   "كامرى"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1982,
+   "tags": [
+    "family",
+    "gulf",
+    "taxi"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_corolla",
+  "name": "كورولا",
+  "aliases": [
+   "تويوتا كورولا",
+   "كرولا"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1966,
+   "tags": [
+    "firstcar",
+    "gulf",
+    "taxi"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_yaris",
+  "name": "يارس",
+  "aliases": [
+   "تويوتا يارس",
+   "ياريس"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1999,
+   "tags": [
+    "firstcar",
+    "gulf",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_hilux",
+  "name": "هايلكس",
+  "aliases": [
+   "تويوتا هايلكس",
+   "هيلوكس",
+   "هايلوكس"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "pickup",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1968,
+   "tags": [
+    "gulf"
+   ],
+   "some": [
+    "awd",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_fortuner",
+  "name": "فورتشنر",
+  "aliases": [
+   "تويوتا فورتشنر",
+   "فورتونر"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2005,
+   "tags": [
+    "seats7",
+    "family"
+   ],
+   "some": [
+    "awd",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_avalon",
+  "name": "أفالون",
+  "aliases": [
+   "افالون",
+   "تويوتا افالون"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1994,
+   "to": 2022,
+   "tags": [
+    "family"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sequoia",
+  "name": "سيكويا",
+  "aliases": [
+   "تويوتا سيكويا",
+   "سكويا"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "hybrid",
+   "from": 2000,
+   "tags": [
+    "awd",
+    "seats7",
+    "family",
+    "offroad"
+   ],
+   "some": [
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_supra",
+  "name": "سوبرا",
+  "aliases": [
+   "تويوتا سوبرا",
+   "سبرا"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "coupe",
+   "cls": "mid",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1978,
+   "tags": [
+    "sports",
+    "fast",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_hiace",
+  "name": "هايس",
+  "aliases": [
+   "تويوتا هايس",
+   "هاي اس",
+   "باص هايس"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "van",
+   "cls": "economy",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1967,
+   "tags": [
+    "seats7",
+    "gulf",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_rav4",
+  "name": "راف فور",
+  "aliases": [
+   "راف 4",
+   "RAV4",
+   "تويوتا راف",
+   "راف4"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1994,
+   "tags": [
+    "crossover",
+    "family",
+    "alnum"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cressida",
+  "name": "كرسيدا",
+  "aliases": [
+   "كريسيدا",
+   "تويوتا كرسيدا"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1976,
+   "to": 1992,
+   "tags": [
+    "classic"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_raize",
+  "name": "رايز",
+  "aliases": [
+   "تويوتا رايز"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "suv",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2019,
+   "tags": [
+    "crossover",
+    "firstcar"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_granvia",
+  "name": "جرانفيا",
+  "aliases": [
+   "تويوتا جرانفيا",
+   "قرانفيا"
+  ],
+  "facts": {
+   "make": "toyota",
+   "body": "van",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1995,
+   "tags": [
+    "seats7",
+    "family"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_lx",
+  "name": "لكزس LX",
+  "aliases": [
+   "ال اكس",
+   "لكزس ال اكس",
+   "LX570",
+   "LX600",
+   "لكزس 570"
+  ],
+  "facts": {
+   "make": "lexus",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1995,
+   "tags": [
+    "awd",
+    "offroad",
+    "seats7",
+    "family",
+    "gulf",
+    "alnum"
+   ],
+   "some": [
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_es",
+  "name": "لكزس ES",
+  "aliases": [
+   "لكزس اي اس",
+   "ES350",
+   "لكزس إي إس"
+  ],
+  "facts": {
+   "make": "lexus",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1989,
+   "tags": [
+    "family",
+    "gulf",
+    "alnum",
+    "taxi"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_ls",
+  "name": "لكزس LS",
+  "aliases": [
+   "ال اس",
+   "لكزس ال اس",
+   "LS460",
+   "LS500"
+  ],
+  "facts": {
+   "make": "lexus",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1989,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "v8"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_rx",
+  "name": "لكزس RX",
+  "aliases": [
+   "ار اكس",
+   "لكزس ار اكس",
+   "RX350"
+  ],
+  "facts": {
+   "make": "lexus",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1998,
+   "tags": [
+    "crossover",
+    "family",
+    "alnum"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_patrol",
+  "name": "باترول",
+  "aliases": [
+   "نيسان باترول",
+   "بترول",
+   "باترول نيسمو"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1951,
+   "tags": [
+    "awd",
+    "offroad",
+    "seats7",
+    "family",
+    "gulf",
+    "police",
+    "modding"
+   ],
+   "some": [
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_patrolsafari",
+  "name": "باترول سفاري",
+  "aliases": [
+   "سفاري",
+   "نيسان سفاري",
+   "باترول بيك اب"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "suv",
+   "cls": "economy",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1980,
+   "to": 2024,
+   "tags": [
+    "awd",
+    "offroad",
+    "classic",
+    "gulf",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_altima",
+  "name": "ألتيما",
+  "aliases": [
+   "التيما",
+   "نيسان التيما"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1992,
+   "tags": [
+    "family",
+    "gulf",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sunny",
+  "name": "صني",
+  "aliases": [
+   "نيسان صني",
+   "صنى"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1966,
+   "tags": [
+    "firstcar",
+    "gulf",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_maxima",
+  "name": "ماكسيما",
+  "aliases": [
+   "نيسان ماكسيما",
+   "مكسيما"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1981,
+   "to": 2023,
+   "tags": [
+    "family",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_gtr",
+  "name": "جي تي آر",
+  "aliases": [
+   "GTR",
+   "جي تي ار",
+   "نيسان جي تي ار",
+   "GT-R"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "coupe",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2007,
+   "tags": [
+    "awd",
+    "fast",
+    "sports",
+    "alnum",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_navara",
+  "name": "نافارا",
+  "aliases": [
+   "نيسان نافارا",
+   "نفارا"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "pickup",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1997,
+   "tags": [],
+   "some": [
+    "awd",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_xtrail",
+  "name": "إكس تريل",
+  "aliases": [
+   "اكس تريل",
+   "X-Trail",
+   "نيسان اكس تريل"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2000,
+   "tags": [
+    "crossover",
+    "family"
+   ],
+   "some": [
+    "awd",
+    "seats7"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_pathfinder",
+  "name": "باثفايندر",
+  "aliases": [
+   "نيسان باثفايندر",
+   "باث فايندر"
+  ],
+  "facts": {
+   "make": "nissan",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1985,
+   "tags": [
+    "seats7",
+    "family"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_qx80",
+  "name": "إنفينيتي QX80",
+  "aliases": [
+   "كيو اكس 80",
+   "QX80",
+   "QX56",
+   "انفينيتي كيو اكس"
+  ],
+  "facts": {
+   "make": "infiniti",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2004,
+   "tags": [
+    "awd",
+    "seats7",
+    "family",
+    "v8",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_accord",
+  "name": "أكورد",
+  "aliases": [
+   "اكورد",
+   "هوندا اكورد"
+  ],
+  "facts": {
+   "make": "honda",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1976,
+   "tags": [
+    "family",
+    "gulf"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_civic",
+  "name": "سيفيك",
+  "aliases": [
+   "هوندا سيفيك",
+   "سفك",
+   "سيفك"
+  ],
+  "facts": {
+   "make": "honda",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1972,
+   "tags": [
+    "firstcar",
+    "modding"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_crv",
+  "name": "سي آر في",
+  "aliases": [
+   "CR-V",
+   "سي ار في",
+   "هوندا سي ار في"
+  ],
+  "facts": {
+   "make": "honda",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1995,
+   "tags": [
+    "crossover",
+    "family",
+    "alnum"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_pilot",
+  "name": "بايلوت",
+  "aliases": [
+   "هوندا بايلوت",
+   "بايلت"
+  ],
+  "facts": {
+   "make": "honda",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2002,
+   "tags": [
+    "seats7",
+    "family"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_elantra",
+  "name": "إلنترا",
+  "aliases": [
+   "النترا",
+   "هيونداي النترا"
+  ],
+  "facts": {
+   "make": "hyundai",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1990,
+   "tags": [
+    "firstcar",
+    "gulf",
+    "taxi"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_accent",
+  "name": "أكسنت",
+  "aliases": [
+   "اكسنت",
+   "هيونداي اكسنت"
+  ],
+  "facts": {
+   "make": "hyundai",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1994,
+   "tags": [
+    "firstcar",
+    "gulf",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sonata",
+  "name": "سوناتا",
+  "aliases": [
+   "هيونداي سوناتا"
+  ],
+  "facts": {
+   "make": "hyundai",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1985,
+   "tags": [
+    "family",
+    "gulf",
+    "taxi"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_azera",
+  "name": "أزيرا",
+  "aliases": [
+   "ازيرا",
+   "هيونداي ازيرا",
+   "جرانجر"
+  ],
+  "facts": {
+   "make": "hyundai",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2005,
+   "tags": [
+    "family"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_tucson",
+  "name": "توسان",
+  "aliases": [
+   "هيونداي توسان",
+   "توكسون"
+  ],
+  "facts": {
+   "make": "hyundai",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2004,
+   "tags": [
+    "crossover",
+    "family"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_santafe",
+  "name": "سانتافي",
+  "aliases": [
+   "سنتافي",
+   "هيونداي سانتافي",
+   "سانتا في"
+  ],
+  "facts": {
+   "make": "hyundai",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2000,
+   "tags": [
+    "crossover",
+    "family",
+    "seats7"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_palisade",
+  "name": "باليسيد",
+  "aliases": [
+   "هيونداي باليسيد",
+   "بالسيد"
+  ],
+  "facts": {
+   "make": "hyundai",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2018,
+   "tags": [
+    "seats7",
+    "family"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_h1",
+  "name": "هيونداي H1",
+  "aliases": [
+   "اتش ون",
+   "H1",
+   "ستاريا",
+   "باص هيونداي"
+  ],
+  "facts": {
+   "make": "hyundai",
+   "body": "van",
+   "cls": "economy",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1997,
+   "tags": [
+    "seats7",
+    "taxi",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_rio",
+  "name": "ريو",
+  "aliases": [
+   "كيا ريو"
+  ],
+  "facts": {
+   "make": "kia",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2000,
+   "tags": [
+    "firstcar",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cerato",
+  "name": "سيراتو",
+  "aliases": [
+   "كيا سيراتو",
+   "سراتو",
+   "K3"
+  ],
+  "facts": {
+   "make": "kia",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2003,
+   "tags": [
+    "firstcar",
+    "gulf",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_k5",
+  "name": "كيا K5",
+  "aliases": [
+   "كي فايف",
+   "اوبتما",
+   "أوبتيما",
+   "K5"
+  ],
+  "facts": {
+   "make": "kia",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2000,
+   "tags": [
+    "family",
+    "alnum",
+    "taxi"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sportage",
+  "name": "سبورتاج",
+  "aliases": [
+   "كيا سبورتاج",
+   "سبورتيج"
+  ],
+  "facts": {
+   "make": "kia",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1993,
+   "tags": [
+    "crossover",
+    "family"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sorento",
+  "name": "سورينتو",
+  "aliases": [
+   "كيا سورينتو",
+   "سورنتو"
+  ],
+  "facts": {
+   "make": "kia",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2002,
+   "tags": [
+    "crossover",
+    "family",
+    "seats7"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_pegas",
+  "name": "بيقاس",
+  "aliases": [
+   "كيا بيقاس",
+   "بيجاس",
+   "Pegas"
+  ],
+  "facts": {
+   "make": "kia",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2017,
+   "tags": [
+    "firstcar",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_g80",
+  "name": "جينيسس G80",
+  "aliases": [
+   "جي 80",
+   "G80",
+   "جنسس جي 80"
+  ],
+  "facts": {
+   "make": "genesis",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2016,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_gv80",
+  "name": "جينيسس GV80",
+  "aliases": [
+   "جي في 80",
+   "GV80",
+   "جنسس جي في 80"
+  ],
+  "facts": {
+   "make": "genesis",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2020,
+   "tags": [
+    "family",
+    "alnum"
+   ],
+   "some": [
+    "awd",
+    "seats7"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_mustang",
+  "name": "موستنج",
+  "aliases": [
+   "فورد موستنج",
+   "موستانج",
+   "مستنق",
+   "موستنق"
+  ],
+  "facts": {
+   "make": "ford",
+   "body": "coupe",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1964,
+   "tags": [
+    "sports",
+    "fast",
+    "modding"
+   ],
+   "some": [
+    "v8",
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_f150",
+  "name": "فورد F-150",
+  "aliases": [
+   "اف 150",
+   "F150",
+   "فورد اف 150"
+  ],
+  "facts": {
+   "make": "ford",
+   "body": "pickup",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1975,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "v8",
+    "awd",
+    "offroad"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_raptor",
+  "name": "رابتر",
+  "aliases": [
+   "فورد رابتر",
+   "رابتور",
+   "رابتر اف 150"
+  ],
+  "facts": {
+   "make": "ford",
+   "body": "pickup",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2009,
+   "tags": [
+    "awd",
+    "offroad",
+    "fast",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_explorer",
+  "name": "إكسبلورر",
+  "aliases": [
+   "اكسبلورر",
+   "فورد اكسبلورر"
+  ],
+  "facts": {
+   "make": "ford",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1990,
+   "tags": [
+    "seats7",
+    "family",
+    "police"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_expedition",
+  "name": "إكسبيديشن",
+  "aliases": [
+   "اكسبديشن",
+   "فورد اكسبديشن",
+   "اكسبيدشن"
+  ],
+  "facts": {
+   "make": "ford",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1996,
+   "tags": [
+    "awd",
+    "seats7",
+    "family"
+   ],
+   "some": [
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_taurus",
+  "name": "تورس",
+  "aliases": [
+   "فورد تورس",
+   "تاورس"
+  ],
+  "facts": {
+   "make": "ford",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1985,
+   "tags": [
+    "family",
+    "police",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_bronco",
+  "name": "برونكو",
+  "aliases": [
+   "فورد برونكو",
+   "برونكوو"
+  ],
+  "facts": {
+   "make": "ford",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1965,
+   "tags": [
+    "awd",
+    "offroad"
+   ],
+   "some": [
+    "classic"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_crownvic",
+  "name": "كراون فكتوريا",
+  "aliases": [
+   "كراون",
+   "فورد كراون",
+   "كراون فيكتوريا",
+   "جراند ماركيز"
+  ],
+  "facts": {
+   "make": "ford",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1991,
+   "to": 2011,
+   "tags": [
+    "v8",
+    "police",
+    "taxi",
+    "classic"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_tahoe",
+  "name": "تاهو",
+  "aliases": [
+   "شفر تاهو",
+   "شفروليه تاهو",
+   "تاهوو"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1994,
+   "tags": [
+    "seats7",
+    "family",
+    "v8",
+    "gulf",
+    "police"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_suburban",
+  "name": "سوبربان",
+  "aliases": [
+   "شفر سوبربان",
+   "سبربن",
+   "سوبربن"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1935,
+   "tags": [
+    "seats7",
+    "family",
+    "v8",
+    "gulf",
+    "police"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_caprice",
+  "name": "كابرس",
+  "aliases": [
+   "شفر كابرس",
+   "كابريس",
+   "كبرس"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1965,
+   "to": 2017,
+   "tags": [
+    "v8",
+    "police",
+    "classic",
+    "gulf",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_malibu",
+  "name": "ماليبو",
+  "aliases": [
+   "شفر ماليبو",
+   "شفروليه ماليبو"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1964,
+   "tags": [
+    "family",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_camaro",
+  "name": "كمارو",
+  "aliases": [
+   "شفر كمارو",
+   "كامارو"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "coupe",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1966,
+   "to": 2024,
+   "tags": [
+    "sports",
+    "fast",
+    "modding"
+   ],
+   "some": [
+    "v8",
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_corvette",
+  "name": "كورفيت",
+  "aliases": [
+   "شفر كورفيت",
+   "كورفت"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "coupe",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1953,
+   "tags": [
+    "sports",
+    "fast",
+    "v8"
+   ],
+   "some": [
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_silverado",
+  "name": "سلفرادو",
+  "aliases": [
+   "شفر سلفرادو",
+   "سيلفرادو"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "pickup",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1998,
+   "tags": [],
+   "some": [
+    "v8",
+    "awd",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_lumina",
+  "name": "لومينا",
+  "aliases": [
+   "شفر لومينا",
+   "لومينا اس اس",
+   "لومنا"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1989,
+   "to": 2011,
+   "tags": [
+    "v8",
+    "classic",
+    "modding",
+    "gulf"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_spark",
+  "name": "سبارك",
+  "aliases": [
+   "شفر سبارك"
+  ],
+  "facts": {
+   "make": "chevrolet",
+   "body": "hatch",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1998,
+   "to": 2022,
+   "tags": [
+    "firstcar"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_yukon",
+  "name": "يوكن",
+  "aliases": [
+   "جمس يوكن",
+   "يوكون",
+   "يوكن دينالي"
+  ],
+  "facts": {
+   "make": "gmc",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1991,
+   "tags": [
+    "seats7",
+    "family",
+    "v8",
+    "gulf"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sierra",
+  "name": "سييرا",
+  "aliases": [
+   "جمس سييرا",
+   "سيرا",
+   "ونيت جمس"
+  ],
+  "facts": {
+   "make": "gmc",
+   "body": "pickup",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1987,
+   "tags": [
+    "gulf"
+   ],
+   "some": [
+    "v8",
+    "awd",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_escalade",
+  "name": "إسكاليد",
+  "aliases": [
+   "اسكاليد",
+   "كاديلاك اسكاليد",
+   "سكاليد"
+  ],
+  "facts": {
+   "make": "cadillac",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1998,
+   "tags": [
+    "seats7",
+    "family",
+    "v8"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_charger",
+  "name": "تشارجر",
+  "aliases": [
+   "دودج تشارجر",
+   "شارجر",
+   "جارجر"
+  ],
+  "facts": {
+   "make": "dodge",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2005,
+   "to": 2023,
+   "tags": [
+    "fast",
+    "police",
+    "modding"
+   ],
+   "some": [
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_challenger",
+  "name": "تشالنجر",
+  "aliases": [
+   "دودج تشالنجر",
+   "شالنجر",
+   "جالنجر"
+  ],
+  "facts": {
+   "make": "dodge",
+   "body": "coupe",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1970,
+   "to": 2023,
+   "tags": [
+    "sports",
+    "fast",
+    "modding"
+   ],
+   "some": [
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_durango",
+  "name": "دورانجو",
+  "aliases": [
+   "دودج دورانجو",
+   "درانقو",
+   "دورانقو"
+  ],
+  "facts": {
+   "make": "dodge",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1998,
+   "tags": [
+    "seats7",
+    "family",
+    "police"
+   ],
+   "some": [
+    "awd",
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_ram",
+  "name": "رام",
+  "aliases": [
+   "دودج رام",
+   "ونيت رام"
+  ],
+  "facts": {
+   "make": "dodge",
+   "body": "pickup",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1981,
+   "tags": [],
+   "some": [
+    "v8",
+    "awd",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_wrangler",
+  "name": "رانجلر",
+  "aliases": [
+   "جيب رانجلر",
+   "رانقلر",
+   "رانجلير"
+  ],
+  "facts": {
+   "make": "jeep",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1986,
+   "tags": [
+    "awd",
+    "offroad",
+    "convertible",
+    "modding"
+   ],
+   "some": [
+    "twodoor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_grandcherokee",
+  "name": "جراند شيروكي",
+  "aliases": [
+   "قراند شيروكي",
+   "جيب جراند شيروكي",
+   "جراند شروكي"
+  ],
+  "facts": {
+   "make": "jeep",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1992,
+   "tags": [
+    "awd",
+    "family"
+   ],
+   "some": [
+    "v8",
+    "offroad",
+    "seats7"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cherokee",
+  "name": "شيروكي",
+  "aliases": [
+   "جيب شيروكي",
+   "شروكي"
+  ],
+  "facts": {
+   "make": "jeep",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1974,
+   "tags": [
+    "crossover"
+   ],
+   "some": [
+    "awd",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_c300",
+  "name": "كرايسلر 300C",
+  "aliases": [
+   "300",
+   "كرايسلر 300",
+   "300 سي"
+  ],
+  "facts": {
+   "make": "chrysler",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2004,
+   "to": 2023,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_h2",
+  "name": "همر H2",
+  "aliases": [
+   "هامر اتش 2",
+   "H2",
+   "همر"
+  ],
+  "facts": {
+   "make": "hummer",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2002,
+   "to": 2009,
+   "tags": [
+    "awd",
+    "offroad",
+    "v8",
+    "classic"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_hummerev",
+  "name": "همر EV",
+  "aliases": [
+   "همر الكهربائي",
+   "هامر كهربائي",
+   "جي ام سي همر"
+  ],
+  "facts": {
+   "make": "gmc",
+   "body": "pickup",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "ev",
+   "from": 2021,
+   "tags": [
+    "awd",
+    "offroad",
+    "fast"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_model3",
+  "name": "تسلا موديل 3",
+  "aliases": [
+   "موديل 3",
+   "تسلا 3",
+   "Model 3"
+  ],
+  "facts": {
+   "make": "tesla",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "ev",
+   "from": 2017,
+   "tags": [
+    "fast",
+    "alnum"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_modely",
+  "name": "تسلا موديل Y",
+  "aliases": [
+   "موديل واي",
+   "تسلا واي",
+   "Model Y"
+  ],
+  "facts": {
+   "make": "tesla",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "ev",
+   "from": 2020,
+   "tags": [
+    "crossover",
+    "family",
+    "alnum"
+   ],
+   "some": [
+    "awd",
+    "seats7"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_models",
+  "name": "تسلا موديل S",
+  "aliases": [
+   "موديل اس",
+   "تسلا اس",
+   "Model S"
+  ],
+  "facts": {
+   "make": "tesla",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "ev",
+   "from": 2012,
+   "tags": [
+    "awd",
+    "fast",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cybertruck",
+  "name": "سايبرترك",
+  "aliases": [
+   "سايبر ترك",
+   "تسلا سايبرترك",
+   "سايبر تراك"
+  ],
+  "facts": {
+   "make": "tesla",
+   "body": "pickup",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "ev",
+   "from": 2023,
+   "tags": [
+    "awd",
+    "fast",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_lucidair",
+  "name": "لوسيد إير",
+  "aliases": [
+   "لوسيد اير",
+   "لوسيد",
+   "Lucid Air"
+  ],
+  "facts": {
+   "make": "lucid",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "ev",
+   "from": 2021,
+   "tags": [
+    "fast"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_gclass",
+  "name": "جي كلاس",
+  "aliases": [
+   "مرسيدس جي",
+   "G63",
+   "جي 63",
+   "مرسيدس جي كلاس",
+   "جي واقن"
+  ],
+  "facts": {
+   "make": "mercedes",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1979,
+   "tags": [
+    "awd",
+    "offroad",
+    "v8",
+    "modding",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sclass",
+  "name": "إس كلاس",
+  "aliases": [
+   "اس كلاس",
+   "مرسيدس اس",
+   "S500",
+   "S600",
+   "مرسيدس اس كلاس"
+  ],
+  "facts": {
+   "make": "mercedes",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1972,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "v8",
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_eclass",
+  "name": "إي كلاس",
+  "aliases": [
+   "اي كلاس",
+   "مرسيدس اي",
+   "E200",
+   "مرسيدس اي كلاس"
+  ],
+  "facts": {
+   "make": "mercedes",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1993,
+   "tags": [
+    "alnum",
+    "taxi"
+   ],
+   "some": [
+    "awd",
+    "convertible"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cclass",
+  "name": "سي كلاس",
+  "aliases": [
+   "سي كلاس",
+   "مرسيدس سي",
+   "C200",
+   "مرسيدس سي كلاس"
+  ],
+  "facts": {
+   "make": "mercedes",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1993,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "awd",
+    "convertible"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sprinter",
+  "name": "مرسيدس سبرنتر",
+  "aliases": [
+   "سبرنتر",
+   "باص مرسيدس"
+  ],
+  "facts": {
+   "make": "mercedes",
+   "body": "van",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1995,
+   "tags": [
+    "seats7"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_x5",
+  "name": "بي إم X5",
+  "aliases": [
+   "اكس 5",
+   "X5",
+   "بي ام اكس 5"
+  ],
+  "facts": {
+   "make": "bmw",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1999,
+   "tags": [
+    "awd",
+    "crossover",
+    "alnum",
+    "family"
+   ],
+   "some": [
+    "v8"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_x7",
+  "name": "بي إم X7",
+  "aliases": [
+   "اكس 7",
+   "X7",
+   "بي ام اكس 7"
+  ],
+  "facts": {
+   "make": "bmw",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2018,
+   "tags": [
+    "awd",
+    "seats7",
+    "family",
+    "alnum"
+   ],
+   "some": [
+    "v8"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_bmw3",
+  "name": "بي إم الفئة الثالثة",
+  "aliases": [
+   "الفئة الثالثة",
+   "بي ام 3",
+   "330",
+   "320"
+  ],
+  "facts": {
+   "make": "bmw",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1975,
+   "tags": [
+    "sports",
+    "alnum",
+    "modding"
+   ],
+   "some": [
+    "awd",
+    "convertible"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_bmw5",
+  "name": "بي إم الفئة الخامسة",
+  "aliases": [
+   "الفئة الخامسة",
+   "بي ام 5",
+   "530",
+   "M5"
+  ],
+  "facts": {
+   "make": "bmw",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1972,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "awd",
+    "v8",
+    "fast"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_bmw7",
+  "name": "بي إم الفئة السابعة",
+  "aliases": [
+   "الفئة السابعة",
+   "بي ام 7",
+   "750",
+   "740"
+  ],
+  "facts": {
+   "make": "bmw",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1977,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "v8",
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_a6",
+  "name": "أودي A6",
+  "aliases": [
+   "اودي اي 6",
+   "A6",
+   "اي سكس"
+  ],
+  "facts": {
+   "make": "audi",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1994,
+   "tags": [
+    "awd",
+    "alnum"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_q7",
+  "name": "أودي Q7",
+  "aliases": [
+   "اودي كيو 7",
+   "Q7",
+   "كيو سفن"
+  ],
+  "facts": {
+   "make": "audi",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2005,
+   "tags": [
+    "awd",
+    "seats7",
+    "family",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_r8",
+  "name": "أودي R8",
+  "aliases": [
+   "اودي ار 8",
+   "R8",
+   "ار ايت"
+  ],
+  "facts": {
+   "make": "audi",
+   "body": "coupe",
+   "cls": "super",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2006,
+   "to": 2024,
+   "tags": [
+    "awd",
+    "alnum"
+   ],
+   "some": [
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_p911",
+  "name": "بورش 911",
+  "aliases": [
+   "911",
+   "بورش ناين ون ون",
+   "كاريرا",
+   "بورش كاريرا"
+  ],
+  "facts": {
+   "make": "porsche",
+   "body": "coupe",
+   "cls": "luxury",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1964,
+   "tags": [
+    "sports",
+    "fast",
+    "alnum",
+    "classic"
+   ],
+   "some": [
+    "awd",
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cayenne",
+  "name": "كايين",
+  "aliases": [
+   "بورش كايين",
+   "كايان",
+   "كاين"
+  ],
+  "facts": {
+   "make": "porsche",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2002,
+   "tags": [
+    "awd",
+    "fast",
+    "family"
+   ],
+   "some": [
+    "v8"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_taycan",
+  "name": "تايكان",
+  "aliases": [
+   "بورش تايكان",
+   "تايكن"
+  ],
+  "facts": {
+   "make": "porsche",
+   "body": "sedan",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "ev",
+   "from": 2019,
+   "tags": [
+    "fast",
+    "sports"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_golf",
+  "name": "جولف",
+  "aliases": [
+   "فولكس جولف",
+   "قولف",
+   "GTI"
+  ],
+  "facts": {
+   "make": "volkswagen",
+   "body": "hatch",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1974,
+   "tags": [
+    "firstcar",
+    "modding"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_beetle",
+  "name": "بيتل",
+  "aliases": [
+   "خنفساء",
+   "فولكس بيتل",
+   "فولكس قديم",
+   "الخنفسة"
+  ],
+  "facts": {
+   "make": "volkswagen",
+   "body": "hatch",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1938,
+   "to": 2019,
+   "tags": [
+    "classic",
+    "twodoor"
+   ],
+   "some": [
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_touareg",
+  "name": "طوارق",
+  "aliases": [
+   "فولكس طوارق",
+   "توارق",
+   "طوارج"
+  ],
+  "facts": {
+   "make": "volkswagen",
+   "body": "suv",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2002,
+   "tags": [
+    "awd",
+    "family"
+   ],
+   "some": [
+    "offroad",
+    "v8"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_passat",
+  "name": "باسات",
+  "aliases": [
+   "فولكس باسات",
+   "باسات"
+  ],
+  "facts": {
+   "make": "volkswagen",
+   "body": "sedan",
+   "cls": "mid",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1973,
+   "tags": [
+    "family",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_rangerover",
+  "name": "رنج روفر",
+  "aliases": [
+   "رنج",
+   "رينج روفر",
+   "رنج روفر فوج",
+   "فوج"
+  ],
+  "facts": {
+   "make": "landrover",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1970,
+   "tags": [
+    "awd",
+    "offroad",
+    "family"
+   ],
+   "some": [
+    "v8"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_defender",
+  "name": "ديفندر",
+  "aliases": [
+   "لاند روفر ديفندر",
+   "دفندر"
+  ],
+  "facts": {
+   "make": "landrover",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 1983,
+   "tags": [
+    "awd",
+    "offroad"
+   ],
+   "some": [
+    "seats7",
+    "v8",
+    "classic"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_phantom",
+  "name": "رولز رويس فانتوم",
+  "aliases": [
+   "فانتوم",
+   "فنتوم"
+  ],
+  "facts": {
+   "make": "rollsroyce",
+   "body": "sedan",
+   "cls": "super",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1925,
+   "tags": [],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cullinan",
+  "name": "رولز رويس كولينان",
+  "aliases": [
+   "كولينان",
+   "كلينان",
+   "رولز جيب"
+  ],
+  "facts": {
+   "make": "rollsroyce",
+   "body": "suv",
+   "cls": "super",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2018,
+   "tags": [
+    "awd",
+    "family"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_bentayga",
+  "name": "بنتايجا",
+  "aliases": [
+   "بنتلي بنتايجا",
+   "بنتايقا"
+  ],
+  "facts": {
+   "make": "bentley",
+   "body": "suv",
+   "cls": "super",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2015,
+   "tags": [
+    "awd",
+    "family"
+   ],
+   "some": [
+    "seats7",
+    "v8"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_minicooper",
+  "name": "ميني كوبر",
+  "aliases": [
+   "كوبر",
+   "ميني"
+  ],
+  "facts": {
+   "make": "mini",
+   "body": "hatch",
+   "cls": "mid",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1959,
+   "tags": [
+    "firstcar"
+   ],
+   "some": [
+    "twodoor",
+    "convertible",
+    "classic"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_f458",
+  "name": "فيراري 458",
+  "aliases": [
+   "458",
+   "فيراري ايطاليا"
+  ],
+  "facts": {
+   "make": "ferrari",
+   "body": "coupe",
+   "cls": "super",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2009,
+   "to": 2015,
+   "tags": [
+    "alnum",
+    "v8"
+   ],
+   "some": [
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_sf90",
+  "name": "فيراري SF90",
+  "aliases": [
+   "SF90",
+   "اس اف 90"
+  ],
+  "facts": {
+   "make": "ferrari",
+   "body": "coupe",
+   "cls": "super",
+   "size": "small",
+   "fuel": "hybrid",
+   "from": 2019,
+   "tags": [
+    "alnum",
+    "awd"
+   ],
+   "some": [
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_aventador",
+  "name": "أفنتادور",
+  "aliases": [
+   "لامبورغيني افنتادور",
+   "افنتادور",
+   "افنتدور"
+  ],
+  "facts": {
+   "make": "lamborghini",
+   "body": "coupe",
+   "cls": "super",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2011,
+   "to": 2022,
+   "tags": [
+    "awd"
+   ],
+   "some": [
+    "convertible"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_urus",
+  "name": "أوروس",
+  "aliases": [
+   "لامبورغيني اوروس",
+   "اوروس",
+   "يوروس"
+  ],
+  "facts": {
+   "make": "lamborghini",
+   "body": "suv",
+   "cls": "super",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2018,
+   "tags": [
+    "awd",
+    "v8",
+    "family"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_chiron",
+  "name": "شيرون",
+  "aliases": [
+   "بوجاتي شيرون",
+   "تشيرون"
+  ],
+  "facts": {
+   "make": "bugatti",
+   "body": "coupe",
+   "cls": "super",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2016,
+   "to": 2024,
+   "tags": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_peugeot3008",
+  "name": "بيجو 3008",
+  "aliases": [
+   "3008",
+   "بيجو ثري"
+  ],
+  "facts": {
+   "make": "peugeot",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2008,
+   "tags": [
+    "crossover",
+    "family",
+    "alnum"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_p508",
+  "name": "بيجو 508",
+  "aliases": [
+   "508",
+   "بيجو 508"
+  ],
+  "facts": {
+   "make": "peugeot",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2010,
+   "tags": [
+    "family",
+    "alnum"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_duster",
+  "name": "داستر",
+  "aliases": [
+   "رينو داستر",
+   "دستر"
+  ],
+  "facts": {
+   "make": "renault",
+   "body": "suv",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2010,
+   "tags": [
+    "crossover"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_xc90",
+  "name": "فولفو XC90",
+  "aliases": [
+   "اكس سي 90",
+   "XC90",
+   "فولفو جيب"
+  ],
+  "facts": {
+   "make": "volvo",
+   "body": "suv",
+   "cls": "luxury",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2002,
+   "tags": [
+    "awd",
+    "seats7",
+    "family",
+    "alnum"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_pajero",
+  "name": "باجيرو",
+  "aliases": [
+   "ميتسوبيشي باجيرو",
+   "باجيروو",
+   "بجيرو"
+  ],
+  "facts": {
+   "make": "mitsubishi",
+   "body": "suv",
+   "cls": "economy",
+   "size": "large",
+   "fuel": "gas",
+   "from": 1982,
+   "to": 2021,
+   "tags": [
+    "awd",
+    "offroad",
+    "seats7",
+    "family",
+    "gulf"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_lancer",
+  "name": "لانسر",
+  "aliases": [
+   "ميتسوبيشي لانسر",
+   "لانسر ايفو",
+   "ايفو"
+  ],
+  "facts": {
+   "make": "mitsubishi",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1973,
+   "to": 2017,
+   "tags": [
+    "firstcar",
+    "taxi",
+    "modding"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_attrage",
+  "name": "أتراج",
+  "aliases": [
+   "اتراج",
+   "ميتسوبيشي اتراج"
+  ],
+  "facts": {
+   "make": "mitsubishi",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2013,
+   "tags": [
+    "firstcar",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_jimny",
+  "name": "جيمني",
+  "aliases": [
+   "سوزوكي جيمني",
+   "جمني"
+  ],
+  "facts": {
+   "make": "suzuki",
+   "body": "suv",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1970,
+   "tags": [
+    "awd",
+    "offroad",
+    "modding"
+   ],
+   "some": [
+    "twodoor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_swift",
+  "name": "سويفت",
+  "aliases": [
+   "سوزوكي سويفت"
+  ],
+  "facts": {
+   "make": "suzuki",
+   "body": "hatch",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2004,
+   "tags": [
+    "firstcar"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_dzire",
+  "name": "سوزوكي ديزاير",
+  "aliases": [
+   "ديزاير",
+   "دزاير"
+  ],
+  "facts": {
+   "make": "suzuki",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2008,
+   "tags": [
+    "firstcar",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_mazda6",
+  "name": "مازدا 6",
+  "aliases": [
+   "مازدا سكس"
+  ],
+  "facts": {
+   "make": "mazda",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2002,
+   "tags": [
+    "family",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cx9",
+  "name": "مازدا CX-9",
+  "aliases": [
+   "سي اكس 9",
+   "CX-9",
+   "مازدا جيب"
+  ],
+  "facts": {
+   "make": "mazda",
+   "body": "suv",
+   "cls": "mid",
+   "size": "large",
+   "fuel": "gas",
+   "from": 2006,
+   "to": 2023,
+   "tags": [
+    "seats7",
+    "family",
+    "alnum"
+   ],
+   "some": [
+    "awd"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_mx5",
+  "name": "مازدا MX-5",
+  "aliases": [
+   "ام اكس 5",
+   "MX5",
+   "ميياتا"
+  ],
+  "facts": {
+   "make": "mazda",
+   "body": "coupe",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1989,
+   "tags": [
+    "sports",
+    "convertible",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_dmax",
+  "name": "إيسوزو دي ماكس",
+  "aliases": [
+   "دي ماكس",
+   "D-Max",
+   "ايسوزو ونيت",
+   "ديماكس"
+  ],
+  "facts": {
+   "make": "isuzu",
+   "body": "pickup",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2002,
+   "tags": [
+    "alnum"
+   ],
+   "some": [
+    "awd",
+    "offroad"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_impreza",
+  "name": "إمبريزا",
+  "aliases": [
+   "سوبارو امبريزا",
+   "WRX",
+   "امبريزا"
+  ],
+  "facts": {
+   "make": "subaru",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 1992,
+   "tags": [
+    "awd",
+    "modding"
+   ],
+   "some": [
+    "fast"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_coolray",
+  "name": "جيلي كولراي",
+  "aliases": [
+   "كولراي",
+   "كول راي"
+  ],
+  "facts": {
+   "make": "geely",
+   "body": "suv",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2018,
+   "tags": [
+    "crossover"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_emgrand",
+  "name": "جيلي إمجراند",
+  "aliases": [
+   "امجراند",
+   "امقراند"
+  ],
+  "facts": {
+   "make": "geely",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2009,
+   "tags": [
+    "firstcar",
+    "taxi"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_cs75",
+  "name": "شانجان CS75",
+  "aliases": [
+   "سي اس 75",
+   "CS75",
+   "شانقان 75"
+  ],
+  "facts": {
+   "make": "changan",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2014,
+   "tags": [
+    "crossover",
+    "family",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_mg5",
+  "name": "إم جي 5",
+  "aliases": [
+   "ام جي فايف",
+   "MG5"
+  ],
+  "facts": {
+   "make": "mg",
+   "body": "sedan",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2011,
+   "tags": [
+    "firstcar",
+    "taxi",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_mgzs",
+  "name": "إم جي ZS",
+  "aliases": [
+   "ام جي زد اس",
+   "ZS"
+  ],
+  "facts": {
+   "make": "mg",
+   "body": "suv",
+   "cls": "economy",
+   "size": "small",
+   "fuel": "gas",
+   "from": 2017,
+   "tags": [
+    "crossover",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_h6",
+  "name": "هافال H6",
+  "aliases": [
+   "اتش 6",
+   "H6",
+   "هافال اتش سكس"
+  ],
+  "facts": {
+   "make": "haval",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2011,
+   "tags": [
+    "crossover",
+    "family",
+    "alnum"
+   ],
+   "some": [
+    "awd"
+   ],
+   "hybridOption": true,
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "ca_jx70",
+  "name": "جيتور X70",
+  "aliases": [
+   "اكس 70",
+   "X70",
+   "جيتور اكس 70"
+  ],
+  "facts": {
+   "make": "jetour",
+   "body": "suv",
+   "cls": "economy",
+   "size": "mid",
+   "fuel": "gas",
+   "from": 2018,
+   "tags": [
+    "crossover",
+    "seats7",
+    "family",
+    "alnum"
+   ],
+   "checked": "2026-12"
+  }
+ }
+]

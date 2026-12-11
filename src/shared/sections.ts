@@ -6,6 +6,8 @@ import {
   ARTISTS, artistGroup, artistHint, artistItem, artistsContent, cleanArtistFacts, deriveArtistAnswers, type ArtistFacts,
 } from './artists';
 import { CITIES, cityGroup, cityHint, cityItem, citiesContent, cleanCityFacts, deriveCityAnswers, type CityFacts } from './cities';
+import { CARS, carGroup, carHint, carItem, carsContent, cleanCarFacts, deriveCarAnswers, type CarFacts } from './cars';
+import { BRANDS, brandGroup, brandHint, brandItem, brandsContent, cleanBrandFacts, deriveBrandAnswers, type BrandFacts } from './brands';
 import { FOOTBALL, cleanFacts, deriveAnswers, footballContent, footballHint, playerItem, type PlayerFacts } from './football';
 import type { Attribute, Item, Question, SectionId } from './types';
 
@@ -34,7 +36,7 @@ export interface FactSection {
   group(facts: object): string;
 }
 
-export const FACT_SECTIONS: Record<'football' | 'artists' | 'cities', FactSection> = {
+export const FACT_SECTIONS: Record<'football' | 'artists' | 'cities' | 'cars' | 'brands', FactSection> = {
   football: {
     id: FOOTBALL,
     name: 'لاعبين',
@@ -77,12 +79,40 @@ export const FACT_SECTIONS: Record<'football' | 'artists' | 'cities', FactSectio
     hint: (f, rng) => cityHint(f as CityFacts, rng),
     group: (f) => cityGroup(f as CityFacts),
   },
+  cars: {
+    id: CARS,
+    name: 'سيارات',
+    icon: '🚗',
+    hideTitle: 'خبّئ سيارة 🚗',
+    placeholder: 'مثلاً: لاندكروزر، كامري، جي كلاس…',
+    one: 'سيارة',
+    content: carsContent,
+    clean: (raw) => cleanCarFacts(raw),
+    derive: (f) => deriveCarAnswers(f as CarFacts),
+    item: (p) => carItem({ ...p, facts: p.facts as CarFacts }),
+    hint: (f, rng) => carHint(f as CarFacts, rng),
+    group: (f) => carGroup(f as CarFacts),
+  },
+  brands: {
+    id: BRANDS,
+    name: 'براندات',
+    icon: '🏷️',
+    hideTitle: 'خبّئ براند 🏷️',
+    placeholder: 'مثلاً: المراعي، البيك، أبل، نايكي…',
+    one: 'براند',
+    content: brandsContent,
+    clean: (raw) => cleanBrandFacts(raw),
+    derive: (f, now) => deriveBrandAnswers(f as BrandFacts, now),
+    item: (p) => brandItem({ ...p, facts: p.facts as BrandFacts }),
+    hint: (f, rng) => brandHint(f as BrandFacts, rng),
+    group: (f) => brandGroup(f as BrandFacts),
+  },
 };
 
 /** Sections whose items are worked out from facts. */
 export const FACT_SECTION_IDS = Object.keys(FACT_SECTIONS) as (keyof typeof FACT_SECTIONS)[];
 /** Sections that hold content (items, properties, questions). */
-export const CONTENT_SECTIONS: SectionId[] = ['general', 'football', 'artists', 'cities'];
+export const CONTENT_SECTIONS: SectionId[] = ['general', 'football', 'artists', 'cities', 'cars', 'brands'];
 
 export const factSection = (id: unknown): FactSection | undefined => FACT_SECTIONS[id as keyof typeof FACT_SECTIONS];
 export { PLAYABLE_SECTIONS, isSectionId, sectionAccess } from './sectionLabels';

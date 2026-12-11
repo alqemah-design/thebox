@@ -8,8 +8,12 @@ import questionsJson from '../../content/questions.json';
 import playersJson from '../../content/football/players.json';
 import artistsJson from '../../content/artists/artists.json';
 import citiesJson from '../../content/cities/cities.json';
+import carsJson from '../../content/cars/cars.json';
+import brandsJson from '../../content/brands/brands.json';
 import { artistItem, artistsContent, type ArtistFacts } from './artists';
 import { cityItem, citiesContent, type CityFacts } from './cities';
+import { carItem, carsContent, type CarFacts } from './cars';
+import { brandItem, brandsContent, type BrandFacts } from './brands';
 import { FACT_SECTION_IDS } from './sections';
 import { normalizeArabic } from './arabicNormalize';
 import { sectionOf, setContent, type ContentPack } from './content';
@@ -72,16 +76,20 @@ const REWORDED: Record<string, [string, string]> = {
 const FOOTBALL_CONTENT = footballContent();
 const ARTISTS_CONTENT = artistsContent();
 const CITIES_CONTENT = citiesContent();
+const CARS_CONTENT = carsContent();
+const BRANDS_CONTENT = brandsContent();
 type PlayerJson = { id: string; name: string; aliases: string[]; facts: PlayerFacts; hard?: boolean };
 type ArtistJson = { id: string; name: string; aliases: string[]; facts: ArtistFacts; hard?: boolean };
 type CityJson = { id: string; name: string; aliases: string[]; facts: CityFacts; hard?: boolean };
+type CarJson = { id: string; name: string; aliases: string[]; facts: CarFacts; hard?: boolean };
+type BrandJson = { id: string; name: string; aliases: string[]; facts: BrandFacts; hard?: boolean };
 
-/** The built-in content shipped with the game: everyday things, and the football, artists and cities sections. */
+/** The built-in content shipped with the game: everyday things, and the football, artists, cities, cars and brands sections. */
 export const DEFAULT_CONTENT: ContentPack = Object.freeze({
   version: 0,
-  attributes: [...(attributesJson as Attribute[]), ...FOOTBALL_CONTENT.attributes, ...ARTISTS_CONTENT.attributes, ...CITIES_CONTENT.attributes],
-  items: [...(itemsJson as Item[]), ...(playersJson as PlayerJson[]).map((p) => playerItem(p)), ...(artistsJson as ArtistJson[]).map((p) => artistItem(p)), ...(citiesJson as CityJson[]).map((p) => cityItem(p))],
-  questions: [...(questionsJson as Question[]), ...FOOTBALL_CONTENT.questions, ...ARTISTS_CONTENT.questions, ...CITIES_CONTENT.questions],
+  attributes: [...(attributesJson as Attribute[]), ...FOOTBALL_CONTENT.attributes, ...ARTISTS_CONTENT.attributes, ...CITIES_CONTENT.attributes, ...CARS_CONTENT.attributes, ...BRANDS_CONTENT.attributes],
+  items: [...(itemsJson as Item[]), ...(playersJson as PlayerJson[]).map((p) => playerItem(p)), ...(artistsJson as ArtistJson[]).map((p) => artistItem(p)), ...(citiesJson as CityJson[]).map((p) => cityItem(p)), ...(carsJson as CarJson[]).map((p) => carItem(p)), ...(brandsJson as BrandJson[]).map((p) => brandItem(p))],
+  questions: [...(questionsJson as Question[]), ...FOOTBALL_CONTENT.questions, ...ARTISTS_CONTENT.questions, ...CITIES_CONTENT.questions, ...CARS_CONTENT.questions, ...BRANDS_CONTENT.questions],
   avatars: DEFAULT_AVATARS,
   baseRevision: CONTENT_REVISION,
 }) as ContentPack;

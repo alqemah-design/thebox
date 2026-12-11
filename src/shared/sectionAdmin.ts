@@ -18,7 +18,7 @@ export interface SectionItemInput {
 export class SectionItemError extends Error {}
 
 const clean = (s: unknown, max: number) => Array.from(String(s ?? '').replace(/\s+/g, ' ').trim()).slice(0, max).join('');
-const PREFIX: Partial<Record<SectionId, string>> = { artists: 'art_' };
+const PREFIX: Partial<Record<SectionId, string>> = { artists: 'art_', cars: 'ca_', brands: 'br_' };
 
 /** A new item's id: the section's prefix plus a short random part (names are Arabic, ids are a-z0-9_). */
 export function newSectionItemId(section: SectionId, rand: () => number = Math.random): string {

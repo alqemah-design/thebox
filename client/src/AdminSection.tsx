@@ -18,7 +18,7 @@ const sortedCountries = Object.entries(COUNTRIES).sort((a, b) => Number(!a[1].re
 
 /** A facts section's switch and «free / subscribers only» choice (saved in settings.sections). */
 export function SectionSettings({ section, settings, onSaved, onMsg }: {
-  section: 'artists' | 'cities'; settings: Settings; onSaved: () => void; onMsg: (msg: string) => void;
+  section: 'artists' | 'cities' | 'cars' | 'brands'; settings: Settings; onSaved: () => void; onMsg: (msg: string) => void;
 }) {
   const labels = SECTION_LABELS[section];
   const setting = { enabled: true, paidOnly: false, ...(settings.sections?.[section] ?? {}) };

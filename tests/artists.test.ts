@@ -80,7 +80,7 @@ describe('artist facts', () => {
 
 describe('the sections registry', () => {
   it('lists the facts sections and their labels', () => {
-    expect(Object.keys(FACT_SECTIONS)).toEqual(['football', 'artists', 'cities']);
+    expect(Object.keys(FACT_SECTIONS)).toEqual(['football', 'artists', 'cities', 'cars', 'brands']);
     expect(CONTENT_SECTIONS).toContain('artists');
     expect(PLAYABLE_SECTIONS).toContain('artists');
     expect(isSectionId('artists')).toBe(true);

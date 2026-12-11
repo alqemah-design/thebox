@@ -312,8 +312,8 @@ function EditDetails({ d, before, attrs }: { d: EditData; before?: { yes: string
 }
 
 type PromptKind = 'items' | 'questions' | 'review';
-type ImportSection = 'general' | 'football' | 'artists' | 'cities';
-const IMPORT_SECTIONS: ImportSection[] = ['general', 'football', 'artists', 'cities'];
+type ImportSection = 'general' | 'football' | 'artists' | 'cities' | 'cars' | 'brands';
+const IMPORT_SECTIONS: ImportSection[] = ['general', 'football', 'artists', 'cities', 'cars', 'brands'];
 const PROMPT_KINDS: [PromptKind, string][] = [['items', 'أشياء جديدة'], ['questions', 'أسئلة جديدة'], ['review', 'راجع إجابات أشياء موجودة']];
 interface ImportReply {
   added: { new: number; merge: number; edit: number };

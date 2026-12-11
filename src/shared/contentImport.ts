@@ -17,6 +17,8 @@ import { COUNTRIES, ROLES } from './artists';
 import { AWARDS, CLUBS, LEAGUES, NATIONS, POSITIONS } from './football';
 import { cleanText } from './sanitize';
 import { CITY_COUNTRIES } from './cities';
+import { BODIES, CAR_TAGS, CLASSES, FUELS, MAKES, SIZES } from './cars';
+import { BRAND_TAGS, FIELDS, TIERS } from './brands';
 import { SECTION_LABELS } from './sectionLabels';
 import { factSection } from './sections';
 import type { Item } from './types';
@@ -326,14 +328,17 @@ ${head}, "edits": [{"id": "spoon", "name": "ملعقة", "yes": ["معرّف"], 
 
 /* ---------------- Footballers, artists…: names and facts, the answers worked out by the game ---------------- */
 
-export type FactImportSection = 'football' | 'artists' | 'cities';
-export const isFactImportSection = (x: unknown): x is FactImportSection => x === 'football' || x === 'artists' || x === 'cities';
+export type FactImportSection = 'football' | 'artists' | 'cities' | 'cars' | 'brands';
+const FACT_IMPORT = new Set<unknown>(['football', 'artists', 'cities', 'cars', 'brands']);
+export const isFactImportSection = (x: unknown): x is FactImportSection => FACT_IMPORT.has(x);
 
 /** Why an entry's facts could not be used, per section. */
 const FACTS_NEEDED: Record<FactImportSection, string> = {
   football: 'معلومات ناقصة أو غير صحيحة: سنة الميلاد والجنسية (nation) والمركز (pos) مطلوبة',
   artists: 'معلومات ناقصة أو غير صحيحة: سنة الميلاد والجنس (gender) والدولة (country) والمهنة (roles) مطلوبة',
   cities: 'معلومات ناقصة أو غير صحيحة: الدولة (country) وعدد السكان (pop) وخط العرض (lat) مطلوبة',
+  cars: 'معلومات ناقصة أو غير صحيحة: الشركة (make) والشكل (body) والفئة (cls) والحجم (size) وأول سنة (from) مطلوبة',
+  brands: 'معلومات ناقصة أو غير صحيحة: الدولة (country) والمجال (fields) وسنة التأسيس (founded) والسعر (tier) مطلوبة',
 };
 const NAME_FIELDS = new Set(['name', 'aliases', 'facts', 'reason', 'id']);
 
@@ -392,6 +397,12 @@ export function readFactsImport(raw: unknown, pack: ContentPack, section: FactIm
 }
 
 const SECTION_GAME: Record<FactImportSection, string> = {
+  cars: `«الصندوق» لعبة جماعية عربية للعائلة والأصدقاء تُلعب على الجوال (السعودية والخليج غالباً).
+في قسم «سيارات» يخبّئ كل لاعب موديل سيارة (مثل لاندكروزر أو كامري) في صندوقه، والباقون يسألون أسئلة نعم/لا
+عن شركتها وبلدها وشكلها وفئتها ومحركها وانتشارها. اللعبة تحسب الإجابات من معلومات الموديل، فالمهم أن تكون المعلومات صحيحة.`,
+  brands: `«الصندوق» لعبة جماعية عربية للعائلة والأصدقاء تُلعب على الجوال (السعودية والخليج غالباً).
+في قسم «براندات» يخبّئ كل لاعب ماركة أو شركة مشهورة (سعودية أو خليجية أو عالمية) في صندوقه، والباقون يسألون أسئلة نعم/لا
+عن مجالها وبلدها وسعرها وعمرها واسمها وشعارها. اللعبة تحسب الإجابات من معلومات الماركة، فالمهم أن تكون المعلومات صحيحة.`,
   cities: `«الصندوق» لعبة جماعية عربية للعائلة والأصدقاء تُلعب على الجوال (السعودية والخليج غالباً).
 في قسم «عواصم» يخبّئ كل لاعب مدينة (عاصمة دولة غالباً) في صندوقه، والباقون يسألون أسئلة نعم/لا
 عن قارتها ودولتها ولغتها وبحرها ونهرها وعدد سكانها. اللعبة تحسب الإجابات من معلومات المدينة، فالمهم أن تكون المعلومات صحيحة.`,
@@ -450,6 +461,76 @@ ${codes(LEAGUES)}
 البطولات والجوائز:
 ${codes(AWARDS)}${end}
 ${head}, "items": [{"name": "اسم اللاعب", "aliases": ["اسم آخر"], "born": 1991, "nation": "sa", "pos": ["wing"], "foot": "L", "club": "al_hilal", "clubs": ["al_hilal"], "awards": ["acl"], "wc": true}]}`;
+  }
+  if (section === 'cars') {
+    const makes = Object.fromEntries(Object.entries(MAKES).map(([k, m]) => [k, { name: m.name }]));
+    return `${SECTION_GAME.cars}
+
+المطلوب: اقترح ${count} موديلات سيارات مشهورة في السعودية والخليج غير موجودة في اللعبة، مع معلوماتها.
+
+الموديلات الموجودة (لا تكررها):
+${existing}
+
+لكل موديل:
+- name: اسم الموديل بالعربية كما يقوله الناس (مثل «لاندكروزر»، «كامري»).
+- aliases: حتى ٦ أسماء أخرى يكتبها الناس (الاسم مع الشركة، أخطاء إملائية شائعة، لقبه في الخليج).
+- make: رمز الشركة من قائمة الشركات (مطلوب).
+- body: رمز الشكل من قائمة الأشكال (مطلوب).
+- cls: الفئة من قائمة الفئات (مطلوب).
+- size: الحجم من قائمة الأحجام (مطلوب).
+- fuel: الوقود من قائمة الوقود.
+- from: أول سنة ظهر فيها الموديل (مطلوب). to: آخر سنة صُنع فيها إن توقف.
+- hybridOption: true إن كانت له نسخة هجينة.
+- tags: رموز الصفات الصحيحة دائماً من قائمة الصفات. some: الصفات الصحيحة لبعض النسخ أو السنوات فقط.
+
+الشركات (الرمز | الاسم):
+${codes(makes)}
+
+الأشكال:
+${codes(BODIES)}
+
+الفئات:
+${codes(Object.fromEntries(Object.entries(CLASSES).map(([k, v]) => [k, { name: v }])))}
+
+الأحجام:
+${codes(Object.fromEntries(Object.entries(SIZES).map(([k, v]) => [k, { name: v }])))}
+
+الوقود:
+${codes(Object.fromEntries(Object.entries(FUELS).map(([k, v]) => [k, { name: v }])))}
+
+الصفات:
+${codes(Object.fromEntries(Object.entries(CAR_TAGS).map(([k, v]) => [k, { name: v.label }])))}${end}
+${head}, "items": [{"name": "باترول", "aliases": ["نيسان باترول"], "make": "nissan", "body": "suv", "cls": "mid", "size": "large", "from": 1951, "tags": ["awd", "offroad", "gulf", "seats7", "family"], "some": ["v8"]}]}`;
+  }
+  if (section === 'brands') {
+    return `${SECTION_GAME.brands}
+
+المطلوب: اقترح ${count} ماركات مشهورة في السعودية والخليج غير موجودة في اللعبة، مع معلوماتها. ابدأ بالسعودية والخليجية.
+
+الماركات الموجودة (لا تكررها):
+${existing}
+
+لكل ماركة:
+- name: الاسم بالعربية كما يكتبه الناس (مثل «المراعي»، «نايكي»).
+- aliases: حتى ٦ أسماء أخرى يكتبها الناس (الاسم بالإنجليزية، أخطاء إملائية شائعة).
+- country: رمز بلدها الأصلي من قائمة الدول (مطلوب).
+- fields: رموز مجالاتها من قائمة المجالات، الأشهر أولاً (مطلوب).
+- founded: سنة التأسيس (مطلوب).
+- tier: السعر من قائمة الأسعار (مطلوب).
+- tags: رموز الصفات الصحيحة من قائمة الصفات. some: الصفات الصحيحة جزئياً فقط.
+
+الدول (الرمز | الاسم):
+${codes(CITY_COUNTRIES)}
+
+المجالات:
+${codes(Object.fromEntries(Object.entries(FIELDS).map(([k, v]) => [k, { name: v.label }])))}
+
+الأسعار:
+${codes(Object.fromEntries(Object.entries(TIERS).map(([k, v]) => [k, { name: v }])))}
+
+الصفات:
+${codes(Object.fromEntries(Object.entries(BRAND_TAGS).map(([k, v]) => [k, { name: v.label }])))}${end}
+${head}, "items": [{"name": "المراعي", "aliases": ["almarai"], "country": "sa", "fields": ["dairy", "food"], "founded": 1977, "tier": "cheap", "tags": ["daily", "green", "ramadan", "gulfbranches"]}]}`;
   }
   if (section === 'cities') {
     return `${SECTION_GAME.cities}

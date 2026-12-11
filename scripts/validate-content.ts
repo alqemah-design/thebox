@@ -34,18 +34,19 @@ for (const q of QUESTIONS) {
 }
 
 // Two items with identical answers on every attribute can never be told apart.
-// (Artists are people guessed by name: two American singers born in the 70s answer alike, which only
-// makes the guess harder. Counted as a warning.)
+// (Artists, car models and brands are guessed by name: two American singers born in the 70s, or two
+// delivery apps, answer alike, which only makes the guess harder. Counted as a warning.)
+const NAMED_TWINS: Record<string, string> = { artists: 'فناناً لهم نفس إجابات فنان آخر', cars: 'سيارة لها نفس إجابات سيارة أخرى', brands: 'براند له نفس إجابات براند آخر' };
 const signatures = new Map<string, string>();
-let artistTwins = 0;
+const twins: Record<string, number> = {};
 for (const item of ITEMS) {
   const sig = sectionOf(item) + ATTRIBUTES.map((a) => answerFor(item, a.id)[0]).join('');
   const other = signatures.get(sig);
-  if (other && sectionOf(item) === 'artists') artistTwins++;
+  if (other && NAMED_TWINS[sectionOf(item)]) twins[sectionOf(item)] = (twins[sectionOf(item)] ?? 0) + 1;
   else if (other) errors.push(`الصنفان ${other} و ${item.id} متطابقان في كل الصفات`);
   signatures.set(sig, item.id);
 }
-if (artistTwins) warnings.push(`${artistTwins} فناناً لهم نفس إجابات فنان آخر على كل الأسئلة (يُفرَّق بينهم بالاسم عند التخمين)`);
+for (const [sec, n] of Object.entries(twins)) warnings.push(`${n} ${NAMED_TWINS[sec]} على كل الأسئلة (يُفرَّق بينهم بالاسم عند التخمين)`);
 
 // Balance warnings for the everyday section (football has a question for every club and league,
 // most of them true for few players).
@@ -59,7 +60,7 @@ for (const a of ATTRIBUTES.filter((x) => sectionOf(x) === 'general')) {
 }
 
 const count = (list: { section?: string }[], sec: string) => list.filter((x) => sectionOf(x as never) === sec).length;
-console.log(`الأصناف: ${count(ITEMS, 'general')} | الأسئلة: ${count(QUESTIONS, 'general')} | لاعبو كرة القدم: ${count(ITEMS, 'football')} | أسئلة كرة القدم: ${count(QUESTIONS, 'football')} | الفنانون: ${count(ITEMS, 'artists')} | العواصم: ${count(ITEMS, 'cities')} | أسئلة العواصم: ${count(QUESTIONS, 'cities')}`);
+console.log(`الأصناف: ${count(ITEMS, 'general')} | الأسئلة: ${count(QUESTIONS, 'general')} | لاعبو كرة القدم: ${count(ITEMS, 'football')} | أسئلة كرة القدم: ${count(QUESTIONS, 'football')} | الفنانون: ${count(ITEMS, 'artists')} | العواصم: ${count(ITEMS, 'cities')} | أسئلة العواصم: ${count(QUESTIONS, 'cities')} | السيارات: ${count(ITEMS, 'cars')} | أسئلة السيارات: ${count(QUESTIONS, 'cars')} | البراندات: ${count(ITEMS, 'brands')} | أسئلة البراندات: ${count(QUESTIONS, 'brands')}`);
 for (const w of warnings) console.log(`⚠️  ${w}`);
 for (const e of errors) console.log(`❌ ${e}`);
 if (errors.length) process.exit(1);

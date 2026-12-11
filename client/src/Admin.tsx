@@ -6,6 +6,7 @@ import { ContentTab } from './AdminContent';
 import { FootballTab } from './AdminFootball';
 import { SectionTab } from './AdminSection';
 import { CitiesTab } from './AdminCities';
+import { TagSectionTab } from './AdminTagSection';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
 import { ReviewTab } from './AdminReview';
 import { PlansTab } from './AdminPlans';
@@ -126,7 +127,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
@@ -135,6 +136,8 @@ const TABS: [Tab, string][] = [
   ['football', '⚽ لاعبين'],
   ['artists', '🎤 فنانين'],
   ['cities', '🏙️ عواصم'],
+  ['cars', '🚗 سيارات'],
+  ['brands', '🏷️ براندات'],
   ['cards', 'الكروت'],
   ['timers', 'المؤقتات والاقتراحات'],
   ['rooms', 'الرومات'],
@@ -203,6 +206,7 @@ export function AdminPanel() {
           {tab === 'football' && <FootballTab settings={data.settings} onSaved={load} />}
           {tab === 'artists' && <SectionTab section="artists" settings={data.settings} onSaved={load} />}
           {tab === 'cities' && <CitiesTab settings={data.settings} onSaved={load} />}
+          {(tab === 'cars' || tab === 'brands') && <TagSectionTab key={tab} section={tab} settings={data.settings} onSaved={load} />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
           {tab === 'log' && <LogTab />}
@@ -530,7 +534,7 @@ const PROVIDERS_INFO = {
 } as const;
 const CURRENCIES = ['SAR', 'AED', 'KWD', 'BHD', 'QAR', 'OMR', 'JOD', 'EGP', 'USD', 'EUR'];
 const STATUS_TEXT = { paid: '✅ مدفوع', pending: '⏳ بانتظار التأكيد', failed: '❌ لم يكتمل', refunded: '↩️ مسترجع' } as const;
-const ORDER_ITEM: Record<string, string> = { night: 'ليلة', week: 'أسبوع', month: 'شهر', year: 'سنة', football: 'قسم اللاعبين', artists: 'قسم الفنانين', cities: 'قسم العواصم' };
+const ORDER_ITEM: Record<string, string> = { night: 'ليلة', week: 'أسبوع', month: 'شهر', year: 'سنة', football: 'قسم اللاعبين', artists: 'قسم الفنانين', cities: 'قسم العواصم', cars: 'قسم السيارات', brands: 'قسم البراندات' };
 const orderItem = (o: Order) => `${o.kind === 'gift' ? '🎁 هدية ' : ''}${ORDER_ITEM[o.item ?? ''] ?? (o.kind === 'pack' ? o.item : `${o.days} يوماً`)}${o.coupon ? ` · ${o.coupon}` : ''}`;
 
 const paymentForm = (s: Settings) => ({
