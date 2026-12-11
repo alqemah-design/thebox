@@ -1449,8 +1449,11 @@ function SectionPicker({ s, notify, packs = [], onBuy }: { s: PublicState; notif
             onClick={() => (buyable ? onBuy!(x.id) : pick(x.id))}
             data-testid={`section-${x.id}`}
           >
-            <span className="mode-icon">{x.icon}</span>
-            <strong>{x.title}{locked && ' 🔒'}</strong>
+            <span className="section-art">
+              <img src={`/sections/${x.id}.webp`} alt="" width={180} height={180} decoding="async" />
+              {locked && <span className="section-lock" aria-hidden="true">🔒</span>}
+            </span>
+            <strong className="sr-only">{x.title}{locked && ' (مقفل)'}</strong>
             <small>{locked ? 'متاح عندما يكون صاحب الروم مشتركاً' : x.text}</small>
             {buyable && <span className="buy-pack">🔓 افتحه للأبد</span>}
           </button>

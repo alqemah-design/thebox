@@ -457,6 +457,12 @@ input:focus { border-color: var(--accent); }
 .mode:disabled:not(.on) { opacity: 0.55; }
 .mode-icon { font-size: 1.8rem; }
 .modes .muted { grid-column: 1 / -1; }
+.sections .mode { padding: 8px 8px 12px; }
+.sections .mode:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+.section-art { position: relative; display: block; width: 100%; max-width: 180px; aspect-ratio: 1; }
+.section-art img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25)); }
+.sections .mode:disabled:not(.on) .section-art img { filter: grayscale(0.6); }
+.section-lock { position: absolute; top: 4px; inset-inline-start: 4px; background: var(--card2); border-radius: 99px; padding: 2px 7px; font-size: 1rem; }
 @media (max-width: 360px) { .modes { grid-template-columns: 1fr; } }
 
 /* ---------- Challenge mode ---------- */
