@@ -1,6 +1,7 @@
 // Business settings that the owner changes from the admin panel while the game is running.
 // Pure part (types, defaults, validation): shared by the Node server and the Cloudflare Worker.
 import { CARD_IDS } from '../shared/cards';
+import { SEASONS, TV_MODES, isSeason, isTvMode, type Season, type TvMode } from '../shared/look';
 import type { CardId } from '../shared/types';
 import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
 import { PACK_SECTIONS, PLAN_IDS, packsOf, plansOf, type Packs, type Plans } from './plans';
@@ -114,6 +115,12 @@ export interface Settings {
   mailApiKey: string;
   /** Sender, e.g. "الصندوق <no-reply@albox.fun>". */
   mailFrom: string;
+  /** Seasonal theme every player and TV sees ("none" = the usual look). Switched by hand for now. */
+  season: Season;
+  /** The TV screen's mode: dark (as before), light, or following the TV's own setting. */
+  tvMode: TvMode;
+  /** «🤖 الروبوت»: a computer player the host can add to small rooms (fewer than 4 people). */
+  botEnabled: boolean;
 }
 
 export interface SectionSetting {
@@ -194,6 +201,9 @@ export const DEFAULTS: Settings = {
   mailProvider: 'none',
   mailApiKey: '',
   mailFrom: '',
+  season: 'none',
+  tvMode: 'dark',
+  botEnabled: true,
 };
 
 const flag = (v: string | undefined) => ['1', 'true', 'yes', 'on'].includes(String(v ?? '').toLowerCase());
@@ -380,6 +390,15 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
     if (raw && (raw.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw))) throw new SettingsError('بريد التواصل غير صالح');
     next.contactEmail = raw;
   }
+  if ('season' in patch) {
+    if (!isSeason(patch.season)) throw new SettingsError(`الثيم غير معروف (${SEASONS.join('، ')})`);
+    next.season = patch.season;
+  }
+  if ('tvMode' in patch) {
+    if (!isTvMode(patch.tvMode)) throw new SettingsError(`مظهر التلفاز غير معروف (${TV_MODES.join('، ')})`);
+    next.tvMode = patch.tvMode;
+  }
+  if ('botEnabled' in patch) next.botEnabled = patch.botEnabled !== false;
   if ('hideSeconds' in patch) next.hideSeconds = int(patch.hideSeconds, 20, 300, 'وقت الإخفاء');
   if ('askSeconds' in patch) next.askSeconds = int(patch.askSeconds, 15, 300, 'وقت السؤال');
   if ('guessSeconds' in patch) next.guessSeconds = int(patch.guessSeconds, 10, 180, 'وقت التخمين');

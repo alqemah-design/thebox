@@ -10,6 +10,8 @@ export interface Room {
   /** Secret per-player token → player id, used to reconnect. */
   tokens: Map<string, string>;
   timer?: NodeJS.Timeout;
+  /** «🤖 الروبوت»: when the computer player whose turn it is plays. */
+  botTimer?: NodeJS.Timeout;
   lastActivity: number;
   /** Account that created the room (only when accounts are required). Games are counted against it. */
   ownerEmail?: string;
@@ -39,6 +41,7 @@ export function sweepRooms(maxIdleMs = 3 * 60 * 60 * 1000, now = Date.now()) {
   for (const [code, room] of rooms) {
     if (now - room.lastActivity > maxIdleMs) {
       clearTimeout(room.timer);
+      clearTimeout(room.botTimer);
       rooms.delete(code);
     }
   }

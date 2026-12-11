@@ -1,11 +1,13 @@
 // Front page sections around the start card, and the short guided tour.
 import { useEffect, useRef, useState } from 'react';
+import { SeasonRibbon } from './look';
 import { GiftBox } from './GiftBox';
 
 /** Big hero at the top of the home page. */
 export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
   return (
     <header className="hero">
+      <SeasonRibbon />
       <h1 className="hero-logo">
         <img src="/brand/logo-512.webp" alt="الصندوق" width={220} height={220} fetchPriority="high" />
       </h1>

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { call } from './socket';
 import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import type { SectionId } from '../../src/shared/types';
+import type { Look } from '../../src/shared/look';
+import { setLook } from './look';
 
 export interface AppConfig {
   requireAccount: boolean;
@@ -15,6 +17,8 @@ export interface AppConfig {
   checkout: boolean;
   /** Plans and section packs on sale (src/server/plans.ts publicOffer). */
   offer?: Offer;
+  /** The owner's seasonal theme and the TV's mode. */
+  look?: Look;
 }
 export interface Offer {
   currency: string;
@@ -53,6 +57,7 @@ export function useAccount() {
     const res = await call<{ config: AppConfig; account: AccountView | null }>('app:config', { accountToken: loadAccountToken() });
     if (res.ok) {
       setConfig(res.config);
+      setLook(res.config.look);
       setAccount(res.account);
     }
   };

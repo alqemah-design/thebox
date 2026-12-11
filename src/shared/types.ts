@@ -1,3 +1,4 @@
+import type { Look } from './look';
 export type Answer = 'yes' | 'no' | 'sometimes';
 /** What players see: an answer, or "masked" while the box's owner hides it with the 🙈 card. */
 export type ShownAnswer = Answer | 'masked';
@@ -88,6 +89,8 @@ export interface Player {
   extraAsk?: boolean;
   /** 🛟: a wrong guess this turn costs nothing. */
   safeGuess?: boolean;
+  /** «🤖 الروبوت»: a computer player (the room plays its turns; never host, always online). */
+  bot?: boolean;
 }
 
 export interface AskedQuestion {
@@ -238,4 +241,8 @@ export interface Perks {
   screens: number;
   /** Content version the server uses; the client reloads its content when this changes. */
   contentVersion?: number;
+  /** The owner allows «🤖 الروبوت» (the host may add it to rooms of fewer than 4 people). */
+  botAvailable?: boolean;
+  /** The owner's seasonal theme and the TV's mode. */
+  look?: Look;
 }
