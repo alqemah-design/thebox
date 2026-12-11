@@ -294,7 +294,11 @@ input:focus { border-color: var(--accent); }
 .btn.small { padding: 6px 12px; font-size: 0.85rem; }
 
 /* ---------- TV / presenter screen ---------- */
-.tv { min-height: 100dvh; padding: 2vh 3vw; display: flex; flex-direction: column; gap: 2vh; font-size: clamp(16px, 1.4vw, 28px); }
+/* The TV shows the whole game on one screen, never scrolled: --fit (Screen.tsx) shrinks it to fit. */
+.tv { height: 100vh; height: 100dvh; overflow: hidden; padding: 2vh 3vw; display: flex; flex-direction: column; gap: 2vh; font-size: calc(clamp(16px, 1.4vw, 28px) * var(--fit, 1)); box-sizing: border-box; }
+.tv.tv-start { height: auto; min-height: 100dvh; overflow: visible; }
+/* Boxes and avatars have sizes in pixels: on the TV they shrink with the rest. */
+.tv svg.gift, .tv .avatar-img { width: calc(var(--px) * 1px * var(--fit, 1)); height: calc(var(--px) * 1px * var(--fit, 1)); }
 .tv-start { align-items: center; justify-content: center; text-align: center; max-width: 560px; margin: 0 auto; }
 .tv-start .join { width: 100%; }
 .tv-bar { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
@@ -304,15 +308,15 @@ input:focus { border-color: var(--accent); }
 .tv-tools { display: flex; align-items: center; gap: 10px; }
 .tv-icon { width: 2.4em; height: 2.4em; border-radius: 50%; border: 0; background: var(--card); font-size: 1em; }
 .tv-timer { font-size: 1.3em; }
-.tv-title { font-size: 2.2em; text-align: center; margin: 0 0 2vh; }
-.tv-sub { font-size: 1.1em; color: var(--muted); margin: 0 0 1.5vh; }
+.tv-title { font-size: 2.2em; text-align: center; margin: 0 0 0.4em; }
+.tv-sub { font-size: 1.1em; color: var(--muted); margin: 0 0 0.6em; }
 .tv-lobby { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4vw; align-items: center; }
-.qr-card { background: var(--card); border-radius: 24px; padding: 2vw; display: flex; gap: 2vw; align-items: center; justify-content: center; flex-wrap: wrap; }
-.qr-card img { width: min(30vh, 300px); height: auto; border-radius: 14px; image-rendering: pixelated; }
+.qr-card { background: var(--card); border-radius: 24px; padding: 1.2em; display: flex; gap: 1.2em; align-items: center; justify-content: center; flex-wrap: wrap; }
+.qr-card img { width: max(120px, calc(min(30vh, 300px) * var(--fit, 1))); height: auto; border-radius: 14px; image-rendering: pixelated; }
 .qr-text { display: flex; flex-direction: column; gap: 8px; text-align: center; }
 .big-code { font-size: 3.4em; letter-spacing: 0.25em; color: var(--accent); }
-.tv-players { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.5vw; justify-content: center; }
-.tv-players li { background: var(--card); border-radius: 20px; padding: 1.5vh 1.5vw; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 9em; border: 3px solid transparent; }
+.tv-players { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.9em; justify-content: center; }
+.tv-players li { background: var(--card); border-radius: 20px; padding: 0.6em 0.9em; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 9em; border: 3px solid transparent; }
 .tv-players li.ready { border-color: var(--yes); }
 .tv-players li.offline { opacity: 0.5; }
 .tv-players small { color: var(--muted); }
@@ -324,8 +328,8 @@ input:focus { border-color: var(--accent); }
 .tv-guess { text-align: center; font-size: 1.5em; font-weight: 800; border-radius: 16px; padding: 1.2vh 2vw; animation: pop 0.3s ease-out; }
 .tv-guess.yes { background: var(--yes); color: #04281a; }
 .tv-guess.no { background: var(--card2); }
-.tv-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 2vw; padding-top: 3vh; }
-.tv-box { position: relative; background: var(--card); border-radius: 24px; padding: 3vh 1vw 2vh; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 3px solid transparent; }
+.tv-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 1.2em; padding-top: 1.6em; }
+.tv-box { position: relative; background: var(--card); border-radius: 24px; padding: 1.4em 0.6em 0.9em; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 3px solid transparent; }
 .tv-box.turn { border-color: var(--accent); box-shadow: 0 0 0 6px #ffb70333; }
 .tv-box.opened { opacity: 0.75; }
 .tv-box .answer-bubble { font-size: 1.2em; top: -1.2em; }
@@ -339,7 +343,7 @@ input:focus { border-color: var(--accent); }
 .tv-reveal > div.win { box-shadow: 0 0 0 3px var(--accent), 0 0 30px #ffb70366; }
 .tv-reveal small { color: var(--accent); font-weight: 700; }
 .tv-tables { display: flex; flex-direction: column; gap: 2vh; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (orientation: portrait) {
   .tv-lobby, .tv-results { grid-template-columns: 1fr; }
   .tv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tv-bar { flex-wrap: wrap; }
@@ -650,7 +654,7 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .setup-logo { width: 56px; height: auto; }
 @media (prefers-reduced-motion: reduce) { .hero-logo img { animation: none; } }
 .box-name .avatar-img, .tv-name .avatar-img { margin-inline-end: 2px; }
-.tv-brand img { border-radius: 12px; }
+.tv-brand img { border-radius: 12px; width: calc(52px * var(--fit, 1)); height: auto; }
 
 /* Lobby: change your character; taken ones are greyed out */
 .avatar-switch { background: var(--card); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }

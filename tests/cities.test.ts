@@ -127,3 +127,35 @@ describe('adding and importing cities', () => {
     expect(next.items.find((i) => i.name === 'جدة')?.section).toBe('cities');
   });
 });
+
+describe('the country groups (religion, sub-regions, developed…)', () => {
+  it('every group lists real countries, each once', async () => {
+    const tags = (await import('../content/cities/country-tags.json')).default as unknown as Record<string, { yes: string[]; sometimes: string[] }>;
+    for (const [tag, l] of Object.entries(tags)) {
+      if (tag.startsWith('_')) continue;
+      for (const iso of [...l.yes, ...l.sometimes]) expect(CITY_COUNTRIES[iso], `${tag}: ${iso}`).toBeDefined();
+      expect(l.yes.filter((x) => l.sometimes.includes(x)), tag).toEqual([]);
+    }
+  });
+
+  it('answers the new questions', () => {
+    expect(answer('الرياض', 'cy_t_rel_muslim')).toBe('yes');
+    expect(answer('روما', 'cy_t_rel_christian')).toBe('yes');
+    expect(answer('بانكوك', 'cy_t_rel_buddhist')).toBe('yes');
+    expect(answer('نيودلهي', 'cy_t_rel_hindu')).toBe('yes');
+    expect(answer('وارسو', 'cy_t_eu_east')).toBe('yes');
+    expect(answer('باريس', 'cy_t_eu_west')).toBe('yes');
+    expect(answer('ستوكهولم', 'cy_t_eu_north')).toBe('yes');
+    expect(answer('مدريد', 'cy_t_eu_south')).toBe('yes');
+    expect(answer('طوكيو', 'cy_t_as_east')).toBe('yes');
+    expect(answer('القاهرة', 'cy_t_af_north')).toBe('yes');
+    expect(answer('برلين', 'cy_t_developed')).toBe('yes');
+    expect(answer('القاهرة', 'cy_t_developed')).toBe('no');
+    expect(answer('كييف', 'cy_t_war')).toBe('yes');
+    expect(answer('عمّان', 'cy_t_monarchy')).toBe('yes');
+    expect(answer('لندن', 'cy_t_left_drive')).toBe('yes');
+    expect(answer('روما', 'cy_t_euro')).toBe('yes');
+    expect(answer('لندن', 'cy_t_euro')).toBe('no');
+    expect(answer('الرياض', 'cy_t_middle_east')).toBe('yes');
+  });
+});

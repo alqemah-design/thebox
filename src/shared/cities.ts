@@ -8,6 +8,7 @@
 // (capital: true); other cities can be added with capital left out, and the section's name changed
 // from «عواصم» to «مدن» in sectionLabels.ts: the questions already ask «هل هي عاصمة؟».
 import countriesJson from '../../content/cities/countries.json';
+import countryTagsJson from '../../content/cities/country-tags.json';
 import type { Attribute, Item, Question } from './types';
 
 export const CITIES = 'cities' as const;
@@ -19,7 +20,7 @@ export const CITY_CONTINENTS: Record<Continent, { name: string; q: string; varia
   as: { name: 'آسيا', q: 'هل هي في آسيا؟', variants: ['آسيا', 'اسيا', 'في قارة آسيا', 'آسيوية', 'مدينة آسيوية'] },
   af: { name: 'أفريقيا', q: 'هل هي في أفريقيا؟', variants: ['أفريقيا', 'افريقيا', 'في قارة أفريقيا', 'أفريقية', 'مدينة أفريقية', 'إفريقيا'] },
   eu: { name: 'أوروبا', q: 'هل هي في أوروبا؟', variants: ['أوروبا', 'اوروبا', 'في قارة أوروبا', 'أوروبية', 'مدينة أوروبية'] },
-  na: { name: 'أمريكا الشمالية', q: 'هل هي في أمريكا الشمالية؟', variants: ['أمريكا الشمالية', 'امريكا الشمالية', 'أمريكا الوسطى', 'الكاريبي', 'في الكاريبي'] },
+  na: { name: 'أمريكا الشمالية', q: 'هل هي في أمريكا الشمالية؟', variants: ['أمريكا الشمالية', 'امريكا الشمالية', 'في قارة أمريكا الشمالية'] },
   sa: { name: 'أمريكا الجنوبية', q: 'هل هي في أمريكا الجنوبية؟', variants: ['أمريكا الجنوبية', 'امريكا الجنوبية', 'أمريكا اللاتينية', 'لاتينية'] },
   oc: { name: 'أوقيانوسيا', q: 'هل هي في أستراليا وأوقيانوسيا؟', variants: ['أوقيانوسيا', 'أستراليا', 'قارة أستراليا', 'جزر المحيط الهادئ', 'المحيط الهادي'] },
 };
@@ -29,7 +30,7 @@ export type Region = 'gulf' | 'iraq' | 'levant' | 'egypt' | 'maghreb' | 'other';
 const REGION_QUESTIONS: Partial<Record<Region, { label: string; q: string; variants: string[] }>> = {
   gulf: { label: 'خليجية', q: 'هل هي في الخليج؟', variants: ['خليجية', 'خليجي', 'في دول الخليج', 'في الخليج العربي', 'من دول مجلس التعاون'] },
   levant: { label: 'شامية', q: 'هل هي في بلاد الشام؟', variants: ['شامية', 'في الشام', 'في بلاد الشام', 'سوريا أو لبنان أو الأردن أو فلسطين'] },
-  maghreb: { label: 'مغاربية', q: 'هل هي في المغرب العربي؟', variants: ['مغاربية', 'في المغرب العربي', 'في شمال أفريقيا', 'في دول المغرب'] },
+  maghreb: { label: 'مغاربية', q: 'هل هي في المغرب العربي؟', variants: ['مغاربية', 'في المغرب العربي', 'في دول المغرب', 'المغرب العربي'] },
 };
 
 /** Official languages with a question. */
@@ -55,6 +56,51 @@ export interface CityCountry {
   /** In the European Union. */
   eu?: boolean;
 }
+
+/**
+ * Groups of countries, each with its question (content/cities/country-tags.json: the countries whose
+ * answer is «نعم», and those whose answer is «أحياناً»). Sub-regions of a continent, religion, rich,
+ * touristic, at war… Editing a list there changes the answers; no code needed.
+ */
+export const COUNTRY_TAGS: Record<string, { label: string; q: string; variants: string[] }> = {
+  eu_east: { label: 'شرق أوروبا', q: 'هل هي في شرق أوروبا؟', variants: ['شرق أوروبا', 'شرق اوروبا', 'أوروبا الشرقية', 'اوروبا الشرقية', 'في شرق القارة الأوروبية'] },
+  eu_west: { label: 'غرب أوروبا', q: 'هل هي في غرب أوروبا؟', variants: ['غرب أوروبا', 'غرب اوروبا', 'أوروبا الغربية', 'اوروبا الغربية'] },
+  eu_north: { label: 'شمال أوروبا', q: 'هل هي في شمال أوروبا؟', variants: ['شمال أوروبا', 'شمال اوروبا', 'أوروبا الشمالية', 'الدول الإسكندنافية', 'إسكندنافيا', 'اسكندنافية'] },
+  eu_south: { label: 'جنوب أوروبا', q: 'هل هي في جنوب أوروبا؟', variants: ['جنوب أوروبا', 'جنوب اوروبا', 'أوروبا الجنوبية', 'البلقان', 'في البلقان'] },
+  as_east: { label: 'شرق آسيا', q: 'هل هي في شرق آسيا؟', variants: ['شرق آسيا', 'شرق اسيا', 'الشرق الأقصى', 'آسيا الشرقية'] },
+  as_southeast: { label: 'جنوب شرق آسيا', q: 'هل هي في جنوب شرق آسيا؟', variants: ['جنوب شرق آسيا', 'جنوب شرق اسيا', 'جنوب شرقي آسيا'] },
+  as_south: { label: 'جنوب آسيا', q: 'هل هي في جنوب آسيا (شبه القارة الهندية)؟', variants: ['جنوب آسيا', 'جنوب اسيا', 'شبه القارة الهندية', 'آسيا الجنوبية'] },
+  as_central: { label: 'وسط آسيا', q: 'هل هي في وسط آسيا؟', variants: ['وسط آسيا', 'وسط اسيا', 'آسيا الوسطى', 'اسيا الوسطى'] },
+  caucasus: { label: 'القوقاز', q: 'هل هي في القوقاز؟', variants: ['القوقاز', 'في القوقاز', 'منطقة القوقاز'] },
+  middle_east: { label: 'الشرق الأوسط', q: 'هل هي في الشرق الأوسط؟', variants: ['الشرق الأوسط', 'الشرق الاوسط', 'في الشرق الأوسط', 'غرب آسيا'] },
+  af_north: { label: 'شمال أفريقيا', q: 'هل هي في شمال أفريقيا؟', variants: ['شمال أفريقيا', 'شمال افريقيا', 'في شمال القارة الأفريقية'] },
+  af_west: { label: 'غرب أفريقيا', q: 'هل هي في غرب أفريقيا؟', variants: ['غرب أفريقيا', 'غرب افريقيا', 'أفريقيا الغربية'] },
+  af_east: { label: 'شرق أفريقيا', q: 'هل هي في شرق أفريقيا؟', variants: ['شرق أفريقيا', 'شرق افريقيا', 'أفريقيا الشرقية', 'القرن الأفريقي'] },
+  af_central: { label: 'وسط أفريقيا', q: 'هل هي في وسط أفريقيا؟', variants: ['وسط أفريقيا', 'وسط افريقيا', 'أفريقيا الوسطى (المنطقة)'] },
+  af_south: { label: 'جنوب القارة الأفريقية', q: 'هل هي في جنوب القارة الأفريقية؟', variants: ['جنوب القارة الأفريقية', 'جنوب القارة الافريقية', 'الجنوب الأفريقي', 'جنوب افريقيا القارة'] },
+  am_central: { label: 'أمريكا الوسطى', q: 'هل هي في أمريكا الوسطى؟', variants: ['أمريكا الوسطى', 'امريكا الوسطى', 'في أمريكا الوسطى'] },
+  caribbean: { label: 'الكاريبي', q: 'هل هي في جزر الكاريبي؟', variants: ['الكاريبي', 'في الكاريبي', 'جزر الكاريبي', 'البحر الكاريبي'] },
+  rel_muslim: { label: 'أغلبها مسلمون', q: 'هل أغلب أهلها مسلمون؟', variants: ['مسلمة', 'دولة مسلمة', 'دولة إسلامية', 'أهلها مسلمين', 'أغلبهم مسلمين', 'دينهم الإسلام', 'مسلمين'] },
+  rel_christian: { label: 'أغلبها مسيحيون', q: 'هل أغلب أهلها مسيحيون؟', variants: ['مسيحية', 'دولة مسيحية', 'أهلها مسيحيين', 'أغلبهم مسيحيين', 'دينهم المسيحية', 'مسيحيين', 'نصارى'] },
+  rel_buddhist: { label: 'أغلبها بوذيون', q: 'هل أغلب أهلها بوذيون؟', variants: ['بوذية', 'دولة بوذية', 'أهلها بوذيين', 'أغلبهم بوذيين', 'دينهم البوذية', 'بوذيين'] },
+  rel_hindu: { label: 'أغلبها هندوس', q: 'هل أغلب أهلها هندوس؟', variants: ['هندوسية', 'دولة هندوسية', 'أهلها هندوس', 'أغلبهم هندوس', 'دينهم الهندوسية', 'هندوس'] },
+  developed: { label: 'دولة متقدمة', q: 'هل دولتها من الدول المتقدمة؟', variants: ['دولة متقدمة', 'متقدمة', 'من الدول المتقدمة', 'دولة غنية', 'دولة متطورة', 'من العالم الأول', 'اقتصاد متقدم'] },
+  tourist: { label: 'دولة سياحية', q: 'هل دولتها سياحية (يزورها سياح كثيرون)؟', variants: ['سياحية', 'دولة سياحية', 'مدينة سياحية', 'يزورها السياح', 'فيها سياحة', 'مشهورة بالسياحة', 'يروح لها السياح'] },
+  war: { label: 'فيها حرب', q: 'هل في دولتها حرب أو صراع مسلح هذه الأيام؟', variants: ['فيها حرب', 'فيها حروب', 'دولة فيها حرب', 'فيها صراع', 'فيها نزاع مسلح', 'غير آمنة', 'دولة في حرب'] },
+  monarchy: { label: 'يحكمها ملك أو أمير', q: 'هل يحكم دولتها ملك أو أمير أو سلطان؟', variants: ['ملكية', 'دولة ملكية', 'فيها ملك', 'يحكمها ملك', 'فيها أمير', 'يحكمها أمير', 'سلطنة', 'مملكة'] },
+  euro: { label: 'عملتها اليورو', q: 'هل عملة دولتها اليورو؟', variants: ['عملتها اليورو', 'اليورو', 'يستخدمون اليورو', 'تتعامل باليورو', 'عملتهم اليورو'] },
+  med: { label: 'دولتها على المتوسط', q: 'هل دولتها تطل على البحر المتوسط؟', variants: ['البحر المتوسط', 'البحر الأبيض المتوسط', 'على المتوسط', 'دولة متوسطية', 'تطل على المتوسط'] },
+  ussr: { label: 'كانت في الاتحاد السوفيتي', q: 'هل كانت دولتها جزءاً من الاتحاد السوفيتي؟', variants: ['الاتحاد السوفيتي', 'الاتحاد السوفييتي', 'كانت سوفيتية', 'من دول الاتحاد السوفيتي', 'سوفيتية سابقاً'] },
+  g20: { label: 'في مجموعة العشرين', q: 'هل دولتها في مجموعة العشرين؟', variants: ['مجموعة العشرين', 'العشرين', 'من دول العشرين', 'G20', 'من أكبر اقتصادات العالم'] },
+  big: { label: 'دولة كبيرة المساحة', q: 'هل مساحة دولتها كبيرة (أكثر من مليون كم²)؟', variants: ['دولة كبيرة', 'مساحتها كبيرة', 'دولة واسعة', 'من أكبر الدول مساحة', 'كبيرة المساحة', 'أكثر من مليون كيلو'] },
+  populous: { label: 'أكثر من 100 مليون نسمة', q: 'هل يسكن دولتها أكثر من 100 مليون نسمة؟', variants: ['دولة كبيرة السكان', 'سكانها كثيرين', 'أكثر من مئة مليون', 'من أكثر الدول سكاناً', 'شعبها كبير', 'مكتظة بالسكان'] },
+  left_drive: { label: 'يقودون على اليسار', q: 'هل يقودون السيارات فيها على اليسار؟', variants: ['يسوقون على اليسار', 'القيادة على اليسار', 'السواقة يسار', 'المقود على اليمين', 'يقودون يسار'] },
+};
+type TagLists = Record<string, { yes: string[]; sometimes: string[] }>;
+const TAG_LISTS = countryTagsJson as unknown as TagLists;
+/** A country's answer for a group. */
+export const countryTag = (iso: string, tag: string): 'yes' | 'sometimes' | 'no' =>
+  TAG_LISTS[tag]?.yes.includes(iso) ? 'yes' : TAG_LISTS[tag]?.sometimes.includes(iso) ? 'sometimes' : 'no';
 
 /** Every country of the world (ISO code → its facts). */
 export const CITY_COUNTRIES = countriesJson as Record<string, CityCountry>;
@@ -133,7 +179,8 @@ export function citiesContent(): { attributes: Attribute[]; questions: Question[
   add('cy_arab', 'عربية', 'هل هي مدينة عربية؟', ['عربية', 'مدينة عربية', 'في دولة عربية', 'في الوطن العربي', 'في بلد عربي', 'في العالم العربي']);
   for (const [id, r] of Object.entries(REGION_QUESTIONS)) add(`cy_reg_${id}`, r.label, r.q, r.variants);
   for (const [id, c] of Object.entries(CITY_CONTINENTS)) add(`cy_cont_${id}`, `في ${c.name}`, c.q, c.variants);
-  add('cy_eu', 'في الاتحاد الأوروبي', 'هل دولتها في الاتحاد الأوروبي؟', ['الاتحاد الأوروبي', 'في الاتحاد الاوروبي', 'دولة أوروبية في الاتحاد', 'عملتها اليورو']);
+  for (const [id, t] of Object.entries(COUNTRY_TAGS)) add(`cy_t_${id}`, t.label, t.q, t.variants);
+  add('cy_eu', 'في الاتحاد الأوروبي', 'هل دولتها في الاتحاد الأوروبي؟', ['الاتحاد الأوروبي', 'في الاتحاد الاوروبي', 'دولة أوروبية في الاتحاد']);
   for (const [id, c] of Object.entries(CITY_COUNTRIES)) {
     add(`cy_cty_${id}`, `في ${c.name}`, `هل هي في ${c.name}؟`, [`في ${c.name}`, `عاصمة ${c.name}`, `من ${c.name}`, `مدينة في ${c.name}`, ...(c.also ?? []).map((a) => `في ${a}`)]);
   }
@@ -185,6 +232,7 @@ export function deriveCityAnswers(f: CityFacts): { yes: string[]; sometimes: str
     if (c.island) yes.add('cy_island');
     if (c.landlocked) yes.add('cy_landlocked');
     for (const l of c.langs) yes.add(`cy_lang_${l}`);
+    for (const t of Object.keys(COUNTRY_TAGS)) put(`cy_t_${t}`, countryTag(f.country, t));
   }
   if (f.coast) yes.add('cy_coast');
   if (f.river) yes.add('cy_river');

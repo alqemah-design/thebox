@@ -1434,7 +1434,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
           <TurnActions guessLabel="🎯 خمّن الصندوق" guessing={guessOpen} onGuess={() => setGuessOpen((o) => !o)} notify={notify} />
           {guessOpen && (
             <>
-              <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.guessSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
+              <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.challengeSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
               <p className="small muted">التخمين الخاطئ يخسّرك دورك القادم.</p>
             </>
           )}

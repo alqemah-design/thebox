@@ -230,6 +230,8 @@ export interface Perks {
   /** Suggestions and the browse list while hiding / guessing (absent = shown). */
   hideSuggestions?: boolean;
   guessSuggestions?: boolean;
+  /** The same, when guessing the game's box in «تحدي الصندوق الواحد». */
+  challengeSuggestions?: boolean;
   /** TV/presenter screens currently showing this room. */
   screens: number;
   /** Content version the server uses; the client reloads its content when this changes. */

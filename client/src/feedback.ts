@@ -55,8 +55,13 @@ function play(notes: Note[]) {
 }
 
 export const sounds = {
-  /** Your turn: bright two-note chime. */
-  yourTurn: () => play([[784, 0, 0.18], [1175, 0.14, 0.35]]),
+  /** Your turn: the game's own five-note call, louder than the other sounds, so it is known at once. */
+  yourTurn: () => play([
+    [659, 0, 0.16, 'triangle', 0.28], [880, 0.13, 0.16, 'triangle', 0.28], [1319, 0.26, 0.24, 'sine', 0.32],
+    [1047, 0.52, 0.14, 'triangle', 0.26], [1319, 0.64, 0.45, 'sine', 0.32],
+  ]),
+  /** Something waits for you (free play: answer about your box, judge a guess): two-note chime. */
+  attention: () => play([[784, 0, 0.18], [1175, 0.14, 0.35]]),
   /** Answers land on the boxes. */
   answer: () => play([[520, 0, 0.09, 'triangle'], [700, 0.07, 0.12, 'triangle']]),
   /** A box is opened. */

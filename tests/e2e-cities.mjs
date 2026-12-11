@@ -78,6 +78,8 @@ await page.getByText('الدور 1').waitFor();
 // --- Asking ---
 const m = await A.call('question:match', { text: 'هل هي على البحر' });
 check('a capitals question is understood', m.ok && m.understood && m.candidates[0].id === 'cq_coast', m);
+const dev = await A.call('question:match', { text: 'هل هي في شرق أوروبا' });
+check('the new country questions are understood', dev.ok && dev.understood && dev.candidates[0].id === 'cq_t_eu_east', dev);
 check('an everyday question is not offered', !(await A.call('question:confirm', { questionId: 'q_metal', typed: '' })).ok);
 await A.call('question:confirm', { questionId: 'cq_coast', typed: 'هل هي على البحر' });
 await page.getByTestId('box-بدر').locator('.answer-bubble.no').waitFor();

@@ -30,6 +30,7 @@ export interface Settings {
   hideSuggestions: boolean;
   freeEnabled: boolean;
   guessSuggestions: boolean;
+  challengeSuggestions?: boolean;
   footballAiEngine: 'none' | 'claude';
   /** Masked by the server. */
   claudeApiKey: string;

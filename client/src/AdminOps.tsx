@@ -8,7 +8,7 @@ import { api, Field, fmtDate, Toggle, type Settings } from './Admin';
 const TIMER_FIELDS = [
   { k: 'hideSeconds', label: 'وقت الإخفاء', help: 'ثوانٍ لاختيار الشيء وإخفائه. بعدها يُعطى من لم يختر شيئاً عشوائياً', min: 20, max: 300 },
   { k: 'askSeconds', label: 'وقت كتابة السؤال', help: 'ثوانٍ لكل لاعب في دوره ليكتب سؤاله', min: 15, max: 300 },
-  { k: 'guessSeconds', label: 'وقت التخمين', help: 'ثوانٍ بعد ظهور الإجابات ليقرر اللاعب هل يخمّن', min: 10, max: 180 },
+  { k: 'guessSeconds', label: 'وقت ما بعد السؤال', help: 'ثوانٍ ينتظر فيها الجميع بعد ظهور الإجابات حتى يخمّن صاحب الدور أو يمرّر الدور. بعدها يمرّ الدور تلقائياً', min: 5, max: 45 },
   { k: 'offlineSeconds', label: 'مهلة اللاعب المنقطع', help: 'ثوانٍ قبل تخطي دور لاعب انقطع اتصاله', min: 5, max: 60 },
   { k: 'turnsPerPlayer', label: 'عدد الأدوار لكل لاعب', help: 'تنتهي الجولة بالتعادل بعد هذا العدد من الأدوار لكل لاعب', min: 2, max: 20 },
   { k: 'minTurns', label: 'أقل عدد أدوار في الجولة', help: 'حتى مع لاعبين قليلين', min: 5, max: 100 },
@@ -18,7 +18,8 @@ type TimerKey = (typeof TIMER_FIELDS)[number]['k'];
 const DEFAULT_TIMERS: Record<TimerKey, number> = { hideSeconds: 60, askSeconds: 45, guessSeconds: 25, offlineSeconds: 8, turnsPerPlayer: 6, minTurns: 20 };
 
 export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
-  const pick = (s: Settings) => Object.fromEntries(TIMER_FIELDS.map((f) => [f.k, s[f.k]])) as Record<TimerKey, number>;
+  // A value saved before a range changed shows (and saves) inside the range, as the game uses it.
+  const pick = (s: Settings) => Object.fromEntries(TIMER_FIELDS.map((f) => [f.k, Math.min(f.max, Math.max(f.min, s[f.k]))])) as Record<TimerKey, number>;
   const [f, setF] = useState(pick(settings));
   const [msg, setMsg] = useState('');
   const dirty = JSON.stringify(f) !== JSON.stringify(pick(settings));
@@ -56,6 +57,7 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
       </p>
       <Toggle label="الاقتراحات عند الإخفاء" help="هل تقصد، وتصفح الأصناف، و🔥 الأفكار الصعبة" checked={settings.hideSuggestions} onChange={(v) => saveToggle({ hideSuggestions: v })} />
       <Toggle label="الاقتراحات عند التخمين" help="هل تقصد، وتصفح الأصناف عند تخمين صندوق" checked={settings.guessSuggestions} onChange={(v) => saveToggle({ guessSuggestions: v })} />
+      <Toggle label="الاقتراحات في تحدي الصندوق الواحد" help="هل تقصد، وتصفح الأصناف عند تخمين صندوق اللعبة في «تحدي الصندوق الواحد»" checked={settings.challengeSuggestions !== false} onChange={(v) => saveToggle({ challengeSuggestions: v })} />
 
       <h2>اللعب الحر ✍️</h2>
       <p className="hint">

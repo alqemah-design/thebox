@@ -86,3 +86,22 @@ describe('accounts follow the live settings', () => {
     expect(() => s.revokePaid('nobody@b.co')).toThrow();
   });
 });
+
+describe('the wait after a question and the single-box suggestions', () => {
+  it('the wait after a question is 5 to 45 seconds; an older, longer value is kept inside the range', async () => {
+    const { timingsFrom } = await import('../src/server/settingsCore');
+    expect(validate({ guessSeconds: 5 }, DEFAULTS).guessSeconds).toBe(5);
+    expect(validate({ guessSeconds: 45 }, DEFAULTS).guessSeconds).toBe(45);
+    expect(() => validate({ guessSeconds: 4 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ guessSeconds: 60 }, DEFAULTS)).toThrow(SettingsError);
+    expect(timingsFrom({ ...DEFAULTS, guessSeconds: 120 }).guessMs).toBe(45_000);
+    expect(timingsFrom({ ...DEFAULTS, guessSeconds: 3 }).guessMs).toBe(5_000);
+  });
+
+  it('suggestions in «تحدي الصندوق الواحد» have their own switch', () => {
+    expect(DEFAULTS.challengeSuggestions).toBe(true);
+    const off = validate({ challengeSuggestions: false }, DEFAULTS);
+    expect(off.challengeSuggestions).toBe(false);
+    expect(off.guessSuggestions).toBe(true);
+  });
+});

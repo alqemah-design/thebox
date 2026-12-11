@@ -14,6 +14,25 @@ const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ar' });
 const p = await ctx.newPage();
 p.on('pageerror', (e) => errors.push(e.message));
 const shot = async (page, name) => { if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); } };
+// The TV page shows everything on one screen, whatever its size: nothing cut at the top or bottom.
+const tvFits = async (page, where) => {
+  for (const [width, height] of [[1920, 1080], [1280, 720], [1024, 576], [960, 540], [1080, 1920], [800, 450]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => {
+      const m = document.querySelector('main.tv');
+      const box = m.getBoundingClientRect();
+      const out = [...m.querySelectorAll('*')].filter((e) => {
+        const b = e.getBoundingClientRect();
+        return b.height > 0 && !e.closest('.reactions') && (b.bottom > box.bottom + 2 || b.top < box.top - 2);
+      }).length;
+      return { over: m.scrollHeight - m.clientHeight, wide: m.scrollWidth - m.clientWidth, out, fit: getComputedStyle(m).getPropertyValue('--fit') };
+    });
+    if (r.over > 2 || r.wide > 2 || r.out) throw new Error(`TV ${where} at ${width}×${height} does not fit: ${JSON.stringify(r)}`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/tv-${where}-${width}x${height}.png` });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+};
 const noOverflow = async (page, where) => {
   const w = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (w > 1) throw new Error(`${where}: page is ${w}px wider than the screen`);
@@ -82,6 +101,7 @@ await tv.getByLabel('كود الروم').fill(code);
 await tv.keyboard.press('Enter');
 await tv.waitForTimeout(1500);
 await shot(tv, '72-tv-lobby-12');
+await tvFits(tv, 'lobby');
 
 // Start and hide
 await p.getByRole('button', { name: /ابدأ الآن|ابدأ اللعبة/ }).first().click();
@@ -102,6 +122,8 @@ await noOverflow(p, 'board');
 await shot(p, '73-board-12');
 await tv.waitForTimeout(1200);
 await shot(tv, '74-tv-board-12');
+await tvFits(tv, 'board');
+step('the TV fits everything on screen at every size');
 step('board shows 12 boxes in the compact layout; TV shows them too');
 
 await browser.close();

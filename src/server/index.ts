@@ -240,6 +240,7 @@ function perks(room: Room): Perks {
     freeAvailable: s.freeEnabled !== false,
     hideSuggestions: s.hideSuggestions,
     guessSuggestions: s.guessSuggestions,
+    challengeSuggestions: s.challengeSuggestions !== false,
     screens: screenCount(room.state.code),
     contentVersion: 0,
   };
