@@ -41,6 +41,23 @@ describe('the sections are registered', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it('no wording leads to two questions, and none is a model\'s or a brand\'s own name', () => {
+    for (const section of ['cars', 'brands']) {
+      const qs = DEFAULT_CONTENT.questions.filter((q) => q.section === section);
+      const owner = new Map<string, string>();
+      for (const q of qs) for (const v of new Set(q.variants.map(normalizeArabic))) {
+        expect(owner.get(v), `${section}: «${v}» in ${q.id}`).toBeUndefined();
+        owner.set(v, q.id);
+      }
+      // A maker's name may match its own question (همر, ميني); a brand's name never asks about a field.
+      const makerQuestion = (id: string) => id.startsWith('caq_m_');
+      for (const i of of(section)) for (const n of [i.name, ...i.aliases].map(normalizeArabic)) {
+        const q = owner.get(n);
+        if (q) expect(makerQuestion(q) && i.yes.includes(q.replace('caq_', 'ca_')), `${section}: «${n}» (${i.name}) is a wording of ${q}`).toBe(true);
+      }
+    }
+  });
+
   it('no two models or brands share a name players type', () => {
     for (const section of ['cars', 'brands']) {
       const seen = new Map<string, string>();

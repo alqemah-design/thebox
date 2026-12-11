@@ -54,7 +54,7 @@ export const MAKES: Record<string, { name: string; also?: string[]; country: str
   audi: { name: 'أودي', also: ['اودي'], country: 'de', luxury: true },
   porsche: { name: 'بورش', also: ['بورشه'], country: 'de', luxury: true },
   volkswagen: { name: 'فولكس واجن', also: ['فولكس', 'فوكس واجن', 'فلكس'], country: 'de' },
-  landrover: { name: 'لاند روفر', also: ['لاندروفر', 'رنج'], country: 'gb', luxury: true },
+  landrover: { name: 'لاند روفر', also: ['لاندروفر'], country: 'gb', luxury: true },
   rollsroyce: { name: 'رولز رويس', also: ['رولزرويس', 'رولز'], country: 'gb', luxury: true },
   bentley: { name: 'بنتلي', also: ['بينتلي'], country: 'gb', luxury: true },
   mini: { name: 'ميني', country: 'gb' },
@@ -195,10 +195,10 @@ export function carsContent(): { attributes: Attribute[]; questions: Question[] 
   add('ca_hybrid', 'هجينة', 'هل هي هجينة (هايبرد)؟', ['هجينة', 'هايبرد', 'هايبرد بنزين وكهرباء']);
   // Size
   add('ca_big', 'كبيرة', 'هل هي كبيرة الحجم؟', ['كبيرة', 'ضخمة', 'حجمها كبير', 'طويلة', 'عريضة']);
-  add('ca_small', 'صغيرة', 'هل هي صغيرة الحجم؟', ['صغيرة', 'حجمها صغير', 'صغيرة وسهلة الوقوف', 'ميني']);
+  add('ca_small', 'صغيرة', 'هل هي صغيرة الحجم؟', ['صغيرة', 'حجمها صغير', 'صغيرة وسهلة الوقوف']);
   // History
   add('ca_current', 'لا تزال تُصنع', 'هل لا تزال تُصنع؟', ['لا تزال تصنع', 'موجودة الآن', 'تنباع جديدة', 'موديلها جديد', 'لسا تنتج']);
-  add('ca_pre1990', 'ظهرت قبل ١٩٩٠', 'هل ظهرت أول مرة قبل ١٩٩٠؟', ['قبل التسعين', 'قديمة', 'من الثمانينات', 'قبل 1990']);
+  add('ca_pre1990', 'ظهرت قبل ١٩٩٠', 'هل ظهرت أول مرة قبل ١٩٩٠؟', ['قبل التسعين', 'من الثمانينات', 'قبل 1990', 'ظهرت قديماً']);
   add('ca_pre2000', 'ظهرت قبل ٢٠٠٠', 'هل ظهرت أول مرة قبل ٢٠٠٠؟', ['قبل الألفين', 'قبل 2000', 'من التسعينات']);
   add('ca_post2010', 'ظهرت بعد ٢٠١٠', 'هل ظهرت أول مرة بعد ٢٠١٠؟', ['بعد 2010', 'حديثة', 'جديدة', 'من الموديلات الجديدة']);
   // Everything else
