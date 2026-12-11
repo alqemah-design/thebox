@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { PACK_SECTIONS, PLAN_DAYS, PLAN_IDS, PLAN_NAMES, priceText, type PlanId } from '../../src/server/plans';
 import { toMajor } from '../../src/server/payments/providers';
-import { SECTION_LABELS } from '../../src/shared/sectionLabels';
+import { packLabel } from '../../src/shared/sectionLabels';
 import type { SectionId } from '../../src/shared/types';
 import { api, fmtDate, type Settings } from './Admin';
 
@@ -20,8 +20,8 @@ interface Sales {
   gifts: Gift[];
 }
 
-const sectionName = (id: string) => SECTION_LABELS[id as SectionId]?.title ?? id;
-const itemName = (id: string) => (id.startsWith('pack:') ? `قسم ${sectionName(id.slice(5))}` : PLAN_NAMES[id as PlanId] ?? id);
+const sectionName = (id: string) => packLabel(id)?.title ?? id;
+const itemName = (id: string) => (id === 'pack:harmony' ? sectionName('harmony') : id.startsWith('pack:') ? `قسم ${sectionName(id.slice(5))}` : PLAN_NAMES[id as PlanId] ?? id);
 const KIND_NAME: Record<string, string> = { plan: 'اشتراك', pack: 'قسم', gift: 'هدية' };
 
 const offerForm = (s: Settings) => {
@@ -94,9 +94,12 @@ export function PlansTab({ settings, onSaved }: { settings: Settings; onSaved: (
       <p className="hint">يدفع اللاعب مرة واحدة فيبقى القسم مفتوحاً له دائماً، ولو انتهى اشتراكه. يظهر فقط للأقسام المقفلة على غير المشتركين.</p>
       {PACK_SECTIONS.map((id) => {
         // Same rule as the server (packOnSale): only a section that is on and for subscribers is sold.
-        const set = id === 'football' ? { enabled: settings.footballEnabled, paidOnly: settings.footballPaidOnly } : { enabled: true, paidOnly: false, ...(settings.sections?.[id] ?? {}) };
-        const why = !settings.requireAccount ? 'لن يظهر: اللعبة مفتوحة بلا حسابات' : !set.enabled ? 'لن يظهر: القسم متوقف' : !set.paidOnly ? 'لن يظهر: القسم مجاني للجميع' : '';
-        return offerRow('packs', id, `${SECTION_LABELS[id as SectionId]?.icon ?? ''} ${sectionName(id)}`, form.packs[id].enabled && why ? `⚠️ ${why}` : 'شراء واحد');
+        const set = id === 'football' ? { enabled: settings.footballEnabled, paidOnly: settings.footballPaidOnly }
+          : id === 'harmony' ? { enabled: settings.harmonyEnabled !== false, paidOnly: settings.harmonyPaidOnly === true }
+          : { enabled: true, paidOnly: false, ...(settings.sections?.[id] ?? {}) };
+        const what = id === 'harmony' ? 'صناديق التناغم' : 'القسم';
+        const why = !settings.requireAccount ? 'لن يظهر: اللعبة مفتوحة بلا حسابات' : !set.enabled ? `لن يظهر: ${what} متوقف` : !set.paidOnly ? `لن يظهر: ${what} مجاني للجميع (فعّل «للمشتركين فقط» من تبويب 🤝 التناغم)` : '';
+        return offerRow('packs', id, `${packLabel(id)?.icon ?? ''} ${sectionName(id)}`, form.packs[id].enabled && why ? `⚠️ ${why}` : 'شراء واحد');
       })}
 
       <h2>الضريبة</h2>

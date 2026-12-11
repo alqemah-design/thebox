@@ -640,6 +640,7 @@ export class GameRoom extends DurableObject<Env> {
       botAvailable: s.botEnabled !== false,
       harmonyAvailable: s.harmonyEnabled !== false,
       harmonyLocked: !paid && s.harmonyPaidOnly === true && !owned.includes('harmony'),
+      harmonySeconds: s.harmonySeconds ?? 30,
       look: { season: s.season ?? 'none', tvMode: s.tvMode ?? 'dark' },
     };
   }

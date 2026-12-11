@@ -251,6 +251,7 @@ function perks(room: Room): Perks {
     botAvailable: s.botEnabled !== false,
     harmonyAvailable: s.harmonyEnabled !== false,
     harmonyLocked: !paid && s.harmonyPaidOnly === true,
+    harmonySeconds: s.harmonySeconds ?? 30,
     look: { season: s.season, tvMode: s.tvMode },
   };
 }

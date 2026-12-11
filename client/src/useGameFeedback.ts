@@ -40,6 +40,12 @@ export function useGameFeedback(s: PublicState | null) {
     }
 
     if (s.asked.length > p.asked.length) sounds.answer();
+    // «صناديق التناغم»: a new box to write in, or the next box opening.
+    const box = (x: PublicState) => `${x.phase}:${x.harmony?.box ?? -1}`;
+    if (box(s) !== box(p)) {
+      if (s.phase === 'writing') { sounds.pop(); vibrate(60); }
+      else if (s.phase === 'revealing') sounds.reveal();
+    }
     // Free play: a question about my box is waiting for my answer, or a guess for my word.
     const mustAnswer = (x: PublicState) => x.phase === 'answering' && !!x.asked[x.asked.length - 1]?.awaiting?.includes(x.you);
     const mustJudge = (x: PublicState) => x.phase === 'judging' && x.pendingGuess?.targetId === x.you;

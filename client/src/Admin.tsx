@@ -9,6 +9,7 @@ import { CitiesTab } from './AdminCities';
 import { TagSectionTab } from './AdminTagSection';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
 import { LookTab } from './AdminLook';
+import { HarmonyTab } from './AdminHarmony';
 import type { Season, TvMode } from '../../src/shared/look';
 import { ReviewTab } from './AdminReview';
 import { PlansTab } from './AdminPlans';
@@ -88,6 +89,11 @@ export interface Settings {
   season?: Season;
   tvMode?: TvMode;
   botEnabled?: boolean;
+  /** «🤝 صناديق التناغم» (AdminHarmony.tsx). */
+  harmonyEnabled?: boolean;
+  harmonyPaidOnly?: boolean;
+  harmonySeconds?: number;
+  harmonyCategories?: string[] | null;
 }
 interface Overview {
   settings: Settings;
@@ -133,7 +139,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'look' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'look' | 'harmony' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
@@ -145,6 +151,7 @@ const TABS: [Tab, string][] = [
   ['cars', '🚗 سيارات'],
   ['brands', '🏷️ براندات'],
   ['cards', 'الكروت'],
+  ['harmony', '🤝 التناغم'],
   ['look', '🎨 المظهر والروبوت'],
   ['timers', 'المؤقتات والاقتراحات'],
   ['rooms', 'الرومات'],
@@ -215,6 +222,7 @@ export function AdminPanel() {
           {tab === 'cities' && <CitiesTab settings={data.settings} onSaved={load} />}
           {(tab === 'cars' || tab === 'brands') && <TagSectionTab key={tab} section={tab} settings={data.settings} onSaved={load} />}
           {tab === 'look' && <LookTab settings={data.settings} onSaved={load} />}
+          {tab === 'harmony' && <HarmonyTab settings={data.settings} onSaved={load} />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
           {tab === 'log' && <LogTab />}

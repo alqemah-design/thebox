@@ -73,7 +73,7 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
 
 /* ---------------- Live rooms ---------------- */
 
-const PHASES: Record<string, string> = { lobby: 'انتظار', hiding: 'إخفاء', asking: 'يلعبون', answering: 'يلعبون', guessing: 'يلعبون', judging: 'يلعبون', finished: 'النتائج' };
+const PHASES: Record<string, string> = { lobby: 'انتظار', hiding: 'إخفاء', asking: 'يلعبون', answering: 'يلعبون', guessing: 'يلعبون', judging: 'يلعبون', writing: 'يكتبون 🤝', revealing: 'يفتحون 🤝', finished: 'النتائج' };
 
 export function RoomsTab() {
   const [rooms, setRooms] = useState<{ code: string; phase: string; playersOnline: number; screens: number; updatedAt: number }[] | null>(null);

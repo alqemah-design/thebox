@@ -136,7 +136,7 @@ export class Payments {
       const id = String(p.item ?? '');
       const pack = (PACK_SECTIONS as readonly string[]).includes(id) ? packsOf(o)[id] : null;
       if (!pack?.enabled || pack.priceMinor <= 0 || this.d.packOnSale?.(id) === false) throw new PaymentError('هذه الباقة غير متاحة للشراء');
-      return { kind, item: id, priceMinor: pack.priceMinor, days: 0, label: 'باقة قسم' };
+      return { kind, item: id, priceMinor: pack.priceMinor, days: 0, label: id === 'harmony' ? 'صناديق التناغم' : 'باقة قسم' };
     }
     if (kind !== 'plan' && kind !== 'gift') throw new PaymentError('نوع شراء غير معروف');
     if (kind === 'gift' && !o.giftsEnabled) throw new PaymentError('الإهداء غير متاح حالياً');

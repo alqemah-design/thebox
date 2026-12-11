@@ -59,3 +59,10 @@ export function sectionAccess(perks: Pick<Perks, 'footballAvailable' | 'football
   const s = perks?.sections?.[id];
   return { available: !!s?.available, locked: !!s?.locked };
 }
+
+/** A pack's name and icon: a section, or «🤝 صناديق التناغم» (sold the same way, once, for good). */
+export function packLabel(id: string): { icon: string; title: string } | null {
+  if (id === 'harmony') return { icon: '🤝', title: 'صناديق التناغم' };
+  const l = SECTION_LABELS[id as SectionId];
+  return l ? { icon: l.icon, title: l.title } : null;
+}

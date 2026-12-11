@@ -272,4 +272,6 @@ export interface Perks {
   /** «صناديق التناغم» is on, and locked for this room (paid only, and the pack not bought). */
   harmonyAvailable?: boolean;
   harmonyLocked?: boolean;
+  /** The longest a harmony box stays open for writing. */
+  harmonySeconds?: number;
 }
