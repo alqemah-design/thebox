@@ -1450,7 +1450,7 @@ function SectionPicker({ s, notify, packs = [], onBuy }: { s: PublicState; notif
             data-testid={`section-${x.id}`}
           >
             <span className="section-art">
-              <img src={`/sections/${x.id}.webp`} alt="" width={180} height={180} decoding="async" />
+              <img src={`/sections/${x.id}.webp`} alt="" width={104} height={104} decoding="async" />
               {locked && <span className="section-lock" aria-hidden="true">🔒</span>}
             </span>
             <strong className="sr-only">{x.title}{locked && ' (مقفل)'}</strong>
