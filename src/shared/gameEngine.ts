@@ -5,7 +5,8 @@ import { normalizeArabic } from './arabicNormalize';
 import { factSection, isSectionId } from './sections';
 import { AVATARS, cleanAvatar, cleanName, cleanText, uniqueName } from './sanitize';
 import { addToSeries, emptySeries } from './stats';
-import type { Answer, CardId, CardSecret, GameMode, GameState, Item, Player, PublicState, SectionId, ShownAnswer } from './types';
+import { HARMONY_CATEGORY_MAX, HARMONY_COUNTS, HARMONY_DEFAULT_COUNT, HARMONY_TEXT_MAX, drawCategories, harmonyKey, harmonyScores } from './harmony';
+import type { Answer, CardId, CardSecret, GameMode, GameState, Harmony, Item, Player, PublicState, SectionId, ShownAnswer } from './types';
 
 /** Free play: longest hidden thing / guess, and longest question. */
 export const FREE_ITEM_MAX = 40;
@@ -39,6 +40,10 @@ export const CARD_REVEAL_MS = 2_500;
 /** Free play: time for the box owners to answer a question, and for an owner to judge a guess. */
 export const ANSWER_MS = 30_000;
 export const JUDGE_MS = 20_000;
+/** «صناديق التناغم»: the longest a box stays open for writing (it closes as soon as everyone has sent)… */
+export const HARMONY_WRITE_MS = 30_000;
+/** …and how long an opened box stays on screen if the host does not press «التالي». */
+export const HARMONY_SHOW_MS = 15_000;
 
 /** Timers and turn limits in use. Defaults above; the admin panel can change them (setTimings). */
 export const TIMINGS = {
@@ -51,6 +56,8 @@ export const TIMINGS = {
   turnsPerPlayer: TURNS_PER_PLAYER,
   answerMs: ANSWER_MS,
   judgeMs: JUDGE_MS,
+  harmonyWriteMs: HARMONY_WRITE_MS,
+  harmonyShowMs: HARMONY_SHOW_MS,
 };
 
 export function setTimings(t: Partial<typeof TIMINGS>) {
@@ -169,7 +176,8 @@ export const bots = (s: Pick<GameState, 'players'>): Player[] => s.players.filte
 /** Why «🤖 الروبوت» cannot join this room now (empty = it can). */
 export function botBlocked(s: GameState): string {
   if (s.phase !== 'lobby') return 'يُضاف الروبوت قبل بدء الجولة';
-  if (isFree(s)) return 'الروبوت لا يلعب في اللعب الحر';
+  if (isFree(s) && s.mode !== 'harmony') return 'الروبوت لا يلعب في اللعب الحر';
+  if (s.mode === 'harmony') return 'الروبوت لا يلعب صناديق التناغم';
   if (humans(s).length >= BOT_HUMANS_LIMIT) return `الروبوت يلعب فقط إذا كنتم أقل من ${BOT_HUMANS_LIMIT}`;
   if (bots(s).length >= BOT_MAX) return `لا يزيد عدد الروبوتات عن ${BOT_MAX}`;
   if (s.players.length >= MAX_PLAYERS) return 'الروم ممتلئ';
@@ -219,6 +227,8 @@ export function leave(s: GameState, id: string, now: number): GameState {
     return hidingDone(next) ? whenAllHidden(next, now) : next;
   }
   let next: GameState = { ...s, players: updatePlayer(s, id, { connected: false, left: true }) };
+  // «صناديق التناغم»: their boxes stay (empty ones match nobody); nobody waits for them to write.
+  if (s.phase === 'writing') return maybeCloseBox(ensureHost(next), now);
   if (inPlay(s)) {
     const wasTurn = currentPlayer(s).id === id;
     next = ensureHost({ ...next, players: updatePlayer(next, id, { eliminated: true, skipNext: false }) });
@@ -235,13 +245,58 @@ export function leave(s: GameState, id: string, now: number): GameState {
   return ensureHost(next);
 }
 
-/** Lobby: the host picks the game mode. */
-export function setMode(s: GameState, byId: string, mode: GameMode): GameState {
+export interface HarmonyOptions {
+  /** The owner's categories to draw from (empty: the game's own list). */
+  pool?: string[];
+  rng?: () => number;
+}
+
+/** Lobby: the host picks the game mode. «صناديق التناغم» starts with categories drawn at random. */
+export function setMode(s: GameState, byId: string, mode: GameMode, opts: HarmonyOptions = {}): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يختار نوع اللعب');
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
-  if (mode !== 'classic' && mode !== 'challenge') fail('نوع لعب غير معروف');
+  if (mode !== 'classic' && mode !== 'challenge' && mode !== 'harmony') fail('نوع لعب غير معروف');
   if (mode === 'challenge' && isFree(s)) fail('تحدي الصندوق الواحد غير متاح في اللعب الحر');
+  if (mode === 'harmony') {
+    // Nothing is hidden or asked: the computer player has nothing to play.
+    const categories = s.harmony?.categories.length ? s.harmony.categories : drawCategories(opts.pool ?? [], HARMONY_DEFAULT_COUNT, opts.rng);
+    return { ...s, mode, players: humans(s), harmony: emptyHarmony(categories) };
+  }
   return { ...s, mode };
+}
+
+const emptyHarmony = (categories: string[]): Harmony => ({ categories, box: 0, answers: {}, keys: [], sent: [] });
+
+const assertHarmonyLobby = (s: GameState, byId: string): Harmony => {
+  if (byId !== s.hostId) fail('فقط المضيف يختار الصناديق');
+  if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
+  if (s.mode !== 'harmony' || !s.harmony) fail('اختر «صناديق التناغم» أولاً');
+  return s.harmony!;
+};
+
+/** Lobby: the host picks how many boxes (5, 7 or 10); the categories already chosen stay. */
+export function setHarmonyCount(s: GameState, byId: string, count: unknown, opts: HarmonyOptions = {}): GameState {
+  const h = assertHarmonyLobby(s, byId);
+  const n = Number(count);
+  if (!(HARMONY_COUNTS as readonly number[]).includes(n)) fail(`عدد الصناديق: ${HARMONY_COUNTS.join(' أو ')}`);
+  const categories = n <= h.categories.length ? h.categories.slice(0, n) : drawCategories(opts.pool ?? [], n, opts.rng, h.categories);
+  return { ...s, harmony: emptyHarmony(categories) };
+}
+
+/** Lobby: a new random draw of every box's category. */
+export function shuffleHarmony(s: GameState, byId: string, opts: HarmonyOptions = {}): GameState {
+  const h = assertHarmonyLobby(s, byId);
+  return { ...s, harmony: emptyHarmony(drawCategories(opts.pool ?? [], h.categories.length, opts.rng)) };
+}
+
+/** Lobby: the host writes (or picks) one box's category. */
+export function setHarmonyCategory(s: GameState, byId: string, index: unknown, text: unknown): GameState {
+  const h = assertHarmonyLobby(s, byId);
+  const i = Number(index);
+  if (!Number.isInteger(i) || i < 0 || i >= h.categories.length) fail('صندوق غير معروف');
+  const category = cleanText(text, HARMONY_CATEGORY_MAX);
+  if (!category) fail('اكتب فئة الصندوق');
+  return { ...s, harmony: emptyHarmony(h.categories.map((c, j) => (j === i ? category : c))) };
 }
 
 /** The section a game is played in. */
@@ -254,7 +309,7 @@ export function setSection(s: GameState, byId: string, section: SectionId): Game
   if (!isSectionId(section)) fail('قسم غير معروف');
   // Free play has no game item to put in a shared box: classic only. Nor a computer player: it
   // could not answer questions written in the players' own words.
-  return section === 'free' ? { ...s, section, mode: 'classic', players: humans(s) } : { ...s, section };
+  return section === 'free' ? { ...s, section, mode: s.mode === 'challenge' ? 'classic' : s.mode, players: humans(s) } : { ...s, section };
 }
 
 /** An item of this game's section (archived items are kept for games already started). */
@@ -290,6 +345,8 @@ export function setConnected(s: GameState, id: string, connected: boolean, now =
   }
   // Free play: an owner who went offline is not waited for.
   if (!connected && s.phase === 'answering') next = stopAwaiting(next, id, now);
+  // «صناديق التناغم»: nor a player who went offline while writing.
+  if (!connected && s.phase === 'writing') next = maybeCloseBox(next, now);
   return next;
 }
 
@@ -326,6 +383,12 @@ export function startGame(s: GameState, byId: string, now: number, opts: StartOp
   // Not in free play either: 🔍 and 💡 need the game to know what is in the box.
   const cardDeck = s.mode === 'classic' && !isFree(s) && s.cardsOn !== false ? [...(opts.cards ?? [])] : [];
   const fresh = { ...s, players: players.map((p) => ({ ...p, ...NO_CARD })), cardDeck, cardLog: [], cardSecrets: [] };
+  if (s.mode === 'harmony') {
+    // Every box opens for writing in turn: the first one now.
+    const categories = s.harmony?.categories.length ? s.harmony.categories : drawCategories([], HARMONY_DEFAULT_COUNT, opts.rng);
+    const answers = Object.fromEntries(fresh.players.map((p) => [p.id, categories.map(() => '')]));
+    return { ...fresh, cardDeck: [], phase: 'writing', harmony: { categories, box: 0, answers, keys: [], sent: [] }, deadline: now + TIMINGS.harmonyWriteMs };
+  }
   // The host may start before everyone is ready: they choose to start now or wait.
   if (s.mode === 'challenge' && !isFree(s)) {
     // No hiding: the game puts one random item in the shared box and play starts at once.
@@ -639,6 +702,8 @@ export function skipGuess(s: GameState, playerId: string, now: number): GameStat
 /** Called when the current phase's timer runs out. */
 export function timeout(s: GameState, now: number): GameState {
   if (s.phase === 'hiding') return finishHiding(s, now);
+  if (s.phase === 'writing') return closeBox(s, now);
+  if (s.phase === 'revealing') return showNextBox(s, now);
   // Free play: owners who did not answer in time are not waited for.
   if (s.phase === 'answering') {
     const last = s.asked[s.asked.length - 1];
@@ -689,7 +754,7 @@ function nextTurn(s: GameState, now: number): GameState {
   return { ...s, players, turnIndex: idx, turnNumber: s.turnNumber + 1, phase: 'asking', deadline: now + turnMs, pendingGuess: null };
 }
 
-export function resetToLobby(s: GameState, byId: string): GameState {
+export function resetToLobby(s: GameState, byId: string, opts: HarmonyOptions = {}): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ جولة جديدة');
   const players = s.players
     .filter((p) => p.connected && !p.left)
@@ -703,6 +768,8 @@ export function resetToLobby(s: GameState, byId: string): GameState {
     mode: s.mode,
     ...(s.section ? { section: s.section } : {}),
     cardsOn: s.cardsOn !== false,
+    // «صناديق التناغم»: a new round, new categories (as many boxes as last time).
+    ...(s.mode === 'harmony' ? { harmony: emptyHarmony(drawCategories(opts.pool ?? [], s.harmony?.categories.length || HARMONY_DEFAULT_COUNT, opts.rng)) } : {}),
   };
 }
 
@@ -735,5 +802,95 @@ export function viewFor(s: GameState, playerId: string): PublicState {
         : { ...a, answers: Object.fromEntries(Object.entries(a.answers).map(([id, ans]) => [id, a.masked!.includes(id) ? 'masked' : ans])) as Record<string, ShownAnswer> },
     ),
     cardSecrets: (s.cardSecrets ?? []).filter((x) => playerId && x.byId === playerId),
+    harmony: s.harmony ? harmonyView(s, s.harmony, playerId) : s.harmony,
+  };
+}
+
+/**
+ * «صناديق التناغم»: each player sees their own boxes; everyone else's open only when the reveal
+ * reaches them (all of them once the round is over).
+ */
+function harmonyView(s: GameState, h: Harmony, playerId: string): Harmony {
+  const shown = s.phase === 'finished' ? h.categories.length : s.phase === 'revealing' ? h.box + 1 : 0;
+  return {
+    ...h,
+    answers: Object.fromEntries(Object.entries(h.answers).map(([id, list]) => [id, id === playerId ? list : list.map((a, i) => (i < shown ? a : null))])),
+    keys: h.keys.slice(0, shown),
+  };
+}
+
+/* ---------------- «صناديق التناغم» ---------------- */
+
+/** Players the current box waits for: still in the room and online. */
+const writers = (s: GameState, h: Harmony) => s.players.filter((p) => p.id in h.answers && p.connected && !p.left);
+
+/** Writing: the player sends their answer for the open box (they may change it until the box closes). */
+export function writeHarmony(s: GameState, playerId: string, text: unknown, now: number): GameState {
+  if (s.phase !== 'writing' || !s.harmony) fail('ليس وقت الكتابة');
+  const h = s.harmony!;
+  const mine = h.answers[playerId] ?? fail('لست في هذه الجولة');
+  const answer = cleanText(text, HARMONY_TEXT_MAX);
+  if (!answer) fail('اكتب شيئاً في الصندوق');
+  const answers = { ...h.answers, [playerId]: mine!.map((a, i) => (i === h.box ? answer : a)) };
+  const sent = h.sent.includes(playerId) ? h.sent : [...h.sent, playerId];
+  return maybeCloseBox({ ...s, harmony: { ...h, answers, sent } }, now);
+}
+
+/** The box closes as soon as everyone still here has sent: the round does not wait for the timer. */
+function maybeCloseBox(s: GameState, now: number): GameState {
+  const h = s.harmony;
+  if (s.phase !== 'writing' || !h) return s;
+  const waiting = writers(s, h).filter((p) => !h.sent.includes(p.id));
+  return waiting.length ? s : closeBox(s, now);
+}
+
+/** Close the open box: match its answers, then open the next box (or start the reveal after the last). */
+function closeBox(s: GameState, now: number): GameState {
+  const h = s.harmony!;
+  const keys = Object.fromEntries(Object.entries(h.answers).map(([id, list]) => [id, harmonyKey(list[h.box] ?? '')]));
+  const all = [...h.keys.slice(0, h.box), keys];
+  if (h.box + 1 < h.categories.length) {
+    return { ...s, harmony: { ...h, keys: all, box: h.box + 1, sent: [] }, deadline: now + TIMINGS.harmonyWriteMs };
+  }
+  return { ...s, phase: 'revealing', harmony: { ...h, keys: all, box: 0, sent: [] }, deadline: now + TIMINGS.harmonyShowMs };
+}
+
+/** Revealing: the next box opens (after the last one, the results). */
+function showNextBox(s: GameState, now: number): GameState {
+  const h = s.harmony!;
+  if (h.box + 1 < h.categories.length) return { ...s, harmony: { ...h, box: h.box + 1 }, deadline: now + TIMINGS.harmonyShowMs };
+  const ids = Object.keys(h.answers);
+  const { points } = harmonyScores(h, ids);
+  const top = Math.max(0, ...Object.values(points));
+  return finish(s, top > 0 ? s.players.filter((p) => (points[p.id] ?? 0) === top) : []);
+}
+
+/** The host moves the reveal on («التالي»). */
+export function nextHarmonyBox(s: GameState, byId: string, now: number): GameState {
+  if (s.phase !== 'revealing' || !s.harmony) fail('ليس وقت فتح الصناديق');
+  if (byId !== s.hostId) fail('المضيف يفتح الصندوق التالي');
+  return showNextBox(s, now);
+}
+
+/**
+ * The host joins two answers of an opened box that mean the same thing («بيتزا» and «بيتزا هت»
+ * when the box is «وجبة»): everyone who wrote either now counts as matching.
+ */
+export function mergeHarmony(s: GameState, byId: string, box: unknown, a: unknown, b: unknown, now: number): GameState {
+  if (s.phase !== 'revealing' || !s.harmony) fail('ليس وقت فتح الصناديق');
+  if (byId !== s.hostId) fail('المضيف فقط يجمع الإجابات');
+  const h = s.harmony!;
+  const i = Number(box);
+  if (!Number.isInteger(i) || i < 0 || i > h.box) fail('هذا الصندوق لم يُفتح بعد');
+  const keys = h.keys[i];
+  const ka = keys[String(a)], kb = keys[String(b)];
+  if (!ka || !kb) fail('اختر إجابتين مكتوبتين');
+  if (ka === kb) return s;
+  const joined = Object.fromEntries(Object.entries(keys).map(([id, k]) => [id, k === kb ? ka : k]));
+  return {
+    ...s,
+    harmony: { ...h, keys: h.keys.map((k, j) => (j === i ? joined : k)) },
+    // Time to talk it over: the box stays on screen a little longer.
+    deadline: i === h.box ? now + TIMINGS.harmonyShowMs : s.deadline,
   };
 }

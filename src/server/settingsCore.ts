@@ -1,6 +1,7 @@
 // Business settings that the owner changes from the admin panel while the game is running.
 // Pure part (types, defaults, validation): shared by the Node server and the Cloudflare Worker.
 import { CARD_IDS } from '../shared/cards';
+import { HARMONY_CATEGORY_MAX, HARMONY_POOL_MAX, HARMONY_POOL_MIN } from '../shared/harmony';
 import { SEASONS, TV_MODES, isSeason, isTvMode, type Season, type TvMode } from '../shared/look';
 import type { CardId } from '../shared/types';
 import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
@@ -121,6 +122,14 @@ export interface Settings {
   tvMode: TvMode;
   /** «🤖 الروبوت»: a computer player the host can add to small rooms (fewer than 4 people). */
   botEnabled: boolean;
+  /** «صناديق التناغم» can be chosen in the lobby. */
+  harmonyEnabled: boolean;
+  /** «صناديق التناغم» is only for subscribers (and can then be sold as a pack). */
+  harmonyPaidOnly: boolean;
+  /** The longest a harmony box stays open for writing (it closes once everyone has sent). */
+  harmonySeconds: number;
+  /** The owner's categories for the harmony boxes (null = the game's own list). */
+  harmonyCategories: string[] | null;
 }
 
 export interface SectionSetting {
@@ -138,9 +147,10 @@ export const sectionSetting = (s: Pick<Settings, 'sections'>, id: string): Secti
  * A section pack is worth buying only while the section is on and locked to subscribers (with
  * accounts required): otherwise every room already has it, so it is not offered or sold.
  */
-export function packOnSale(s: Pick<Settings, 'requireAccount' | 'footballEnabled' | 'footballPaidOnly' | 'sections'>, id: string): boolean {
+export function packOnSale(s: Pick<Settings, 'requireAccount' | 'footballEnabled' | 'footballPaidOnly' | 'sections'> & Partial<Pick<Settings, 'harmonyEnabled' | 'harmonyPaidOnly'>>, id: string): boolean {
   if (!s.requireAccount) return false;
   if (id === 'football') return s.footballEnabled && s.footballPaidOnly;
+  if (id === 'harmony') return s.harmonyEnabled !== false && s.harmonyPaidOnly === true;
   const set = sectionSetting(s, id);
   return set.enabled && set.paidOnly;
 }
@@ -204,6 +214,10 @@ export const DEFAULTS: Settings = {
   season: 'none',
   tvMode: 'dark',
   botEnabled: true,
+  harmonyEnabled: true,
+  harmonyPaidOnly: false,
+  harmonySeconds: 30,
+  harmonyCategories: null,
 };
 
 const flag = (v: string | undefined) => ['1', 'true', 'yes', 'on'].includes(String(v ?? '').toLowerCase());
@@ -399,6 +413,10 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
     next.tvMode = patch.tvMode;
   }
   if ('botEnabled' in patch) next.botEnabled = patch.botEnabled !== false;
+  if ('harmonyEnabled' in patch) next.harmonyEnabled = patch.harmonyEnabled !== false;
+  if ('harmonyPaidOnly' in patch) next.harmonyPaidOnly = patch.harmonyPaidOnly === true;
+  if ('harmonySeconds' in patch) next.harmonySeconds = int(patch.harmonySeconds, HARMONY_SECONDS_MIN, HARMONY_SECONDS_MAX, 'وقت صندوق التناغم');
+  if ('harmonyCategories' in patch) next.harmonyCategories = patch.harmonyCategories === null ? null : harmonyCategories(patch.harmonyCategories);
   if ('hideSeconds' in patch) next.hideSeconds = int(patch.hideSeconds, 20, 300, 'وقت الإخفاء');
   if ('askSeconds' in patch) next.askSeconds = int(patch.askSeconds, 15, 300, 'وقت السؤال');
   if ('guessSeconds' in patch) next.guessSeconds = int(patch.guessSeconds, 10, 180, 'وقت التخمين');
@@ -485,6 +503,25 @@ function offers<K extends string>(raw: unknown, ids: readonly K[], current: Reco
   return out;
 }
 
+/** The owner's list of harmony categories: one per line or an array, cleaned, without repeats. */
+function harmonyCategories(raw: unknown): string[] {
+  const list = Array.isArray(raw) ? raw : String(raw ?? '').split(/\n|،|,/);
+  const out: string[] = [];
+  for (const v of list) {
+    const c = String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!c) continue;
+    if (Array.from(c).length > HARMONY_CATEGORY_MAX) throw new SettingsError(`فئة طويلة: «${c}» (${HARMONY_CATEGORY_MAX} حرفاً كحد أقصى)`);
+    if (!out.includes(c)) out.push(c);
+  }
+  if (out.length < HARMONY_POOL_MIN) throw new SettingsError(`فئات صناديق التناغم: ${HARMONY_POOL_MIN} على الأقل`);
+  if (out.length > HARMONY_POOL_MAX) throw new SettingsError(`فئات صناديق التناغم: ${HARMONY_POOL_MAX} كحد أقصى`);
+  return out;
+}
+
+/** A harmony box stays open for writing this long at most (seconds). */
+export const HARMONY_SECONDS_MIN = 15;
+export const HARMONY_SECONDS_MAX = 45;
+
 /** After a question: seconds for everyone to read the answers before the player may guess or pass. */
 export const REVEAL_MIN = 5;
 export const REVEAL_MAX = 45;
@@ -500,8 +537,13 @@ export function timingsFrom(s: Settings) {
     offlineMs: s.offlineSeconds * 1000,
     turnsPerPlayer: s.turnsPerPlayer,
     minTurns: s.minTurns,
+    // Settings saved before «صناديق التناغم» existed have none: 30 seconds.
+    harmonyWriteMs: Math.min(HARMONY_SECONDS_MAX, Math.max(HARMONY_SECONDS_MIN, s.harmonySeconds ?? 30)) * 1000,
   };
 }
+
+/** The categories the harmony boxes are drawn from (the owner's, or the game's own). */
+export const harmonyPool = (s: Pick<Settings, 'harmonyCategories'>): string[] => s.harmonyCategories ?? [];
 
 /** Settings as the admin panel sees them: the secret key is masked. */
 export function masked(s: Settings) {

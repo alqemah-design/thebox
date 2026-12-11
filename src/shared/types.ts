@@ -50,15 +50,37 @@ export interface Question {
   section?: SectionId;
 }
 
-/** answering and judging: free play only (players answer the question / say if a guess is right). */
-export type Phase = 'lobby' | 'hiding' | 'asking' | 'answering' | 'guessing' | 'judging' | 'finished';
+/**
+ * answering and judging: free play only (players answer the question / say if a guess is right).
+ * writing and revealing: «صناديق التناغم» only (everyone fills the same boxes, then they open one by one).
+ */
+export type Phase = 'lobby' | 'hiding' | 'asking' | 'answering' | 'guessing' | 'judging' | 'writing' | 'revealing' | 'finished';
 
 /**
  * classic: every player hides an item, last closed box wins.
  * challenge: the game picks one random item for a single shared box; players take turns asking,
  * the first correct guess wins, a wrong guess loses the guesser's next turn.
+ * harmony: «صناديق التناغم». Every player fills the same boxes, one category each (a meal, a player…),
+ * then the boxes open one at a time and the game shows who thought alike.
  */
-export type GameMode = 'classic' | 'challenge';
+export type GameMode = 'classic' | 'challenge' | 'harmony';
+
+/** «صناديق التناغم»: the round's boxes (in the lobby: the host's draft of categories). */
+export interface Harmony {
+  /** One category per box, in order. */
+  categories: string[];
+  /** The box being filled (writing) or shown (revealing), from 0. */
+  box: number;
+  /** What each player wrote in each box ('' = nothing). null in a player's view: not shown yet. */
+  answers: Record<string, (string | null)[]>;
+  /**
+   * Per box, once it closes: each player's match key (same key = same answer, however it was
+   * spelt). The host can join two answers during the reveal («نفس الشي»). '' = nothing written.
+   */
+  keys: Record<string, string>[];
+  /** Writing: who has sent the current box. */
+  sent: string[];
+}
 
 export interface Player {
   id: string;
@@ -179,6 +201,8 @@ export interface GameState {
   cardSecrets?: CardSecret[];
   /** Free play, phase «judging»: the guess waiting for the box owner's word. */
   pendingGuess?: PendingGuess | null;
+  /** «صناديق التناغم»: the boxes, answers and matches (mode harmony only). */
+  harmony?: Harmony | null;
 }
 
 export interface SeriesTotals {
@@ -245,4 +269,7 @@ export interface Perks {
   botAvailable?: boolean;
   /** The owner's seasonal theme and the TV's mode. */
   look?: Look;
+  /** «صناديق التناغم» is on, and locked for this room (paid only, and the pack not bought). */
+  harmonyAvailable?: boolean;
+  harmonyLocked?: boolean;
 }

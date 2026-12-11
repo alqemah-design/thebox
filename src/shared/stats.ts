@@ -1,4 +1,5 @@
 // Per-game statistics and running totals across all games played in one room.
+import { harmonyScores } from './harmony';
 import type { GameState, Series, SeriesTotals } from './types';
 
 /**
@@ -34,7 +35,9 @@ export function emptySeries(): Series {
 }
 
 /** Stats for one finished game, best player first. */
-export function gameStats(s: Pick<GameState, 'players' | 'guesses' | 'winnerIds'> & { asked: { askerId: string; answers: Record<string, string> }[]; players: { left?: boolean }[] }): PlayerGameStats[] {
+export function gameStats(s: Pick<GameState, 'players' | 'guesses' | 'winnerIds'> & Partial<Pick<GameState, 'mode' | 'harmony'>> & { asked: { askerId: string; answers: Record<string, string> }[]; players: { left?: boolean }[] }): PlayerGameStats[] {
+  // «صناديق التناغم»: a point for everyone who wrote the same thing as you, in every box.
+  const harmony = s.mode === 'harmony' && s.harmony ? harmonyScores(s.harmony, s.players.map((p) => p.id)).points : null;
   const rows = s.players.map((p) => {
     const mine = s.guesses.filter((g) => g.guesserId === p.id);
     const correctGuesses = mine.filter((g) => g.correct).length;
@@ -49,7 +52,7 @@ export function gameStats(s: Pick<GameState, 'players' | 'guesses' | 'winnerIds'
       avatar: p.avatar,
       rank: 0,
       won,
-      points: (won ? WIN_POINTS : 0) + correctGuesses * GUESS_POINTS + questionPoints,
+      points: harmony ? harmony[p.id] ?? 0 : (won ? WIN_POINTS : 0) + correctGuesses * GUESS_POINTS + questionPoints,
       questionPoints,
       questionsAsked: s.asked.filter((a) => a.askerId === p.id).length,
       correctGuesses,
