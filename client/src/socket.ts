@@ -10,7 +10,7 @@ const TIMEOUT_MS = 8000;
 const LOST = 'انقطع الاتصال، حاول مرة أخرى';
 const PING_MS = 25_000;
 /** Events that do not belong to a room. */
-const HTTP_EVENTS = new Set(['app:config', 'auth:request-code', 'auth:verify', 'auth:logout', 'pay:checkout']);
+const HTTP_EVENTS = new Set(['app:config', 'auth:request-code', 'auth:verify', 'auth:logout', 'pay:checkout', 'pay:coupon', 'gift:redeem']);
 /** Events that open (or switch to) the room named in their payload. */
 const ROOM_OPENERS = new Set(['room:join', 'room:rejoin', 'screen:watch']);
 

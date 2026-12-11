@@ -896,3 +896,41 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .review-answer .pill { border: 0; cursor: pointer; opacity: .45; font-weight: 700; font-size: .8rem; color: inherit; }
 .review-answer .pill.yes { color: #04281a; }
 .review-answer .pill.on { opacity: 1; outline: 2px solid var(--text, #fff); }
+
+/* ---------- Subscribe: plans, packs, gift, coupon ---------- */
+.paywall .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 10px 0; }
+.paywall .plan { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border-radius: 14px; border: 2px solid var(--card2); background: var(--bg2); color: var(--text); font: inherit; cursor: pointer; min-width: 0; }
+.paywall .plan.on { border-color: var(--accent); background: var(--card2); }
+.paywall .plan strong { font-size: 1.05rem; }
+.paywall .plan-price { font-size: 1.25rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.paywall .plan small { color: var(--muted); font-size: 0.78rem; }
+.paywall .plan small.save { color: var(--yes); font-weight: 700; }
+.paywall .packs { margin: 6px 0 10px; }
+.paywall .pack-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.paywall .pack-list .chip { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 99px; border: 2px solid var(--card2); background: var(--bg2); color: var(--text); cursor: pointer; opacity: 1; }
+.paywall .pack-list .chip.on { border-color: var(--accent); }
+.paywall .check-row { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 8px 0; cursor: pointer; }
+.paywall .check-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+.paywall .coupon-row { display: flex; gap: 6px; justify-content: center; margin: 8px auto; max-width: 320px; }
+.paywall .coupon-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+.paywall .link { display: block; margin: 6px auto; }
+.gift-done { text-align: center; }
+.gift-done .gift-code { font-size: 1.6rem; font-weight: 800; letter-spacing: 2px; color: var(--accent); margin: 6px 0; user-select: all; }
+.buy-pack { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 99px; background: var(--accent); color: #1d1438; font-weight: 700; font-size: 0.8rem; }
+
+/* Admin «الخطط والأسعار» */
+.plan-edit { display: grid; grid-template-columns: 1fr 140px; gap: 6px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--card2); }
+.plan-edit details { grid-column: 1 / -1; font-size: 0.85rem; }
+.plan-edit details .price-input { margin-top: 6px; }
+.price-input { display: flex; flex-direction: column; gap: 3px; font-size: 0.85rem; }
+.price-input input, .price-input select { width: 100%; }
+.coupon-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.pick-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+.pick-chip { border: 1px solid var(--card2); background: transparent; color: inherit; border-radius: 99px; padding: 3px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.pick-chip.on { background: var(--accent); color: var(--bg); border-color: transparent; }
+@media (max-width: 480px) { .plan-edit { grid-template-columns: 1fr; } }
+.admin .check-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 6px 0; cursor: pointer; text-align: start; }
+.admin .check-row input { width: 22px; height: 22px; flex-shrink: 0; margin: 0; accent-color: var(--accent); }
+.admin .check-row small { flex-basis: 100%; padding-inline-start: 32px; }
+.plan-edit .check-row small { flex-basis: auto; padding: 0; }
+.row-actions { display: flex; gap: 8px; margin: 8px 0 14px; }

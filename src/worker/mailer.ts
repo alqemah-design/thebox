@@ -15,6 +15,10 @@ export interface Mailer {
   sendLoginCode(email: string, code: string): Promise<void>;
   /** A short test message from the admin panel. */
   sendTest(email: string): Promise<void>;
+  /** The code of a gift the player bought, to pass on. */
+  sendGift(email: string, code: string, planName: string): Promise<void>;
+  /** The subscription ends soon (`until`: Arabic date text). */
+  sendReminder(email: string, until: string, link: string): Promise<void>;
 }
 
 /** `message` is safe to show players; `detail` (the provider's answer) is for the admin panel. */
@@ -73,6 +77,24 @@ export function createMailer(env: MailEnv, fetcher: typeof fetch = fetch): Maile
         ),
       sendTest: (email) =>
         send(email, 'رسالة تجريبية من الصندوق ✅', 'البريد يعمل: رموز الدخول ستصل للاعبين.', box('<p>✅ البريد يعمل: رموز الدخول ستصل للاعبين.</p>')),
+      sendGift: (email, code, planName) =>
+        send(
+          email,
+          `🎁 كود هديتك في الصندوق: ${code}`,
+          `شكراً لك! هذا كود هدية اشتراك ${planName} في لعبة الصندوق: ${code}\n\nأعطه لمن تريد: يفتح اللعبة، ويسجّل دخوله، ثم يضغط «عندي كود هدية» ويكتبه.`,
+          box(`<p>شكراً لك! هذا كود هدية <b>اشتراك ${planName}</b> في لعبة الصندوق:</p>
+<p style="font-size:28px;font-weight:bold;letter-spacing:3px;direction:ltr;text-align:right">${code}</p>
+<p style="color:#666">أعطه لمن تريد: يفتح اللعبة، ويسجّل دخوله، ثم يضغط «عندي كود هدية» ويكتبه.</p>`),
+        ),
+      sendReminder: (email, until, link) =>
+        send(
+          email,
+          'اشتراكك في الصندوق ينتهي قريباً ⏳',
+          `اشتراكك في لعبة الصندوق ينتهي ${until}. جدّده من اللعبة لتستمر في اللعب بكل المزايا: ${link}`,
+          box(`<p>اشتراكك في لعبة <b>الصندوق</b> ينتهي <b>${until}</b>.</p>
+<p>جدّده من اللعبة لتستمر في اللعب بكل المزايا. ما بقي من اشتراكك يُضاف إلى المدة الجديدة.</p>
+<p><a href="${link}">افتح الصندوق</a></p>`),
+        ),
     };
   }
   return {
@@ -83,6 +105,12 @@ export function createMailer(env: MailEnv, fetcher: typeof fetch = fetch): Maile
     },
     async sendTest() {
       throw new MailError('البريد غير مربوط', 'اختر Resend وأدخل المفتاح وعنوان المرسل');
+    },
+    async sendGift(email, code) {
+      console.log(`[gift code] ${email}: ${code}`);
+    },
+    async sendReminder(email, until) {
+      console.log(`[renewal reminder] ${email}: ${until}`);
     },
   };
 }

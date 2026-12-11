@@ -1,6 +1,9 @@
 // Orders: create a checkout for a signed-in account, then confirm it by asking the provider.
 // Runs on Node and on Cloudflare Workers (no Node-only modules here).
+import { PACK_SECTIONS, PLAN_DAYS, PLAN_IDS, PLAN_NAMES, discounted, packsOf, plansOf, vatInside, type OfferSettings, type PlanId } from '../plans';
 import { PaymentError, PROVIDERS, type PaymentProvider, type ProviderId } from './providers';
+
+export type PurchaseKind = 'plan' | 'pack' | 'gift';
 
 export interface Order {
   orderId: string;
@@ -9,15 +12,27 @@ export interface Order {
   providerRef: string | null;
   amountMinor: number;
   currency: string;
+  /** Days of subscription (a plan, or a gift's plan); 0 for a section pack. */
   days: number;
-  status: 'pending' | 'paid' | 'failed';
+  status: 'pending' | 'paid' | 'failed' | 'refunded';
   createdAt: number;
   paidAt: number | null;
   /** Last reason a confirmation did not go through (for the admin panel). */
   note?: string;
+  /** What was bought. Orders from before plans have none: a subscription of `days`. */
+  kind?: PurchaseKind;
+  /** Plan id (night, week, month, year) or, for a pack, the section id. */
+  item?: string;
+  coupon?: string | null;
+  discountMinor?: number;
+  /** VAT inside amountMinor (0 when the tax is off). */
+  vatMinor?: number;
+  /** The code a paid gift order produced. */
+  giftCode?: string | null;
+  refundedAt?: number | null;
 }
 
-export interface PaymentSettings {
+export interface PaymentSettings extends Partial<Omit<OfferSettings, 'priceMinor' | 'currency'>> {
   paymentProvider: 'none' | ProviderId;
   paymentSecretKey: string;
   priceMinor: number;
@@ -25,6 +40,21 @@ export interface PaymentSettings {
   paymentDescription: string;
   subscriptionDays: number;
   siteUrl: string;
+}
+
+/** What a player asks to buy. Default: the month plan. */
+export interface Purchase {
+  kind?: PurchaseKind;
+  item?: string;
+  coupon?: string;
+}
+
+/** Discount codes (D1). */
+export interface CouponRepo {
+  /** The percent off for this code and item, or an error message. */
+  check(code: string, item: string, now: number): Promise<{ percent: number } | { error: string }>;
+  /** Count one use (after a payment). */
+  use(code: string): Promise<void>;
 }
 
 /** Where orders are kept. Methods may be sync (file) or async (D1); the service awaits them. */
@@ -37,6 +67,8 @@ export interface OrderRepo {
    * first. Without it the service relies on the single-process check below (Node server).
    */
   markPaidOnce?(orderId: string, providerRef: string, paidAt: number): Promise<boolean>;
+  /** Optional atomic "mark refunded if paid" (D1); false when it already was. */
+  markRefundedOnce?(orderId: string, at: number): Promise<boolean>;
 }
 
 /** Random hex id from the Web Crypto API (Node 20+ and Workers). */
@@ -51,6 +83,15 @@ export interface PaymentsDeps {
   settings: () => PaymentSettings;
   /** Activates the subscription; must be safe to call once per paid order. */
   grant: (email: string, days: number) => unknown;
+  /** Gives the account a section for good (pack orders). */
+  grantPack?: (email: string, section: string, orderId: string) => unknown;
+  /** Makes a gift code for a paid gift order and returns it. */
+  makeGift?: (order: Order) => Promise<string>;
+  /** Tells the buyer their gift code (email). Failures are logged, the code stays on the order. */
+  sendGift?: (email: string, code: string, planName: string) => Promise<unknown>;
+  /** Takes back what a refunded order gave. */
+  revoke?: (order: Order) => Promise<unknown>;
+  coupons?: CouponRepo;
   /** Optional fetch replacement (tests) and API address override. */
   fetch?: typeof fetch;
   apiBase?: string;
@@ -71,9 +112,36 @@ export class Payments {
     return PROVIDERS[s.paymentProvider].make({ secretKey: s.paymentSecretKey, apiBase: this.d.apiBase }, this.d.fetch);
   }
 
-  /** Online payment is ready: a provider, its secret key and a price are set. */
+  /** Online payment is ready: a provider, its secret key and at least one plan with a price. */
   enabled(): boolean {
-    return !!this.provider() && this.d.settings().priceMinor > 0;
+    const plans = plansOf(this.offer());
+    return !!this.provider() && PLAN_IDS.some((id) => plans[id].enabled && plans[id].priceMinor > 0);
+  }
+
+  private offer(): OfferSettings {
+    const s = this.d.settings();
+    return {
+      plans: s.plans ?? null, packs: s.packs ?? null, priceMinor: s.priceMinor, currency: s.currency,
+      vatEnabled: !!s.vatEnabled, vatRate: s.vatRate ?? 0, vatNote: s.vatNote ?? '', giftsEnabled: s.giftsEnabled !== false,
+    };
+  }
+
+  /** What this purchase costs and grants, from the settings (never from the player's device). */
+  price(p: Purchase = {}): { kind: PurchaseKind; item: string; priceMinor: number; days: number; label: string } {
+    const o = this.offer();
+    const kind = p.kind ?? 'plan';
+    if (kind === 'pack') {
+      const id = String(p.item ?? '');
+      const pack = (PACK_SECTIONS as readonly string[]).includes(id) ? packsOf(o)[id] : null;
+      if (!pack?.enabled || pack.priceMinor <= 0) throw new PaymentError('هذه الباقة غير متاحة للشراء');
+      return { kind, item: id, priceMinor: pack.priceMinor, days: 0, label: 'باقة قسم' };
+    }
+    if (kind !== 'plan' && kind !== 'gift') throw new PaymentError('نوع شراء غير معروف');
+    if (kind === 'gift' && !o.giftsEnabled) throw new PaymentError('الإهداء غير متاح حالياً');
+    const id = (p.item ?? 'month') as PlanId;
+    const plan = (PLAN_IDS as readonly string[]).includes(id) ? plansOf(o)[id] : null;
+    if (!plan?.enabled || plan.priceMinor <= 0) throw new PaymentError('هذه الخطة غير متاحة للشراء');
+    return { kind, item: id, priceMinor: plan.priceMinor, days: PLAN_DAYS[id], label: `${kind === 'gift' ? 'هدية: ' : ''}اشتراك ${PLAN_NAMES[id]}` };
   }
 
   webhookUrl(): string {
@@ -82,23 +150,35 @@ export class Payments {
   }
 
   /** Start a payment for this account and return the provider's payment page. */
-  async checkout(email: string, origin?: string): Promise<{ url: string; orderId: string }> {
+  async checkout(email: string, origin?: string, purchase: Purchase = {}): Promise<{ url: string; orderId: string }> {
     const s = this.d.settings();
     const provider = this.provider();
-    if (!provider || s.priceMinor <= 0) throw new PaymentError('الدفع الإلكتروني غير مفعّل بعد');
+    if (!provider) throw new PaymentError('الدفع الإلكتروني غير مفعّل بعد');
     const site = (s.siteUrl || origin || '').replace(/\/+$/, '');
     if (!site) throw new PaymentError('رابط الموقع غير مضبوط في لوحة التحكم');
+    const what = this.price(purchase);
+    let coupon: string | null = null;
+    let amountMinor = what.priceMinor;
+    const code = String(purchase.coupon ?? '').trim().toUpperCase();
+    if (code) {
+      if (!this.d.coupons) throw new PaymentError('كود الخصم غير صالح');
+      const c = await this.d.coupons.check(code, what.kind === 'pack' ? `pack:${what.item}` : what.item, this.now());
+      if ('error' in c) throw new PaymentError(c.error);
+      coupon = code;
+      amountMinor = discounted(what.priceMinor, c.percent);
+    }
     const orderId = `ord_${randomHex(12)}`;
     const order: Order = {
-      orderId, email, provider: provider.id, providerRef: null, amountMinor: s.priceMinor, currency: s.currency,
-      days: s.subscriptionDays, status: 'pending', createdAt: this.now(), paidAt: null,
+      orderId, email, provider: provider.id, providerRef: null, amountMinor, currency: s.currency,
+      days: what.days, status: 'pending', createdAt: this.now(), paidAt: null,
+      kind: what.kind, item: what.item, coupon, discountMinor: what.priceMinor - amountMinor, vatMinor: vatInside(amountMinor, this.offer()),
     };
     const { providerRef, url } = await provider.createCheckout({
       orderId,
       email,
-      amountMinor: s.priceMinor,
+      amountMinor,
       currency: s.currency,
-      description: s.paymentDescription || 'اشتراك لعبة الصندوق',
+      description: `${s.paymentDescription || 'اشتراك لعبة الصندوق'} (${what.label})`.slice(0, 120),
       returnUrl: `${site}/pay/return?order=${orderId}`,
       cancelUrl: `${site}/?pay=cancelled`,
       webhookUrl: `${site}/api/pay/webhook/${provider.id}`,
@@ -134,8 +214,37 @@ export class Payments {
     } else {
       await this.d.orders.put({ ...order, providerRef: ref, status: 'paid', paidAt: this.now(), note: undefined });
     }
-    await this.d.grant(order.email, order.days);
+    await this.fulfil(order);
     return 'paid';
+  }
+
+  /** Give what a just-paid order bought (called once per order). */
+  private async fulfil(order: Order) {
+    if (order.kind === 'pack') await this.d.grantPack?.(order.email, order.item ?? '', order.orderId);
+    else if (order.kind === 'gift') {
+      if (!this.d.makeGift) throw new PaymentError('الإهداء غير متاح');
+      const code = await this.d.makeGift(order);
+      await this.d.orders.put({ ...order, status: 'paid', giftCode: code, paidAt: order.paidAt ?? this.now() });
+      const name = PLAN_NAMES[order.item as PlanId] ?? '';
+      await this.d.sendGift?.(order.email, code, name).catch((err) => console.error('gift email failed', err instanceof Error ? err.message : err));
+    } else await this.d.grant(order.email, order.days);
+    if (order.coupon) await this.d.coupons?.use(order.coupon);
+  }
+
+  /**
+   * The money went back (the provider says so, or the owner pressed «استرجاع»): take back what the
+   * order gave. Safe to call twice.
+   */
+  async refund(orderId: string): Promise<Order> {
+    const order = await this.d.orders.get(orderId);
+    if (!order) throw new PaymentError('طلب غير معروف');
+    if (order.status !== 'paid') throw new PaymentError(order.status === 'refunded' ? 'هذا الطلب مسترجع من قبل' : 'الطلب غير مدفوع');
+    const at = this.now();
+    if (this.d.orders.markRefundedOnce) {
+      if (!(await this.d.orders.markRefundedOnce(orderId, at))) return order;
+    } else await this.d.orders.put({ ...order, status: 'refunded', refundedAt: at });
+    await this.d.revoke?.(order);
+    return { ...order, status: 'refunded', refundedAt: at };
   }
 
   /** A webhook arrived: find our order from its body, then confirm by asking the provider. */
@@ -144,6 +253,13 @@ export class Payments {
     const refs = PROVIDERS[providerId as ProviderId].make({ secretKey: '' }).refsFromWebhook(body);
     const order = (refs.orderId && (await this.d.orders.get(refs.orderId))) || (refs.providerRef && (await this.d.orders.byProviderRef(refs.providerRef))) || undefined;
     if (!order || order.provider !== providerId) return;
+    if (order.status === 'paid' && order.providerRef) {
+      // A paid order's provider writes again: maybe a refund. Ask the provider, not the body.
+      const s = this.d.settings();
+      const v = await PROVIDERS[order.provider].make({ secretKey: s.paymentSecretKey, apiBase: this.d.apiBase }, this.d.fetch).verify(order.providerRef);
+      if (v.refunded) await this.refund(order.orderId);
+      return;
+    }
     await this.confirm(order.orderId, refs.providerRef);
   }
 }
