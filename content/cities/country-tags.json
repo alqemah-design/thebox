@@ -1,0 +1,68 @@
+{
+  "_about": "Country groups for the capitals questions (ISO codes of content/cities/countries.json). yes: the answer is «نعم»; sometimes: «أحياناً» (borderline or disputed). Any other country: «لا». Edit a list to change an answer; war and tourism change over time: check them now and then.",
+
+  "eu_east": { "yes": ["by", "bg", "cz", "hu", "md", "pl", "ro", "ru", "sk", "ua"], "sometimes": ["ee", "lv", "lt", "al", "ba", "hr", "me", "mk", "rs", "si", "gr"] },
+  "eu_west": { "yes": ["at", "be", "fr", "de", "li", "lu", "mc", "nl", "ch"], "sometimes": ["gb", "ie", "es", "pt", "ad", "dk"] },
+  "eu_north": { "yes": ["dk", "ee", "fi", "is", "ie", "lv", "lt", "no", "se", "gb"], "sometimes": ["nl", "de", "pl", "by", "ru"] },
+  "eu_south": { "yes": ["ad", "al", "ba", "hr", "gr", "it", "mt", "me", "mk", "pt", "sm", "rs", "si", "es", "va", "cy"], "sometimes": ["bg", "mc", "tr"] },
+
+  "as_east": { "yes": ["cn", "jp", "kp", "kr", "mn"], "sometimes": ["vn", "ph", "th", "kh", "la", "my", "sg", "id", "bn", "mm", "tl"] },
+  "as_southeast": { "yes": ["bn", "kh", "id", "la", "my", "mm", "ph", "sg", "th", "tl", "vn"], "sometimes": [] },
+  "as_south": { "yes": ["af", "bd", "bt", "in", "mv", "np", "pk", "lk"], "sometimes": ["ir"] },
+  "as_central": { "yes": ["kz", "kg", "tj", "tm", "uz"], "sometimes": ["af", "mn"] },
+  "caucasus": { "yes": ["am", "az", "ge"], "sometimes": ["ru", "tr", "ir"] },
+  "middle_east": { "yes": ["bh", "iq", "jo", "kw", "lb", "om", "ps", "qa", "sa", "sy", "ae", "ye", "ir", "tr"], "sometimes": ["eg", "cy", "am", "az", "ge"] },
+
+  "af_north": { "yes": ["dz", "eg", "ly", "ma", "sd", "tn"], "sometimes": ["mr", "td", "ne", "ml"] },
+  "af_west": { "yes": ["bj", "bf", "cv", "ci", "gm", "gh", "gn", "gw", "lr", "ml", "mr", "ne", "ng", "sn", "sl", "tg"], "sometimes": ["cm"] },
+  "af_east": { "yes": ["bi", "km", "dj", "er", "et", "ke", "mg", "mu", "rw", "sc", "so", "ss", "tz", "ug"], "sometimes": ["mw", "mz", "zm", "zw", "sd"] },
+  "af_central": { "yes": ["ao", "cm", "cf", "td", "cg", "cd", "gq", "ga", "st"], "sometimes": ["rw", "bi", "zm"] },
+  "af_south": { "yes": ["bw", "sz", "ls", "na", "za", "zw", "zm", "mz", "mw"], "sometimes": ["ao", "mg", "mu"] },
+
+  "am_central": { "yes": ["bz", "cr", "sv", "gt", "hn", "ni", "pa"], "sometimes": ["mx"] },
+  "caribbean": { "yes": ["ag", "bs", "bb", "cu", "dm", "do", "gd", "ht", "jm", "kn", "lc", "vc", "tt"], "sometimes": [] },
+
+  "rel_muslim": {
+    "yes": ["ae", "bh", "dz", "eg", "iq", "jo", "kw", "lb", "ly", "ma", "mr", "om", "ps", "qa", "sa", "sd", "so", "dj", "km", "sy", "tn", "ye",
+            "af", "al", "az", "bd", "bn", "bf", "td", "gm", "gn", "id", "ir", "kz", "kg", "ml", "mv", "my", "ne", "pk", "sn", "sl", "tj", "tr", "tm", "uz"],
+    "sometimes": ["ng", "ba", "er", "ci", "gw", "et", "tz", "cm"]
+  },
+  "rel_christian": {
+    "yes": ["ad", "at", "be", "bg", "by", "ch", "cy", "de", "dk", "es", "fi", "fr", "gb", "gr", "hr", "hu", "ie", "is", "it", "li", "lt", "lu", "lv", "mc", "md", "me", "mk", "mt", "no", "pl", "pt", "ro", "rs", "ru", "se", "si", "sk", "sm", "ua", "va",
+            "ag", "bb", "bs", "bz", "ca", "cr", "cu", "dm", "do", "gd", "gt", "hn", "ht", "jm", "kn", "lc", "mx", "ni", "pa", "sv", "tt", "us", "vc",
+            "ar", "bo", "br", "cl", "co", "ec", "gy", "pe", "py", "sr", "uy", "ve",
+            "au", "fj", "fm", "ki", "mh", "nr", "nz", "pg", "pw", "sb", "to", "tv", "vu", "ws",
+            "ao", "bi", "bj", "bw", "cd", "cf", "cg", "cm", "cv", "et", "ga", "gh", "gq", "ke", "lr", "ls", "mg", "mw", "mz", "na", "rw", "sc", "ss", "st", "sz", "tz", "ug", "za", "zm", "zw",
+            "am", "ge", "ph", "tl"],
+    "sometimes": ["ba", "cz", "ee", "nl", "al", "er", "ng", "ci", "tg", "gw", "lb", "kr", "mu", "kz"]
+  },
+  "rel_buddhist": { "yes": ["th", "mm", "kh", "la", "lk", "bt", "mn"], "sometimes": ["jp", "vn", "sg", "cn", "kr"] },
+  "rel_hindu": { "yes": ["in", "np"], "sometimes": ["mu"] },
+
+  "developed": {
+    "yes": ["ad", "au", "at", "be", "ca", "hr", "cy", "cz", "dk", "ee", "fi", "fr", "de", "gr", "is", "ie", "it", "jp", "kr", "lv", "lt", "lu", "mt", "nl", "nz", "no", "pt", "sm", "sg", "sk", "si", "es", "se", "ch", "gb", "us", "li", "mc"],
+    "sometimes": ["ae", "qa", "kw", "pl", "hu", "bn", "bh", "sa"]
+  },
+  "tourist": {
+    "yes": ["fr", "es", "us", "it", "tr", "mx", "gb", "de", "gr", "at", "ae", "sa", "th", "jp", "cn", "pt", "nl", "pl", "hr", "my", "ca", "eg", "ma", "hu", "cz", "ch", "vn", "sg", "id", "mv", "do", "bs", "mu", "sc", "jm", "cu", "bb", "fj"],
+    "sometimes": ["in", "br", "ar", "ke", "tz", "za", "au", "nz", "ie", "be", "se", "no", "dk", "lk", "ph", "kh", "jo", "tn", "lb", "qa", "om", "bh", "pe", "cl", "co", "cr", "is", "mt", "cy", "me", "al", "ge", "az", "kr", "ru", "ad", "mc", "va", "sm"]
+  },
+  "war": {
+    "yes": ["ua", "ru", "sd", "mm", "ps", "ye", "so", "cd", "ml", "bf"],
+    "sometimes": ["ne", "ng", "sy", "ss", "ht", "et", "ly", "lb", "af", "cf", "mz", "cm", "td", "pk", "iq", "co", "ir"]
+  },
+  "monarchy": {
+    "yes": ["sa", "ae", "kw", "qa", "bh", "om", "jo", "ma", "gb", "es", "nl", "be", "se", "no", "dk", "lu", "li", "mc", "ad", "jp", "th", "kh", "bn", "my", "bt", "sz", "ls", "to", "va"],
+    "sometimes": ["ca", "au", "nz", "jm", "bs", "ag", "bz", "gd", "kn", "lc", "vc", "pg", "sb", "tv"]
+  },
+  "euro": { "yes": ["at", "be", "bg", "hr", "cy", "ee", "fi", "fr", "de", "gr", "ie", "it", "lv", "lt", "lu", "mt", "nl", "pt", "sk", "si", "es", "ad", "mc", "sm", "va", "me"], "sometimes": [] },
+  "med": { "yes": ["es", "fr", "mc", "it", "mt", "si", "hr", "ba", "me", "al", "gr", "tr", "cy", "sy", "lb", "ps", "eg", "ly", "tn", "dz", "ma"], "sometimes": [] },
+  "ussr": { "yes": ["ru", "ua", "by", "md", "ee", "lv", "lt", "ge", "am", "az", "kz", "uz", "tm", "kg", "tj"], "sometimes": [] },
+  "g20": { "yes": ["ar", "au", "br", "ca", "cn", "fr", "de", "in", "id", "it", "jp", "kr", "mx", "ru", "sa", "za", "tr", "gb", "us"], "sometimes": [] },
+  "big": { "yes": ["ru", "ca", "us", "cn", "br", "au", "in", "ar", "kz", "dz", "cd", "sa", "mx", "id", "sd", "ly", "ir", "mn", "pe", "td", "ne", "ao", "ml", "za", "co", "et", "bo", "mr"], "sometimes": ["eg", "tz", "ng"] },
+  "populous": { "yes": ["cn", "in", "us", "id", "pk", "ng", "br", "bd", "ru", "et", "mx", "jp", "eg", "ph", "cd", "vn"], "sometimes": ["ir", "tr", "de"] },
+  "left_drive": {
+    "yes": ["gb", "ie", "mt", "cy", "in", "pk", "bd", "lk", "np", "bt", "th", "my", "sg", "bn", "id", "tl", "jp", "au", "nz", "pg", "fj", "sb", "to", "ws", "ki", "nr", "tv", "za", "na", "bw", "zw", "zm", "mw", "mz", "tz", "ke", "ug", "ls", "sz", "mu", "sc", "jm", "bs", "bb", "tt", "gy", "sr", "ag", "dm", "gd", "kn", "lc", "vc", "mv"],
+    "sometimes": []
+  }
+}

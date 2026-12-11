@@ -159,6 +159,19 @@ function useCountdown(deadline: number | null, offset: number) {
   return deadline ? Math.max(0, Math.ceil((deadline - (now + offset)) / 1000)) : 0;
 }
 
+/** Seconds left of the pause after the answers show, before the player may guess or pass (0 = none). */
+function useReading(s: PublicState, offset: number) {
+  return useCountdown(s.phase === 'guessing' ? s.guessFrom ?? null : null, offset);
+}
+
+function ReadingPanel({ secs, mine }: { secs: number; mine: boolean }) {
+  return (
+    <div className="panel waiting-panel" role="status" data-testid="reading">
+      📖 {mine ? 'اقرأ الإجابات… بعد قليل تختار: تخمّن أو تمرّر الدور' : 'وقت قراءة الإجابات'} ({secs})
+    </div>
+  );
+}
+
 function Timer({ deadline, offset, tick = false }: { deadline: number | null; offset: number; tick?: boolean }) {
   const secs = useCountdown(deadline, offset);
   useEffect(() => {
@@ -832,7 +845,8 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
   const [target, setTarget] = useState<string | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
   const last = s.asked[s.asked.length - 1];
-  const guessable = myTurn && s.phase === 'guessing';
+  const reading = useReading(s, offset);
+  const guessable = myTurn && s.phase === 'guessing' && !reading;
 
   useEffect(() => setTarget(null), [s.turnNumber, s.phase]);
   // When my turn to ask starts, bring me back to the grid so I see the question box.
@@ -852,7 +866,7 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
           <div className="muted small">الدور {s.turnNumber}</div>
           <h2>{myTurn ? 'دورك!' : <>دور <Avatar a={current.avatar} size={30} /> {current.name}</>}</h2>
         </div>
-        <Timer deadline={s.deadline} offset={offset} tick={myTurn} />
+        <Timer deadline={reading ? s.guessFrom ?? null : s.deadline} offset={offset} tick={myTurn && !reading} />
       </div>
 
       <CardBanner s={s} />
@@ -861,6 +875,7 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
       )}
       {s.phase === 'answering' && <AnswerPanel s={s} notify={notify} />}
       {s.phase === 'judging' && <JudgePanel s={s} notify={notify} />}
+      {reading > 0 && <ReadingPanel secs={reading} mine={myTurn} />}
       {guessable && <GuessPanel s={s} target={target} setTarget={setTarget} canGuess={canGuess} notify={notify} />}
 
       <div className={`boxes ${s.players.length > 8 ? 'many' : ''}`}>
@@ -1404,6 +1419,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
   // The guess field opens with «🎯 خمّن الصندوق» (closed again on every turn).
   const [guessOpen, setGuessOpen] = useState(false);
   useEffect(() => setGuessOpen(false), [s.turnNumber, s.phase]);
+  const reading = useReading(s, offset);
   const react = async (emoji: string) => {
     const res = await call('reaction', { emoji });
     if (!res.ok && res.code !== 'rate_limited') notify(res.error);
@@ -1416,7 +1432,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
           <div className="muted small">تحدي الصندوق الواحد · الدور {s.turnNumber} من {s.maxTurns}</div>
           <h2>{myTurn ? 'دورك!' : <>دور <Avatar a={current.avatar} size={30} /> {current.name}</>}</h2>
         </div>
-        <Timer deadline={s.deadline} offset={offset} tick={myTurn} />
+        <Timer deadline={reading ? s.guessFrom ?? null : s.deadline} offset={offset} tick={myTurn && !reading} />
       </div>
 
       <div className="mystery" data-testid="mystery-box">
@@ -1429,12 +1445,13 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
         {s.phase === 'guessing' && last && <div className="question-banner" data-testid="last-question">❓ {last.text}</div>}
       </div>
 
-      {myTurn && s.phase === 'guessing' && (
+      {reading > 0 && <ReadingPanel secs={reading} mine={myTurn} />}
+      {myTurn && s.phase === 'guessing' && !reading && (
         <div className="panel turn-panel">
           <TurnActions guessLabel="🎯 خمّن الصندوق" guessing={guessOpen} onGuess={() => setGuessOpen((o) => !o)} notify={notify} />
           {guessOpen && (
             <>
-              <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.guessSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
+              <ItemPicker onPick={submit} section={sectionOfState(s)} suggest={s.perks?.challengeSuggestions !== false} placeholder="اكتب تخمينك…" actionLabel="خمّن" />
               <p className="small muted">التخمين الخاطئ يخسّرك دورك القادم.</p>
             </>
           )}

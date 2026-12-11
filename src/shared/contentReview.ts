@@ -451,7 +451,14 @@ export interface ApplyOptions {
  * as it is now (the target may have been deleted, the name added meanwhile).
  */
 export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 'action' | 'data'>, seed = Date.now(), opts: ApplyOptions = {}): ContentPack {
-  const next: ContentPack = JSON.parse(JSON.stringify(pack));
+  // Copy on write: the lists are new, and a thing or question is copied only when it changes, so the
+  // rest stay the very same objects (the save then only tidies and compares what changed).
+  const next: ContentPack = { ...pack, attributes: [...pack.attributes], items: [...pack.items], questions: [...pack.questions] };
+  const own = <T extends object>(list: T[], x: T): T => {
+    const copy = { ...x };
+    list[list.indexOf(x)] = copy;
+    return copy;
+  };
   const missing = missingAnswers(pack, s, opts.known);
   const unanswered = missing.filter((id) => !['yes', 'sometimes', 'no'].includes(opts.answers?.[id] ?? ''));
   if (unanswered.length) throw new ApplyError(`أجب أولاً عن ${unanswered.length} ${s.kind === 'item' ? 'سؤالاً أُضيف' : 'شيئاً أُضيف'} بعد كتابة هذا الاقتراح`);
@@ -465,18 +472,19 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
       if (!item) throw new ApplyError('الشيء لم يعد موجوداً');
       const other = next.items.find((i) => i !== item && sectionOf(i) === sectionOf(item) && [i.name, ...i.aliases].some((n) => normalizeArabic(n) === normalizeArabic(text)));
       if (other) throw new ApplyError(`«${text}» اسم لشيء آخر: ${other.name}`);
-      if (![item.name, ...item.aliases].some((n) => normalizeArabic(n) === normalizeArabic(text))) item.aliases = [...item.aliases, text].slice(0, 20);
+      if (![item.name, ...item.aliases].some((n) => normalizeArabic(n) === normalizeArabic(text))) own(next.items, item).aliases = [...item.aliases, text].slice(0, 20);
     } else {
       const q = next.questions.find((x) => x.id === d.targetId);
       if (!q) throw new ApplyError('السؤال لم يعد موجوداً');
-      if (![q.text, ...q.variants].some((n) => normalizeArabic(n) === normalizeArabic(text))) q.variants = [...q.variants, text].slice(0, 60);
+      if (![q.text, ...q.variants].some((n) => normalizeArabic(n) === normalizeArabic(text))) own(next.questions, q).variants = [...q.variants, text].slice(0, 60);
     }
     return next;
   }
   if (s.action === 'edit') {
     const d = s.data as EditData;
-    const item = next.items.find((i) => i.id === d.targetId && sectionOf(i) === 'general');
-    if (!item) throw new ApplyError('الشيء لم يعد موجوداً');
+    const found = next.items.find((i) => i.id === d.targetId && sectionOf(i) === 'general');
+    if (!found) throw new ApplyError('الشيء لم يعد موجوداً');
+    const item = own(next.items, found);
     const attrs = new Set(generalAttributes(next).map((a) => a.id));
     // Questions added after the correction was written: it could not answer them, so their answers stay.
     const had = opts.known ? new Set(opts.known.attrs) : null;
@@ -535,10 +543,10 @@ export function applySuggestion(pack: ContentPack, s: Pick<Suggestion, 'kind' | 
   };
   const yes = new Set([...d.yes, ...missing.filter((i) => answer(i) === 'yes')]);
   const sometimes = new Set([...d.sometimes, ...missing.filter((i) => answer(i) === 'sometimes')].filter((i) => !yes.has(i)));
-  for (const item of next.items) {
+  for (const item of [...next.items]) {
     if (sectionOf(item) !== 'general') continue;
-    if (yes.has(item.id)) item.yes = [...item.yes, attrId];
-    else if (sometimes.has(item.id)) item.sometimes = [...item.sometimes, attrId];
+    if (yes.has(item.id)) own(next.items, item).yes = [...item.yes, attrId];
+    else if (sometimes.has(item.id)) own(next.items, item).sometimes = [...item.sometimes, attrId];
   }
   const atA = next.attributes.findIndex((a) => sectionOf(a) !== 'general');
   next.attributes.splice(atA < 0 ? next.attributes.length : atA, 0, attr);

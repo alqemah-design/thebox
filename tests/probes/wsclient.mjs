@@ -66,6 +66,14 @@ export class Client {
   }
 
   async call(event, payload = {}) {
+    // Guessing or passing waits for the reading pause after the answers (5 s by default).
+    if (['guess:skip', 'guess:submit', 'free:guess'].includes(event)) {
+      for (let tries = 0; ; tries++) {
+        const r = await this.send(event, payload);
+        if (r.ok || tries >= 120 || !String(r.error).includes('يقرأ الجميع الإجابات')) return r;
+        await new Promise((ok) => setTimeout(ok, 250));
+      }
+    }
     if (HTTP_EVENTS.has(event)) return post(`/api/rpc/${event}`, payload);
     if (event === 'room:create') {
       const made = await post('/api/rooms', { accountToken: payload.accountToken });

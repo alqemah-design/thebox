@@ -2,7 +2,7 @@
 // It is not a player: it never sees hidden items, and phones stay the controllers.
 import QRCode from 'qrcode';
 import { Avatar } from './Avatar';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel } from '../../src/shared/content';
 import { STATE_ICON, STATE_TEXT, answerOf, shortQuestion, thingOf } from './things';
 import { MYSTERY_ID } from '../../src/shared/gameEngine';
@@ -31,6 +31,7 @@ export function PresenterScreen() {
   const [muted, setMuted] = useMuted();
 
   useWakeLock(true);
+  const fitRef = useFitScreen(s);
   useGameFeedback(s);
   useContentVersion();
   // The TV loads the section the room plays, like the phones.
@@ -118,13 +119,13 @@ export function PresenterScreen() {
   }
 
   return (
-    <main className={`tv tv-phase-${s.phase}`}>
+    <main className={`tv tv-phase-${s.phase}`} ref={fitRef}>
       <h1 className="sr-only">شاشة العرض، لعبة الصندوق</h1>
       <header className="tv-bar">
         <div className="tv-brand"><img src="/brand/logo-256.webp" alt="" width={52} height={52} /> <strong>الصندوق</strong></div>
         <div className="tv-code">الكود <strong dir="ltr">{s.code}</strong></div>
         <div className="tv-tools">
-          {s.deadline && <TvTimer deadline={s.deadline} offset={offset} />}
+          {s.deadline && <TvTimer deadline={s.deadline} readUntil={s.phase === 'guessing' ? s.guessFrom ?? null : null} offset={offset} />}
           <button className="tv-icon" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>{muted ? '🔇' : '🔊'}</button>
           <button
             className="tv-icon"
@@ -148,13 +149,50 @@ export function PresenterScreen() {
   );
 }
 
-function TvTimer({ deadline, offset }: { deadline: number; offset: number }) {
+/**
+ * Keep the whole screen on the TV: when what is shown is taller or wider than the screen (many players,
+ * a small or zoomed TV), everything is made smaller (sizes are in em) until it fits; never larger than
+ * its normal size. Measured again on every change of the game and of the window.
+ */
+function useFitScreen(dep: unknown) {
+  const ref = useRef<HTMLElement>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const again = () => setTick((t) => t + 1);
+    window.addEventListener('resize', again);
+    document.addEventListener('fullscreenchange', again);
+    return () => {
+      window.removeEventListener('resize', again);
+      document.removeEventListener('fullscreenchange', again);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let fit = 1;
+    el.style.setProperty('--fit', '1');
+    for (let i = 0; i < 6; i++) {
+      const h = el.scrollHeight / el.clientHeight;
+      const w = el.scrollWidth / el.clientWidth;
+      const over = Math.max(h, w);
+      if (over <= 1.005) break;
+      fit = Math.max(0.3, fit / over * 0.98);
+      el.style.setProperty('--fit', fit.toFixed(3));
+    }
+  }, [dep, tick]);
+  return ref;
+}
+
+/** While the answers are being read (readUntil), counts down that pause first, then the guess time. */
+function TvTimer({ deadline, readUntil, offset }: { deadline: number; readUntil: number | null; offset: number }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, []);
-  const secs = Math.max(0, Math.ceil((deadline - (now + offset)) / 1000));
+  const reading = !!readUntil && now + offset < readUntil;
+  const secs = Math.max(0, Math.ceil(((reading ? readUntil : deadline) - (now + offset)) / 1000));
+  if (reading) return <div className="timer tv-timer" data-testid="tv-reading">📖 {secs}</div>;
   return <div className={`timer tv-timer ${secs <= 10 ? 'urgent' : ''}`}>⏱ {secs}</div>;
 }
 

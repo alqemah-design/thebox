@@ -449,7 +449,8 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         if (b.answers && typeof b.answers === 'object') {
           for (const [k, v] of Object.entries(b.answers as Record<string, unknown>)) if (v === 'yes' || v === 'sometimes' || v === 'no') answers[k] = v;
         }
-        pack = tidyContent(applySuggestion(await d.content.get(), s, Date.now(), { known, answers }));
+        const current = await d.content.get();
+        pack = tidyContent(applySuggestion(current, s, Date.now(), { known, answers }), current); // only what changed is tidied
       } catch (err) {
         if (err instanceof ApplyError) return reply({ ok: false, error: err.message }, 409);
         throw err;

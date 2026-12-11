@@ -30,6 +30,7 @@ export interface Settings {
   hideSuggestions: boolean;
   freeEnabled: boolean;
   guessSuggestions: boolean;
+  challengeSuggestions?: boolean;
   footballAiEngine: 'none' | 'claude';
   /** Masked by the server. */
   claudeApiKey: string;
@@ -49,6 +50,7 @@ export interface Settings {
   hideSeconds: number;
   askSeconds: number;
   guessSeconds: number;
+  revealSeconds: number;
   offlineSeconds: number;
   turnsPerPlayer: number;
   minTurns: number;
@@ -97,7 +99,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
       ...init,
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers },
     });
-    const body = await res.json().catch(() => ({ ok: false, error: 'استجابة غير متوقعة من الخادم' }));
+    const text = await res.text();
+    let body;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      // Not the app's reply: a page from Cloudflare (a limit reached, say). Show its code to look it up.
+      const code = /error code:?\s*(\d{3,4})/i.exec(text)?.[1];
+      body = { ok: false, error: `استجابة غير متوقعة من الخادم (${code ? `رمز ${code}، ` : ''}الحالة ${res.status})` };
+    }
     if (res.status === 401 && path !== '/login') {
       try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     }

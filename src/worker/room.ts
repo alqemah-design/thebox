@@ -571,6 +571,7 @@ export class GameRoom extends DurableObject<Env> {
       freeAvailable: s.freeEnabled !== false,
       hideSuggestions: s.hideSuggestions,
       guessSuggestions: s.guessSuggestions,
+      challengeSuggestions: s.challengeSuggestions !== false,
       cardsAvailable: s.cardsEnabled && CARD_IDS.some((c) => !s.disabledCards.includes(c)),
       screens: this.screenSockets().length,
       // What phones need for this room's section (its things and the questions): /api/content/<section>.

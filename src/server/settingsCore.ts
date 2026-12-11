@@ -32,6 +32,8 @@ export interface Settings {
   hideSuggestions: boolean;
   /** While guessing: the same suggestions and browse list. */
   guessSuggestions: boolean;
+  /** «تحدي الصندوق الواحد»: the same suggestions when guessing the game's box. */
+  challengeSuggestions: boolean;
   /** Free play (players write the things, questions and answers) can be chosen in the lobby. */
   freeEnabled: boolean;
   /** The football section (hide a footballer) can be chosen in the lobby. */
@@ -69,6 +71,8 @@ export interface Settings {
   hideSeconds: number;
   askSeconds: number;
   guessSeconds: number;
+  /** After a question, before the player may guess or pass: everyone reads the answers. */
+  revealSeconds: number;
   offlineSeconds: number;
   turnsPerPlayer: number;
   minTurns: number;
@@ -124,6 +128,7 @@ export const DEFAULTS: Settings = {
   disabledCards: [],
   hideSuggestions: true,
   guessSuggestions: true,
+  challengeSuggestions: true,
   freeEnabled: true,
   footballEnabled: true,
   footballPaidOnly: false,
@@ -142,6 +147,7 @@ export const DEFAULTS: Settings = {
   hideSeconds: 60,
   askSeconds: 45,
   guessSeconds: 25,
+  revealSeconds: 5,
   offlineSeconds: 8,
   turnsPerPlayer: 6,
   minTurns: 20,
@@ -213,6 +219,7 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('freeEnabled' in patch) next.freeEnabled = patch.freeEnabled !== false;
   if ('hideSuggestions' in patch) next.hideSuggestions = patch.hideSuggestions !== false;
   if ('guessSuggestions' in patch) next.guessSuggestions = patch.guessSuggestions !== false;
+  if ('challengeSuggestions' in patch) next.challengeSuggestions = patch.challengeSuggestions !== false;
   if ('sections' in patch) {
     const raw = patch.sections;
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SettingsError('إعدادات الأقسام غير صالحة');
@@ -329,6 +336,7 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('hideSeconds' in patch) next.hideSeconds = int(patch.hideSeconds, 20, 300, 'وقت الإخفاء');
   if ('askSeconds' in patch) next.askSeconds = int(patch.askSeconds, 15, 300, 'وقت السؤال');
   if ('guessSeconds' in patch) next.guessSeconds = int(patch.guessSeconds, 10, 180, 'وقت التخمين');
+  if ('revealSeconds' in patch) next.revealSeconds = int(patch.revealSeconds, REVEAL_MIN, REVEAL_MAX, 'وقت ما بعد السؤال');
   if ('offlineSeconds' in patch) next.offlineSeconds = int(patch.offlineSeconds, 5, 60, 'مهلة اللاعب المنقطع');
   if ('turnsPerPlayer' in patch) next.turnsPerPlayer = int(patch.turnsPerPlayer, 2, 20, 'الأدوار لكل لاعب');
   if ('minTurns' in patch) next.minTurns = int(patch.minTurns, 5, 100, 'أقل عدد أدوار');
@@ -380,12 +388,18 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   return next;
 }
 
+/** After a question: seconds for everyone to read the answers before the player may guess or pass. */
+export const REVEAL_MIN = 5;
+export const REVEAL_MAX = 45;
+
 /** Engine timers from the settings. */
 export function timingsFrom(s: Settings) {
   return {
     hideMs: s.hideSeconds * 1000,
     askMs: s.askSeconds * 1000,
     guessMs: s.guessSeconds * 1000,
+    // Settings saved before this timer existed have none: the shortest.
+    revealMs: Math.min(REVEAL_MAX, Math.max(REVEAL_MIN, s.revealSeconds ?? REVEAL_MIN)) * 1000,
     offlineMs: s.offlineSeconds * 1000,
     turnsPerPlayer: s.turnsPerPlayer,
     minTurns: s.minTurns,

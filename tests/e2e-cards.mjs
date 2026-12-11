@@ -165,6 +165,7 @@ await page.getByTestId('box-أحمد').getByText('🔒 مقفل').waitFor();
 await page.getByLabel('سؤالك').fill('هل هو معدن');
 await page.getByRole('button', { name: 'اسأل' }).click();
 await page.getByRole('button', { name: /نعم/ }).first().click();
+await page.getByRole('group', { name: 'ماذا تفعل الآن؟' }).waitFor(); // after the reading pause
 await page.getByTestId('box-أحمد').click();
 await page.getByText('🔒 مقفل: لا أحد يستطيع تخمينه').waitFor();
 check('no guess button on a locked box', (await page.locator('section[aria-label="صندوق أحمد"]').getByRole('button', { name: '🎯 خمّن هذا الصندوق' }).count()) === 0);

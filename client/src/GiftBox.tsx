@@ -30,6 +30,7 @@ export function GiftBox({ theme, open = false, icon, shake = false, tag, size = 
       viewBox="0 0 120 120"
       width={size}
       height={size}
+      style={{ ['--px' as string]: size }}
       role="img"
       aria-label={open ? 'صندوق مفتوح' : 'صندوق مغلق'}
     >

@@ -23,6 +23,8 @@ export const TURNS_PER_PLAYER = 6;
 export const HIDE_MS = 60_000;
 export const ASK_MS = 45_000;
 export const GUESS_MS = 25_000;
+/** After a question: everyone reads the answers this long before the player may guess or pass. */
+export const REVEAL_MS = 5_000;
 /** An offline player's turn is skipped after this long instead of the full timer. */
 export const OFFLINE_TURN_MS = 8_000;
 /** After using a card, the player has at least this long left to ask their question. */
@@ -38,6 +40,7 @@ export const TIMINGS = {
   hideMs: HIDE_MS,
   askMs: ASK_MS,
   guessMs: GUESS_MS,
+  revealMs: REVEAL_MS,
   offlineMs: OFFLINE_TURN_MS,
   minTurns: MIN_TURNS,
   turnsPerPlayer: TURNS_PER_PLAYER,
@@ -50,6 +53,17 @@ export function setTimings(t: Partial<typeof TIMINGS>) {
 }
 
 export class GameError extends Error {}
+
+/**
+ * The answers are in: everyone reads them for `revealMs` (guessFrom), then the player has `guessMs`
+ * to guess a box or pass the turn.
+ */
+const toGuessing = (now: number) => ({ phase: 'guessing' as const, guessFrom: now + TIMINGS.revealMs, deadline: now + TIMINGS.revealMs + TIMINGS.guessMs });
+
+/** Guessing or passing waits until everyone has read the answers. */
+const assertAnswersRead = (s: GameState, now: number) => {
+  if (s.guessFrom && now < s.guessFrom) fail('انتظر قليلاً حتى يقرأ الجميع الإجابات');
+};
 
 const fail = (msg: string): never => {
   throw new GameError(msg);
@@ -381,7 +395,7 @@ export function askQuestion(s: GameState, playerId: string, questionId: string, 
   if (getPlayer(s, playerId).extraAsk) {
     return { ...s, asked, players: players.map((p) => (p.id === playerId ? { ...p, extraAsk: false } : p)), phase: 'asking', deadline: now + TIMINGS.askMs };
   }
-  return { ...s, asked, players, phase: 'guessing', deadline: now + TIMINGS.guessMs };
+  return { ...s, asked, players, ...toGuessing(now) };
 }
 
 /**
@@ -395,7 +409,7 @@ export function askFree(s: GameState, playerId: string, text: unknown, now: numb
   if (Array.from(q).length < 2) fail('اكتب سؤالك');
   const awaiting = s.players.filter((p) => p.id !== playerId && !p.eliminated && !p.left && p.connected).map((p) => p.id);
   const asked = [...s.asked, { turn: s.turnNumber, askerId: playerId, questionId: `free-${s.asked.length + 1}`, text: q, answers: {}, free: true, answerers: awaiting, awaiting }];
-  if (!awaiting.length) return { ...s, asked, phase: 'guessing', deadline: now + TIMINGS.guessMs };
+  if (!awaiting.length) return { ...s, asked, ...toGuessing(now) };
   return { ...s, asked, phase: 'answering', deadline: now + TIMINGS.answerMs };
 }
 
@@ -417,7 +431,7 @@ function stopAwaiting(s: GameState, playerId: string, now: number): GameState {
   if (s.phase !== 'answering' || !last?.awaiting) return s;
   const awaiting = last.awaiting.filter((id) => id !== playerId);
   const asked = [...s.asked.slice(0, -1), { ...last, awaiting }];
-  return awaiting.length ? { ...s, asked } : { ...s, asked, phase: 'guessing', deadline: now + TIMINGS.guessMs };
+  return awaiting.length ? { ...s, asked } : { ...s, asked, ...toGuessing(now) };
 }
 
 /** Free play: the same thing, however it is spelt («السيارة» = «سياره»). */
@@ -432,6 +446,7 @@ export function sameFreeThing(a: string, b: string): boolean {
  */
 export function guessFree(s: GameState, guesserId: string, targetId: string, text: unknown, now: number): GameState {
   assertTurn(s, guesserId, 'guessing');
+  assertAnswersRead(s, now);
   if (!isFree(s)) fail('اختر تخمينك من القائمة');
   if (targetId === guesserId) fail('لا يمكنك تخمين صندوقك');
   const target = getPlayer(s, targetId);
@@ -547,6 +562,7 @@ export function useCard(s: GameState, playerId: string, choice: CardChoice, now:
 
 export function guess(s: GameState, guesserId: string, targetId: string, itemId: string, now: number): GameState {
   assertTurn(s, guesserId, 'guessing');
+  assertAnswersRead(s, now);
   if (s.mode === 'challenge') {
     // One shared box: the first correct guess wins; a wrong guess skips the guesser's next turn.
     sectionItem(s, itemId);
@@ -577,6 +593,7 @@ function settleGuess(s: GameState, guesserId: string, targetId: string, itemId: 
 
 export function skipGuess(s: GameState, playerId: string, now: number): GameState {
   assertTurn(s, playerId, 'guessing');
+  assertAnswersRead(s, now);
   return nextTurn(s, now);
 }
 
@@ -586,7 +603,7 @@ export function timeout(s: GameState, now: number): GameState {
   // Free play: owners who did not answer in time are not waited for.
   if (s.phase === 'answering') {
     const last = s.asked[s.asked.length - 1];
-    return { ...s, asked: [...s.asked.slice(0, -1), { ...last, awaiting: [] }], phase: 'guessing', deadline: now + TIMINGS.guessMs };
+    return { ...s, asked: [...s.asked.slice(0, -1), { ...last, awaiting: [] }], ...toGuessing(now) };
   }
   // The owner did not judge in time: the guess does not count against the guesser.
   if (s.phase === 'judging') return nextTurn({ ...s, pendingGuess: null }, now);

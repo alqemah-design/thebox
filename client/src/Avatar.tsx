@@ -10,6 +10,7 @@ export function Avatar({ a, size = 24, className = '', alive = false, decorative
         src={url}
         width={size}
         height={size}
+        style={{ ['--px' as string]: size }}
         alt={decorative ? '' : avatarLabel(a)}
         title={avatarLabel(a)}
         decoding="async"

@@ -161,6 +161,8 @@ export interface GameState {
   guesses: GuessRecord[];
   /** Epoch ms when the current phase times out, or null. */
   deadline: number | null;
+  /** While guessing: the player may guess or pass from this time (everyone reads the answers first). */
+  guessFrom?: number | null;
   winnerIds: string[];
   /** Running totals for every game played in this room. */
   series: Series;
@@ -230,6 +232,8 @@ export interface Perks {
   /** Suggestions and the browse list while hiding / guessing (absent = shown). */
   hideSuggestions?: boolean;
   guessSuggestions?: boolean;
+  /** The same, when guessing the game's box in «تحدي الصندوق الواحد». */
+  challengeSuggestions?: boolean;
   /** TV/presenter screens currently showing this room. */
   screens: number;
   /** Content version the server uses; the client reloads its content when this changes. */
