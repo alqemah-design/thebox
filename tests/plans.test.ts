@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { discounted, packsOf, plansOf, priceText, publicOffer, vatInside } from '../src/server/plans';
-import { DEFAULTS, SettingsError, validate } from '../src/server/settingsCore';
+import { DEFAULTS, SettingsError, packOnSale, validate } from '../src/server/settingsCore';
 
 describe('plans', () => {
   it('suggests prices, and the old single price becomes the month', () => {
@@ -45,5 +45,17 @@ describe('plan settings', () => {
   it('a currency change keeps the same numbers', () => {
     const s = validate({ currency: 'KWD' }, validate({ plans: { month: { price: 29 } } }, DEFAULTS));
     expect(s.plans!.month!.priceMinor).toBe(29000);
+  });
+});
+
+describe('which section packs are on sale', () => {
+  it('only a section that is on and for subscribers, with accounts required', () => {
+    const s = { ...DEFAULTS, requireAccount: true, footballEnabled: true, footballPaidOnly: true, sections: { artists: { enabled: true, paidOnly: true }, cities: { enabled: true, paidOnly: false } } };
+    expect(packOnSale(s, 'football')).toBe(true);
+    expect(packOnSale(s, 'artists')).toBe(true);
+    expect(packOnSale(s, 'cities')).toBe(false); // free for everyone
+    expect(packOnSale({ ...s, sections: { artists: { enabled: false, paidOnly: true } } }, 'artists')).toBe(false);
+    expect(packOnSale({ ...s, footballPaidOnly: false }, 'football')).toBe(false);
+    expect(packOnSale({ ...s, requireAccount: false }, 'artists')).toBe(false); // everything is free
   });
 });
