@@ -113,3 +113,24 @@ describe('the reading pause after the answers and the single-box suggestions', (
     expect(off.guessSuggestions).toBe(true);
   });
 });
+
+describe('the look and the computer player', () => {
+  it('start as before: no season, a dark TV, the computer player on', () => {
+    expect(DEFAULTS.season).toBe('none');
+    expect(DEFAULTS.tvMode).toBe('dark');
+    expect(DEFAULTS.botEnabled).toBe(true);
+  });
+  it('take only the known seasons and TV modes', () => {
+    for (const season of ['ramadan', 'eid', 'national', 'summer', 'festive', 'none'] as const) expect(validate({ season }, DEFAULTS).season).toBe(season);
+    expect(() => validate({ season: 'xmas' }, DEFAULTS)).toThrow(SettingsError);
+    expect(validate({ tvMode: 'light' }, DEFAULTS).tvMode).toBe('light');
+    expect(validate({ tvMode: 'auto' }, DEFAULTS).tvMode).toBe('auto');
+    expect(() => validate({ tvMode: 'blue' }, DEFAULTS)).toThrow(SettingsError);
+    expect(validate({ botEnabled: false }, DEFAULTS).botEnabled).toBe(false);
+  });
+  it('settings saved before they existed get the defaults', () => {
+    const { season, tvMode, botEnabled, ...old } = DEFAULTS;
+    const loaded = validate(old as Record<string, unknown>, DEFAULTS);
+    expect([loaded.season, loaded.tvMode, loaded.botEnabled]).toEqual([season, tvMode, botEnabled]);
+  });
+});

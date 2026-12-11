@@ -145,6 +145,17 @@ describe('playing', () => {
     const wrong = { ...t, guesses: [{ turn: 1, guesserId: 'r1', targetId: 'a', itemId: 'cat', correct: false }] };
     expect(botTargets(wrong, 'r1')[0].candidates.some((c) => c.id === 'cat')).toBe(false);
   });
+  it('always keeps the answers to its own questions, and about half of the others’', () => {
+    const s = soloWithBot('cat');
+    const cat = ITEMS_BY_ID.get('cat')!;
+    const qs = enabledQuestions().slice(0, 60);
+    const mine = { ...s, asked: qs.map((q, i) => ({ turn: i + 1, askerId: 'r1', questionId: q.id, text: q.text, answers: { a: answerFor(cat, q.attr) } })) };
+    const theirs = { ...mine, asked: mine.asked.map((a) => ({ ...a, askerId: 'a' })) };
+    const fit = (st: GameState) => botTargets(st, 'r1')[0].candidates.length;
+    expect(fit(mine)).toBeLessThan(fit(theirs));
+    // Never loses the real thing: forgetting only leaves more possibilities.
+    expect(botTargets(theirs, 'r1')[0].candidates.some((c) => c.id === 'cat')).toBe(true);
+  });
   it('with many things left it passes instead of guessing blindly', () => {
     let s = soloWithBot('cat');
     s = skipGuess(askQuestion(s, 'a', 'q_animal', 0), 'a', TIMINGS.revealMs);

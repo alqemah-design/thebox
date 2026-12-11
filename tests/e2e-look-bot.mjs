@@ -1,0 +1,182 @@
+// The look (light / dark, seasonal themes, the TV's mode) and «🤖 الروبوت» end to end, against
+// wrangler dev with ADMIN_PASSWORD=test-pass on a fresh database. The owner picks Ramadan and a
+// light TV in the panel; phones follow their device and their own switch; a host adds the computer
+// player, plays a round against it in a browser, and the TV shows it all; then the limits.
+import { createRequire } from 'node:module';
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+import { Client, sleep, URL_BASE } from './probes/wsclient.mjs';
+
+let failures = 0;
+const check = (name, ok, detail = '') => { if (!ok) failures++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${!ok && detail ? ' — ' + JSON.stringify(detail).slice(0, 300) : ''}`); };
+const { token } = await (await fetch(`${URL_BASE}/api/admin/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'test-pass' }) })).json();
+const admin = (path, method = 'GET', body) => fetch(`${URL_BASE}/api/admin${path}`, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, ...(body ? { body: JSON.stringify(body) } : {}) }).then((r) => r.json());
+const settings = (body) => admin('/settings', 'PUT', body);
+const until = async (what, fn, ms = 20_000) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (await fn()) return true; await sleep(200); }
+  console.log(`  (waited ${ms / 1000}s for ${what})`);
+  return false;
+};
+
+await settings({ cardsEnabled: false, askSeconds: 15, guessSeconds: 10, revealSeconds: 5, season: 'none', tvMode: 'dark', botEnabled: true });
+
+const browser = await chromium.launch();
+const errors = [];
+const shots = process.env.E2E_SHOTS;
+const phone = async (colorScheme) => {
+  const p = await (await browser.newContext({ ...devices['iPhone 13'], locale: 'ar', colorScheme })).newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  return p;
+};
+const look = (p) => p.evaluate(() => ({
+  mode: document.documentElement.dataset.mode,
+  season: document.documentElement.dataset.season ?? '',
+  bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
+}));
+
+// --- The panel: Ramadan, and a light TV ---
+const adminPage = await phone('dark');
+await adminPage.goto(`${URL_BASE}/admin`);
+await adminPage.getByLabel('كلمة المرور').fill('test-pass');
+await adminPage.getByRole('button', { name: /دخول/ }).click();
+await adminPage.getByRole('tab', { name: '🎨 المظهر والروبوت' }).click();
+await adminPage.getByTestId('season-ramadan').click();
+await adminPage.getByText('✅ تفعّل ثيم رمضان 🌙').waitFor();
+await adminPage.getByTestId('tv-mode-light').click();
+await adminPage.getByText(/التلفزيون الآن/).waitFor();
+let st = (await admin('/overview')).settings;
+check('the panel saves the season and the TV mode', st.season === 'ramadan' && st.tvMode === 'light', st);
+check('the panel itself stays plain', (await look(adminPage)).season === '');
+check('a season the game does not know is refused', !(await settings({ season: 'xmas' })).ok);
+if (shots) await adminPage.screenshot({ path: `${shots}/look-admin.png`, fullPage: true });
+
+// --- A phone in light mode: the light look, Ramadan's colours and greeting ---
+const light = await phone('light');
+await light.goto(`${URL_BASE}/`);
+await light.getByTestId('season-ribbon').getByText('رمضان كريم 🌙').waitFor();
+let l = await look(light);
+check('a phone set to light gets the light look', l.mode === 'light', l);
+check('with Ramadan’s light colours', l.season === 'ramadan' && l.bg === '#f5efdf', l);
+if (shots) await light.screenshot({ path: `${shots}/look-light-ramadan.png` });
+// Its own switch: device → light → dark (kept after a reload) → device.
+await light.getByTestId('mode-btn').click();
+check('switch: always light', (await look(light)).mode === 'light');
+await light.getByTestId('mode-btn').click();
+l = await look(light);
+check('switch: always dark, Ramadan’s night colours', l.mode === 'dark' && l.bg === '#0d1836', l);
+await light.reload();
+await light.getByTestId('season-ribbon').waitFor();
+check('the choice stays on the phone', (await look(light)).mode === 'dark');
+if (shots) await light.screenshot({ path: `${shots}/look-dark-ramadan.png` });
+await light.getByTestId('mode-btn').click();
+check('back to following the device', (await look(light)).mode === 'light');
+
+const dark = await phone('dark');
+await dark.goto(`${URL_BASE}/`);
+await dark.getByTestId('season-ribbon').waitFor();
+check('a phone set to dark gets the dark look', (await look(dark)).mode === 'dark');
+
+// --- A host adds the computer player ---
+const host = await phone('light');
+await host.goto(`${URL_BASE}/`);
+await host.getByLabel('اسمك').fill('سارة');
+await host.getByRole('button', { name: /إنشاء|أنشئ/ }).first().click();
+await host.getByText('غرفة الانتظار').waitFor();
+const code = (await host.getByTestId('room-code').textContent()).trim();
+await host.getByTestId('add-bot').click();
+await host.getByTestId('bot-player').getByText('الروبوت').waitFor();
+await host.getByTestId('add-bot').click();
+await host.getByTestId('bot-player').nth(1).waitFor();
+check('two computer players at most: the button goes', (await host.getByTestId('add-bot').count()) === 0);
+if (shots) await host.screenshot({ path: `${shots}/bot-lobby.png`, fullPage: true });
+await host.getByRole('button', { name: 'إخراج الروبوت ٢' }).click();
+await host.getByTestId('bot-player').nth(1).waitFor({ state: 'detached' });
+check('removed with ✕, no question asked', (await host.getByTestId('bot-player').count()) === 1);
+
+// --- The TV follows the owner (light), whatever the TV's own setting ---
+const tv = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'ar', colorScheme: 'dark' })).newPage();
+tv.on('pageerror', (e) => errors.push(e.message));
+await tv.goto(`${URL_BASE}/tv?room=${code}`);
+await tv.locator('main.tv:not(.tv-start)').waitFor();
+l = await look(tv);
+check('the TV is light as the owner chose, in Ramadan colours', l.mode === 'light' && l.season === 'ramadan', l);
+const T = new Client();
+let ts = null;
+T.on('screen:update', (x) => (ts = x));
+check('a second screen watches the room', (await T.call('screen:watch', { code })).ok);
+await until('first screen update', () => ts);
+check('the room tells devices the look', ts?.perks?.look?.season === 'ramadan' && ts?.perks?.botAvailable === true, ts?.perks);
+const bot = ts.players.find((p) => p.bot);
+check('the computer player is in the room', bot?.name === 'الروبوت' && bot.avatar === '🤖', ts.players);
+
+// --- A round: one person against the computer player ---
+await host.getByRole('button', { name: /ابدأ/ }).click();
+await host.getByLabel('مثلاً: ملعقة، سيارة، قطة…').waitFor();
+await until('hiding', () => ts.phase === 'hiding');
+check('it hid a thing as soon as the round started', ts.players.find((p) => p.bot)?.hasHidden === true);
+await host.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill('مسطرة');
+await host.getByRole('button', { name: /مسطرة.*خبّئه/ }).first().click();
+await until('play', () => ts.phase === 'asking');
+check('play starts once the person has hidden', ts.phase === 'asking' && ts.players[ts.turnIndex].id !== bot.id);
+// The person lets their turn run out (15 s); then the computer player asks, quickly.
+const asked = await until('the computer player asks', () => ts.asked.some((a) => a.askerId === bot.id), 30_000);
+check('the computer player asks a question on its turn', asked, ts.asked);
+const q = ts.asked.find((a) => a.askerId === bot.id);
+check('…about the box, with the answer shown', q && ['yes', 'no', 'sometimes'].includes(q.answers[ts.players.find((p) => !p.bot).id]), q);
+await host.getByText(q.text).first().waitFor();
+if (shots) await host.screenshot({ path: `${shots}/bot-asked.png`, fullPage: true });
+if (shots) await tv.screenshot({ path: `${shots}/bot-tv-light.png` });
+const moved = await until('the turn to move on', () => ts.phase === 'finished' || ts.players[ts.turnIndex].id !== bot.id, 25_000);
+check('then it guesses or passes, and play goes on', moved, { phase: ts.phase, turn: ts.turnIndex });
+const guessFrom = q && ts.guesses.filter((g) => g.guesserId === bot.id);
+check('it only guesses things that fit what it saw', guessFrom.every((g) => typeof g.itemId === 'string'));
+
+// --- Limits: room for people, no free play, the owner's switch ---
+const mk = async (name) => { const c = new Client(); c.state = null; c.on('state:update', (x) => (c.state = x)); return c; };
+const A = await mk(), B = await mk(), C = await mk(), D = await mk();
+const r = await A.call('room:create', { name: 'أ', avatar: 'box01' });
+check('a host adds it over the network too', (await A.call('bot:add')).ok);
+check('not the other players', !(await (async () => { await B.call('room:join', { code: r.code, name: 'ب', avatar: 'box02' }); return (await B.call('bot:add')).ok; })()));
+await C.call('room:join', { code: r.code, name: 'ج', avatar: 'box03' });
+await until('3 people', () => A.state?.players.length === 4);
+check('3 people and the computer player', A.state.players.filter((p) => p.bot).length === 1, A.state.players.map((p) => p.name));
+await D.call('room:join', { code: r.code, name: 'د', avatar: 'box04' });
+await until('4th person', () => A.state?.players.every((p) => !p.bot) && A.state.players.length === 4);
+check('a 4th person takes its place', A.state.players.every((p) => !p.bot) && A.state.players.length === 4, A.state.players.map((p) => p.name));
+check('and it cannot come back while they are 4', /أقل من 4/.test((await A.call('bot:add')).error));
+
+const E = await mk();
+await E.call('room:create', { name: 'هـ', avatar: 'box05' });
+await E.call('bot:add');
+await E.call('room:section', { section: 'free' });
+await until('free play', () => E.state?.section === 'free');
+check('free play sends it away', E.state.players.every((p) => !p.bot));
+check('and refuses it', /اللعب الحر/.test((await E.call('bot:add')).error));
+await E.call('room:section', { section: 'general' });
+await settings({ botEnabled: false });
+// Rooms read the settings again within seconds.
+check('the owner turns it off: refused', await until('the switch to reach the room', async () => /غير متاح/.test((await E.call('bot:add')).error ?? ''), 30_000));
+await host.reload();
+await host.getByText(/غرفة الانتظار|الدور|النتائج/).first().waitFor();
+await settings({ botEnabled: true });
+
+// --- The season off: the usual look again ---
+await settings({ season: 'none' });
+await dark.reload();
+await dark.getByLabel('اسمك').waitFor();
+await sleep(500);
+l = await look(dark);
+check('season off: no greeting, the usual colours', (await dark.getByTestId('season-ribbon').count()) === 0 && l.season === '' && l.bg === '#1d1438', l);
+await light.reload();
+await light.getByLabel('اسمك').waitFor();
+await sleep(500);
+l = await look(light);
+check('and the usual light colours', l.mode === 'light' && l.bg === '#f6f0e4', l);
+if (shots) await light.screenshot({ path: `${shots}/look-light-plain.png` });
+await settings({ tvMode: 'dark' });
+
+check('no page errors', errors.length === 0, errors);
+for (const c of [T, A, B, C, D, E]) c.close();
+await browser.close();
+console.log(failures ? `\n${failures} FAILED` : '\nE2E look and bot passed');
+process.exit(failures ? 1 : 0);

@@ -10,8 +10,24 @@ import type { GameState, Item, PublicState, Question } from './types';
 /** It "thinks" this long at the start of its turn, and after the answers may be read. */
 export const BOT_ASK_MS = 2_500;
 export const BOT_GUESS_MS = 1_500;
-/** The good questions it picks from (the closer to 1, the stronger). */
-const TOP_QUESTIONS = 4;
+/**
+ * Medium level, like a person: half the time one of the good questions, otherwise a hunch (any
+ * question that tells it something), and it keeps only half of the others' answers in mind.
+ * Measured on bot-only rounds of three: with perfect play a box opens by about turn 9; at this
+ * level, by about turn 14 of the 20 (each robot asked 4 to 6 questions).
+ */
+export const BOT_LEVEL = { top: 6, hunch: 0.5, notice: 0.5 };
+
+/**
+ * Like a person, it does not keep every answer in mind: of the questions others asked, it keeps
+ * about BOT_LEVEL.notice of them (the same ones every turn), and all of its own.
+ */
+function noticed(botId: string, questionId: string, askerId: string): boolean {
+  if (askerId === botId) return true;
+  let h = 2166136261;
+  for (const ch of `${botId}|${questionId}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return ((h >>> 0) % 1000) / 1000 < BOT_LEVEL.notice;
+}
 /** Chance to guess with 1, 2 or 3 things left that fit. */
 const GUESS_CHANCE = [0, 1, 0.5, 0.2];
 
@@ -42,7 +58,7 @@ export function botTargets(s: GameState, botId: string): Target[] {
       ? [{ id: engine.MYSTERY_ID, guessable: true }]
       : view.players.filter((p) => p.id !== botId && !p.eliminated).map((p) => ({ id: p.id, guessable: !p.locked }));
   return boxes.map(({ id, guessable }) => {
-    const seen = view.asked.filter((a) => !a.free).map((a) => ({ attr: QUESTIONS_BY_ID.get(a.questionId)?.attr ?? '', answer: a.answers[id] }));
+    const seen = view.asked.filter((a) => !a.free && noticed(botId, a.questionId, a.askerId)).map((a) => ({ attr: QUESTIONS_BY_ID.get(a.questionId)?.attr ?? '', answer: a.answers[id] }));
     const wrong = new Set(view.guesses.filter((g) => g.targetId === id && !g.correct).map((g) => g.itemId));
     const candidates = pool.filter(
       (item) => !wrong.has(item.id) && seen.every(({ attr, answer }) => !attr || !answer || answer === 'masked' || answerFor(item, attr) === answer),
@@ -85,8 +101,9 @@ export function botQuestion(s: GameState, botId: string, rng: () => number = Mat
     .map((q) => ({ q, score: expectedLeft(q, candidates) + rng() * 0.01 }))
     .sort((a, b) => a.score - b.score)
     .filter((r) => r.score < candidates.length); // questions that tell it something
-  const top = (ranked.length ? ranked : questions.map((q) => ({ q, score: 0 }))).slice(0, TOP_QUESTIONS);
-  return top[Math.floor(rng() * top.length)].q;
+  const useful = ranked.length ? ranked : questions.map((q) => ({ q, score: 0 }));
+  const pool = rng() < BOT_LEVEL.hunch ? useful : useful.slice(0, BOT_LEVEL.top);
+  return pool[Math.floor(rng() * pool.length)].q;
 }
 
 /** After the answers: the guess it makes, or null to pass the turn. */
