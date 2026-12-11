@@ -85,8 +85,18 @@ async function readBody(req: Request): Promise<Record<string, unknown>> {
 
 const str = (v: unknown, max: number) => Array.from(String(v ?? '').trim()).slice(0, max).join('');
 
-export default {
+const worker = {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    try {
+      return await worker.handle(req, env, ctx);
+    } catch (err) {
+      // Anything not handled below (the database busy, say): a JSON reply the pages can show, and a log line.
+      console.error('request failed', new URL(req.url).pathname, err);
+      return json({ ok: false, error: 'الخادم مشغول الآن، حاول بعد قليل' }, 503, { 'Cache-Control': 'no-store' });
+    }
+  },
+
+  async handle(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
     const path = url.pathname;
     const ip = clientIp(req);
@@ -388,4 +398,6 @@ export default {
     await env.DB.prepare('DELETE FROM rooms WHERE updated_at < ?').bind(Date.now() - 4 * 60 * 60 * 1000).run();
     await new Stats(env.DB).sweep(Date.now());
   },
-} satisfies ExportedHandler<Env>;
+};
+
+export default worker satisfies ExportedHandler<Env>;

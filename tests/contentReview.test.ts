@@ -200,3 +200,35 @@ describe('collecting and reviewing in D1', () => {
     expect((await store.list('pending')).every((s) => !(s.data as NewItemData).pending)).toBe(true);
   });
 });
+
+describe('approving is cheap on a big pack', () => {
+  const pack = (): ContentPack => JSON.parse(JSON.stringify(DEFAULT_CONTENT));
+
+  it('only what changed is copied; the saved pack is left as it was', () => {
+    const before = pack();
+    const frozen = JSON.stringify(before);
+    const spoon = before.items.find((i) => i.id === 'spoon')!;
+    const merged = applySuggestion(before, { kind: 'item', action: 'merge', data: { targetId: 'spoon', text: 'ملعيقة التجربة' } as never });
+    expect(JSON.stringify(before)).toBe(frozen);
+    const newSpoon = merged.items.find((i) => i.id === 'spoon')!;
+    expect(newSpoon).not.toBe(spoon);
+    expect(newSpoon.aliases).toContain('ملعيقة التجربة');
+    expect(merged.items.filter((i) => before.items.includes(i))).toHaveLength(before.items.length - 1);
+  });
+
+  it('a new question copies only the things it answers', () => {
+    const before = pack();
+    const next = applySuggestion(before, { kind: 'question', action: 'new', data: { text: 'هل يباع في الصيدلية؟', label: 'من الصيدلية', variants: [], yes: ['spoon'], sometimes: [] } as never });
+    expect(next.items.filter((i) => !before.items.includes(i)).map((i) => i.id)).toEqual(['spoon']);
+    expect(before.items.find((i) => i.id === 'spoon')!.yes).not.toContain(next.attributes.find((a) => a.label === 'من الصيدلية')!.id);
+  });
+
+  it('tidying keeps what was already tidy and tidies the rest', () => {
+    const before = tidyContent(pack());
+    const messy = { ...before, items: [...before.items, { ...before.items[0], id: 'x_new', name: '  شيء   جديد ', aliases: ['', 'آخر'] }] };
+    const out = tidyContent(messy, before);
+    expect(out.items.slice(0, before.items.length).every((i, n) => i === before.items[n])).toBe(true);
+    expect(out.items.at(-1)).toMatchObject({ name: 'شيء جديد', aliases: ['آخر'] });
+    expect(out).toEqual(tidyContent(messy));
+  });
+});

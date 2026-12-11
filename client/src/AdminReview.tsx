@@ -80,7 +80,14 @@ export function ReviewTab({ settings, onSaved }: { settings: Settings; onSaved: 
     setErr('');
     const r = await api<{ warnings?: string[] }>('/review/decide', { method: 'POST', body: JSON.stringify({ id: s.id, decision, answers }) });
     if (!r.ok) return setErr(r.error ?? 'تعذّر الحفظ');
-    await load();
+    // A new question can leave other new things without its answer: reload then. Otherwise just take
+    // the card off the list (reloading after every approval doubled the server's work).
+    if (decision === 'approve' && s.kind === 'question' && s.action === 'new') await load();
+    else setData((d) => d && {
+      ...d,
+      suggestions: d.suggestions.filter((x) => x.id !== s.id),
+      counts: { ...d.counts, pending: Math.max(0, d.counts.pending - 1), [decision === 'approve' ? 'approved' : 'rejected']: d.counts[decision === 'approve' ? 'approved' : 'rejected'] + 1 },
+    });
     setMsg(decision === 'approve' ? `أُضيف «${title(s)}» للعبة ✅` : `رُفض «${title(s)}»`);
   };
   const edit = async (s: Suggestion, text: string) => {
