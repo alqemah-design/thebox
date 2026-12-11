@@ -161,6 +161,8 @@ export interface GameState {
   guesses: GuessRecord[];
   /** Epoch ms when the current phase times out, or null. */
   deadline: number | null;
+  /** While guessing: the player may guess or pass from this time (everyone reads the answers first). */
+  guessFrom?: number | null;
   winnerIds: string[];
   /** Running totals for every game played in this room. */
   series: Series;

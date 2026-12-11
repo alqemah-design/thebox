@@ -125,7 +125,7 @@ export function PresenterScreen() {
         <div className="tv-brand"><img src="/brand/logo-256.webp" alt="" width={52} height={52} /> <strong>الصندوق</strong></div>
         <div className="tv-code">الكود <strong dir="ltr">{s.code}</strong></div>
         <div className="tv-tools">
-          {s.deadline && <TvTimer deadline={s.deadline} offset={offset} />}
+          {s.deadline && <TvTimer deadline={s.deadline} readUntil={s.phase === 'guessing' ? s.guessFrom ?? null : null} offset={offset} />}
           <button className="tv-icon" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>{muted ? '🔇' : '🔊'}</button>
           <button
             className="tv-icon"
@@ -183,13 +183,16 @@ function useFitScreen(dep: unknown) {
   return ref;
 }
 
-function TvTimer({ deadline, offset }: { deadline: number; offset: number }) {
+/** While the answers are being read (readUntil), counts down that pause first, then the guess time. */
+function TvTimer({ deadline, readUntil, offset }: { deadline: number; readUntil: number | null; offset: number }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, []);
-  const secs = Math.max(0, Math.ceil((deadline - (now + offset)) / 1000));
+  const reading = !!readUntil && now + offset < readUntil;
+  const secs = Math.max(0, Math.ceil(((reading ? readUntil : deadline) - (now + offset)) / 1000));
+  if (reading) return <div className="timer tv-timer" data-testid="tv-reading">📖 {secs}</div>;
   return <div className={`timer tv-timer ${secs <= 10 ? 'urgent' : ''}`}>⏱ {secs}</div>;
 }
 

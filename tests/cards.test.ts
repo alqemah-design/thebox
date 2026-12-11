@@ -207,7 +207,7 @@ describe('using a card', () => {
     s = askQuestion(s, 'a', 'q_edible', 2_000);
     expect(s.phase).toBe('guessing');
     expect(s.asked.map((a) => a.turn)).toEqual([1, 1]);
-    s = pass(skipGuess(s, 'a', 0), 'b', 'q_animal');
+    s = pass(skipGuess(s, 'a', 2_000), 'b', 'q_animal');
     expect(s.phase).toBe('asking');
   });
 

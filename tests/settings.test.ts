@@ -87,15 +87,23 @@ describe('accounts follow the live settings', () => {
   });
 });
 
-describe('the wait after a question and the single-box suggestions', () => {
-  it('the wait after a question is 5 to 45 seconds; an older, longer value is kept inside the range', async () => {
+describe('the reading pause after the answers and the single-box suggestions', () => {
+  it('the reading pause is 5 to 45 seconds; the guess time keeps its 10 to 180', async () => {
     const { timingsFrom } = await import('../src/server/settingsCore');
-    expect(validate({ guessSeconds: 5 }, DEFAULTS).guessSeconds).toBe(5);
-    expect(validate({ guessSeconds: 45 }, DEFAULTS).guessSeconds).toBe(45);
-    expect(() => validate({ guessSeconds: 4 }, DEFAULTS)).toThrow(SettingsError);
-    expect(() => validate({ guessSeconds: 60 }, DEFAULTS)).toThrow(SettingsError);
-    expect(timingsFrom({ ...DEFAULTS, guessSeconds: 120 }).guessMs).toBe(45_000);
-    expect(timingsFrom({ ...DEFAULTS, guessSeconds: 3 }).guessMs).toBe(5_000);
+    expect(DEFAULTS.revealSeconds).toBe(5);
+    expect(validate({ revealSeconds: 5 }, DEFAULTS).revealSeconds).toBe(5);
+    expect(validate({ revealSeconds: 45 }, DEFAULTS).revealSeconds).toBe(45);
+    expect(() => validate({ revealSeconds: 4 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ revealSeconds: 46 }, DEFAULTS)).toThrow(SettingsError);
+    expect(validate({ guessSeconds: 10 }, DEFAULTS).guessSeconds).toBe(10);
+    expect(validate({ guessSeconds: 180 }, DEFAULTS).guessSeconds).toBe(180);
+    expect(() => validate({ guessSeconds: 5 }, DEFAULTS)).toThrow(SettingsError);
+    const t = timingsFrom({ ...DEFAULTS, guessSeconds: 120, revealSeconds: 20 });
+    expect(t.guessMs).toBe(120_000);
+    expect(t.revealMs).toBe(20_000);
+    // A saved file from before this setting has none: the pause is the minimum.
+    const { revealSeconds: _gone, ...old } = DEFAULTS;
+    expect(timingsFrom(old as typeof DEFAULTS).revealMs).toBe(5_000);
   });
 
   it('suggestions in «تحدي الصندوق الواحد» have their own switch', () => {

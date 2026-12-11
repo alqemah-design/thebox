@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   GameError, addPlayer, kick, leave, setConnected, OFFLINE_TURN_MS, askQuestion, createGame, currentPlayer, finishHiding, guess, hideItem,
   everyoneReady, resetToLobby, setReady, skipGuess, setMode, MYSTERY_ID, viewFor as view, startGame, timeout, viewFor,
-  setAvatar,
+  setAvatar, setTimings, TIMINGS,
 } from '../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../src/shared/stats';
 import { ITEMS_BY_ID } from '../src/shared/content';
@@ -53,6 +53,21 @@ describe('turns', () => {
     const s = askQuestion(playing(), 'a', 'q_metal', 0);
     expect(s.asked[0].answers).toEqual({ a: 'no', b: 'yes', c: 'sometimes' });
     expect(s.phase).toBe('guessing');
+  });
+  it('after the answers show, guessing and passing wait for the reading pause', () => {
+    setTimings({ revealMs: 5_000 });
+    try {
+      const s = askQuestion(playing(), 'a', 'q_metal', 1_000);
+      expect(s.phase).toBe('guessing');
+      expect(s.guessFrom).toBe(6_000);
+      expect(s.deadline).toBe(6_000 + TIMINGS.guessMs);
+      expect(() => skipGuess(s, 'a', 5_999)).toThrow(GameError);
+      expect(() => guess(s, 'a', 'b', 'car', 2_000)).toThrow(GameError);
+      expect(skipGuess(s, 'a', 6_000).phase).toBe('asking');
+      expect(guess(s, 'a', 'b', 'car', 6_000).players.find((p) => p.id === 'b')!.eliminated).toBe(true);
+    } finally {
+      setTimings({ revealMs: 0 });
+    }
   });
   it('rejects asking out of turn and repeating a question', () => {
     const s = playing();

@@ -50,6 +50,7 @@ export interface Settings {
   hideSeconds: number;
   askSeconds: number;
   guessSeconds: number;
+  revealSeconds: number;
   offlineSeconds: number;
   turnsPerPlayer: number;
   minTurns: number;
