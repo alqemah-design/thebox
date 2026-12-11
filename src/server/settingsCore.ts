@@ -127,6 +127,17 @@ export const OWN_SETTING_SECTIONS = ['artists', 'cities', 'cars', 'brands'];
 /** A section's settings (saved, or the default). */
 export const sectionSetting = (s: Pick<Settings, 'sections'>, id: string): SectionSetting => ({ ...SECTION_DEFAULT, ...(s.sections?.[id] ?? {}) });
 
+/**
+ * A section pack is worth buying only while the section is on and locked to subscribers (with
+ * accounts required): otherwise every room already has it, so it is not offered or sold.
+ */
+export function packOnSale(s: Pick<Settings, 'requireAccount' | 'footballEnabled' | 'footballPaidOnly' | 'sections'>, id: string): boolean {
+  if (!s.requireAccount) return false;
+  if (id === 'football') return s.footballEnabled && s.footballPaidOnly;
+  const set = sectionSetting(s, id);
+  return set.enabled && set.paidOnly;
+}
+
 export const DEFAULTS: Settings = {
   requireAccount: false,
   freeGames: 3,

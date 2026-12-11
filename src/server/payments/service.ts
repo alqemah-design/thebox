@@ -92,6 +92,8 @@ export interface PaymentsDeps {
   /** Takes back what a refunded order gave. */
   revoke?: (order: Order) => Promise<unknown>;
   coupons?: CouponRepo;
+  /** Whether a section's pack may be sold now (the section is locked to subscribers). Absent: always. */
+  packOnSale?: (section: string) => boolean;
   /** Optional fetch replacement (tests) and API address override. */
   fetch?: typeof fetch;
   apiBase?: string;
@@ -133,7 +135,7 @@ export class Payments {
     if (kind === 'pack') {
       const id = String(p.item ?? '');
       const pack = (PACK_SECTIONS as readonly string[]).includes(id) ? packsOf(o)[id] : null;
-      if (!pack?.enabled || pack.priceMinor <= 0) throw new PaymentError('هذه الباقة غير متاحة للشراء');
+      if (!pack?.enabled || pack.priceMinor <= 0 || this.d.packOnSale?.(id) === false) throw new PaymentError('هذه الباقة غير متاحة للشراء');
       return { kind, item: id, priceMinor: pack.priceMinor, days: 0, label: 'باقة قسم' };
     }
     if (kind !== 'plan' && kind !== 'gift') throw new PaymentError('نوع شراء غير معروف');
@@ -194,7 +196,11 @@ export class Payments {
   async confirm(orderId: string, providerRefHint?: string): Promise<Order['status']> {
     const order = await this.d.orders.get(orderId);
     if (!order) throw new PaymentError('طلب غير معروف');
-    if (order.status === 'paid') return 'paid';
+    if (order.status === 'paid') {
+      // A paid gift whose code could not be made (a failure after payment): make it now.
+      if (order.kind === 'gift' && !order.giftCode) await this.giveGift(order);
+      return 'paid';
+    }
     const ref = order.providerRef ?? providerRefHint;
     if (!ref) return order.status;
     // Verified with the provider that created the order, using the secret key saved in the panel.
@@ -209,26 +215,31 @@ export class Payments {
       return failed ? 'failed' : 'pending';
     }
     // Mark paid before granting so a parallel confirmation cannot grant twice.
+    const paid: Order = { ...order, providerRef: ref, status: 'paid', paidAt: this.now(), note: undefined };
     if (this.d.orders.markPaidOnce) {
-      if (!(await this.d.orders.markPaidOnce(order.orderId, ref, this.now()))) return 'paid';
+      if (!(await this.d.orders.markPaidOnce(order.orderId, ref, paid.paidAt!))) return 'paid';
     } else {
-      await this.d.orders.put({ ...order, providerRef: ref, status: 'paid', paidAt: this.now(), note: undefined });
+      await this.d.orders.put(paid);
     }
-    await this.fulfil(order);
+    await this.fulfil(paid);
     return 'paid';
   }
 
   /** Give what a just-paid order bought (called once per order). */
   private async fulfil(order: Order) {
     if (order.kind === 'pack') await this.d.grantPack?.(order.email, order.item ?? '', order.orderId);
-    else if (order.kind === 'gift') {
-      if (!this.d.makeGift) throw new PaymentError('الإهداء غير متاح');
-      const code = await this.d.makeGift(order);
-      await this.d.orders.put({ ...order, status: 'paid', giftCode: code, paidAt: order.paidAt ?? this.now() });
-      const name = PLAN_NAMES[order.item as PlanId] ?? '';
-      await this.d.sendGift?.(order.email, code, name).catch((err) => console.error('gift email failed', err instanceof Error ? err.message : err));
-    } else await this.d.grant(order.email, order.days);
+    else if (order.kind === 'gift') await this.giveGift(order);
+    else await this.d.grant(order.email, order.days);
     if (order.coupon) await this.d.coupons?.use(order.coupon);
+  }
+
+  /** The code of a paid gift order: made once (makeGift returns the order's code if it exists), saved and emailed. */
+  private async giveGift(order: Order) {
+    if (!this.d.makeGift) throw new PaymentError('الإهداء غير متاح');
+    const code = await this.d.makeGift(order);
+    await this.d.orders.put({ ...order, status: 'paid', giftCode: code, paidAt: order.paidAt ?? this.now() });
+    const name = PLAN_NAMES[order.item as PlanId] ?? '';
+    await this.d.sendGift?.(order.email, code, name).catch((err) => console.error('gift email failed', err instanceof Error ? err.message : err));
   }
 
   /**

@@ -92,7 +92,12 @@ export function PlansTab({ settings, onSaved }: { settings: Settings; onSaved: (
 
       <h2>شراء قسم للأبد</h2>
       <p className="hint">يدفع اللاعب مرة واحدة فيبقى القسم مفتوحاً له دائماً، ولو انتهى اشتراكه. يظهر فقط للأقسام المقفلة على غير المشتركين.</p>
-      {PACK_SECTIONS.map((id) => offerRow('packs', id, `${SECTION_LABELS[id as SectionId]?.icon ?? ''} ${sectionName(id)}`, 'شراء واحد'))}
+      {PACK_SECTIONS.map((id) => {
+        // Same rule as the server (packOnSale): only a section that is on and for subscribers is sold.
+        const set = id === 'football' ? { enabled: settings.footballEnabled, paidOnly: settings.footballPaidOnly } : { enabled: true, paidOnly: false, ...(settings.sections?.[id] ?? {}) };
+        const why = !settings.requireAccount ? 'لن يظهر: اللعبة مفتوحة بلا حسابات' : !set.enabled ? 'لن يظهر: القسم متوقف' : !set.paidOnly ? 'لن يظهر: القسم مجاني للجميع' : '';
+        return offerRow('packs', id, `${SECTION_LABELS[id as SectionId]?.icon ?? ''} ${sectionName(id)}`, form.packs[id].enabled && why ? `⚠️ ${why}` : 'شراء واحد');
+      })}
 
       <h2>الضريبة</h2>
       <label className="check-row">

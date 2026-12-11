@@ -3,7 +3,7 @@
 import { AccountError, type AccountView } from '../server/accountsCore';
 import { discounted, priceText } from '../server/plans';
 import { PaymentError } from '../server/payments/providers';
-import { SettingsError, validate } from '../server/settingsCore';
+import { SettingsError, packOnSale, validate } from '../server/settingsCore';
 import { Payments } from '../server/payments/service';
 import { createSession, handleAdmin } from './admin';
 import { AdminAuth, AuthError } from './adminAuth';
@@ -100,6 +100,7 @@ function services(env: Env) {
         return accounts.takeBackDays(o.email, o.days);
       },
       coupons,
+      packOnSale: (section) => packOnSale(s, section),
       apiBase: env.PAYMENT_API_BASE || undefined,
     });
   };
@@ -259,7 +260,7 @@ const worker = {
                 maintenance: st.maintenance,
                 checkout: pay.enabled(),
                 contactEmail: st.contactEmail,
-                offer: publicOffer(st),
+                offer: (({ packs, ...o }) => ({ ...o, packs: packs.filter((x) => packOnSale(st, x.section)) }))(publicOffer(st)),
               },
               /** The app version deployed now, the one every device must run, and the content version. */
               version: (await appVersion(env)).version,

@@ -205,6 +205,24 @@ describe('plans, packs, gifts, coupons and refunds', () => {
     expect((await orders.get(orderId))!.giftCode).toBe('GIFT-AAAA-BBBB');
     expect(grant).not.toHaveBeenCalled();
   });
+  it('a gift whose code failed after payment gets it on the next confirmation, keeping the payment reference', async () => {
+    const { payments, orders, makeGift, sendGift } = setup();
+    makeGift.mockRejectedValueOnce(new Error('D1 down'));
+    const { orderId } = await payments.checkout('a@b.co', undefined, { kind: 'gift', item: 'week' });
+    const ref = (await orders.get(orderId))!.providerRef;
+    await expect(payments.confirm(orderId)).rejects.toThrow('D1 down');
+    expect((await orders.get(orderId))!).toMatchObject({ status: 'paid', providerRef: ref });
+    expect(await payments.confirm(orderId)).toBe('paid');
+    expect((await orders.get(orderId))!).toMatchObject({ giftCode: 'GIFT-AAAA-BBBB', providerRef: ref });
+    expect(sendGift).toHaveBeenCalledTimes(1);
+    await payments.confirm(orderId);
+    expect(makeGift).toHaveBeenCalledTimes(2);
+  });
+  it('a pack is not sold while its section is free for everyone', async () => {
+    const { payments } = setup();
+    const p2 = new Payments({ ...(payments as unknown as { d: ConstructorParameters<typeof Payments>[0] }).d, packOnSale: () => false });
+    await expect(p2.checkout('a@b.co', undefined, { kind: 'pack', item: 'artists' })).rejects.toThrow('غير متاحة');
+  });
   it('gifts can be turned off', async () => {
     const { payments } = setup({ giftsEnabled: false });
     await expect(payments.checkout('a@b.co', undefined, { kind: 'gift', item: 'month' })).rejects.toThrow();
