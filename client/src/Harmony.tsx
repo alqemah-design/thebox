@@ -148,10 +148,13 @@ export function HarmonyWriting({ s, offset, notify }: { s: PublicState; offset: 
   );
 }
 
-function WriteBox({ sent, notify }: { sent: string; notify: Notify }) {
+function WriteBox({ sent: fromServer, notify }: { sent: string; notify: Notify }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [changing, setChanging] = useState(false);
+  // Shown as sent at once (the room's update follows a moment later).
+  const [justSent, setJustSent] = useState('');
+  const sent = fromServer || justSent;
   const send = async () => {
     const t = text.trim();
     if (!t || busy) return;
@@ -159,6 +162,7 @@ function WriteBox({ sent, notify }: { sent: string; notify: Notify }) {
     const res = await call('harmony:write', { text: t });
     setBusy(false);
     if (!res.ok) return notify(res.error);
+    setJustSent(t);
     setChanging(false);
     sounds.pop();
   };
@@ -210,7 +214,7 @@ export function BoxAnswers({ s, h, box, tv = false, onMerge }: { s: PublicState;
     setPicked(null);
   };
   return (
-    <div className={`harmony-groups ${tv ? 'tv' : ''}`} data-testid="harmony-groups">
+    <div className={`harmony-groups ${tv ? 'on-tv' : ''}`} data-testid="harmony-groups">
       {groups.map((g) => (
         <div key={g.key || 'blank'} className={`harmony-group ${g.color ? 'matched' : ''} ${g.key ? '' : 'blank'}`}
           style={g.color ? ({ ['--g' as string]: g.color }) : undefined} data-testid={g.color ? 'harmony-match' : undefined}>
@@ -244,7 +248,7 @@ function RunningScores({ s, h, upTo, tv = false }: { s: PublicState; h: Harmony;
   const { points } = harmonyScores(h, players.map((p) => p.id), upTo);
   const rows = [...players].sort((a, b) => (points[b.id] ?? 0) - (points[a.id] ?? 0));
   return (
-    <ol className={`harmony-scores ${tv ? 'tv' : ''}`} aria-label="النقاط حتى الآن">
+    <ol className={`harmony-scores ${tv ? 'on-tv' : ''}`} aria-label="النقاط حتى الآن">
       {rows.map((p) => (
         <li key={p.id} className={p.id === s.you ? 'me' : ''}>
           <Avatar a={p.avatar} size={tv ? 40 : 24} /> <span>{p.name}</span> <strong>{points[p.id] ?? 0}</strong>
@@ -326,7 +330,7 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
   }, []);
 
   return (
-    <div className={`harmony-results ${tv ? 'tv' : ''}`}>
+    <div className={`harmony-results ${tv ? 'on-tv' : ''}`}>
       <div className="logo">{winners.length ? '🤝' : '📦'}</div>
       <h2 className="center" data-testid="winner">
         {winners.length === 0
@@ -339,7 +343,7 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
 
       <div className="harmony-titles" data-testid="harmony-titles">
         {titles.twins.map(([a, b]) => (
-          <div key={`${a}${b}`} className="harmony-title"><span>👯</span><strong>التوأم</strong><small>{names(s, [a, b])} · {pairPercent(sc, a, b, boxes)}٪</small></div>
+          <div key={`${a}${b}`} className="harmony-title"><span>👯</span><strong>التوأم</strong><small>{names(s, [a, b])} · <span dir="ltr">{pairPercent(sc, a, b, boxes)}%</span></small></div>
         ))}
         {titles.spirit.length > 0 && (
           <div className="harmony-title"><span>🤝</span><strong>روح الجماعة</strong><small>{names(s, titles.spirit)}</small></div>
@@ -418,14 +422,14 @@ export function TvHarmony({ s }: { s: PublicState }) {
     return (
       <section className="tv-harmony">
         <BoxSteps h={h} done={h.box} />
-        <div className="harmony-box tv">
+        <div className="harmony-box on-tv">
           <GiftBox theme={h.box % 12} size={220} key={h.box} />
           <div>
             <span className="muted">الصندوق {h.box + 1} من {h.categories.length}</span>
             <h2 className="tv-title">{h.categories[h.box]}</h2>
           </div>
         </div>
-        <ul className="harmony-who tv">
+        <ul className="harmony-who on-tv">
           {players.map((p) => (
             <li key={p.id} className={h.sent.includes(p.id) ? 'done' : ''}>
               <Avatar a={p.avatar} size={64} /> <span>{p.name}</span> <span>{h.sent.includes(p.id) ? '✅' : '✍️'}</span>
@@ -438,7 +442,7 @@ export function TvHarmony({ s }: { s: PublicState }) {
   return (
     <section className="tv-harmony">
       <BoxSteps h={h} done={h.box} />
-      <div className="harmony-box tv">
+      <div className="harmony-box on-tv">
         <GiftBox theme={h.box % 12} open size={160} key={h.box} />
         <div>
           <span className="muted">فتح الصندوق {h.box + 1} من {h.categories.length}</span>

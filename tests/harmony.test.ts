@@ -217,3 +217,12 @@ describe('opening the boxes', () => {
     expect(s.harmony!.keys).toEqual([]);
   });
 });
+
+describe('the harmony pack name', () => {
+  it('reads «🤝 صناديق التناغم», and sections keep their names', async () => {
+    const { packLabel } = await import('../src/shared/sectionLabels');
+    expect(packLabel('harmony')).toEqual({ icon: '🤝', title: 'صناديق التناغم' });
+    expect(packLabel('artists')?.title).toBe('فنانين');
+    expect(packLabel('nope')).toBeNull();
+  });
+});
