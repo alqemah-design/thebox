@@ -934,3 +934,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .admin .check-row small { flex-basis: 100%; padding-inline-start: 32px; }
 .plan-edit .check-row small { flex-basis: auto; padding: 0; }
 .row-actions { display: flex; gap: 8px; margin: 8px 0 14px; }
+
+/* Admin: yes / partly / no for each property of a cars or brands item */
+.admin .tag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 12px; border: 0; padding: 0; }
+.admin .tag-grid legend { margin-bottom: 6px; }
+.admin .tag-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9rem; }
+.admin .tag-row select { width: auto; min-width: 84px; }

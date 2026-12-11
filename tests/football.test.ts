@@ -171,7 +171,7 @@ describe('playing the football section', () => {
   it('only the host picks the section, in the lobby, and it stays for the next round', () => {
     const s = addPlayer(createGame('X', P('a')), P('b'));
     expect(() => setSection(s, 'b', 'football')).toThrow(GameError);
-    expect(() => setSection(s, 'a', 'cars' as never)).toThrow(GameError);
+    expect(() => setSection(s, 'a', 'movies' as never)).toThrow(GameError);
     const started = startGame(setSection(s, 'a', 'football'), 'a', 0);
     expect(() => setSection(started, 'a', 'general')).toThrow(GameError);
     expect(resetToLobby(started, 'a').section).toBe('football');

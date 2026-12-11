@@ -1,0 +1,3007 @@
+[
+ {
+  "id": "br_almarai",
+  "name": "المراعي",
+  "aliases": [
+   "مراعي",
+   "almarai"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "dairy",
+    "food",
+    "drink"
+   ],
+   "founded": 1977,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "green",
+    "ramadan",
+    "gulfbranches",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_stc",
+  "name": "STC",
+  "aliases": [
+   "اس تي سي",
+   "الاتصالات السعودية",
+   "اس تي سي باي",
+   "stc pay"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "telecom",
+    "app"
+   ],
+   "founded": 1998,
+   "tier": "mid",
+   "tags": [
+    "letters",
+    "daily",
+    "gulfbranches",
+    "sponsor",
+    "ramadan",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_mobily",
+  "name": "موبايلي",
+  "aliases": [
+   "mobily",
+   "موبايلى"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "telecom"
+   ],
+   "founded": 2004,
+   "tier": "mid",
+   "tags": [
+    "daily",
+    "ramadan",
+    "apporder",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_zain",
+  "name": "زين",
+  "aliases": [
+   "zain",
+   "زين السعودية"
+  ],
+  "facts": {
+   "country": "kw",
+   "fields": [
+    "telecom"
+   ],
+   "founded": 1983,
+   "tier": "mid",
+   "tags": [
+    "daily",
+    "ramadan",
+    "apporder",
+    "gulfbranches",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_saudia",
+  "name": "السعودية (الخطوط)",
+  "aliases": [
+   "الخطوط السعودية",
+   "الخطوط الجوية العربية السعودية",
+   "saudia",
+   "السعودية للطيران"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "airline"
+   ],
+   "founded": 1945,
+   "tier": "mid",
+   "tags": [
+    "green",
+    "airport",
+    "apporder",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_flynas",
+  "name": "طيران ناس",
+  "aliases": [
+   "ناس",
+   "flynas",
+   "فلاي ناس"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "airline"
+   ],
+   "founded": 2007,
+   "tier": "cheap",
+   "tags": [
+    "airport",
+    "apporder",
+    "online"
+   ],
+   "some": [
+    "green"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_flyadeal",
+  "name": "طيران أديل",
+  "aliases": [
+   "أديل",
+   "اديل",
+   "flyadeal",
+   "فلاي اديل"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "airline"
+   ],
+   "founded": 2016,
+   "tier": "cheap",
+   "tags": [
+    "airport",
+    "apporder",
+    "online"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_rajhi",
+  "name": "مصرف الراجحي",
+  "aliases": [
+   "الراجحي",
+   "بنك الراجحي",
+   "alrajhi"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "bank"
+   ],
+   "founded": 1957,
+   "tier": "mid",
+   "tags": [
+    "person",
+    "daily",
+    "apporder",
+    "gulfbranches",
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_snb",
+  "name": "البنك الأهلي",
+  "aliases": [
+   "الأهلي",
+   "الاهلي",
+   "البنك الأهلي السعودي",
+   "SNB",
+   "NCB"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "bank"
+   ],
+   "founded": 1953,
+   "tier": "mid",
+   "tags": [
+    "green",
+    "daily",
+    "apporder",
+    "letters"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_albaik",
+  "name": "البيك",
+  "aliases": [
+   "albaik",
+   "بيك"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 1974,
+   "tier": "cheap",
+   "tags": [
+    "red",
+    "daily",
+    "apporder",
+    "airport"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_kudu",
+  "name": "كودو",
+  "aliases": [
+   "kudu",
+   "كدو"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 1988,
+   "tier": "cheap",
+   "tags": [
+    "animal",
+    "red",
+    "apporder",
+    "airport"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_herfy",
+  "name": "هرفي",
+  "aliases": [
+   "herfy",
+   "هرفى"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 1981,
+   "tier": "cheap",
+   "tags": [
+    "red",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_barns",
+  "name": "بارنز",
+  "aliases": [
+   "barns",
+   "بارنز كوفي"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "cafe"
+   ],
+   "founded": 1992,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "apporder"
+   ],
+   "some": [
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_halfmillion",
+  "name": "هاف مليون",
+  "aliases": [
+   "half million",
+   "هاف ميليون"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "cafe"
+   ],
+   "founded": 2017,
+   "tier": "mid",
+   "tags": [
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_drcafe",
+  "name": "د. كيف",
+  "aliases": [
+   "دكتور كيف",
+   "dr cafe",
+   "دكتور كافيه"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "cafe"
+   ],
+   "founded": 1998,
+   "tier": "mid",
+   "tags": [
+    "apporder",
+    "airport",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_jarir",
+  "name": "مكتبة جرير",
+  "aliases": [
+   "جرير",
+   "jarir"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "store",
+    "electronics"
+   ],
+   "founded": 1974,
+   "tier": "mid",
+   "tags": [
+    "person",
+    "red",
+    "gulfbranches",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_extra",
+  "name": "إكسترا",
+  "aliases": [
+   "اكسترا",
+   "extra"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "store",
+    "electronics"
+   ],
+   "founded": 2003,
+   "tier": "mid",
+   "tags": [
+    "apporder",
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_panda",
+  "name": "بنده",
+  "aliases": [
+   "بندة",
+   "panda",
+   "هايبر بنده"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "store"
+   ],
+   "founded": 1978,
+   "tier": "cheap",
+   "tags": [
+    "animal",
+    "daily",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_othaim",
+  "name": "العثيمين",
+  "aliases": [
+   "أسواق العثيمين",
+   "othaim"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "store"
+   ],
+   "founded": 1956,
+   "tier": "cheap",
+   "tags": [
+    "person",
+    "daily",
+    "apporder",
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_danube",
+  "name": "الدانوب",
+  "aliases": [
+   "danube",
+   "دانوب"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "store"
+   ],
+   "founded": 1988,
+   "tier": "mid",
+   "tags": [
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_nahdi",
+  "name": "النهدي",
+  "aliases": [
+   "صيدلية النهدي",
+   "صيدليات النهدي",
+   "nahdi"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "pharmacy"
+   ],
+   "founded": 1986,
+   "tier": "mid",
+   "tags": [
+    "person",
+    "daily",
+    "apporder"
+   ],
+   "some": [
+    "green"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_dawaa",
+  "name": "صيدليات الدواء",
+  "aliases": [
+   "الدواء",
+   "al dawaa"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "pharmacy"
+   ],
+   "founded": 1992,
+   "tier": "mid",
+   "tags": [
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_hungerstation",
+  "name": "هنقرستيشن",
+  "aliases": [
+   "هنقر",
+   "hungerstation",
+   "هنقر ستيشن"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "delivery",
+    "app"
+   ],
+   "founded": 2012,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_jahez",
+  "name": "جاهز",
+  "aliases": [
+   "jahez",
+   "تطبيق جاهز"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "delivery",
+    "app"
+   ],
+   "founded": 2016,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_nadec",
+  "name": "نادك",
+  "aliases": [
+   "nadec",
+   "نادِك"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "dairy",
+    "food"
+   ],
+   "founded": 1981,
+   "tier": "cheap",
+   "tags": [
+    "letters",
+    "daily"
+   ],
+   "some": [
+    "green"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_alrabie",
+  "name": "الربيع",
+  "aliases": [
+   "عصير الربيع",
+   "alrabie"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "drink"
+   ],
+   "founded": 1983,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "kids",
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_aramco",
+  "name": "أرامكو",
+  "aliases": [
+   "ارامكو",
+   "أرامكو السعودية",
+   "aramco"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "energy"
+   ],
+   "founded": 1933,
+   "tier": "mid",
+   "tags": [
+    "sponsor",
+    "green"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_tamimi",
+  "name": "أسواق التميمي",
+  "aliases": [
+   "التميمي",
+   "tamimi"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "store"
+   ],
+   "founded": 1979,
+   "tier": "mid",
+   "tags": [
+    "person",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_qurashi",
+  "name": "عبدالصمد القرشي",
+  "aliases": [
+   "القرشي",
+   "عطور القرشي",
+   "عبد الصمد القرشي"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "beauty"
+   ],
+   "founded": 1852,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "gulfbranches",
+    "airport",
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_arabianoud",
+  "name": "العربية للعود",
+  "aliases": [
+   "العربية للعود",
+   "arabian oud",
+   "عربية للعود"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "beauty"
+   ],
+   "founded": 1982,
+   "tier": "luxury",
+   "tags": [
+    "airport",
+    "gulfbranches",
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_saco",
+  "name": "ساكو",
+  "aliases": [
+   "saco",
+   "ساكو للعدد"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "store",
+    "home"
+   ],
+   "founded": 1984,
+   "tier": "mid",
+   "tags": [],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_sabic",
+  "name": "سابك",
+  "aliases": [
+   "sabic"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "energy"
+   ],
+   "founded": 1976,
+   "tier": "mid",
+   "tags": [
+    "letters"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_noon",
+  "name": "نون",
+  "aliases": [
+   "noon",
+   "نون كوم"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "store",
+    "app"
+   ],
+   "founded": 2017,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder",
+    "daily"
+   ],
+   "some": [
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_salla",
+  "name": "سلة",
+  "aliases": [
+   "salla",
+   "منصة سلة"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "app"
+   ],
+   "founded": 2016,
+   "tier": "cheap",
+   "tags": [
+    "online"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_tamara",
+  "name": "تمارا",
+  "aliases": [
+   "tamara"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "bank",
+    "app"
+   ],
+   "founded": 2020,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_tabby",
+  "name": "تابي",
+  "aliases": [
+   "tabby",
+   "تابى"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "bank",
+    "app"
+   ],
+   "founded": 2019,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_careem",
+  "name": "كريم",
+  "aliases": [
+   "careem",
+   "كريم تاكسي"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "app",
+    "delivery"
+   ],
+   "founded": 2012,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder",
+    "green"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_alshaya",
+  "name": "الشايع",
+  "aliases": [
+   "مجموعة الشايع",
+   "alshaya"
+  ],
+  "facts": {
+   "country": "kw",
+   "fields": [
+    "store"
+   ],
+   "founded": 1890,
+   "tier": "mid",
+   "tags": [
+    "person"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_riyadhbank",
+  "name": "بنك الرياض",
+  "aliases": [
+   "الرياض بنك",
+   "riyad bank"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "bank"
+   ],
+   "founded": 1957,
+   "tier": "mid",
+   "tags": [
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_lulu",
+  "name": "لولو هايبر ماركت",
+  "aliases": [
+   "لولو",
+   "lulu"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "store"
+   ],
+   "founded": 2000,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "apporder",
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_carrefour",
+  "name": "كارفور",
+  "aliases": [
+   "carrefour",
+   "كارفور هايبر"
+  ],
+  "facts": {
+   "country": "fr",
+   "fields": [
+    "store"
+   ],
+   "founded": 1959,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "apporder",
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_emirates",
+  "name": "طيران الإمارات",
+  "aliases": [
+   "الإمارات",
+   "emirates",
+   "طيران الامارات"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "airline"
+   ],
+   "founded": 1985,
+   "tier": "luxury",
+   "tags": [
+    "airport",
+    "apporder",
+    "sponsor",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_qatarairways",
+  "name": "الخطوط القطرية",
+  "aliases": [
+   "القطرية",
+   "qatar airways"
+  ],
+  "facts": {
+   "country": "qa",
+   "fields": [
+    "airline"
+   ],
+   "founded": 1993,
+   "tier": "luxury",
+   "tags": [
+    "airport",
+    "apporder",
+    "sponsor",
+    "animal"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_etisalat",
+  "name": "اتصالات (e&)",
+  "aliases": [
+   "اتصالات الإمارات",
+   "etisalat",
+   "e&"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "telecom"
+   ],
+   "founded": 1976,
+   "tier": "mid",
+   "tags": [
+    "green",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_americana",
+  "name": "أمريكانا",
+  "aliases": [
+   "امريكانا",
+   "americana"
+  ],
+  "facts": {
+   "country": "kw",
+   "fields": [
+    "food",
+    "restaurant"
+   ],
+   "founded": 1964,
+   "tier": "cheap",
+   "tags": [
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_alghurair",
+  "name": "الغرير",
+  "aliases": [
+   "alghurair",
+   "مجموعة الغرير"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "food"
+   ],
+   "founded": 1960,
+   "tier": "mid",
+   "tags": [
+    "person"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_kdd",
+  "name": "كي دي دي",
+  "aliases": [
+   "KDD",
+   "كي دي دي الكويت"
+  ],
+  "facts": {
+   "country": "kw",
+   "fields": [
+    "dairy",
+    "drink"
+   ],
+   "founded": 1964,
+   "tier": "cheap",
+   "tags": [
+    "letters",
+    "kids"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_talabat",
+  "name": "طلبات",
+  "aliases": [
+   "talabat",
+   "تطبيق طلبات"
+  ],
+  "facts": {
+   "country": "kw",
+   "fields": [
+    "delivery",
+    "app"
+   ],
+   "founded": 2004,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_kuwaitairways",
+  "name": "الخطوط الكويتية",
+  "aliases": [
+   "الكويتية",
+   "kuwait airways"
+  ],
+  "facts": {
+   "country": "kw",
+   "fields": [
+    "airline"
+   ],
+   "founded": 1954,
+   "tier": "mid",
+   "tags": [
+    "airport"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_sadia",
+  "name": "ساديا",
+  "aliases": [
+   "sadia",
+   "دجاج ساديا"
+  ],
+  "facts": {
+   "country": "br",
+   "fields": [
+    "food"
+   ],
+   "founded": 1944,
+   "tier": "cheap",
+   "tags": [
+    "ramadan",
+    "daily"
+   ],
+   "some": [
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_alwatania",
+  "name": "الوطنية للدواجن",
+  "aliases": [
+   "دجاج الوطنية",
+   "الوطنية"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "food"
+   ],
+   "founded": 1977,
+   "tier": "cheap",
+   "tags": [
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_pepsi",
+  "name": "بيبسي",
+  "aliases": [
+   "ببسي",
+   "pepsi"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "soda"
+   ],
+   "founded": 1893,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "ramadan",
+    "sponsor"
+   ],
+   "some": [
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_cocacola",
+  "name": "كوكاكولا",
+  "aliases": [
+   "كولا",
+   "كوكا كولا",
+   "coca cola",
+   "كوك"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "soda"
+   ],
+   "founded": 1892,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "red",
+    "wordmark",
+    "sponsor",
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_redbull",
+  "name": "ريد بول",
+  "aliases": [
+   "red bull",
+   "ردبول"
+  ],
+  "facts": {
+   "country": "at",
+   "fields": [
+    "drink"
+   ],
+   "founded": 1984,
+   "tier": "mid",
+   "tags": [
+    "animal",
+    "red",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_mcdonalds",
+  "name": "ماكدونالدز",
+  "aliases": [
+   "ماك",
+   "مكدونالدز",
+   "ماكدونالد",
+   "mcdonalds"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 1955,
+   "tier": "cheap",
+   "tags": [
+    "person",
+    "red",
+    "kids",
+    "apporder",
+    "airport",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_kfc",
+  "name": "كنتاكي",
+  "aliases": [
+   "KFC",
+   "كي اف سي",
+   "كنتاكى"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 1952,
+   "tier": "cheap",
+   "tags": [
+    "person",
+    "red",
+    "letters",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_burgerking",
+  "name": "برجر كنج",
+  "aliases": [
+   "برقر كنق",
+   "بيرجر كينج",
+   "burger king"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 1954,
+   "tier": "cheap",
+   "tags": [
+    "apporder",
+    "airport"
+   ],
+   "some": [
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_starbucks",
+  "name": "ستاربكس",
+  "aliases": [
+   "ستار بكس",
+   "starbucks"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "cafe"
+   ],
+   "founded": 1971,
+   "tier": "mid",
+   "tags": [
+    "green",
+    "apporder",
+    "airport",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_timhortons",
+  "name": "تيم هورتنز",
+  "aliases": [
+   "تيم هورتونز",
+   "tim hortons",
+   "تيم"
+  ],
+  "facts": {
+   "country": "ca",
+   "fields": [
+    "cafe"
+   ],
+   "founded": 1964,
+   "tier": "cheap",
+   "tags": [
+    "person",
+    "red",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_dunkin",
+  "name": "دانكن",
+  "aliases": [
+   "دانكن دونتس",
+   "dunkin"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "cafe",
+    "sweets"
+   ],
+   "founded": 1950,
+   "tier": "cheap",
+   "tags": [
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_pizzahut",
+  "name": "بيتزا هت",
+  "aliases": [
+   "بيتزاهت",
+   "pizza hut"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 1958,
+   "tier": "cheap",
+   "tags": [
+    "red",
+    "apporder",
+    "kids"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_dominos",
+  "name": "دومينوز",
+  "aliases": [
+   "دومينوز بيتزا",
+   "dominos"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 1960,
+   "tier": "cheap",
+   "tags": [
+    "apporder",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_shawarmer",
+  "name": "شاورمر",
+  "aliases": [
+   "shawarmer"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 2018,
+   "tier": "cheap",
+   "tags": [
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_maestro",
+  "name": "مايسترو بيتزا",
+  "aliases": [
+   "مايسترو",
+   "maestro pizza"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "restaurant"
+   ],
+   "founded": 2007,
+   "tier": "cheap",
+   "tags": [
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_nestle",
+  "name": "نستله",
+  "aliases": [
+   "nestle",
+   "نيسله"
+  ],
+  "facts": {
+   "country": "ch",
+   "fields": [
+    "food",
+    "sweets",
+    "drink"
+   ],
+   "founded": 1866,
+   "tier": "cheap",
+   "tags": [
+    "person",
+    "daily",
+    "kids",
+    "animal"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_galaxy",
+  "name": "جالكسي",
+  "aliases": [
+   "galaxy",
+   "قالكسي"
+  ],
+  "facts": {
+   "country": "gb",
+   "fields": [
+    "sweets"
+   ],
+   "founded": 1960,
+   "tier": "cheap",
+   "tags": [],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_kitkat",
+  "name": "كيت كات",
+  "aliases": [
+   "kitkat",
+   "كتكات"
+  ],
+  "facts": {
+   "country": "gb",
+   "fields": [
+    "sweets"
+   ],
+   "founded": 1935,
+   "tier": "cheap",
+   "tags": [
+    "red",
+    "kids"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_snickers",
+  "name": "سنكرز",
+  "aliases": [
+   "snickers"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "sweets"
+   ],
+   "founded": 1930,
+   "tier": "cheap",
+   "tags": [],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_nutella",
+  "name": "نوتيلا",
+  "aliases": [
+   "نوتلا",
+   "nutella"
+  ],
+  "facts": {
+   "country": "it",
+   "fields": [
+    "sweets",
+    "food"
+   ],
+   "founded": 1964,
+   "tier": "mid",
+   "tags": [
+    "kids",
+    "daily",
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_lays",
+  "name": "ليز",
+  "aliases": [
+   "ليز",
+   "lays",
+   "شيبس ليز"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "food"
+   ],
+   "founded": 1932,
+   "tier": "cheap",
+   "tags": [
+    "person",
+    "kids"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_puck",
+  "name": "بوك",
+  "aliases": [
+   "جبنة بوك",
+   "puck"
+  ],
+  "facts": {
+   "country": "dk",
+   "fields": [
+    "dairy"
+   ],
+   "founded": 1961,
+   "tier": "cheap",
+   "tags": [
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_kiri",
+  "name": "كيري",
+  "aliases": [
+   "جبنة كيري",
+   "kiri"
+  ],
+  "facts": {
+   "country": "fr",
+   "fields": [
+    "dairy"
+   ],
+   "founded": 1966,
+   "tier": "cheap",
+   "tags": [
+    "kids"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_lurpak",
+  "name": "لورباك",
+  "aliases": [
+   "lurpak"
+  ],
+  "facts": {
+   "country": "dk",
+   "fields": [
+    "dairy"
+   ],
+   "founded": 1901,
+   "tier": "mid",
+   "tags": [],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_lipton",
+  "name": "ليبتون",
+  "aliases": [
+   "lipton",
+   "شاي ليبتون"
+  ],
+  "facts": {
+   "country": "gb",
+   "fields": [
+    "drink"
+   ],
+   "founded": 1890,
+   "tier": "cheap",
+   "tags": [
+    "person",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_nescafe",
+  "name": "نسكافيه",
+  "aliases": [
+   "nescafe",
+   "نسكافي"
+  ],
+  "facts": {
+   "country": "ch",
+   "fields": [
+    "drink"
+   ],
+   "founded": 1938,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_nike",
+  "name": "نايكي",
+  "aliases": [
+   "نايك",
+   "nike"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "sport",
+    "clothes"
+   ],
+   "founded": 1964,
+   "tier": "mid",
+   "tags": [
+    "sponsor",
+    "gulfbranches",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_adidas",
+  "name": "أديداس",
+  "aliases": [
+   "اديداس",
+   "adidas"
+  ],
+  "facts": {
+   "country": "de",
+   "fields": [
+    "sport",
+    "clothes"
+   ],
+   "founded": 1949,
+   "tier": "mid",
+   "tags": [
+    "person",
+    "sponsor",
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_puma",
+  "name": "بوما",
+  "aliases": [
+   "puma"
+  ],
+  "facts": {
+   "country": "de",
+   "fields": [
+    "sport",
+    "clothes"
+   ],
+   "founded": 1948,
+   "tier": "mid",
+   "tags": [
+    "animal",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_zara",
+  "name": "زارا",
+  "aliases": [
+   "zara"
+  ],
+  "facts": {
+   "country": "es",
+   "fields": [
+    "clothes"
+   ],
+   "founded": 1975,
+   "tier": "mid",
+   "tags": [
+    "wordmark",
+    "gulfbranches",
+    "apporder",
+    "women"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_hm",
+  "name": "إتش آند إم",
+  "aliases": [
+   "اتش اند ام",
+   "H&M"
+  ],
+  "facts": {
+   "country": "se",
+   "fields": [
+    "clothes"
+   ],
+   "founded": 1947,
+   "tier": "cheap",
+   "tags": [
+    "letters",
+    "red",
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_shein",
+  "name": "شي إن",
+  "aliases": [
+   "شي ان",
+   "shein",
+   "شين"
+  ],
+  "facts": {
+   "country": "cn",
+   "fields": [
+    "clothes"
+   ],
+   "founded": 2008,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder",
+    "women"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_centrepoint",
+  "name": "سنتربوينت",
+  "aliases": [
+   "سنتر بوينت",
+   "centrepoint"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "store",
+    "clothes"
+   ],
+   "founded": 2005,
+   "tier": "cheap",
+   "tags": [
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_max",
+  "name": "ماكس",
+  "aliases": [
+   "max fashion",
+   "ماكس فاشن"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "clothes"
+   ],
+   "founded": 2004,
+   "tier": "cheap",
+   "tags": [
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_lv",
+  "name": "لويس فيتون",
+  "aliases": [
+   "لويس فويتون",
+   "louis vuitton",
+   "LV"
+  ],
+  "facts": {
+   "country": "fr",
+   "fields": [
+    "fashion"
+   ],
+   "founded": 1854,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "letters",
+    "women",
+    "airport"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_gucci",
+  "name": "قوتشي",
+  "aliases": [
+   "جوتشي",
+   "gucci",
+   "غوتشي"
+  ],
+  "facts": {
+   "country": "it",
+   "fields": [
+    "fashion"
+   ],
+   "founded": 1921,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "letters"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_chanel",
+  "name": "شانيل",
+  "aliases": [
+   "شانل",
+   "chanel"
+  ],
+  "facts": {
+   "country": "fr",
+   "fields": [
+    "fashion",
+    "beauty"
+   ],
+   "founded": 1910,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "letters",
+    "women"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_dior",
+  "name": "ديور",
+  "aliases": [
+   "dior",
+   "كريستيان ديور"
+  ],
+  "facts": {
+   "country": "fr",
+   "fields": [
+    "fashion",
+    "beauty"
+   ],
+   "founded": 1946,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "women",
+    "airport",
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_rolex",
+  "name": "رولكس",
+  "aliases": [
+   "rolex",
+   "روليكس"
+  ],
+  "facts": {
+   "country": "ch",
+   "fields": [
+    "watches"
+   ],
+   "founded": 1905,
+   "tier": "luxury",
+   "tags": [
+    "sponsor",
+    "green"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_cartier",
+  "name": "كارتييه",
+  "aliases": [
+   "كارتير",
+   "cartier"
+  ],
+  "facts": {
+   "country": "fr",
+   "fields": [
+    "watches"
+   ],
+   "founded": 1847,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "women"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_ferrarib",
+  "name": "فيراري (الماركة)",
+  "aliases": [
+   "فيراري",
+   "ferrari"
+  ],
+  "facts": {
+   "country": "it",
+   "fields": [
+    "cars"
+   ],
+   "founded": 1939,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "animal",
+    "red",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_toyotab",
+  "name": "تويوتا (الشركة)",
+  "aliases": [
+   "تويوتا",
+   "toyota"
+  ],
+  "facts": {
+   "country": "jp",
+   "fields": [
+    "cars"
+   ],
+   "founded": 1937,
+   "tier": "mid",
+   "tags": [
+    "person",
+    "gulfbranches",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_mercedesb",
+  "name": "مرسيدس بنز",
+  "aliases": [
+   "مرسيدس",
+   "بنز",
+   "mercedes"
+  ],
+  "facts": {
+   "country": "de",
+   "fields": [
+    "cars"
+   ],
+   "founded": 1926,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_bmwb",
+  "name": "بي إم دبليو (الشركة)",
+  "aliases": [
+   "بي ام دبليو",
+   "BMW",
+   "بي ام"
+  ],
+  "facts": {
+   "country": "de",
+   "fields": [
+    "cars"
+   ],
+   "founded": 1916,
+   "tier": "luxury",
+   "tags": [
+    "letters"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_lamborghinib",
+  "name": "لامبورغيني (الشركة)",
+  "aliases": [
+   "لامبورغيني",
+   "لمبرجيني"
+  ],
+  "facts": {
+   "country": "it",
+   "fields": [
+    "cars"
+   ],
+   "founded": 1963,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "animal"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_teslab",
+  "name": "تسلا (الشركة)",
+  "aliases": [
+   "تسلا",
+   "tesla"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "cars",
+    "energy"
+   ],
+   "founded": 2003,
+   "tier": "luxury",
+   "tags": [
+    "person",
+    "red",
+    "online"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_hyundaib",
+  "name": "هيونداي (الشركة)",
+  "aliases": [
+   "هيونداي",
+   "hyundai"
+  ],
+  "facts": {
+   "country": "kr",
+   "fields": [
+    "cars"
+   ],
+   "founded": 1967,
+   "tier": "mid",
+   "tags": [
+    "sponsor",
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_apple",
+  "name": "أبل",
+  "aliases": [
+   "ابل",
+   "آبل",
+   "apple",
+   "ايفون"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "electronics",
+    "phones"
+   ],
+   "founded": 1976,
+   "tier": "luxury",
+   "tags": [
+    "daily",
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_samsung",
+  "name": "سامسونج",
+  "aliases": [
+   "سامسونق",
+   "samsung",
+   "سامسونغ"
+  ],
+  "facts": {
+   "country": "kr",
+   "fields": [
+    "electronics",
+    "phones"
+   ],
+   "founded": 1938,
+   "tier": "mid",
+   "tags": [
+    "daily",
+    "wordmark",
+    "sponsor"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_huawei",
+  "name": "هواوي",
+  "aliases": [
+   "huawei",
+   "هواوى"
+  ],
+  "facts": {
+   "country": "cn",
+   "fields": [
+    "electronics",
+    "phones"
+   ],
+   "founded": 1987,
+   "tier": "mid",
+   "tags": [
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_xiaomi",
+  "name": "شاومي",
+  "aliases": [
+   "xiaomi",
+   "شياومي"
+  ],
+  "facts": {
+   "country": "cn",
+   "fields": [
+    "electronics",
+    "phones"
+   ],
+   "founded": 2010,
+   "tier": "cheap",
+   "tags": [],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_sony",
+  "name": "سوني",
+  "aliases": [
+   "sony"
+  ],
+  "facts": {
+   "country": "jp",
+   "fields": [
+    "electronics",
+    "games"
+   ],
+   "founded": 1946,
+   "tier": "mid",
+   "tags": [
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_playstation",
+  "name": "بلايستيشن",
+  "aliases": [
+   "بلاستيشن",
+   "playstation",
+   "PS5",
+   "سوني بلايستيشن"
+  ],
+  "facts": {
+   "country": "jp",
+   "fields": [
+    "games"
+   ],
+   "founded": 1994,
+   "tier": "mid",
+   "tags": [
+    "kids"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_nintendo",
+  "name": "نينتندو",
+  "aliases": [
+   "نينتيندو",
+   "nintendo"
+  ],
+  "facts": {
+   "country": "jp",
+   "fields": [
+    "games",
+    "toys"
+   ],
+   "founded": 1889,
+   "tier": "mid",
+   "tags": [
+    "kids",
+    "red",
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_lego",
+  "name": "ليغو",
+  "aliases": [
+   "ليقو",
+   "lego",
+   "ليجو"
+  ],
+  "facts": {
+   "country": "dk",
+   "fields": [
+    "toys"
+   ],
+   "founded": 1932,
+   "tier": "mid",
+   "tags": [
+    "kids",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_barbie",
+  "name": "باربي",
+  "aliases": [
+   "barbie"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "toys"
+   ],
+   "founded": 1959,
+   "tier": "cheap",
+   "tags": [
+    "person",
+    "kids",
+    "women"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_google",
+  "name": "قوقل",
+  "aliases": [
+   "جوجل",
+   "google",
+   "غوغل"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "app"
+   ],
+   "founded": 1998,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "online",
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_youtube",
+  "name": "يوتيوب",
+  "aliases": [
+   "youtube",
+   "يوتوب"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "app",
+    "social"
+   ],
+   "founded": 2005,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "online",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_snapchat",
+  "name": "سناب شات",
+  "aliases": [
+   "سناب",
+   "snapchat"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "app",
+    "social"
+   ],
+   "founded": 2011,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "online"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_tiktok",
+  "name": "تيك توك",
+  "aliases": [
+   "تك توك",
+   "tiktok"
+  ],
+  "facts": {
+   "country": "cn",
+   "fields": [
+    "app",
+    "social"
+   ],
+   "founded": 2016,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "online"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_whatsapp",
+  "name": "واتساب",
+  "aliases": [
+   "واتس",
+   "واتس اب",
+   "whatsapp"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "app",
+    "social"
+   ],
+   "founded": 2009,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "online",
+    "green"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_instagram",
+  "name": "إنستغرام",
+  "aliases": [
+   "انستقرام",
+   "انستا",
+   "instagram"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "app",
+    "social"
+   ],
+   "founded": 2010,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "online"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_x",
+  "name": "إكس (تويتر)",
+  "aliases": [
+   "تويتر",
+   "اكس",
+   "twitter"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "app",
+    "social"
+   ],
+   "founded": 2006,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "online",
+    "letters"
+   ],
+   "some": [
+    "animal"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_netflix",
+  "name": "نتفليكس",
+  "aliases": [
+   "نتفلكس",
+   "netflix"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "app"
+   ],
+   "founded": 1997,
+   "tier": "mid",
+   "tags": [
+    "online",
+    "red",
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_shahid",
+  "name": "شاهد",
+  "aliases": [
+   "shahid",
+   "شاهد VIP"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "app"
+   ],
+   "founded": 2011,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "ramadan"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_amazon",
+  "name": "أمازون",
+  "aliases": [
+   "امازون",
+   "amazon"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "store",
+    "app",
+    "delivery"
+   ],
+   "founded": 1994,
+   "tier": "cheap",
+   "tags": [
+    "online",
+    "apporder",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_visa",
+  "name": "فيزا",
+  "aliases": [
+   "visa",
+   "بطاقة فيزا"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "bank"
+   ],
+   "founded": 1958,
+   "tier": "mid",
+   "tags": [
+    "daily",
+    "sponsor",
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_mastercard",
+  "name": "ماستركارد",
+  "aliases": [
+   "ماستر كارد",
+   "mastercard"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "bank"
+   ],
+   "founded": 1966,
+   "tier": "mid",
+   "tags": [
+    "daily",
+    "sponsor",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_ikea",
+  "name": "إيكيا",
+  "aliases": [
+   "ايكيا",
+   "ikea"
+  ],
+  "facts": {
+   "country": "se",
+   "fields": [
+    "home",
+    "store"
+   ],
+   "founded": 1943,
+   "tier": "cheap",
+   "tags": [
+    "letters",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_homecentre",
+  "name": "هوم سنتر",
+  "aliases": [
+   "home centre"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "home",
+    "store"
+   ],
+   "founded": 1995,
+   "tier": "mid",
+   "tags": [
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_aramex",
+  "name": "أرامكس",
+  "aliases": [
+   "ارامكس",
+   "aramex"
+  ],
+  "facts": {
+   "country": "jo",
+   "fields": [
+    "delivery"
+   ],
+   "founded": 1982,
+   "tier": "mid",
+   "tags": [
+    "red",
+    "apporder"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_dhl",
+  "name": "دي إتش إل",
+  "aliases": [
+   "DHL",
+   "دي اتش ال"
+  ],
+  "facts": {
+   "country": "de",
+   "fields": [
+    "delivery"
+   ],
+   "founded": 1969,
+   "tier": "mid",
+   "tags": [
+    "letters",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_smsa",
+  "name": "سمسا",
+  "aliases": [
+   "سمسا اكسبرس",
+   "smsa"
+  ],
+  "facts": {
+   "country": "sa",
+   "fields": [
+    "delivery"
+   ],
+   "founded": 1994,
+   "tier": "mid",
+   "tags": [
+    "letters"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_shell",
+  "name": "شل",
+  "aliases": [
+   "shell"
+  ],
+  "facts": {
+   "country": "gb",
+   "fields": [
+    "energy"
+   ],
+   "founded": 1907,
+   "tier": "mid",
+   "tags": [
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_adnoc",
+  "name": "أدنوك",
+  "aliases": [
+   "ادنوك",
+   "adnoc"
+  ],
+  "facts": {
+   "country": "ae",
+   "fields": [
+    "energy"
+   ],
+   "founded": 1971,
+   "tier": "mid",
+   "tags": [
+    "letters"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_loreal",
+  "name": "لوريال",
+  "aliases": [
+   "لوريال باريس",
+   "loreal"
+  ],
+  "facts": {
+   "country": "fr",
+   "fields": [
+    "beauty"
+   ],
+   "founded": 1909,
+   "tier": "mid",
+   "tags": [
+    "women"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_nivea",
+  "name": "نيفيا",
+  "aliases": [
+   "nivea",
+   "نيفيا كريم"
+  ],
+  "facts": {
+   "country": "de",
+   "fields": [
+    "beauty"
+   ],
+   "founded": 1911,
+   "tier": "cheap",
+   "tags": [
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_mac",
+  "name": "ماك (مكياج)",
+  "aliases": [
+   "ماك كوزمتكس",
+   "MAC"
+  ],
+  "facts": {
+   "country": "ca",
+   "fields": [
+    "beauty"
+   ],
+   "founded": 1984,
+   "tier": "mid",
+   "tags": [
+    "letters",
+    "women"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_sephora",
+  "name": "سيفورا",
+  "aliases": [
+   "سفورا",
+   "sephora"
+  ],
+  "facts": {
+   "country": "fr",
+   "fields": [
+    "beauty",
+    "store"
+   ],
+   "founded": 1970,
+   "tier": "mid",
+   "tags": [
+    "women",
+    "gulfbranches"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_toysrus",
+  "name": "تويز آر أص",
+  "aliases": [
+   "تويز ار اص",
+   "toys r us"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "toys",
+    "store"
+   ],
+   "founded": 1948,
+   "tier": "mid",
+   "tags": [
+    "kids",
+    "animal"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_pampers",
+  "name": "بامبرز",
+  "aliases": [
+   "pampers",
+   "حفاضات بامبرز"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "home"
+   ],
+   "founded": 1961,
+   "tier": "cheap",
+   "tags": [
+    "kids",
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_fairy",
+  "name": "فيري",
+  "aliases": [
+   "fairy",
+   "سائل فيري"
+  ],
+  "facts": {
+   "country": "gb",
+   "fields": [
+    "home"
+   ],
+   "founded": 1898,
+   "tier": "cheap",
+   "tags": [
+    "daily"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_tide",
+  "name": "تايد",
+  "aliases": [
+   "tide",
+   "تايد غسيل"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "home"
+   ],
+   "founded": 1946,
+   "tier": "cheap",
+   "tags": [
+    "daily",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_hp",
+  "name": "إتش بي",
+  "aliases": [
+   "HP",
+   "اتش بي"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "electronics"
+   ],
+   "founded": 1939,
+   "tier": "mid",
+   "tags": [
+    "letters",
+    "person"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_lg",
+  "name": "إل جي",
+  "aliases": [
+   "LG",
+   "ال جي"
+  ],
+  "facts": {
+   "country": "kr",
+   "fields": [
+    "electronics"
+   ],
+   "founded": 1947,
+   "tier": "mid",
+   "tags": [
+    "letters",
+    "red"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_canon",
+  "name": "كانون",
+  "aliases": [
+   "canon"
+  ],
+  "facts": {
+   "country": "jp",
+   "fields": [
+    "electronics"
+   ],
+   "founded": 1937,
+   "tier": "mid",
+   "tags": [
+    "red",
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ },
+ {
+  "id": "br_rayban",
+  "name": "ريبان",
+  "aliases": [
+   "ray ban",
+   "ريبان نظارات"
+  ],
+  "facts": {
+   "country": "us",
+   "fields": [
+    "fashion"
+   ],
+   "founded": 1937,
+   "tier": "mid",
+   "tags": [
+    "wordmark"
+   ],
+   "checked": "2026-12"
+  }
+ }
+]

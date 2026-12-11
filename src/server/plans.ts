@@ -10,7 +10,7 @@ export const PLAN_NAMES: Record<PlanId, string> = { night: 'ليلة', week: 'أ
 export const SUGGESTED_PRICES: Record<PlanId, number> = { night: 9, week: 19, month: 29, year: 149 };
 
 /** Sections that can be sold on their own, once, for good. */
-export const PACK_SECTIONS = ['football', 'artists', 'cities'] as const;
+export const PACK_SECTIONS = ['football', 'artists', 'cities', 'cars', 'brands'] as const;
 export const SUGGESTED_PACK_PRICE = 19;
 
 /** Product ids in the App Store and Google Play, for the phone app (empty until it exists). */
