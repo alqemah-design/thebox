@@ -145,6 +145,20 @@ await until('4th person', () => A.state?.players.every((p) => !p.bot) && A.state
 check('a 4th person takes its place', A.state.players.every((p) => !p.bot) && A.state.players.length === 4, A.state.players.map((p) => p.name));
 check('and it cannot come back while they are 4', /أقل من 4/.test((await A.call('bot:add')).error));
 
+// The host's lobby says why the computer player left.
+const host2 = await phone('light');
+await host2.goto(`${URL_BASE}/`);
+await host2.getByLabel('اسمك').fill('نورة');
+await host2.getByRole('button', { name: /إنشاء|أنشئ/ }).first().click();
+await host2.getByText('غرفة الانتظار').waitFor();
+const code2 = (await host2.getByTestId('room-code').textContent()).trim();
+await host2.getByTestId('add-bot').click();
+await host2.getByTestId('bot-player').waitFor();
+for (const [n, av] of [['ك', 'box06'], ['ل', 'box07'], ['م', 'box08']]) await (await mk()).call('room:join', { code: code2, name: n, avatar: av });
+await host2.getByText(/وخرج الروبوت ليفسح له المكان/).waitFor({ timeout: 10_000 }).catch(() => {});
+check('the lobby tells the host it made room', await host2.getByText(/انضم .*م 🎉 وخرج الروبوت ليفسح له المكان/).count() === 1, await host2.locator('.toast').allTextContents());
+check('and its place is gone from the list', (await host2.getByTestId('bot-player').count()) === 0);
+
 const E = await mk();
 await E.call('room:create', { name: 'هـ', avatar: 'box05' });
 await E.call('bot:add');
