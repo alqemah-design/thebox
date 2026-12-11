@@ -8,6 +8,7 @@ import { SectionTab } from './AdminSection';
 import { CitiesTab } from './AdminCities';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
 import { ReviewTab } from './AdminReview';
+import { PlansTab } from './AdminPlans';
 import { StatsTab } from './AdminStats';
 import { UpdatesTab } from './AdminUpdates';
 
@@ -72,6 +73,14 @@ export interface Settings {
   mailApiKey: string;
   hasMailKey: boolean;
   mailFrom: string;
+  /** Plans and packs in use (the server fills in the suggested ones). */
+  plans?: Record<string, { enabled: boolean; priceMinor: number; apple: string; google: string }>;
+  packs?: Record<string, { enabled: boolean; priceMinor: number; apple: string; google: string }>;
+  vatEnabled?: boolean;
+  vatRate?: number;
+  vatNote?: string;
+  giftsEnabled?: boolean;
+  reminderEmails?: boolean;
 }
 interface Overview {
   settings: Settings;
@@ -82,7 +91,7 @@ interface Overview {
 }
 interface Order {
   orderId: string; email: string; provider: string; amountMinor: number; currency: string; days: number;
-  status: 'pending' | 'paid' | 'failed'; createdAt: number; paidAt: number | null; note?: string;
+  status: 'pending' | 'paid' | 'failed' | 'refunded'; kind?: 'plan' | 'pack' | 'gift'; item?: string; coupon?: string; giftCode?: string; createdAt: number; paidAt: number | null; note?: string;
 }
 interface AccountRow { email: string; gamesStarted: number; freeLeft: number; paid: boolean; createdAt: number; paidUntil: number | null }
 
@@ -117,7 +126,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
@@ -131,6 +140,7 @@ const TABS: [Tab, string][] = [
   ['rooms', 'الرومات'],
   ['log', 'سجل الأسئلة'],
   ['money', 'الربح والاشتراك'],
+  ['plans', 'الخطط والأسعار'],
   ['pay', 'بوابة الدفع'],
   ['mail', 'البريد والأمان'],
   ['accounts', 'الحسابات'],
@@ -198,6 +208,7 @@ export function AdminPanel() {
           {tab === 'log' && <LogTab />}
           {tab === 'updates' && <UpdatesTab settings={data.settings} onSaved={load} />}
           {tab === 'money' && <MoneyTab settings={data.settings} onSaved={load} mailerReady={data.checks?.mailer} />}
+          {tab === 'plans' && <PlansTab settings={data.settings} onSaved={load} />}
           {tab === 'pay' && <PaymentsTab settings={data.settings} onSaved={load} />}
           {tab === 'mail' && <MailSecurityTab settings={data.settings} onSaved={load} />}
           {tab === 'accounts' && <AccountsTab defaultDays={data.settings.subscriptionDays} onChange={load} />}
@@ -410,7 +421,7 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
       </Field>
 
       <h2>الاشتراك والدفع</h2>
-      <Field label="نص السعر" help="يظهر في شاشة الاشتراك، مثل: ١٩ ريال شهرياً">
+      <Field label="نص السعر (للرابط الثابت فقط)" help="يظهر فقط عند الدفع برابط ثابت دون بوابة. مع البوابة تظهر الخطط من «الخطط والأسعار».">
         <input value={form.priceLabel} maxLength={60} onChange={(e) => set('priceLabel', e.target.value)} placeholder="١٩ ريال شهرياً" />
       </Field>
       <Field label="رابط دفع ثابت (اختياري)" help="يُستخدم فقط إذا لم تربط بوابة دفع من تبويب «بوابة الدفع». بعد الدفع تمنح الاشتراك يدوياً من «الحسابات».">
@@ -518,12 +529,13 @@ const PROVIDERS_INFO = {
   stripe: { name: 'سترايب Stripe', where: 'دولي: بطاقات وApple Pay وGoogle Pay', key: 'لوحة Stripe ← Developers ← API keys ← Secret key (يبدأ بـ sk_test_ أو sk_live_)' },
 } as const;
 const CURRENCIES = ['SAR', 'AED', 'KWD', 'BHD', 'QAR', 'OMR', 'JOD', 'EGP', 'USD', 'EUR'];
-const STATUS_TEXT = { paid: '✅ مدفوع', pending: '⏳ بانتظار التأكيد', failed: '❌ لم يكتمل' } as const;
+const STATUS_TEXT = { paid: '✅ مدفوع', pending: '⏳ بانتظار التأكيد', failed: '❌ لم يكتمل', refunded: '↩️ مسترجع' } as const;
+const ORDER_ITEM: Record<string, string> = { night: 'ليلة', week: 'أسبوع', month: 'شهر', year: 'سنة', football: 'قسم اللاعبين', artists: 'قسم الفنانين', cities: 'قسم العواصم' };
+const orderItem = (o: Order) => `${o.kind === 'gift' ? '🎁 هدية ' : ''}${ORDER_ITEM[o.item ?? ''] ?? (o.kind === 'pack' ? o.item : `${o.days} يوماً`)}${o.coupon ? ` · ${o.coupon}` : ''}`;
 
 const paymentForm = (s: Settings) => ({
   paymentProvider: s.paymentProvider,
   paymentSecretKey: '',
-  price: s.price,
   currency: s.currency,
   paymentDescription: s.paymentDescription,
   siteUrl: s.siteUrl,
@@ -573,6 +585,13 @@ function PaymentsTab({ settings, onSaved }: { settings: Settings; onSaved: () =>
     loadInfo();
     onSaved();
   };
+  const refund = async (o: Order) => {
+    if (!confirm(`تسجيل استرجاع دفعة ${o.email}؟ سيُسحب ما اشتراه (الأيام أو القسم أو كود الهدية).\nأعد المبلغ نفسه من لوحة المزوّد إن لم تكن فعلت.`)) return;
+    const res = await api('/payments/refund', { method: 'POST', body: JSON.stringify({ orderId: o.orderId }) });
+    setMsg(res.ok ? '✅ سُجّل الاسترجاع' : `❌ ${res.error}`);
+    loadInfo();
+    onSaved();
+  };
   const p = PROVIDERS_INFO[form.paymentProvider];
 
   return (
@@ -610,17 +629,13 @@ function PaymentsTab({ settings, onSaved }: { settings: Settings; onSaved: () =>
         </>
       )}
 
-      <h2>٣. السعر</h2>
-      <div className="price-row">
-        <Field label="سعر الاشتراك" help={`مدة الاشتراك ${settings.subscriptionDays} يوماً (تغييرها من «الربح والاشتراك»)`}>
-          <input type="number" inputMode="decimal" min={0} step="0.01" value={form.price} onChange={(e) => set('price', Number(e.target.value))} />
-        </Field>
-        <Field label="العملة" help="عملة الدفع عند المزوّد">
-          <select value={form.currency} onChange={(e) => set('currency', e.target.value)}>
-            {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        </Field>
-      </div>
+      <h2>٣. العملة والوصف</h2>
+      <p className="hint">الأسعار والخطط (ليلة، أسبوع، شهر، سنة) وأكواد الخصم من تبويب «الخطط والأسعار».</p>
+      <Field label="العملة" help="عملة الدفع عند المزوّد. تغييرها يحوّل الأسعار المحفوظة بنفس الأرقام.">
+        <select value={form.currency} onChange={(e) => set('currency', e.target.value)}>
+          {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
+        </select>
+      </Field>
       <Field label="وصف الدفع" help="يظهر في صفحة الدفع والإيصال">
         <input value={form.paymentDescription} maxLength={80} onChange={(e) => set('paymentDescription', e.target.value)} />
       </Field>
@@ -652,15 +667,19 @@ function PaymentsTab({ settings, onSaved }: { settings: Settings; onSaved: () =>
       {!info ? <p className="muted">جارٍ التحميل…</p> : info.orders.length === 0 ? <p className="muted">لا توجد دفعات بعد</p> : (
         <div className="table-wrap">
           <table className="admin-table">
-            <thead><tr><th>التاريخ</th><th>البريد</th><th>المبلغ</th><th>الحالة</th><th /></tr></thead>
+            <thead><tr><th>التاريخ</th><th>البريد</th><th>المشتريات</th><th>المبلغ</th><th>الحالة</th><th /></tr></thead>
             <tbody>
               {info.orders.map((o) => (
                 <tr key={o.orderId} title={o.note ?? o.orderId}>
                   <td>{fmtDate(o.createdAt)}</td>
                   <td dir="ltr">{o.email}</td>
+                  <td>{orderItem(o)}</td>
                   <td dir="ltr">{(o.amountMinor / 10 ** (['KWD', 'BHD', 'OMR', 'JOD'].includes(o.currency) ? 3 : 2)).toFixed(2)} {o.currency}</td>
                   <td>{STATUS_TEXT[o.status]}{o.note ? ` · ${o.note}` : ''}</td>
-                  <td>{o.status !== 'paid' && <button className="btn small" onClick={() => recheck(o.orderId)}>إعادة التحقق</button>}</td>
+                  <td>
+                    {(o.status === 'pending' || o.status === 'failed') && <button className="btn small" onClick={() => recheck(o.orderId)}>إعادة التحقق</button>}
+                    {o.status === 'paid' && <button className="btn small ghost" onClick={() => refund(o)} data-testid={`refund-${o.orderId}`}>استرجاع</button>}
+                  </td>
                 </tr>
               ))}
             </tbody>

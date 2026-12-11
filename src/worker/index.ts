@@ -1,14 +1,16 @@
 // Cloudflare Worker entry: static site, room creation, the room WebSocket, account sign-in,
 // payments and the admin API. Each room lives in its own GameRoom Durable Object.
-import { AccountError } from '../server/accountsCore';
+import { AccountError, type AccountView } from '../server/accountsCore';
+import { discounted, priceText } from '../server/plans';
 import { PaymentError } from '../server/payments/providers';
-import { SettingsError, validate } from '../server/settingsCore';
+import { SettingsError, packOnSale, validate } from '../server/settingsCore';
 import { Payments } from '../server/payments/service';
 import { createSession, handleAdmin } from './admin';
 import { AdminAuth, AuthError } from './adminAuth';
 import type { Env } from './env';
 import { clientIp, json, SECURITY_HEADERS } from './http';
-import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, knownSection, randomInt, sectionBundleJson } from './stores';
+import { D1Accounts, D1Content, D1Coupons, D1Gifts, D1Live, D1Orders, D1Packs, D1RateLimit, D1Reminders, D1Screens, D1Settings, PairError, ensureContent, knownSection, randomInt, sectionBundleJson } from './stores';
+import { publicOffer } from '../server/plans';
 import { createMailer, mailEnvFrom, MailError } from './mailer';
 import { ensureSchema } from './schema';
 import { Stats } from './stats';
@@ -30,22 +32,75 @@ const RPC_LIMITS: Record<string, [number, number]> = {
   'auth:verify': [10, 60_000],
   'auth:logout': [20, 60_000],
   'pay:checkout': [5, 60_000],
+  'pay:coupon': [10, 60_000],
+  'gift:redeem': [5, 60_000],
 };
 
 const normalizeCode = (raw: string | null) => String(raw ?? '').trim().toUpperCase().slice(0, 8);
 const newCode = () => Array.from({ length: 4 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
+
+/** What the player asked to buy (checked again against the settings by the payment service). */
+function purchaseFrom(p: Record<string, unknown>) {
+  const kind = ['plan', 'pack', 'gift'].includes(String(p.kind)) ? (String(p.kind) as 'plan' | 'pack' | 'gift') : 'plan';
+  return { kind, item: String(p.item ?? '').slice(0, 30) || undefined, coupon: String(p.coupon ?? '').slice(0, 40) || undefined };
+}
+
+/** The account as the player's device sees it, with the sections they bought and the end date. */
+async function withPacks(s: ReturnType<typeof services>, a: AccountView | null) {
+  if (!a) return null;
+  return { ...a, packs: await s.packs.owned(a.email), paidUntil: await s.accounts.paidUntil(a.email) };
+}
+
+/** Hourly: email subscribers whose access ends within two days (once per end date). */
+async function sendReminders(env: Env, now = Date.now(), anyMailer = false) {
+  const s = services(env);
+  const st = await s.settings.get();
+  if (!st.requireAccount || !st.reminderEmails) return;
+  const mailer = await s.mailer();
+  // Tests use the console mailer (it only logs), which is never "ready" for real mail.
+  if (!mailer.ready && !anyMailer) return;
+  const reminders = new D1Reminders(env.DB);
+  const link = st.siteUrl || '';
+  for (const r of await reminders.due(now)) {
+    const until = new Intl.DateTimeFormat('ar-SA', { dateStyle: 'full', timeZone: 'Asia/Riyadh' }).format(new Date(r.paidUntil));
+    try {
+      await mailer.sendReminder(r.email, `يوم ${until}`, link);
+      await reminders.done(r.email, r.paidUntil);
+    } catch (err) {
+      console.error('reminder email failed', err instanceof Error ? err.message : err);
+      return; // try the rest next hour
+    }
+  }
+}
 
 function services(env: Env) {
   const vars = env as unknown as Record<string, string | undefined>;
   const settings = new D1Settings(env.DB, vars);
   const accounts = new D1Accounts(env.DB, async () => (await settings.get()).freeGames);
   const orders = new D1Orders(env.DB);
+  const packs = new D1Packs(env.DB);
+  const coupons = new D1Coupons(env.DB);
+  const gifts = new D1Gifts(env.DB);
   const payments = async () => {
     const s = await settings.get();
     return new Payments({
       orders,
       settings: () => s,
       grant: (email, days) => accounts.grantPaid(email, days),
+      grantPack: (email, section, orderId) => packs.grant(email, section, orderId),
+      makeGift: async (o) => (await gifts.forOrder(o.orderId)) ?? gifts.create(o.item ?? 'month', o.days, o.orderId, o.email),
+      sendGift: async (email, code, planName) => (await mailer()).sendGift(email, code, planName),
+      revoke: async (o) => {
+        if (o.kind === 'pack') return packs.revoke(o.email, o.item ?? '');
+        if (o.kind === 'gift') {
+          const g = await gifts.voidForOrder(o.orderId);
+          if (g?.redeemedBy) await accounts.takeBackDays(g.redeemedBy, g.days);
+          return;
+        }
+        return accounts.takeBackDays(o.email, o.days);
+      },
+      coupons,
+      packOnSale: (section) => packOnSale(s, section),
       apiBase: env.PAYMENT_API_BASE || undefined,
     });
   };
@@ -57,7 +112,7 @@ function services(env: Env) {
     current: () => appVersion(env),
     githubApiBase: env.ALLOW_TEST_HOOKS === '1' && env.UPDATE_API_BASE ? env.UPDATE_API_BASE : undefined,
   });
-  return { settings, accounts, orders, payments, mailer, auth, updates, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB), content: new D1Content(env.DB) };
+  return { settings, accounts, orders, packs, coupons, gifts, payments, mailer, auth, updates, live: new D1Live(env.DB), limits: new D1RateLimit(env.DB), content: new D1Content(env.DB) };
 }
 
 /** Only our own page (or listed origins) may open game sockets, so other sites cannot drive the game. */
@@ -205,12 +260,13 @@ const worker = {
                 maintenance: st.maintenance,
                 checkout: pay.enabled(),
                 contactEmail: st.contactEmail,
+                offer: (({ packs, ...o }) => ({ ...o, packs: packs.filter((x) => packOnSale(st, x.section)) }))(publicOffer(st)),
               },
               /** The app version deployed now, the one every device must run, and the content version. */
               version: (await appVersion(env)).version,
               forceUpdateVersion: st.forceUpdateVersion,
               contentVersion: await s.content.version(),
-              account: await s.accounts.fromToken(str(p.accountToken, 100)),
+              account: await withPacks(s, await s.accounts.fromToken(str(p.accountToken, 100))),
             });
           }
           case 'auth:request-code': {
@@ -233,16 +289,44 @@ const worker = {
           case 'pay:checkout': {
             const account = await s.accounts.fromToken(str(p.accountToken, 100));
             if (!account) throw new AccountError('سجّل دخولك بالبريد أولاً', 'unauthorized');
-            const { url: payUrl } = await (await s.payments()).checkout(account.email, url.origin);
+            const { url: payUrl } = await (await s.payments()).checkout(account.email, url.origin, purchaseFrom(p));
             return json({ ok: true, url: payUrl });
+          }
+          case 'pay:coupon': {
+            // Shows the price after a discount code before going to the payment page.
+            const pay = await s.payments();
+            const purchase = purchaseFrom(p);
+            const what = pay.price(purchase);
+            const code = String(purchase.coupon ?? '').trim().toUpperCase();
+            if (!code) throw new PaymentError('اكتب كود الخصم');
+            const c = await s.coupons.check(code, what.kind === 'pack' ? `pack:${what.item}` : what.item, Date.now());
+            if ('error' in c) throw new PaymentError(c.error);
+            const st = await s.settings.get();
+            const priceMinor = discounted(what.priceMinor, c.percent);
+            return json({ ok: true, percent: c.percent, priceMinor, price: priceText(priceMinor, st.currency) });
+          }
+          case 'gift:redeem': {
+            const account = await s.accounts.fromToken(str(p.accountToken, 100));
+            if (!account) throw new AccountError('سجّل دخولك بالبريد أولاً', 'unauthorized');
+            const r = await s.gifts.redeem(str(p.code, 40), account.email);
+            if ('error' in r) throw new PaymentError(r.error);
+            const after = await s.accounts.grantPaid(account.email, r.days);
+            return json({ ok: true, days: r.days, account: await withPacks(s, after) });
           }
         }
       } catch (err) {
         if (err instanceof AccountError) return json({ ok: false, error: err.message, code: err.code });
         if (err instanceof PaymentError || err instanceof MailError) return json({ ok: false, error: err.message });
         console.error(`${event} failed`, err);
-        return json({ ok: false, error: event === 'pay:checkout' ? 'تعذّر بدء الدفع، حاول لاحقاً' : 'حدث خطأ غير متوقع' });
+        return json({ ok: false, error: event.startsWith('pay:') ? 'تعذّر بدء الدفع، حاول لاحقاً' : 'حدث خطأ غير متوقع' });
       }
+    }
+
+    // ---- Tests only: run the renewal reminders now (as the hourly job would at `now`) ----
+    if (path === '/api/test/reminders' && req.method === 'POST' && env.ALLOW_TEST_HOOKS === '1') {
+      const b = await readBody(req);
+      await sendReminders(env, Number(b.now) || Date.now(), true);
+      return json({ ok: true });
     }
 
     // ---- Back from the payment page: confirm with the provider, then show the result ----
@@ -257,7 +341,13 @@ const worker = {
         if (!(err instanceof PaymentError)) console.error('payment return failed', err);
       }
       const to = status === 'paid' ? 'success' : status === 'pending' ? 'pending' : 'failed';
-      return new Response(null, { status: 303, headers: { Location: `/?pay=${to}`, ...SECURITY_HEADERS } });
+      let extra = '';
+      if (status === 'paid') {
+        const o = await s.orders.get(orderId);
+        if (o?.kind === 'gift' && o.giftCode) extra = `&gift=${encodeURIComponent(o.giftCode)}`;
+        else if (o?.kind === 'pack') extra = `&pack=${encodeURIComponent(o.item ?? '')}`;
+      }
+      return new Response(null, { status: 303, headers: { Location: `/?pay=${to}${extra}`, ...SECURITY_HEADERS } });
     }
 
     // ---- Provider notification: content not trusted, only says which order to re-check ----
@@ -359,6 +449,9 @@ const worker = {
         settings: s.settings,
         accounts: s.accounts,
         orders: s.orders,
+        packs: s.packs,
+        coupons: s.coupons,
+        gifts: s.gifts,
         live: s.live,
         limits: s.limits,
         payments: s.payments,
@@ -391,6 +484,7 @@ const worker = {
     await ensureSchema(env.DB);
     // Hourly: finish or time out updates, and start one scheduled for tonight (00:xx UTC = 3 AM Riyadh).
     await services(env).updates.runScheduled(new Date(event.scheduledTime).getUTCHours()).catch((err) => console.error('updates cron failed', err));
+    await sendReminders(env).catch((err) => console.error('renewal reminders failed', err));
     await new D1RateLimit(env.DB).sweep();
     await env.DB.prepare('DELETE FROM admin_sessions WHERE expires < ?').bind(Date.now()).run();
     await env.DB.prepare('DELETE FROM login_codes WHERE expires < ?').bind(Date.now()).run();

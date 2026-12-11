@@ -31,6 +31,9 @@ export interface Verification {
   /** Our order id, read back from the provider's metadata. */
   orderId?: string;
   status: string;
+  /** The provider says the payment was refunded in full (Moyasar reports it; Tap and Stripe keep
+   *  refunds elsewhere, so the owner records those with «استرجاع» in the panel). */
+  refunded?: boolean;
 }
 
 export interface PaymentProvider {
@@ -119,6 +122,7 @@ export function moyasar(cfg: ProviderConfig, f: Fetch = fetch): PaymentProvider 
         currency: String(body.currency ?? '').toUpperCase(),
         orderId: body.metadata?.order_id,
         status: String(body.status),
+        ...(body.status === 'refunded' ? { refunded: true } : {}),
       };
     },
     testConnection: () => testWith('Moyasar', () => f(`${base}/invoices?page=1`, { headers: auth })),

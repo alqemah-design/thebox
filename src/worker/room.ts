@@ -16,7 +16,7 @@ import type { Env } from './env';
 import { OWN_SETTING_SECTIONS, sectionSetting, timingsFrom } from '../server/settingsCore';
 import { ensureSchema } from './schema';
 import { Stats, newRoomStats, onPhaseChange, type RoomStats } from './stats';
-import { D1Accounts, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken, sectionContentVersion } from './stores';
+import { D1Accounts, D1Packs, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken, sectionContentVersion } from './stores';
 
 /** Rooms with no activity for this long are deleted (same as the Node server). */
 export const IDLE_MS = 3 * 60 * 60 * 1000;
@@ -556,6 +556,8 @@ export class GameRoom extends DurableObject<Env> {
   private async perks(): Promise<Perks> {
     const s = await this.settings.get();
     const paid = !s.requireAccount || (await this.accounts.isPaid(this.data?.ownerEmail));
+    // Sections the owner bought on their own open even without a subscription.
+    const owned = paid ? [] : await new D1Packs(this.env.DB).owned(this.data?.ownerEmail).catch(() => [] as string[]);
     return {
       paid,
       maxPlayers: paid ? engine.MAX_PLAYERS : s.freeMaxPlayers,
@@ -563,10 +565,10 @@ export class GameRoom extends DurableObject<Env> {
       presenterLocked: !paid && s.presenterPaidOnly,
       cardsLocked: !paid && s.cardsPaidOnly,
       footballAvailable: s.footballEnabled && sectionPlayable('football'),
-      footballLocked: !paid && s.footballPaidOnly,
+      footballLocked: !paid && s.footballPaidOnly && !owned.includes('football'),
       sections: Object.fromEntries(OWN_SETTING_SECTIONS.map((id) => {
         const set = sectionSetting(s, id);
-        return [id, { available: set.enabled && sectionPlayable(id as SectionId), locked: !paid && set.paidOnly }];
+        return [id, { available: set.enabled && sectionPlayable(id as SectionId), locked: !paid && set.paidOnly && !owned.includes(id) }];
       })),
       freeAvailable: s.freeEnabled !== false,
       hideSuggestions: s.hideSuggestions,

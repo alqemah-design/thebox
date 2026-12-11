@@ -222,10 +222,16 @@ function Home({ notify }: { notify: Notify }) {
       failed: '❌ لم يكتمل الدفع. إذا خُصم المبلغ من حسابك تواصل معنا، وإلا حاول مرة أخرى',
       cancelled: 'ألغيت الدفع',
     };
-    if (messages[pay]) notify(messages[pay]);
+    const q = new URLSearchParams(location.search);
+    const bought = q.get('gift');
+    const pack = q.get('pack');
+    if (pay === 'success' && bought) setGiftBought(bought.slice(0, 20));
+    else if (pay === 'success' && pack && SECTION_LABELS[pack as SectionId]) notify(`✅ تم الدفع وفُتح قسم ${SECTION_LABELS[pack as SectionId].title} لك للأبد. شكراً لك!`);
+    else if (messages[pay]) notify(messages[pay]);
     history.replaceState(null, '', '/');
     refresh();
   }, []);
+  const [giftBought, setGiftBought] = useState('');
 
   const go = async (event: 'room:create' | 'room:join') => {
     if (!name.trim()) return notify('اكتب اسمك أولاً');
@@ -291,8 +297,21 @@ function Home({ notify }: { notify: Notify }) {
           {needsAccount && account && config && (
             <AccountBar account={account} config={config} onLogout={logout} onSubscribe={() => { setPaywall(true); setSubscribeOnly(true); }} />
           )}
+          {giftBought && (
+            <div className="panel gift-done" role="status" data-testid="gift-bought">
+              <h3>🎁 شكراً لك! هذا كود الهدية</h3>
+              <p className="gift-code" dir="ltr">{giftBought}</p>
+              <p className="muted small">أرسلناه لبريدك أيضاً. أعطه لمن تريد: يسجّل دخوله ثم يضغط «عندي كود هدية».</p>
+              <div className="row">
+                <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(giftBought); notify('تم نسخ الكود'); } catch { notify(giftBought); } }}>📋 نسخ الكود</button>
+                <button className="btn ghost" onClick={() => setGiftBought('')}>تم</button>
+              </div>
+            </div>
+          )}
           {paywall ? (
-            <Paywall config={config} exhausted={!subscribeOnly} onClose={() => { setPaywall(false); setSubscribeOnly(false); }} />
+            <Paywall config={config} exhausted={!subscribeOnly} signedIn={!!account} owned={account?.packs}
+              onRedeemed={(a, days) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }}
+              onClose={() => { setPaywall(false); setSubscribeOnly(false); }} />
           ) : showSignIn ? (
             <SignIn
               notify={notify}
@@ -375,12 +394,12 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
     }
     try { await navigator.clipboard.writeText(link); notify('تم نسخ الرابط'); } catch { notify(link); }
   };
-  const [paywall, setPaywall] = useState(false);
-  const { config } = useAccount();
+  const [paywall, setPaywall] = useState<false | { pack?: string }>(false);
+  const { config, account, signedIn: setAccount } = useAccount();
   const start = async () => {
     const res = await call('game:start');
     if (!res.ok) {
-      if (res.code === 'payment_required') return setPaywall(true);
+      if (res.code === 'payment_required') return setPaywall({});
       notify(res.error);
     }
   };
@@ -427,9 +446,12 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
         )}
       </ul>
 
-      {paywall && <Paywall config={config} onClose={() => setPaywall(false)} />}
+      {paywall && (
+        <Paywall config={config} pack={paywall.pack} exhausted={!paywall.pack} signedIn={!!account} owned={account?.packs} onClose={() => setPaywall(false)}
+          onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }} />
+      )}
       <AvatarSwitcher s={s} notify={notify} />
-      <SectionPicker s={s} notify={notify} />
+      <SectionPicker s={s} notify={notify} packs={config?.offer?.packs.map((p) => p.section) ?? []} onBuy={(pack) => setPaywall({ pack })} />
       <ModePicker s={s} notify={notify} />
       <CardsToggle s={s} notify={notify} />
       {isHost && !s.perks?.presenterLocked ? (
@@ -1365,7 +1387,7 @@ function ModePicker({ s, notify }: { s: PublicState; notify: Notify }) {
 }
 
 /** Lobby: what is hidden this round. Shown when the owner has another section (football, artists, free play) on. */
-function SectionPicker({ s, notify }: { s: PublicState; notify: Notify }) {
+function SectionPicker({ s, notify, packs = [], onBuy }: { s: PublicState; notify: Notify; packs?: string[]; onBuy?: (section: string) => void }) {
   const shown = PLAYABLE_SECTIONS.map((id) => SECTION_LABELS[id])
     .filter((x) => x.id === 'general' || (x.id === 'free' ? s.perks?.freeAvailable : sectionAccess(s.perks, x.id).available));
   if (shown.length < 2) return null;
@@ -1380,18 +1402,21 @@ function SectionPicker({ s, notify }: { s: PublicState; notify: Notify }) {
     <div className="modes sections" role="radiogroup" aria-label="القسم">
       {shown.map((x) => {
         const locked = x.id !== 'general' && x.id !== 'free' && sectionAccess(s.perks, x.id).locked;
+        const buyable = locked && isHost && !!onBuy && packs.includes(x.id);
         return (
           <button
             key={x.id}
             role="radio"
             aria-checked={current === x.id}
             className={`mode ${current === x.id ? 'on' : ''}`}
-            disabled={!isHost || locked}
-            onClick={() => pick(x.id)}
+            disabled={!isHost || (locked && !buyable)}
+            onClick={() => (buyable ? onBuy!(x.id) : pick(x.id))}
+            data-testid={`section-${x.id}`}
           >
             <span className="mode-icon">{x.icon}</span>
             <strong>{x.title}{locked && ' 🔒'}</strong>
             <small>{locked ? 'متاح عندما يكون صاحب الروم مشتركاً' : x.text}</small>
+            {buyable && <span className="buy-pack">🔓 افتحه للأبد</span>}
           </button>
         );
       })}

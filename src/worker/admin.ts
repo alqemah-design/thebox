@@ -1,6 +1,7 @@
 // Admin panel API (/api/admin/*) for the Worker. Same routes and replies as src/server/admin.ts,
 // with sessions, login limits and data in D1 instead of memory and files.
-import { AccountError } from '../server/accountsCore';
+import { AccountError, normalizeEmail } from '../server/accountsCore';
+import { PACK_SECTIONS, PLAN_DAYS, PLAN_IDS, type PlanId } from '../server/plans';
 import { PaymentError } from '../server/payments/providers';
 import { AdminAuth, AuthError } from './adminAuth';
 import { MailError, type Mailer } from './mailer';
@@ -25,7 +26,7 @@ import { SectionItemError, setSectionItemDisabled, upsertSectionItem, type Secti
 import type { SectionId } from '../shared/types';
 import { WikidataError, checkOnWikidata } from './wikidataCheck';
 import { json } from './http';
-import { D1Accounts, D1Content, D1Live, D1Orders, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
+import { D1Accounts, D1Content, D1Coupons, D1Gifts, D1Live, D1Orders, D1Packs, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
 import { Stats, type UnmatchedRow } from './stats';
 import { UpdateError, type Updates } from './updates';
 import type { AppVersion } from './version';
@@ -46,6 +47,9 @@ export interface AdminDeps {
   settings: D1Settings;
   accounts: D1Accounts;
   orders: D1Orders;
+  packs: D1Packs;
+  coupons: D1Coupons;
+  gifts: D1Gifts;
   live: D1Live;
   limits: D1RateLimit;
   payments: () => Promise<Payments>;
@@ -134,6 +138,58 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         summary: await d.orders.summary(),
         orders: await d.orders.recent(100),
       });
+    }
+    if (path === '/payments/sales' && req.method === 'GET') {
+      return reply({ ok: true, revenue: await d.orders.revenue(), coupons: await d.coupons.list(), gifts: await d.gifts.list(100) });
+    }
+    if (path === '/payments/refund' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      try {
+        const order = await (await d.payments()).refund(String(b.orderId ?? '').slice(0, 64));
+        return reply({ ok: true, order });
+      } catch (err) {
+        if (err instanceof PaymentError) return reply({ ok: false, error: err.message }, 400);
+        throw err;
+      }
+    }
+    if (path === '/coupons' && req.method === 'PUT') {
+      const b = (await body(req)) ?? {};
+      const code = String(b.code ?? '').trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return reply({ ok: false, error: 'الكود: من ٣ إلى ٣٠ حرفاً إنجليزياً أو رقماً' }, 400);
+      const percent = Number(b.percent);
+      if (!Number.isInteger(percent) || percent < 1 || percent > 90) return reply({ ok: false, error: 'نسبة الخصم: من ١ إلى ٩٠' }, 400);
+      const maxUses = Number(b.maxUses ?? 0);
+      if (!Number.isInteger(maxUses) || maxUses < 0 || maxUses > 100000) return reply({ ok: false, error: 'عدد مرات الاستخدام غير صحيح' }, 400);
+      const expiresAt = b.expiresAt === null || b.expiresAt === '' || b.expiresAt === undefined ? null : Number(b.expiresAt);
+      if (expiresAt !== null && !Number.isFinite(expiresAt)) return reply({ ok: false, error: 'تاريخ الانتهاء غير صحيح' }, 400);
+      const allowed = [...PLAN_IDS, ...PACK_SECTIONS.map((x) => `pack:${x}`)] as string[];
+      const items = Array.isArray(b.items) ? (b.items as unknown[]).map(String).filter((x) => allowed.includes(x)) : [];
+      await d.coupons.save({ code, percent, maxUses, expiresAt, items, active: b.active !== false }, Date.now());
+      return reply({ ok: true, coupons: await d.coupons.list() });
+    }
+    if (path === '/coupons' && req.method === 'DELETE') {
+      await d.coupons.remove(String(new URL(req.url).searchParams.get('code') ?? '').toUpperCase().slice(0, 30));
+      return reply({ ok: true, coupons: await d.coupons.list() });
+    }
+    if (path === '/gifts' && req.method === 'POST') {
+      // The owner makes gift codes to hand out (competitions, influencers, apologies).
+      const b = (await body(req)) ?? {};
+      const plan = String(b.planId ?? '') as PlanId;
+      if (!(PLAN_IDS as readonly string[]).includes(plan)) return reply({ ok: false, error: 'اختر الخطة' }, 400);
+      const count = Number(b.count ?? 1);
+      if (!Number.isInteger(count) || count < 1 || count > 50) return reply({ ok: false, error: 'العدد: من ١ إلى ٥٠' }, 400);
+      const codes: string[] = [];
+      for (let i = 0; i < count; i++) codes.push(await d.gifts.create(plan, PLAN_DAYS[plan], null, null));
+      return reply({ ok: true, codes, gifts: await d.gifts.list(100) });
+    }
+    if (path === '/accounts/pack' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      const section = String(b.section ?? '');
+      if (!(PACK_SECTIONS as readonly string[]).includes(section)) return reply({ ok: false, error: 'قسم غير معروف' }, 400);
+      const email = normalizeEmail(String(b.email ?? ''));
+      if (b.grant === false) await d.packs.revoke(email, section);
+      else await d.packs.grant(email, section, null);
+      return reply({ ok: true, packs: await d.packs.owned(email) });
     }
     if (path === '/payments/test' && req.method === 'POST') {
       const provider = (await d.payments()).provider();

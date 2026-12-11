@@ -73,7 +73,6 @@ const mock = http.createServer(async (req, res) => {
   await adm.getByTestId('pay-status').getByText('غير مفعّل').waitFor();
   await adm.getByRole('radio', { name: /ميسّر/ }).click();
   await adm.getByLabel('المفتاح السري (Secret Key)').fill('sk_test_wrong_key');
-  await adm.getByLabel('سعر الاشتراك').fill('19');
   await adm.getByLabel('رابط اللعبة العام').fill('');
   await adm.getByRole('button', { name: 'حفظ', exact: true }).click();
   await adm.getByText('✅ تم الحفظ').waitFor();
@@ -104,11 +103,13 @@ const mock = http.createServer(async (req, res) => {
   await a.getByLabel('رمز الدخول').fill(code);
   await a.getByTestId('signin').getByRole('button', { name: 'دخول', exact: true }).click();
   await a.getByTestId('account-bar').getByRole('button', { name: /اشترك/ }).click();
-  await a.getByText('١٩ ريال شهرياً').waitFor();
+  // No prices set by the owner: the suggested plans, with the month chosen.
+  await a.getByTestId('plan-month').getByText('29 ريال').waitFor();
+  await a.getByRole('radio', { name: /شهر/, checked: true }).waitFor();
   await shot(a, '24-paywall-checkout');
-  await a.getByRole('button', { name: /اشترك الآن/ }).click();
+  await a.getByTestId('pay').click();
   await a.getByText('Mock Moyasar').waitFor({ timeout: 8000 }).catch(async () => { throw new Error('checkout did not open: ' + (await a.locator('.paywall').innerText())); });
-  if ((await a.content()).indexOf('19 SAR') < 0) throw new Error('wrong amount on the payment page');
+  if ((await a.content()).indexOf('29 SAR') < 0) throw new Error('wrong amount on the payment page');
   await a.getByRole('button', { name: 'Pay now' }).click();
   await a.getByText('تم الدفع وتفعيل اشتراكك').waitFor();
   await a.getByTestId('account-bar').getByText('⭐ مشترك').waitFor();

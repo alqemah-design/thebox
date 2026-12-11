@@ -3,6 +3,7 @@
 import { CARD_IDS } from '../shared/cards';
 import type { CardId } from '../shared/types';
 import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
+import { PACK_SECTIONS, PLAN_IDS, packsOf, plansOf, type Packs, type Plans } from './plans';
 
 export interface Settings {
   /** Creating a room needs an email account. When off, everything is free and unlimited. */
@@ -65,6 +66,18 @@ export interface Settings {
   currency: string;
   /** Text on the provider's payment page and receipt. */
   paymentDescription: string;
+  /** The night / week / month / year plans (null = the suggested prices, see plans.ts). */
+  plans: Partial<Plans> | null;
+  /** Sections sold on their own, once (null = none on sale yet). */
+  packs: Partial<Packs> | null;
+  /** Prices include VAT: show the note and record the tax in each order. */
+  vatEnabled: boolean;
+  vatRate: number;
+  vatNote: string;
+  /** Players may buy a plan as a gift (they get a code to pass on). */
+  giftsEnabled: boolean;
+  /** Email subscribers two days before their subscription ends. */
+  reminderEmails: boolean;
   /** Public address of the game (https://…), used for return and webhook links. */
   siteUrl: string;
   /** Timers (seconds) and turn limits. */
@@ -114,6 +127,17 @@ export const OWN_SETTING_SECTIONS = ['artists', 'cities'];
 /** A section's settings (saved, or the default). */
 export const sectionSetting = (s: Pick<Settings, 'sections'>, id: string): SectionSetting => ({ ...SECTION_DEFAULT, ...(s.sections?.[id] ?? {}) });
 
+/**
+ * A section pack is worth buying only while the section is on and locked to subscribers (with
+ * accounts required): otherwise every room already has it, so it is not offered or sold.
+ */
+export function packOnSale(s: Pick<Settings, 'requireAccount' | 'footballEnabled' | 'footballPaidOnly' | 'sections'>, id: string): boolean {
+  if (!s.requireAccount) return false;
+  if (id === 'football') return s.footballEnabled && s.footballPaidOnly;
+  const set = sectionSetting(s, id);
+  return set.enabled && set.paidOnly;
+}
+
 export const DEFAULTS: Settings = {
   requireAccount: false,
   freeGames: 3,
@@ -143,6 +167,13 @@ export const DEFAULTS: Settings = {
   priceMinor: 0,
   currency: 'SAR',
   paymentDescription: 'اشتراك لعبة الصندوق',
+  plans: null,
+  packs: null,
+  vatEnabled: false,
+  vatRate: 15,
+  vatNote: 'شامل ضريبة القيمة المضافة',
+  giftsEnabled: true,
+  reminderEmails: true,
   siteUrl: '',
   hideSeconds: 60,
   askSeconds: 45,
@@ -282,8 +313,13 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
     if (!SUPPORTED_CURRENCIES.includes(c)) throw new SettingsError('عملة غير مدعومة');
     // Keep the same price value when the currency changes (e.g. 19 SAR → 19 AED).
     const major = toMajor(next.priceMinor, next.currency);
+    const plans = plansOf(next), packs = packsOf(next);
+    for (const id of PLAN_IDS) plans[id] = { ...plans[id], priceMinor: toMinor(toMajor(plans[id].priceMinor, next.currency), c) };
+    for (const id of PACK_SECTIONS) packs[id] = { ...packs[id], priceMinor: toMinor(toMajor(packs[id].priceMinor, next.currency), c) };
     next.currency = c;
     next.priceMinor = toMinor(major, c);
+    if (next.plans) next.plans = plans;
+    if (next.packs) next.packs = packs;
   }
   if ('price' in patch) {
     const major = Number(patch.price);
@@ -292,6 +328,17 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   }
   // Saved settings store the price in minor units; accept it back when loading (after currency/price).
   if ('priceMinor' in patch && !('price' in patch)) next.priceMinor = int(patch.priceMinor, 0, 1_000_000_000, 'السعر');
+  if ('plans' in patch) next.plans = patch.plans === null ? null : offers(patch.plans, PLAN_IDS, plansOf(next), next.currency, 'الخطط');
+  if ('packs' in patch) next.packs = patch.packs === null ? null : offers(patch.packs, PACK_SECTIONS, packsOf(next), next.currency, 'باقات الأقسام');
+  if ('vatEnabled' in patch) next.vatEnabled = patch.vatEnabled === true;
+  if ('vatRate' in patch) {
+    const r = Number(patch.vatRate);
+    if (!Number.isFinite(r) || r < 0 || r > 50) throw new SettingsError('نسبة الضريبة: من 0 إلى 50');
+    next.vatRate = Math.round(r * 100) / 100;
+  }
+  if ('vatNote' in patch) next.vatNote = text(patch.vatNote, 60, 'نص الضريبة');
+  if ('giftsEnabled' in patch) next.giftsEnabled = patch.giftsEnabled !== false;
+  if ('reminderEmails' in patch) next.reminderEmails = patch.reminderEmails !== false;
   if ('paymentDescription' in patch) next.paymentDescription = text(patch.paymentDescription, 80, 'وصف الدفع') || DEFAULTS.paymentDescription;
   if ('siteUrl' in patch) {
     const raw = String(patch.siteUrl ?? '').trim();
@@ -388,6 +435,37 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   return next;
 }
 
+const STORE_ID = /^[A-Za-z0-9._-]{0,100}$/;
+
+/**
+ * Plans or packs from the panel ({id: {enabled, price | priceMinor, apple, google}}). `price` is in
+ * riyals (or the currency's main unit); saved settings come back with `priceMinor`.
+ */
+function offers<K extends string>(raw: unknown, ids: readonly K[], current: Record<string, { enabled: boolean; priceMinor: number; apple: string; google: string }>, currency: string, name: string) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SettingsError(`${name}: بيانات غير صالحة`);
+  const out = { ...current };
+  for (const id of ids) {
+    const o = (raw as Record<string, unknown>)[id];
+    if (!o || typeof o !== 'object') continue;
+    const v = o as Record<string, unknown>;
+    const cur = { ...out[id] };
+    if ('enabled' in v) cur.enabled = v.enabled === true;
+    if ('price' in v) {
+      const major = Number(v.price);
+      if (!Number.isFinite(major) || major < 0 || major > 100000) throw new SettingsError(`${name}: السعر رقم من 0 إلى 100000`);
+      cur.priceMinor = toMinor(major, currency);
+    } else if ('priceMinor' in v) cur.priceMinor = int(v.priceMinor, 0, 1_000_000_000, `${name}: السعر`);
+    for (const k of ['apple', 'google'] as const) {
+      if (!(k in v)) continue;
+      const sid = String(v[k] ?? '').trim();
+      if (!STORE_ID.test(sid)) throw new SettingsError(`${name}: رقم المنتج في المتجر غير صالح`);
+      cur[k] = sid;
+    }
+    out[id] = cur;
+  }
+  return out;
+}
+
 /** After a question: seconds for everyone to read the answers before the player may guess or pass. */
 export const REVEAL_MIN = 5;
 export const REVEAL_MAX = 45;
@@ -417,6 +495,9 @@ export function masked(s: Settings) {
     hasMailKey: !!s.mailApiKey,
     claudeApiKey: s.claudeApiKey ? `${s.claudeApiKey.slice(0, 7)}••••${s.claudeApiKey.slice(-4)}` : '',
     hasClaudeKey: !!s.claudeApiKey,
+    // The plans and packs in use (the suggested ones until the owner saves their own).
+    plans: plansOf(s),
+    packs: packsOf(s),
     deployHookUrl: s.deployHookUrl ? `${s.deployHookUrl.slice(0, 40)}…` : '',
     hasDeployHook: !!s.deployHookUrl,
     githubToken: s.githubToken ? `${s.githubToken.slice(0, 6)}••••${s.githubToken.slice(-4)}` : '',

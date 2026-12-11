@@ -117,6 +117,12 @@ export class D1Accounts {
     return { email: a.email, gamesStarted: a.games_started, freeLeft: Math.max(0, (await this.freeGames()) - a.games_started), paid };
   }
 
+  /** When paid access ends (epoch ms), or null. */
+  async paidUntil(email: string): Promise<number | null> {
+    const a = await this.row(email);
+    return a?.paid_until && a.paid_until > this.now() ? a.paid_until : null;
+  }
+
   async view(email: string): Promise<AccountView> {
     const a = await this.row(email);
     if (!a) throw new AccountError('لا يوجد حساب بهذا البريد');
@@ -204,6 +210,14 @@ export class D1Accounts {
     return this.view(email);
   }
 
+  /** A refund: take back `days` of access (the rest stays, e.g. a later plan bought on top). */
+  async takeBackDays(email: string, days: number) {
+    const a = await this.row(email);
+    if (!a?.paid_until) return;
+    const until = a.paid_until - days * 24 * 60 * 60 * 1000;
+    await this.db.prepare('UPDATE accounts SET paid_until = ? WHERE email = ?').bind(until > this.now() ? until : null, email).run();
+  }
+
   async revokePaid(rawEmail: string): Promise<AccountView> {
     const email = normalizeEmail(rawEmail);
     if (!(await this.row(email))) throw new AccountError('لا يوجد حساب بهذا البريد');
@@ -251,7 +265,17 @@ interface OrderRow {
   created_at: number;
   paid_at: number | null;
   note: string | null;
+  kind?: string | null;
+  item?: string | null;
+  coupon?: string | null;
+  discount_minor?: number | null;
+  vat_minor?: number | null;
+  gift_code?: string | null;
+  refunded_at?: number | null;
 }
+
+/** Orders with what they bought (order_details, from migration 0011). */
+const ORDER_SELECT = 'SELECT o.*, d.kind, d.item, d.coupon, d.discount_minor, d.vat_minor, d.gift_code, d.refunded_at FROM orders o LEFT JOIN order_details d ON d.order_id = o.order_id';
 
 const toOrder = (r: OrderRow): Order => ({
   orderId: r.order_id,
@@ -265,31 +289,53 @@ const toOrder = (r: OrderRow): Order => ({
   createdAt: r.created_at,
   paidAt: r.paid_at,
   ...(r.note ? { note: r.note } : {}),
+  ...(r.kind ? { kind: r.kind as Order['kind'], item: r.item ?? '', coupon: r.coupon, discountMinor: r.discount_minor ?? 0, vatMinor: r.vat_minor ?? 0, giftCode: r.gift_code, refundedAt: r.refunded_at } : {}),
 });
 
 export class D1Orders implements OrderRepo {
   constructor(private db: D1Database) {}
 
   async get(id: string): Promise<Order | undefined> {
-    const r = await this.db.prepare('SELECT * FROM orders WHERE order_id = ?').bind(id).first<OrderRow>();
+    const r = await this.db.prepare(`${ORDER_SELECT} WHERE o.order_id = ?`).bind(id).first<OrderRow>();
     return r ? toOrder(r) : undefined;
   }
 
   async byProviderRef(ref: string): Promise<Order | undefined> {
-    const r = await this.db.prepare('SELECT * FROM orders WHERE provider_ref = ?').bind(ref).first<OrderRow>();
+    const r = await this.db.prepare(`${ORDER_SELECT} WHERE o.provider_ref = ?`).bind(ref).first<OrderRow>();
     return r ? toOrder(r) : undefined;
   }
 
   async put(o: Order): Promise<void> {
-    await this.db
+    const order = this.db
       .prepare(
         `INSERT INTO orders (order_id, email, provider, provider_ref, amount_minor, currency, days, status, created_at, paid_at, note)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(order_id) DO UPDATE SET provider_ref = excluded.provider_ref, status = excluded.status,
            paid_at = excluded.paid_at, note = excluded.note`,
       )
-      .bind(o.orderId, o.email, o.provider, o.providerRef, o.amountMinor, o.currency, o.days, o.status, o.createdAt, o.paidAt, o.note ?? null)
+      .bind(o.orderId, o.email, o.provider, o.providerRef, o.amountMinor, o.currency, o.days, o.status, o.createdAt, o.paidAt, o.note ?? null);
+    if (!o.kind) {
+      await order.run();
+      return;
+    }
+    const details = this.db
+      .prepare(
+        `INSERT INTO order_details (order_id, kind, item, coupon, discount_minor, vat_minor, gift_code, refunded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(order_id) DO UPDATE SET gift_code = COALESCE(excluded.gift_code, order_details.gift_code),
+           refunded_at = COALESCE(excluded.refunded_at, order_details.refunded_at)`,
+      )
+      .bind(o.orderId, o.kind, o.item ?? '', o.coupon ?? null, o.discountMinor ?? 0, o.vatMinor ?? 0, o.giftCode ?? null, o.refundedAt ?? null);
+    await this.db.batch([order, details]);
+  }
+
+  async markRefundedOnce(orderId: string, at: number): Promise<boolean> {
+    const res = await this.db.prepare("UPDATE orders SET status = 'refunded', note = NULL WHERE order_id = ? AND status = 'paid'").bind(orderId).run();
+    if (!res.meta.changes) return false;
+    await this.db
+      .prepare("INSERT INTO order_details (order_id, kind, item, refunded_at) VALUES (?, 'plan', '', ?) ON CONFLICT(order_id) DO UPDATE SET refunded_at = excluded.refunded_at")
+      .bind(orderId, at)
       .run();
+    return true;
   }
 
   /**
@@ -305,7 +351,7 @@ export class D1Orders implements OrderRepo {
   }
 
   async recent(limit = 100): Promise<Order[]> {
-    const { results } = await this.db.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT ?').bind(limit).all<OrderRow>();
+    const { results } = await this.db.prepare(`${ORDER_SELECT} ORDER BY o.created_at DESC LIMIT ?`).bind(limit).all<OrderRow>();
     return results.map(toOrder);
   }
 
@@ -321,6 +367,205 @@ export class D1Orders implements OrderRepo {
       paidCount += r.n;
     }
     return { paidCount, pendingCount: pending?.n ?? 0, revenueMinor };
+  }
+
+  /** Paid revenue by month (last 12, UTC) and by what was bought, for the admin panel. */
+  async revenue(now = Date.now()) {
+    const since = now - 366 * 24 * 60 * 60 * 1000;
+    const { results: months } = await this.db
+      .prepare(
+        `SELECT strftime('%Y-%m', paid_at / 1000, 'unixepoch') AS month, currency, SUM(amount_minor) AS total, COUNT(*) AS n
+         FROM orders WHERE status = 'paid' AND paid_at >= ? GROUP BY month, currency ORDER BY month`,
+      )
+      .bind(since)
+      .all<{ month: string; currency: string; total: number; n: number }>();
+    const { results: items } = await this.db
+      .prepare(
+        `SELECT COALESCE(d.kind, 'plan') AS kind, COALESCE(NULLIF(d.item, ''), 'legacy') AS item, o.currency AS currency,
+                SUM(o.amount_minor) AS total, COUNT(*) AS n, COALESCE(SUM(d.vat_minor), 0) AS vat, COALESCE(SUM(d.discount_minor), 0) AS discount
+         FROM orders o LEFT JOIN order_details d ON d.order_id = o.order_id
+         WHERE o.status = 'paid' GROUP BY 1, 2, 3 ORDER BY total DESC`,
+      )
+      .all<{ kind: string; item: string; currency: string; total: number; n: number; vat: number; discount: number }>();
+    const refunded = await this.db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(amount_minor), 0) AS total FROM orders WHERE status = 'refunded'").first<{ n: number; total: number }>();
+    return { months, items, refunded: { count: refunded?.n ?? 0, totalMinor: refunded?.total ?? 0 } };
+  }
+}
+
+/* ---------------- Section packs, coupons, gift codes, reminders ---------------- */
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I
+
+/** A gift code like "GIFT-7KQ4-M2XH" (random, easy to read aloud). */
+export function newGiftCode(): string {
+  const a = new Uint8Array(8);
+  crypto.getRandomValues(a);
+  const s = Array.from(a, (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
+  return `GIFT-${s.slice(0, 4)}-${s.slice(4)}`;
+}
+
+export class D1Packs {
+  constructor(private db: D1Database, private now: () => number = Date.now) {}
+
+  async owned(email: string | undefined | null): Promise<string[]> {
+    if (!email) return [];
+    const { results } = await this.db.prepare('SELECT section FROM account_packs WHERE email = ?').bind(email).all<{ section: string }>();
+    return results.map((r) => r.section);
+  }
+
+  async grant(email: string, section: string, orderId: string | null) {
+    await this.db.prepare('INSERT OR IGNORE INTO account_packs (email, section, order_id, granted_at) VALUES (?, ?, ?, ?)').bind(email, section, orderId, this.now()).run();
+  }
+
+  async revoke(email: string, section: string) {
+    await this.db.prepare('DELETE FROM account_packs WHERE email = ? AND section = ?').bind(email, section).run();
+  }
+}
+
+export interface Coupon {
+  code: string;
+  percent: number;
+  maxUses: number;
+  used: number;
+  expiresAt: number | null;
+  /** Plan ids and pack:<section>; empty = everything. */
+  items: string[];
+  active: boolean;
+  createdAt: number;
+}
+
+export class D1Coupons {
+  constructor(private db: D1Database) {}
+
+  private static row(r: { code: string; percent: number; max_uses: number; used: number; expires_at: number | null; plans: string; active: number; created_at: number }): Coupon {
+    return { code: r.code, percent: r.percent, maxUses: r.max_uses, used: r.used, expiresAt: r.expires_at, items: r.plans ? r.plans.split(',') : [], active: !!r.active, createdAt: r.created_at };
+  }
+
+  async list(): Promise<Coupon[]> {
+    const { results } = await this.db.prepare('SELECT * FROM coupons ORDER BY created_at DESC LIMIT 200').all<any>();
+    return results.map(D1Coupons.row);
+  }
+
+  async save(c: Omit<Coupon, 'used' | 'createdAt'>, now: number) {
+    await this.db
+      .prepare(
+        `INSERT INTO coupons (code, percent, max_uses, used, expires_at, plans, active, created_at) VALUES (?, ?, ?, 0, ?, ?, ?, ?)
+         ON CONFLICT(code) DO UPDATE SET percent = excluded.percent, max_uses = excluded.max_uses, expires_at = excluded.expires_at,
+           plans = excluded.plans, active = excluded.active`,
+      )
+      .bind(c.code, c.percent, c.maxUses, c.expiresAt, c.items.join(','), c.active ? 1 : 0, now)
+      .run();
+  }
+
+  async remove(code: string) {
+    await this.db.prepare('DELETE FROM coupons WHERE code = ?').bind(code).run();
+  }
+
+  async check(code: string, item: string, now: number): Promise<{ percent: number } | { error: string }> {
+    const r = await this.db.prepare('SELECT * FROM coupons WHERE code = ?').bind(code).first<any>();
+    if (!r || !r.active) return { error: 'كود الخصم غير صالح' };
+    const c = D1Coupons.row(r);
+    if (c.expiresAt && c.expiresAt <= now) return { error: 'انتهت صلاحية كود الخصم' };
+    if (c.maxUses && c.used >= c.maxUses) return { error: 'استُخدم كود الخصم بالكامل' };
+    if (c.items.length && !c.items.includes(item)) return { error: 'كود الخصم لا يشمل هذا الاختيار' };
+    return { percent: c.percent };
+  }
+
+  async use(code: string) {
+    await this.db.prepare('UPDATE coupons SET used = used + 1 WHERE code = ?').bind(code).run();
+  }
+}
+
+export interface GiftCode {
+  code: string;
+  planId: string;
+  days: number;
+  orderId: string | null;
+  buyerEmail: string | null;
+  createdAt: number;
+  redeemedBy: string | null;
+  redeemedAt: number | null;
+  void: boolean;
+}
+
+export class D1Gifts {
+  constructor(private db: D1Database, private now: () => number = Date.now) {}
+
+  /** A new code for a plan (bought: order and buyer; made by the owner: neither). */
+  async create(planId: string, days: number, orderId: string | null, buyerEmail: string | null): Promise<string> {
+    for (let i = 0; i < 5; i++) {
+      const code = newGiftCode();
+      const res = await this.db
+        .prepare('INSERT OR IGNORE INTO gift_codes (code, plan_id, days, order_id, buyer_email, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(code, planId, days, orderId, buyerEmail, this.now())
+        .run();
+      if (res.meta.changes) return code;
+    }
+    throw new Error('could not make a unique gift code');
+  }
+
+  /** The code a paid gift order already made (a retried confirmation makes no second one). */
+  async forOrder(orderId: string): Promise<string | null> {
+    const r = await this.db.prepare('SELECT code FROM gift_codes WHERE order_id = ?').bind(orderId).first<{ code: string }>();
+    return r?.code ?? null;
+  }
+
+  /** Use a code once: returns its days, or an error. */
+  async redeem(rawCode: string, email: string): Promise<{ days: number } | { error: string }> {
+    const code = String(rawCode ?? '').trim().toUpperCase().replace(/\s+/g, '');
+    const r = await this.db.prepare('SELECT * FROM gift_codes WHERE code = ?').bind(code).first<any>();
+    if (!r || r.void) return { error: 'كود الهدية غير صالح' };
+    if (r.redeemed_by) return { error: 'استُخدم كود الهدية من قبل' };
+    const res = await this.db
+      .prepare('UPDATE gift_codes SET redeemed_by = ?, redeemed_at = ? WHERE code = ? AND redeemed_by IS NULL AND void = 0')
+      .bind(email, this.now(), code)
+      .run();
+    if (!res.meta.changes) return { error: 'استُخدم كود الهدية من قبل' };
+    return { days: r.days };
+  }
+
+  async byCode(code: string) {
+    return this.db.prepare('SELECT * FROM gift_codes WHERE code = ?').bind(code).first<any>();
+  }
+
+  /** A refunded gift: an unused code stops working; a used one is returned so its days can be taken back. */
+  async voidForOrder(orderId: string): Promise<{ redeemedBy: string | null; days: number } | null> {
+    const r = await this.db.prepare('SELECT * FROM gift_codes WHERE order_id = ?').bind(orderId).first<any>();
+    if (!r) return null;
+    await this.db.prepare('UPDATE gift_codes SET void = 1 WHERE code = ?').bind(r.code).run();
+    return { redeemedBy: r.redeemed_by, days: r.days };
+  }
+
+  async list(limit = 200): Promise<GiftCode[]> {
+    const { results } = await this.db.prepare('SELECT * FROM gift_codes ORDER BY created_at DESC LIMIT ?').bind(limit).all<any>();
+    return results.map((r) => ({
+      code: r.code, planId: r.plan_id, days: r.days, orderId: r.order_id, buyerEmail: r.buyer_email, createdAt: r.created_at,
+      redeemedBy: r.redeemed_by, redeemedAt: r.redeemed_at, void: !!r.void,
+    }));
+  }
+}
+
+/** Subscribers whose access ends within two days and who were not told about this end date yet. */
+export class D1Reminders {
+  constructor(private db: D1Database) {}
+
+  async due(now: number, limit = 50): Promise<{ email: string; paidUntil: number }[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT a.email AS email, a.paid_until AS paid_until FROM accounts a LEFT JOIN account_reminders r ON r.email = a.email
+         WHERE a.paid_until > ?1 AND a.paid_until <= ?2 AND (r.paid_until IS NULL OR r.paid_until != a.paid_until) LIMIT ?3`,
+      )
+      .bind(now, now + 2 * DAY_MS, limit)
+      .all<{ email: string; paid_until: number }>();
+    return results.map((r) => ({ email: r.email, paidUntil: r.paid_until }));
+  }
+
+  async done(email: string, paidUntil: number) {
+    await this.db
+      .prepare('INSERT INTO account_reminders (email, paid_until) VALUES (?, ?) ON CONFLICT(email) DO UPDATE SET paid_until = excluded.paid_until')
+      .bind(email, paidUntil)
+      .run();
   }
 }
 
