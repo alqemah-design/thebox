@@ -145,7 +145,7 @@ type Choice = { kind: 'plan' | 'pack'; item: string };
  * Subscribe: pick a plan (or one section for good), optionally as a gift or with a discount code,
  * then pay on the provider's page. Also where a gift code is redeemed.
  */
-export function Paywall({ config, onClose, exhausted = true, pack, signedIn = true, onRedeemed }: {
+export function Paywall({ config, onClose, exhausted = true, pack, signedIn = true, onRedeemed, owned = [] }: {
   config: AppConfig | null;
   onClose?: () => void;
   exhausted?: boolean;
@@ -153,10 +153,12 @@ export function Paywall({ config, onClose, exhausted = true, pack, signedIn = tr
   pack?: string;
   signedIn?: boolean;
   onRedeemed?: (a: AccountView, days: number) => void;
+  /** Sections this account already bought: not offered again. */
+  owned?: string[];
 }) {
   const offer = config?.offer;
   const plans = offer?.plans ?? [];
-  const packs = offer?.packs ?? [];
+  const packs = (offer?.packs ?? []).filter((p) => !owned.includes(p.section));
   const initial: Choice | null = pack && packs.some((p) => p.section === pack)
     ? { kind: 'pack', item: pack }
     : plans.length ? { kind: 'plan', item: (plans.find((p) => p.id === 'month') ?? plans[0]).id } : null;

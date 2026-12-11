@@ -309,7 +309,7 @@ function Home({ notify }: { notify: Notify }) {
             </div>
           )}
           {paywall ? (
-            <Paywall config={config} exhausted={!subscribeOnly} signedIn={!!account}
+            <Paywall config={config} exhausted={!subscribeOnly} signedIn={!!account} owned={account?.packs}
               onRedeemed={(a, days) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }}
               onClose={() => { setPaywall(false); setSubscribeOnly(false); }} />
           ) : showSignIn ? (
@@ -447,7 +447,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       </ul>
 
       {paywall && (
-        <Paywall config={config} pack={paywall.pack} exhausted={!paywall.pack} signedIn={!!account} onClose={() => setPaywall(false)}
+        <Paywall config={config} pack={paywall.pack} exhausted={!paywall.pack} signedIn={!!account} owned={account?.packs} onClose={() => setPaywall(false)}
           onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }} />
       )}
       <AvatarSwitcher s={s} notify={notify} />
