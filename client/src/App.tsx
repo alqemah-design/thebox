@@ -386,10 +386,14 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
   // Tell everyone when someone new joins.
   const [known, setKnown] = useState(() => new Set(s.players.map((p) => p.id)));
+  const botsBefore = useRef(s.players.filter((p) => p.bot).map((p) => p.id));
   useEffect(() => {
     const joined = s.players.filter((p) => !known.has(p.id));
+    // A 4th person joined: the computer players made room for them.
+    const robotsLeft = botsBefore.current.some((id) => !s.players.some((p) => p.id === id)) && !s.players.some((p) => p.bot) && joined.length > 0;
+    botsBefore.current = s.players.filter((p) => p.bot).map((p) => p.id);
     if (joined.length) {
-      notify(`انضم ${joined.map((p) => `${avatarText(p.avatar)} ${p.name}`.trim()).join('، ')} 🎉`);
+      notify(`انضم ${joined.map((p) => `${avatarText(p.avatar)} ${p.name}`.trim()).join('، ')} 🎉${robotsLeft ? ' وخرج الروبوت ليفسح له المكان 🤖' : ''}`);
       setKnown(new Set(s.players.map((p) => p.id)));
     }
   }, [s.players]);
