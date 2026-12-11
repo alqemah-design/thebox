@@ -12,6 +12,7 @@ import { AVATARS } from '../shared/sanitize';
 // This server plays with the built-in content (the admin panel's content editor is the Cloudflare version's).
 useBuiltInContent();
 import * as engine from '../shared/gameEngine';
+import { botAct, botDue } from '../shared/bot';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
 import type { GameState, Perks } from '../shared/types';
@@ -64,6 +65,7 @@ const publicConfig = () => {
     maintenance: s.maintenance,
     /** Online checkout is ready (provider, key and price set). */
     checkout: payments.enabled(),
+    look: { season: s.season, tvMode: s.tvMode },
   };
 };
 const mailer = createMailer(config.mailer);
@@ -243,6 +245,8 @@ function perks(room: Room): Perks {
     challengeSuggestions: s.challengeSuggestions !== false,
     screens: screenCount(room.state.code),
     contentVersion: 0,
+    botAvailable: s.botEnabled !== false,
+    look: { season: s.season, tvMode: s.tvMode },
   };
 }
 
@@ -269,11 +273,25 @@ function commit(room: Room, next: GameState) {
       }
     }, Math.max(0, next.deadline - Date.now()));
   }
+  // A computer player's turn: it plays after a short pause (the phase timer stays as a fallback).
+  clearTimeout(room.botTimer);
+  const due = botDue(next);
+  if (due !== null) {
+    room.botTimer = setTimeout(() => {
+      try {
+        const moved = botAct(room.state, Date.now());
+        if (moved !== room.state) commit(room, moved);
+      } catch (err) {
+        console.error('bot move failed', err);
+      }
+    }, Math.max(0, due - Date.now()));
+  }
   broadcast(room);
 }
 
 function deleteRoom(room: Room) {
   clearTimeout(room.timer);
+  clearTimeout(room.botTimer);
   rooms.delete(room.state.code);
   io.to(`w:${room.state.code}`).emit('screen:closed');
   io.in(`w:${room.state.code}`).socketsLeave(`w:${room.state.code}`);
@@ -290,7 +308,7 @@ function leaveRoom(room: Room, playerId: string) {
   const next = engine.leave(room.state, playerId, Date.now());
   dropPlayer(room, playerId);
   commit(room, next);
-  if (!room.state.players.some((p) => p.connected && !p.left)) deleteRoom(room);
+  if (!room.state.players.some((p) => p.connected && !p.left && !p.bot)) deleteRoom(room);
 }
 
 function joinSocket(socket: Socket, room: Room, playerId: string) {
@@ -412,7 +430,7 @@ io.on('connection', (socket) => {
   on<{ code: string; name: string; avatar: string }>('room:join', (p, ack) => {
     const room = getRoom(clean(p.code, 8));
     const limit = perks(room).maxPlayers;
-    if (room.state.phase === 'lobby' && room.state.players.length >= limit) {
+    if (room.state.phase === 'lobby' && engine.humans(room.state).length >= limit) {
       throw new engine.GameError(`الروم المجاني يتسع لـ ${limit} لاعبين. صاحب الروم يستطيع الاشتراك لزيادة العدد`);
     }
     const id = newId();
@@ -520,6 +538,13 @@ io.on('connection', (socket) => {
   on<{ correct: boolean }>('free:judge', (p, ack) => {
     const { room, me } = myRoom();
     commit(room, engine.judgeGuess(room.state, me, p.correct === true, Date.now()));
+    ack({ ok: true });
+  });
+
+  on('bot:add', (_p, ack) => {
+    const { room, me } = myRoom();
+    if (!perks(room).botAvailable) throw new engine.GameError('الروبوت غير متاح الآن');
+    commit(room, engine.addBot(room.state, me, newId()));
     ack({ ok: true });
   });
 
@@ -638,7 +663,7 @@ io.on('connection', (socket) => {
           }, LOBBY_GRACE_MS - HOST_GRACE_MS).unref();
         }
         if (room.state.hostId === id) commit(room, engine.ensureHost(room.state));
-        if (!room.state.players.some((p) => p.connected)) room.lastActivity = Math.min(room.lastActivity, Date.now() - 2 * 60 * 60 * 1000);
+        if (!room.state.players.some((p) => p.connected && !p.bot)) room.lastActivity = Math.min(room.lastActivity, Date.now() - 2 * 60 * 60 * 1000);
       } catch (err) {
         console.error('grace check failed', err);
       }

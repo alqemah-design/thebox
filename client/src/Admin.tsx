@@ -8,6 +8,8 @@ import { SectionTab } from './AdminSection';
 import { CitiesTab } from './AdminCities';
 import { TagSectionTab } from './AdminTagSection';
 import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
+import { LookTab } from './AdminLook';
+import type { Season, TvMode } from '../../src/shared/look';
 import { ReviewTab } from './AdminReview';
 import { PlansTab } from './AdminPlans';
 import { StatsTab } from './AdminStats';
@@ -82,6 +84,10 @@ export interface Settings {
   vatNote?: string;
   giftsEnabled?: boolean;
   reminderEmails?: boolean;
+  /** Seasonal theme, the TV's mode, and the computer player (AdminLook.tsx). */
+  season?: Season;
+  tvMode?: TvMode;
+  botEnabled?: boolean;
 }
 interface Overview {
   settings: Settings;
@@ -127,7 +133,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'look' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
@@ -139,6 +145,7 @@ const TABS: [Tab, string][] = [
   ['cars', '🚗 سيارات'],
   ['brands', '🏷️ براندات'],
   ['cards', 'الكروت'],
+  ['look', '🎨 المظهر والروبوت'],
   ['timers', 'المؤقتات والاقتراحات'],
   ['rooms', 'الرومات'],
   ['log', 'سجل الأسئلة'],
@@ -207,6 +214,7 @@ export function AdminPanel() {
           {tab === 'artists' && <SectionTab section="artists" settings={data.settings} onSaved={load} />}
           {tab === 'cities' && <CitiesTab settings={data.settings} onSaved={load} />}
           {(tab === 'cars' || tab === 'brands') && <TagSectionTab key={tab} section={tab} settings={data.settings} onSaved={load} />}
+          {tab === 'look' && <LookTab settings={data.settings} onSaved={load} />}
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
           {tab === 'log' && <LogTab />}

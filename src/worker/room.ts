@@ -4,6 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, enabledItems, enabledQuestions, refreshDatedAnswers, sectionPlayable } from '../shared/content';
 import * as engine from '../shared/gameEngine';
+import { botAct, botDue } from '../shared/bot';
 import { normalizeArabic } from '../shared/arabicNormalize';
 import { CARD_IDS } from '../shared/cards';
 import { ITEM_EXACT_SCORE, matchItems, matchQuestion } from '../shared/matcher';
@@ -45,7 +46,12 @@ interface Stored {
   graces: { playerId: string; kind: 'host' | 'lobby'; due: number }[];
   /** For the admin panel's statistics (rooms created before this existed have none). */
   stats?: RoomStats;
+  /** A computer player's move that could not be made (this turn's key): its timer decides instead. */
+  botStuck?: string;
 }
+
+/** One moment of the game: the same turn, phase and number of questions. */
+const momentKey = (s: GameState) => `${s.turnNumber}|${s.phase}|${s.asked.length}|${s.guesses.length}`;
 
 /** Kept on each socket (survives hibernation). */
 interface Attachment {
@@ -200,7 +206,8 @@ export class GameRoom extends DurableObject<Env> {
       case 'room:join': {
         const s = state();
         const limit = (await this.perks()).maxPlayers;
-        if (s.phase === 'lobby' && s.players.length >= limit) {
+        // The limit counts people: a computer player leaves to make room (engine.addPlayer).
+        if (s.phase === 'lobby' && engine.humans(s).length >= limit) {
           throw new engine.GameError(`الروم المجاني يتسع لـ ${limit} لاعبين. صاحب الروم يستطيع الاشتراك لزيادة العدد`);
         }
         const id = crypto.randomUUID();
@@ -286,6 +293,12 @@ export class GameRoom extends DurableObject<Env> {
         this.background(this.stats.cardUsed(card, Date.now()));
         return;
       }
+      case 'bot:add': {
+        if (!(await this.perks()).botAvailable) throw new engine.GameError('الروبوت غير متاح الآن');
+        await this.commit(engine.addBot(state(), me(), crypto.randomUUID()));
+        reply({ ok: true });
+        return;
+      }
       case 'player:avatar': {
         await this.commit(engine.setAvatar(state(), me(), clean(p.avatar, 8)));
         reply({ ok: true });
@@ -325,7 +338,7 @@ export class GameRoom extends DurableObject<Env> {
         for (const x of s.players) if (!next.players.some((y) => y.id === x.id)) this.dropPlayer(x.id);
         if (d.stats) {
           d.stats.games++;
-          d.stats.maxPlayers = Math.max(d.stats.maxPlayers, next.players.length);
+          d.stats.maxPlayers = Math.max(d.stats.maxPlayers, engine.humans(next).length);
           d.stats.gameStart = Date.now();
         }
         await this.commit(next);
@@ -542,7 +555,7 @@ export class GameRoom extends DurableObject<Env> {
     const next = engine.leave(this.data!.state!, playerId, Date.now());
     this.dropPlayer(playerId);
     await this.commit(next);
-    if (!next.players.some((x) => x.connected && !x.left)) await this.destroy();
+    if (!next.players.some((x) => x.connected && !x.left && !x.bot)) await this.destroy();
   }
 
   /** Cards that can be drawn this round: the ones the owner enabled, if this room may use them. */
@@ -578,6 +591,8 @@ export class GameRoom extends DurableObject<Env> {
       screens: this.screenSockets().length,
       // What phones need for this room's section (its things and the questions): /api/content/<section>.
       contentVersion: sectionContentVersion(engine.sectionOfGame(this.data?.state ?? {})),
+      botAvailable: s.botEnabled !== false,
+      look: { season: s.season ?? 'none', tvMode: s.tvMode ?? 'dark' },
     };
   }
 
@@ -595,7 +610,7 @@ export class GameRoom extends DurableObject<Env> {
         this.send(ws, { event: 'screen:update', data: { ...engine.spectatorView(s), ...extra } });
       }
     }
-    this.writeLiveRow(s.phase, s.players.length, s.players.filter((x) => x.connected).length, extra.perks.screens);
+    this.writeLiveRow(s.phase, engine.humans(s).length, s.players.filter((x) => x.connected && !x.bot).length, extra.perks.screens);
     const st = this.data!.stats;
     if (st && extra.perks.screens > st.screens) {
       st.screens = extra.perks.screens;
@@ -650,6 +665,9 @@ export class GameRoom extends DurableObject<Env> {
     if (!d) return;
     const times = [d.lastActivity + IDLE_MS, ...d.graces.map((g) => g.due)];
     if (d.state?.deadline) times.push(d.state.deadline);
+    // A computer player's turn: it acts after a short pause, well before the timer.
+    const bot = d.state && d.botStuck !== momentKey(d.state) ? botDue(d.state) : null;
+    if (bot !== null) times.push(bot);
     if (!d.state) times.push(d.reservedAt + RESERVATION_MS);
     await this.ctx.storage.setAlarm(Math.min(...times));
   }
@@ -675,13 +693,28 @@ export class GameRoom extends DurableObject<Env> {
       }
       if (g.kind === 'host' && this.data!.state!.hostId === g.playerId) await this.commit(engine.ensureHost(this.data!.state!));
       // Nobody left online: let the room expire after one more hour instead of three.
-      if (this.data && !this.data.state!.players.some((x) => x.connected)) {
+      if (this.data && !this.data.state!.players.some((x) => x.connected && !x.bot)) {
         this.data.lastActivity = Math.min(this.data.lastActivity, now - 2 * 60 * 60 * 1000);
       }
     }
 
-    if (this.data?.state?.deadline && this.data.state.deadline <= now) {
-      await this.commit(engine.timeout(this.data.state, now));
+    const st = this.data?.state;
+    const botAt = st && this.data!.botStuck !== momentKey(st) ? botDue(st) : null;
+    if (st && botAt !== null && botAt <= now && !(st.deadline && st.deadline <= now)) {
+      // «🤖 الروبوت» plays its turn. Should it fail, its timer runs out as for anyone.
+      let next = st;
+      try {
+        next = botAct(st, now);
+      } catch (err) {
+        console.error('bot move failed', err instanceof Error ? err.message : err);
+      }
+      if (next !== st) await this.commit(next);
+      else {
+        this.data!.botStuck = momentKey(st);
+        await this.save();
+      }
+    } else if (st?.deadline && st.deadline <= now) {
+      await this.commit(engine.timeout(st, now));
     } else {
       await this.save();
     }

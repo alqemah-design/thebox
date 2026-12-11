@@ -16,6 +16,11 @@ export const MYSTERY_ID = '__box';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 12;
+/** «🤖 الروبوت»: at most this many computer players, and only while the people are fewer than BOT_HUMANS_LIMIT. */
+export const BOT_MAX = 2;
+export const BOT_HUMANS_LIMIT = 4;
+const BOT_NAMES = ['الروبوت', 'الروبوت ٢'];
+export const BOT_AVATAR = '🤖';
 /** Turns before a forced draw: at least this many… */
 export const MIN_TURNS = 20;
 /** …or this many turns per player, whichever is more (capped by the number of questions). */
@@ -150,16 +155,43 @@ const hasHidden = (p: Pick<Player, 'itemId' | 'freeItem'>) => !!(p.itemId || p.f
 
 export function addPlayer(s: GameState, p: NewPlayer): GameState {
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
-  if (s.players.length >= MAX_PLAYERS) fail('الروم ممتلئ');
   if (s.players.some((x) => x.id === p.id)) return s;
-  return { ...s, players: [...s.players, newPlayer(p, s.players)] };
+  // The computer players make room for people: they only play while the people are few.
+  const players = humans(s).length + 1 >= BOT_HUMANS_LIMIT ? humans(s) : s.players;
+  if (players.length >= MAX_PLAYERS) fail('الروم ممتلئ');
+  return { ...s, players: [...players, newPlayer(p, players)] };
 }
 
-/** If the host is gone, hand the role to the first connected player who is still in the room. */
+/** The people in the room (not the computer players). */
+export const humans = (s: Pick<GameState, 'players'>): Player[] => s.players.filter((p) => !p.bot);
+export const bots = (s: Pick<GameState, 'players'>): Player[] => s.players.filter((p) => p.bot);
+
+/** Why «🤖 الروبوت» cannot join this room now (empty = it can). */
+export function botBlocked(s: GameState): string {
+  if (s.phase !== 'lobby') return 'يُضاف الروبوت قبل بدء الجولة';
+  if (isFree(s)) return 'الروبوت لا يلعب في اللعب الحر';
+  if (humans(s).length >= BOT_HUMANS_LIMIT) return `الروبوت يلعب فقط إذا كنتم أقل من ${BOT_HUMANS_LIMIT}`;
+  if (bots(s).length >= BOT_MAX) return `لا يزيد عدد الروبوتات عن ${BOT_MAX}`;
+  if (s.players.length >= MAX_PLAYERS) return 'الروم ممتلئ';
+  return '';
+}
+
+/** Lobby: the host adds a computer player. It is always online and ready, and never the host. */
+export function addBot(s: GameState, byId: string, id: string): GameState {
+  if (byId !== s.hostId) fail('فقط المضيف يضيف الروبوت');
+  const why = botBlocked(s);
+  if (why) fail(why);
+  const taken = s.players.map((p) => p.name);
+  const name = BOT_NAMES.find((n) => !taken.includes(n)) ?? uniqueName(BOT_NAMES[0], taken);
+  const bot: Player = { ...newPlayer({ id, name, avatar: '' }, s.players), name, avatar: BOT_AVATAR, ready: true, bot: true };
+  return { ...s, players: [...s.players, bot] };
+}
+
+/** If the host is gone, hand the role to the first connected person who is still in the room. */
 export function ensureHost(s: GameState): GameState {
   const host = s.players.find((p) => p.id === s.hostId);
   if (host && host.connected && !host.left) return s;
-  const next = s.players.find((p) => p.connected && !p.left);
+  const next = s.players.find((p) => p.connected && !p.left && !p.bot);
   if (!next) return s;
   return {
     ...s,
@@ -220,8 +252,9 @@ export function setSection(s: GameState, byId: string, section: SectionId): Game
   if (byId !== s.hostId) fail('فقط المضيف يختار القسم');
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
   if (!isSectionId(section)) fail('قسم غير معروف');
-  // Free play has no game item to put in a shared box: classic only.
-  return { ...s, section, ...(section === 'free' ? { mode: 'classic' as const } : {}) };
+  // Free play has no game item to put in a shared box: classic only. Nor a computer player: it
+  // could not answer questions written in the players' own words.
+  return section === 'free' ? { ...s, section, mode: 'classic', players: humans(s) } : { ...s, section };
 }
 
 /** An item of this game's section (archived items are kept for games already started). */
@@ -301,7 +334,13 @@ export function startGame(s: GameState, byId: string, now: number, opts: StartOp
     const item = forced ?? pool[Math.floor((opts.rng ?? Math.random)() * pool.length)];
     return beginPlay({ ...fresh, mysteryItemId: item.id }, now);
   }
-  return { ...fresh, phase: 'hiding', deadline: now + TIMINGS.hideMs };
+  // The computer players hide at once (and turn their card over).
+  const rng = opts.rng ?? Math.random;
+  const pool = enabledItems(sectionOfGame(s)).filter((i) => opts.allowHard || !i.hard);
+  const hidden = fresh.players.map((p) =>
+    p.bot && pool.length ? { ...p, itemId: pool[Math.floor(rng() * pool.length)].id, ...(cardDeck.length ? { card: pickCard(fresh, rng) } : {}) } : p,
+  );
+  return { ...fresh, players: hidden, phase: 'hiding', deadline: now + TIMINGS.hideMs };
 }
 
 const cardsInPlay = (s: GameState) => (s.cardDeck?.length ?? 0) > 0;
@@ -625,6 +664,8 @@ function nextTurn(s: GameState, now: number): GameState {
   } else {
     if (active.length <= 1) return finish(s, active);
     if (outOfTurns) return finish(s, active);
+    // Only computer players are left in the round: nobody is waiting to watch them play it out.
+    if (active.every((p) => p.bot)) return finish(s, active);
   }
 
   // This turn's ➕ and 🛟 end with it.
@@ -652,8 +693,8 @@ export function resetToLobby(s: GameState, byId: string): GameState {
   if (byId !== s.hostId) fail('فقط المضيف يبدأ جولة جديدة');
   const players = s.players
     .filter((p) => p.connected && !p.left)
-    .map((p) => ({ ...p, ...NO_CARD, itemId: null, freeItem: null, eliminated: false, skipNext: false, eliminatedBy: undefined, ready: false }));
-  const hostId = players.some((p) => p.id === s.hostId) ? s.hostId : players[0]?.id ?? s.hostId;
+    .map((p) => ({ ...p, ...NO_CARD, itemId: null, freeItem: null, eliminated: false, skipNext: false, eliminatedBy: undefined, ready: !!p.bot }));
+  const hostId = players.some((p) => p.id === s.hostId) ? s.hostId : players.find((p) => !p.bot)?.id ?? s.hostId;
   return {
     ...createGame(s.code, players[0] ?? s.players[0]),
     hostId,

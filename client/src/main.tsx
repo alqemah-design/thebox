@@ -7,6 +7,7 @@ import { PrivacyPage } from './Privacy';
 import { PresenterScreen } from './Screen';
 import { SetupWizard } from './Setup';
 import { countVisit } from './visit';
+import { initLook } from './look';
 import './styles.css';
 
 // Pages sharing one build: the game, the TV screen (/tv), the owner's panel (/admin), /setup and /privacy.
@@ -20,6 +21,8 @@ const AdminPanel = () => (
 );
 const PAGES: Record<string, () => JSX.Element> = { '': App, '/index.html': App, '/admin': AdminPanel, '/tv': PresenterScreen, '/privacy': PrivacyPage, '/setup': SetupWizard };
 const Page = PAGES[path] ?? NotFoundPage;
+// Light or dark, and the owner's seasonal theme (the panel and /setup stay plain).
+initLook(Page === PresenterScreen ? 'tv' : Page === App || Page === NotFoundPage || Page === PrivacyPage ? 'game' : 'admin');
 createRoot(document.getElementById('root')!).render(<Page />);
 // Count visitors of the game (not the owner's pages).
 if (Page === App || Page === PresenterScreen) countVisit();

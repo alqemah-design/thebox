@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel, enabledItems, enabledQuestions } from '../../src/shared/content';
-import { FREE_ITEM_MAX, FREE_QUESTION_MAX, MAX_PLAYERS, MIN_PLAYERS, MYSTERY_ID, askedAttrs } from '../../src/shared/gameEngine';
+import { BOT_HUMANS_LIMIT, BOT_MAX, FREE_ITEM_MAX, FREE_QUESTION_MAX, MAX_PLAYERS, MIN_PLAYERS, MYSTERY_ID, askedAttrs } from '../../src/shared/gameEngine';
 import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
 import { AVATARS, NAME_MAX, REACTIONS } from '../../src/shared/sanitize';
 import { avatarLabel, avatarText } from '../../src/shared/avatars';
@@ -19,6 +19,7 @@ import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './sock
 import { useGameFeedback } from './useGameFeedback';
 import { sectionLoaded, syncSection, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
+import { ModeButton, SeasonDecor, SeasonRibbon, setLook } from './look';
 import { PLAYABLE_SECTIONS, SECTION_LABELS, sectionAccess } from '../../src/shared/sectionLabels';
 
 type State = PublicState & { serverNow: number };
@@ -116,6 +117,9 @@ export function App() {
     history.replaceState(null, '', '/');
   };
 
+  // The owner may switch the season on or off while a room is open.
+  useEffect(() => setLook(state?.perks?.look), [state?.perks?.look?.season, state?.perks?.look?.tvMode]);
+
   let screen;
   if (!state) screen = <Home notify={notify} />;
   else if (state.phase === 'lobby') screen = <Lobby s={state} notify={notify} onLeave={leave} />;
@@ -130,6 +134,8 @@ export function App() {
       {state && <header><h1 className="sr-only">لعبة الصندوق، روم {state.code}</h1></header>}
       {!connected && <div className="banner">جارٍ إعادة الاتصال…</div>}
       <UpdateBanner inGame={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
+      <SeasonDecor />
+      <ModeButton />
       <button className="mute-btn" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'} title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
         {muted ? '🔇' : '🔊'}
       </button>
@@ -261,6 +267,7 @@ function Home({ notify }: { notify: Notify }) {
       {initialCode ? (
         <header className="invite-head">
           <h1 className="sr-only">دعوة للعب في الصندوق</h1>
+          <SeasonRibbon />
           <img className="brand-logo" src="/brand/logo-256.webp" alt="الصندوق" width={150} height={150} />
           <p className="muted">أنت مدعو للعب! اكتب اسمك واضغط «دخول».</p>
         </header>
@@ -371,8 +378,8 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
   const readyCount = online.filter((p) => p.ready).length;
   const allReady = readyCount === online.length;
   const enough = online.length >= MIN_PLAYERS;
-  const kick = async (id: string, name: string) => {
-    if (!confirm(`إخراج ${name} من الروم؟`)) return;
+  const kick = async (id: string, name: string, bot?: boolean) => {
+    if (!bot && !confirm(`إخراج ${name} من الروم؟`)) return;
     const res = await call('player:kick', { playerId: id });
     if (!res.ok) notify(res.error);
   };
@@ -421,24 +428,25 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       </div>
 
       <div className="lobby-head">
-        <span>اللاعبون ({s.players.length}/{s.perks?.maxPlayers ?? MAX_PLAYERS})</span>
+        <span>اللاعبون ({s.players.filter((p) => !p.bot).length}/{s.perks?.maxPlayers ?? MAX_PLAYERS})</span>
         <span className={`ready-count ${allReady ? 'all' : ''}`} data-testid="ready-count">جاهز {readyCount} من {online.length}</span>
       </div>
       <ul className="player-list">
         {s.players.map((p, i) => (
-          <li key={p.id} className={p.connected ? '' : 'offline'}>
+          <li key={p.id} className={`${p.connected ? '' : 'offline'} ${p.bot ? 'bot' : ''}`} data-testid={p.bot ? 'bot-player' : undefined}>
             <GiftBox theme={i} size={40} />
             <span className="avatar-sm"><Avatar a={p.avatar} size={42} /></span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.id === s.hostId && <span className="tag">المضيف</span>}
             <span className={`status ${p.ready && p.connected ? 'ready' : ''}`}>
-              {!p.connected ? '📴 غير متصل' : p.ready ? '✅ جاهز' : '⏳ ينتظر'}
+              {p.bot ? '🤖 كمبيوتر' : !p.connected ? '📴 غير متصل' : p.ready ? '✅ جاهز' : '⏳ ينتظر'}
             </span>
             {isHost && p.id !== s.you && (
-              <button className="kick" onClick={() => kick(p.id, p.name)} aria-label={`إخراج ${p.name}`}>✕</button>
+              <button className="kick" onClick={() => kick(p.id, p.name, p.bot)} aria-label={`إخراج ${p.name}`}>✕</button>
             )}
           </li>
         ))}
+        <BotSlot s={s} notify={notify} />
         {s.players.length < MAX_PLAYERS && (
           <li className="slot">
             <span className="dots"><i /><i /><i /></span> بانتظار انضمام لاعبين… شارك الكود
@@ -493,6 +501,30 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
   );
 }
 
+
+/**
+ * «🤖 الروبوت»: the host adds a computer player while the room has fewer than 4 people (at most 2),
+ * in every section except free play. Removed with ✕ like anyone, or by itself when a 4th person joins.
+ */
+function BotSlot({ s, notify }: { s: PublicState; notify: Notify }) {
+  const [busy, setBusy] = useState(false);
+  if (s.hostId !== s.you || !s.perks?.botAvailable || s.section === 'free') return null;
+  const people = s.players.filter((p) => !p.bot).length;
+  const bots = s.players.length - people;
+  if (people >= BOT_HUMANS_LIMIT || bots >= BOT_MAX) return null;
+  const add = async () => {
+    setBusy(true);
+    const res = await call('bot:add');
+    setBusy(false);
+    if (!res.ok) notify(res.error);
+  };
+  return (
+    <li className="slot bot-slot">
+      <button className="btn" onClick={add} disabled={busy} data-testid="add-bot">🤖 أضف {bots ? 'روبوتاً ثانياً' : 'الروبوت'}</button>
+      <span className="muted small">يلعب معكم إذا كنتم أقل من {BOT_HUMANS_LIMIT} أشخاص</span>
+    </li>
+  );
+}
 
 /* ---------------- Item picker (used for hiding and guessing) ---------------- */
 

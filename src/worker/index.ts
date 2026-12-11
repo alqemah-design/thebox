@@ -261,6 +261,7 @@ const worker = {
                 checkout: pay.enabled(),
                 contactEmail: st.contactEmail,
                 offer: (({ packs, ...o }) => ({ ...o, packs: packs.filter((x) => packOnSale(st, x.section)) }))(publicOffer(st)),
+                look: { season: st.season ?? 'none', tvMode: st.tvMode ?? 'dark' },
               },
               /** The app version deployed now, the one every device must run, and the content version. */
               version: (await appVersion(env)).version,

@@ -14,6 +14,7 @@ import { BoxBadges, CardBanner } from './Cards';
 import { call, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
 import { syncSection, useContentVersion } from './contentSync';
+import { SeasonDecor, SeasonRibbon, setLook } from './look';
 
 type ScreenState = PublicState & { perks: Perks; serverNow: number };
 
@@ -88,9 +89,17 @@ export function PresenterScreen() {
     };
   }, []);
 
+  // The owner's season and TV mode: once at start, then with every room update.
+  useEffect(() => {
+    call<{ config?: { look?: Parameters<typeof setLook>[0] } }>('app:config', {}).then((r) => r.ok && setLook(r.config?.look)).catch(() => {});
+  }, []);
+  useEffect(() => setLook(s?.perks?.look), [s?.perks?.look?.season, s?.perks?.look?.tvMode]);
+
   if (!s) {
     return (
       <main className="tv tv-start">
+        <SeasonDecor />
+        <SeasonRibbon />
         <img className="tv-start-logo" src="/brand/logo-256.webp" alt="الصندوق" width={120} height={120} />
         <h1>شاشة العرض</h1>
         <Pairing onLinked={watch} />
@@ -120,6 +129,7 @@ export function PresenterScreen() {
 
   return (
     <main className={`tv tv-phase-${s.phase}`} ref={fitRef}>
+      <SeasonDecor />
       <h1 className="sr-only">شاشة العرض، لعبة الصندوق</h1>
       <header className="tv-bar">
         <div className="tv-brand"><img src="/brand/logo-256.webp" alt="" width={52} height={52} /> <strong>الصندوق</strong></div>
