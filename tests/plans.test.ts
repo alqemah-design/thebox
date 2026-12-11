@@ -58,4 +58,12 @@ describe('which section packs are on sale', () => {
     expect(packOnSale({ ...s, footballPaidOnly: false }, 'football')).toBe(false);
     expect(packOnSale({ ...s, requireAccount: false }, 'artists')).toBe(false); // everything is free
   });
+  it('«صناديق التناغم» is sold as a pack only while it is for subscribers', () => {
+    const s = { ...DEFAULTS, requireAccount: true };
+    expect(packOnSale(s, 'harmony')).toBe(false); // free by default
+    expect(packOnSale({ ...s, harmonyPaidOnly: true }, 'harmony')).toBe(true);
+    expect(packOnSale({ ...s, harmonyPaidOnly: true, harmonyEnabled: false }, 'harmony')).toBe(false);
+    expect(packOnSale({ ...s, harmonyPaidOnly: true, requireAccount: false }, 'harmony')).toBe(false);
+    expect(packsOf({ packs: null, currency: 'SAR' }).harmony.enabled).toBe(false);
+  });
 });

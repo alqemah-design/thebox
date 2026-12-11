@@ -9,12 +9,12 @@ import { normalizeArabic } from '../shared/arabicNormalize';
 import { CARD_IDS } from '../shared/cards';
 import { ITEM_EXACT_SCORE, matchItems, matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
-import type { GameState, Perks, SectionId } from '../shared/types';
+import type { GameMode, GameState, Perks, SectionId } from '../shared/types';
 import { factSection, isSectionId, sectionAccess } from '../shared/sections';
 import { AccountError } from '../server/accountsCore';
 import { EVENT_LIMITS, MAX_MESSAGE_BYTES, RateLimiter } from '../server/limits';
 import type { Env } from './env';
-import { OWN_SETTING_SECTIONS, sectionSetting, timingsFrom } from '../server/settingsCore';
+import { OWN_SETTING_SECTIONS, harmonyPool, sectionSetting, timingsFrom } from '../server/settingsCore';
 import { ensureSchema } from './schema';
 import { Stats, newRoomStats, onPhaseChange, type RoomStats } from './stats';
 import { D1Accounts, D1Packs, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken, sectionContentVersion } from './stores';
@@ -249,7 +249,44 @@ export class GameRoom extends DurableObject<Env> {
         return;
       }
       case 'room:mode': {
-        await this.commit(engine.setMode(state(), me(), clean(p.mode, 20) as 'classic' | 'challenge'));
+        const mode = clean(p.mode, 20) as GameMode;
+        if (mode === 'harmony') {
+          const perks = await this.perks();
+          if (!perks.harmonyAvailable) throw new engine.GameError('صناديق التناغم غير متاحة الآن');
+          if (perks.harmonyLocked) throw new AccountError('صناديق التناغم 🤝 متاحة للمشتركين', 'payment_required');
+        }
+        await this.commit(engine.setMode(state(), me(), mode, await this.harmonyOptions()));
+        reply({ ok: true });
+        return;
+      }
+      // ----- «صناديق التناغم» -----
+      case 'harmony:count': {
+        await this.commit(engine.setHarmonyCount(state(), me(), p.count, await this.harmonyOptions()));
+        reply({ ok: true });
+        return;
+      }
+      case 'harmony:shuffle': {
+        await this.commit(engine.shuffleHarmony(state(), me(), await this.harmonyOptions()));
+        reply({ ok: true });
+        return;
+      }
+      case 'harmony:category': {
+        await this.commit(engine.setHarmonyCategory(state(), me(), p.index, clean(p.text, 40)));
+        reply({ ok: true });
+        return;
+      }
+      case 'harmony:write': {
+        await this.commit(engine.writeHarmony(state(), me(), clean(p.text, 80), Date.now()));
+        reply({ ok: true });
+        return;
+      }
+      case 'harmony:next': {
+        await this.commit(engine.nextHarmonyBox(state(), me(), Date.now()));
+        reply({ ok: true });
+        return;
+      }
+      case 'harmony:merge': {
+        await this.commit(engine.mergeHarmony(state(), me(), p.box, clean(p.a, 120), clean(p.b, 120), Date.now()));
         reply({ ok: true });
         return;
       }
@@ -320,6 +357,10 @@ export class GameRoom extends DurableObject<Env> {
             await this.commit(engine.setSection(s, me(), 'general'));
             throw new engine.GameError(`قسم ${def.name} لم يعد متاحاً لهذا الروم، فرجعنا للقسم العام`);
           }
+        }
+        if (s.mode === 'harmony' && (!perks.harmonyAvailable || perks.harmonyLocked)) {
+          await this.commit(engine.setMode(s, me(), 'classic'));
+          throw new engine.GameError('صناديق التناغم لم تعد متاحة لهذا الروم، فرجعنا للعبة العادية');
         }
         if (engine.isFree(s) && !perks.freeAvailable) {
           await this.commit(engine.setSection(s, me(), 'general'));
@@ -446,7 +487,7 @@ export class GameRoom extends DurableObject<Env> {
       }
       case 'room:reset': {
         const s = state();
-        const next = engine.resetToLobby(s, me());
+        const next = engine.resetToLobby(s, me(), await this.harmonyOptions());
         for (const x of s.players) if (!next.players.some((y) => y.id === x.id)) this.dropPlayer(x.id);
         await this.commit(next);
         reply({ ok: true });
@@ -565,6 +606,11 @@ export class GameRoom extends DurableObject<Env> {
     return CARD_IDS.filter((c) => !s.disabledCards.includes(c));
   }
 
+  /** Where the harmony boxes draw their categories from (the owner's list, or the game's own). */
+  private async harmonyOptions(): Promise<engine.HarmonyOptions> {
+    return { pool: harmonyPool(await this.settings.get()) };
+  }
+
   /** What the room's owner has unlocked. With accounts off, everything is free and unlimited. */
   private async perks(): Promise<Perks> {
     const s = await this.settings.get();
@@ -592,6 +638,8 @@ export class GameRoom extends DurableObject<Env> {
       // What phones need for this room's section (its things and the questions): /api/content/<section>.
       contentVersion: sectionContentVersion(engine.sectionOfGame(this.data?.state ?? {})),
       botAvailable: s.botEnabled !== false,
+      harmonyAvailable: s.harmonyEnabled !== false,
+      harmonyLocked: !paid && s.harmonyPaidOnly === true && !owned.includes('harmony'),
       look: { season: s.season ?? 'none', tvMode: s.tvMode ?? 'dark' },
     };
   }
@@ -637,7 +685,7 @@ export class GameRoom extends DurableObject<Env> {
    * line, instead of on every move: a round used to write about a hundred times.
    */
   private writeLiveRow(phase: string, players: number, online: number, screens: number) {
-    const stage = phase === 'asking' || phase === 'guessing' ? 'playing' : phase;
+    const stage = phase === 'asking' || phase === 'guessing' || phase === 'writing' || phase === 'revealing' ? 'playing' : phase;
     const key = `${stage}|${players}|${screens}`;
     const now = Date.now();
     const last = this.liveRow;
