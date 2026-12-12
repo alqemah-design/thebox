@@ -33,6 +33,9 @@
 /privacy
   Cache-Control: no-cache
 
+/contact
+  Cache-Control: no-cache
+
 /how-to-play
   Cache-Control: no-cache
 

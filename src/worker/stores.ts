@@ -685,3 +685,58 @@ export class D1Screens {
     return this.db.prepare('DELETE FROM screen_pairs WHERE created_at < ?').bind(this.now() - 2 * PAIR_TTL_MS).run();
   }
 }
+
+/* ---------------- Messages from the «راسلنا» page ---------------- */
+
+export interface ContactRow {
+  id: number;
+  createdAt: number;
+  topic: string;
+  name: string;
+  email: string;
+  message: string;
+  status: 'new' | 'done';
+  mailed: boolean;
+}
+
+export class D1Messages {
+  constructor(private db: D1Database, private now = () => Date.now()) {}
+
+  async add(m: { topic: string; name: string; email: string; message: string }): Promise<number> {
+    const row = await this.db
+      .prepare('INSERT INTO contact_messages (created_at, topic, name, email, message) VALUES (?, ?, ?, ?, ?) RETURNING id')
+      .bind(this.now(), m.topic, m.name, m.email, m.message)
+      .first<{ id: number }>();
+    return row?.id ?? 0;
+  }
+
+  async markMailed(id: number) {
+    await this.db.prepare('UPDATE contact_messages SET mailed = 1 WHERE id = ?').bind(id).run();
+  }
+
+  async list(status: 'new' | 'done' | 'all', limit = 200): Promise<ContactRow[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT id, created_at, topic, name, email, message, status, mailed FROM contact_messages
+         ${status === 'all' ? '' : 'WHERE status = ?2'} ORDER BY created_at DESC, id DESC LIMIT ?1`,
+      )
+      .bind(...(status === 'all' ? [limit] : [limit, status]))
+      .all<{ id: number; created_at: number; topic: string; name: string; email: string; message: string; status: 'new' | 'done'; mailed: number }>();
+    return results.map((r) => ({ id: r.id, createdAt: r.created_at, topic: r.topic, name: r.name, email: r.email, message: r.message, status: r.status, mailed: !!r.mailed }));
+  }
+
+  async counts(): Promise<{ new: number; done: number }> {
+    const { results } = await this.db.prepare('SELECT status, COUNT(*) AS n FROM contact_messages GROUP BY status').all<{ status: string; n: number }>();
+    const c = { new: 0, done: 0 };
+    for (const r of results) if (r.status === 'new' || r.status === 'done') c[r.status] = r.n;
+    return c;
+  }
+
+  async setStatus(id: number, status: 'new' | 'done'): Promise<boolean> {
+    return (await this.db.prepare('UPDATE contact_messages SET status = ? WHERE id = ?').bind(status, id).run()).meta.changes === 1;
+  }
+
+  async remove(id: number): Promise<boolean> {
+    return (await this.db.prepare('DELETE FROM contact_messages WHERE id = ?').bind(id).run()).meta.changes === 1;
+  }
+}

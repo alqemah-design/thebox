@@ -4,7 +4,8 @@
 //   (WebSite, WebApplication, FAQPage). The app replaces #root when it starts, as before.
 // - /admin, /setup and /tv get their own copy of the empty page (Cloudflare serves admin.html for
 //   /admin), marked noindex, so they neither show the landing page for a moment nor get indexed.
-// - /privacy gets its own title and description.
+// - /privacy and /contact get their own title and description (their text is in the HTML; the
+//   contact form's button waits for the app, which sends the message).
 // - The guide pages (client/src/InfoPages.tsx: /how-to-play, /sections/…, /free-play, /harmony,
 //   /tv-guide, /about) are written as plain pages with their own title, description, preview
 //   picture and breadcrumb, without the game's script.
@@ -18,7 +19,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 const SITE = (process.env.SITE_URL ?? 'https://albox.fun').replace(/\/+$/, '');
-// Public facts about the site: accounts (sameAs), contact email, approved prices (empty = left out).
+// Public facts about the site: accounts (sameAs), the maker, approved prices (empty = left out).
 const config = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
 const dist = new URL('../dist/', import.meta.url);
 const shell = readFileSync(new URL('index.html', dist), 'utf8');
@@ -36,7 +37,13 @@ try {
   // The privacy page and the «not found» page as plain HTML too (search engines read them without the app).
   const { PrivacyPage } = await vite.ssrLoadModule('/src/Privacy.tsx');
   const { NotFoundPage } = await vite.ssrLoadModule('/src/NotFound.tsx');
-  other = { privacy: renderToStaticMarkup(h(PrivacyPage)), notFound: renderToStaticMarkup(h(NotFoundPage)) };
+  const { ContactPage } = await vite.ssrLoadModule('/src/Contact.tsx');
+  other = {
+    privacy: renderToStaticMarkup(h(PrivacyPage)),
+    notFound: renderToStaticMarkup(h(NotFoundPage)),
+    // Sending needs the app: the button stays disabled until it starts (no plain form submission).
+    contact: renderToStaticMarkup(h(ContactPage)).replace(/<button /g, '<button disabled="" '),
+  };
   // The guide pages (how to play, one per section, free play, harmony, TV, about): plain HTML only.
   const { INFO_PAGES, InfoPageView, GUIDE_PATHS } = await vite.ssrLoadModule('/src/InfoPages.tsx');
   info = INFO_PAGES.map((p) => ({ ...p, markup: renderToStaticMarkup(h(InfoPageView, { page: p })) }));
@@ -76,7 +83,6 @@ const organization = {
   alternateName: config.alternateName,
   url: `${SITE}/`,
   logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.webp`, width: 512, height: 512 },
-  ...(config.email ? { email: config.email } : {}),
   ...(config.sameAs.length ? { sameAs: config.sameAs } : {}),
 };
 // Prices only once the owner has approved them in site.config.json: a lone «free» offer would be
@@ -104,6 +110,7 @@ const structured = [
     screenshot: [
       { '@type': 'ImageObject', url: `${SITE}/icons/og.jpg`, width: 1200, height: 630, caption: 'لعبة الصندوق: صناديق اللاعبين والأسئلة' },
     ],
+    ...(config.maker ? { creator: { '@type': 'Organization', name: config.maker } } : {}),
     applicationCategory: 'GameApplication',
     genre: ['لعبة جماعية', 'لعبة أسئلة', 'لعبة عائلية'],
     operatingSystem: 'Web, Android, iOS',
@@ -142,6 +149,11 @@ write('privacy.html', page(shell, {
   desc: 'ما تحفظه لعبة الصندوق وما لا تحفظه، وشروط الاستخدام والاشتراك، وطريقة التواصل.',
   path: '/privacy',
 }).replace('<div id="root"></div>', `<div id="root">${other.privacy}</div>`));
+write('contact.html', page(shell, {
+  title: 'راسلنا · الصندوق',
+  desc: 'راسل فريق لعبة الصندوق: اقتراح لسؤال أو قسم جديد، أو مشكلة في اللعب، أو سؤال عن الاشتراك، أو طلب حذف حسابك وبياناتك.',
+  path: '/contact',
+}).replace('<div id="root"></div>', `<div id="root">${other.contact}</div>`));
 // Served by Cloudflare (and the Node server) with status 404 for any address that is not a page.
 write('404.html', page(shell, { title: 'الصفحة غير موجودة · الصندوق', noindex: true }).replace('<div id="root"></div>', `<div id="root">${other.notFound}</div>`));
 
@@ -205,6 +217,7 @@ const lastChange = (files) => {
 const sitemap = [
   { path: '/', files: ['client/src/Landing.tsx', 'client/index.html', 'content'], freq: 'weekly', priority: '1.0' },
   ...info.map((p) => ({ path: p.path, files: p.files, freq: 'monthly', priority: p.path.startsWith('/sections/') ? '0.7' : '0.8' })),
+  { path: '/contact', files: ['client/src/Contact.tsx'], freq: 'yearly', priority: '0.3' },
   { path: '/privacy', files: ['client/src/Privacy.tsx'], freq: 'monthly', priority: '0.3' },
 ];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -212,4 +225,4 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${sitemap.map((u) => `  <url><loc>${SITE}${u.path}</loc><lastmod>${lastChange(u.files)}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`).join('\n')}
 </urlset>
 `);
-console.log(`prerender: / (${Math.round(landing.markup.length / 1024)} KB of landing HTML, ${landing.faq.length} FAQ), /admin /setup /tv /privacy, ${info.length} guide pages, sitemap.xml`);
+console.log(`prerender: / (${Math.round(landing.markup.length / 1024)} KB of landing HTML, ${landing.faq.length} FAQ), /admin /setup /tv /privacy /contact, ${info.length} guide pages, sitemap.xml`);

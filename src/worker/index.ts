@@ -10,7 +10,8 @@ import { createSession, handleAdmin } from './admin';
 import { AdminAuth, AuthError } from './adminAuth';
 import type { Env } from './env';
 import { clientIp, json, SECURITY_HEADERS } from './http';
-import { D1Accounts, D1Content, D1Coupons, D1Gifts, D1Live, D1Orders, D1Packs, D1RateLimit, D1Reminders, D1Screens, D1Settings, PairError, ensureContent, knownSection, randomInt, sectionBundleJson } from './stores';
+import { ContactError, readContact } from '../shared/contact';
+import { D1Accounts, D1Content, D1Coupons, D1Gifts, D1Live, D1Messages, D1Orders, D1Packs, D1RateLimit, D1Reminders, D1Screens, D1Settings, PairError, ensureContent, knownSection, randomInt, sectionBundleJson } from './stores';
 import { publicOffer } from '../server/plans';
 import { createMailer, mailEnvFrom, MailError } from './mailer';
 import { ensureSchema } from './schema';
@@ -35,6 +36,7 @@ const RPC_LIMITS: Record<string, [number, number]> = {
   'pay:checkout': [5, 60_000],
   'pay:coupon': [10, 60_000],
   'gift:redeem': [5, 60_000],
+  'contact:send': [3, 10 * 60_000],
 };
 
 const normalizeCode = (raw: string | null) => String(raw ?? '').trim().toUpperCase().slice(0, 8);
@@ -260,7 +262,6 @@ const worker = {
                 announcement: st.announcement,
                 maintenance: st.maintenance,
                 checkout: pay.enabled(),
-                contactEmail: st.contactEmail,
                 offer: (({ packs, ...o }) => ({ ...o, packs: packs.filter((x) => packOnSale(st, x.section)) }))(publicOffer(st)),
                 look: { season: activeSeason(st), tvMode: st.tvMode ?? 'dark' },
               },
@@ -307,6 +308,29 @@ const worker = {
             const priceMinor = discounted(what.priceMinor, c.percent);
             return json({ ok: true, percent: c.percent, priceMinor, price: priceText(priceMinor, st.currency) });
           }
+          case 'contact:send': {
+            // The «راسلنا» page. The owner's address stays on the server: the message is stored for
+            // the admin panel and forwarded by email when mail is set up.
+            if (str(p.website, 200)) return json({ ok: true }); // a hidden field only robots fill in
+            const m = readContact(p);
+            if (!(await s.limits.take(`contact-day:${ip}`, 10, 24 * 60 * 60_000)) || !(await s.limits.take('contact-day:all', 300, 24 * 60 * 60_000))) {
+              return json({ ok: false, error: 'وصلتنا رسائل كثيرة اليوم، حاول غداً', code: 'rate_limited' });
+            }
+            const messages = new D1Messages(env.DB);
+            const id = await messages.add(m);
+            const st = await s.settings.get();
+            if (st.contactEmail) {
+              ctx.waitUntil(
+                (async () => {
+                  const mailer = await s.mailer();
+                  if (!mailer.ready) return;
+                  await mailer.sendContact(st.contactEmail, m, id);
+                  await messages.markMailed(id);
+                })().catch((err) => console.error('contact email failed', err instanceof Error ? err.message : err)),
+              );
+            }
+            return json({ ok: true });
+          }
           case 'gift:redeem': {
             const account = await s.accounts.fromToken(str(p.accountToken, 100));
             if (!account) throw new AccountError('سجّل دخولك بالبريد أولاً', 'unauthorized');
@@ -318,7 +342,7 @@ const worker = {
         }
       } catch (err) {
         if (err instanceof AccountError) return json({ ok: false, error: err.message, code: err.code });
-        if (err instanceof PaymentError || err instanceof MailError) return json({ ok: false, error: err.message });
+        if (err instanceof PaymentError || err instanceof MailError || err instanceof ContactError) return json({ ok: false, error: err.message });
         console.error(`${event} failed`, err);
         return json({ ok: false, error: event.startsWith('pay:') ? 'تعذّر بدء الدفع، حاول لاحقاً' : 'حدث خطأ غير متوقع' });
       }

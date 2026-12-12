@@ -7,7 +7,7 @@ import { FootballTab } from './AdminFootball';
 import { SectionTab } from './AdminSection';
 import { CitiesTab } from './AdminCities';
 import { TagSectionTab } from './AdminTagSection';
-import { LogTab, MailSecurityTab, RoomsTab, TimersTab } from './AdminOps';
+import { LogTab, MailSecurityTab, MessagesTab, RoomsTab, TimersTab } from './AdminOps';
 import { LookTab } from './AdminLook';
 import { HarmonyTab } from './AdminHarmony';
 import type { Season, TvMode } from '../../src/shared/look';
@@ -140,7 +140,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'look' | 'harmony' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates';
+type Tab = 'overview' | 'look' | 'harmony' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates' | 'messages';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
@@ -156,6 +156,7 @@ const TABS: [Tab, string][] = [
   ['look', '🎨 المظهر والروبوت'],
   ['timers', 'المؤقتات والاقتراحات'],
   ['rooms', 'الرومات'],
+  ['messages', '✉️ الرسائل'],
   ['log', 'سجل الأسئلة'],
   ['money', 'الربح والاشتراك'],
   ['plans', 'الخطط والأسعار'],
@@ -227,6 +228,7 @@ export function AdminPanel() {
           {tab === 'timers' && <TimersTab settings={data.settings} onSaved={load} />}
           {tab === 'rooms' && <RoomsTab />}
           {tab === 'log' && <LogTab />}
+          {tab === 'messages' && <MessagesTab />}
           {tab === 'updates' && <UpdatesTab settings={data.settings} onSaved={load} />}
           {tab === 'money' && <MoneyTab settings={data.settings} onSaved={load} mailerReady={data.checks?.mailer} />}
           {tab === 'plans' && <PlansTab settings={data.settings} onSaved={load} />}
@@ -467,7 +469,7 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
       <Field label="إعلان في الصفحة الرئيسية" help="عرض أو خبر يراه كل اللاعبين. اتركه فارغاً لإخفائه.">
         <textarea rows={2} maxLength={200} value={form.announcement} onChange={(e) => set('announcement', e.target.value)} placeholder="مثلاً: خصم ٥٠٪ على الاشتراك بمناسبة العيد 🎉" />
       </Field>
-      <Field label="بريد التواصل" help="يظهر للاعبين في صفحة الخصوصية والشروط (/privacy). بوابات الدفع تطلب وسيلة تواصل واضحة.">
+      <Field label="بريد التواصل" help="لا يظهر في الموقع: تصل إليه رسائل صفحة «راسلنا» (/contact) إن كان البريد مربوطاً، وتجدها كلها في تبويب «✉️ الرسائل».">
         <input dir="ltr" type="email" maxLength={254} value={form.contactEmail ?? ''} onChange={(e) => set('contactEmail', e.target.value)} placeholder="support@albox.fun" />
       </Field>
       <Toggle label="وضع الصيانة" help="يمنع إنشاء رومات جديدة، والجولات الجارية تكمل عادي" checked={form.maintenance} onChange={(v) => set('maintenance', v)} />

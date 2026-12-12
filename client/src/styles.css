@@ -648,6 +648,26 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .privacy-page h2 { font-size: 1.1rem; margin: 22px 0 6px; }
 .privacy-page ul { padding-inline-start: 1.2em; margin: 0; }
 .privacy-page li { margin-bottom: 6px; }
+/* «راسلنا» (/contact) */
+.contact-form { display: flex; flex-direction: column; gap: 14px; margin: 16px 0 8px; }
+.contact-form .field > span { font-weight: 700; }
+.contact-form select, .contact-form textarea {
+  width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid transparent; background: var(--card); font: inherit; font-size: 1.05rem; outline: none;
+}
+.contact-form textarea { resize: vertical; min-height: 140px; line-height: 1.7; }
+.contact-form :is(select, textarea):focus { border-color: var(--accent); }
+.contact-form .small { font-size: 0.85rem; margin: 0; }
+.contact-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.contact-sent { background: var(--card); border-radius: 16px; padding: 14px 16px; margin: 16px 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.contact-sent p { margin: 0; }
+/* Admin: messages from «راسلنا» */
+.message-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.message-card { background: var(--card); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; border-inline-start: 4px solid var(--accent); }
+.message-card.done { border-inline-start-color: transparent; opacity: 0.8; }
+.message-card p { margin: 0; }
+.message-head { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; align-items: baseline; }
+.message-from { overflow-wrap: anywhere; }
+.message-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; }
 .landing-footer a { color: inherit; display: inline-block; padding: 10px 6px; } /* a comfortable finger target */
 
 /* Guide pages (/how-to-play, /sections/…, /harmony…): plain HTML built by scripts/prerender.mjs */

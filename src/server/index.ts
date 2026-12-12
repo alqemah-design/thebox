@@ -164,7 +164,7 @@ if (PROD) {
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
   // The pages (as Cloudflare serves them: /admin → admin.html), and a real 404 for anything else.
   const pages: Record<string, string> = {
-    '/': 'index.html', '/admin': 'admin.html', '/setup': 'setup.html', '/tv': 'tv.html', '/privacy': 'privacy.html',
+    '/': 'index.html', '/admin': 'admin.html', '/setup': 'setup.html', '/tv': 'tv.html', '/privacy': 'privacy.html', '/contact': 'contact.html',
     ...Object.fromEntries(GUIDE_PATHS.map((p) => [p, `${p.slice(1)}.html`])),
   };
   app.get('*', (req, res) => {

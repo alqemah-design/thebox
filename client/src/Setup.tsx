@@ -174,7 +174,7 @@ export function SetupWizard() {
           <label className="setting"><span className="setting-text"><strong>رابط اللعبة</strong><small>يُستخدم في روابط الدعوة والدفع. يمكنك تغييره لاحقاً إلى https://albox.fun بعد ربط النطاق.</small></span>
             <input dir="ltr" type="url" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value.trim())} placeholder="https://albox.fun" aria-label="رابط اللعبة" />
           </label>
-          <label className="setting"><span className="setting-text"><strong>بريد التواصل (اختياري)</strong><small>يظهر للاعبين في صفحة الخصوصية والشروط</small></span>
+          <label className="setting"><span className="setting-text"><strong>بريد التواصل (اختياري)</strong><small>لا يظهر في الموقع: تصل إليه رسائل صفحة «راسلنا»</small></span>
             <input dir="ltr" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value.trim())} placeholder="support@albox.fun" aria-label="بريد التواصل" />
           </label>
         </section>

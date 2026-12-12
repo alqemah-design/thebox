@@ -1,9 +1,9 @@
 {
-  "_about": "Public facts about the site for search engines and the footer. sameAs: links to the game's own accounts (X, Instagram, TikTok, Snapchat, YouTube…), shown in the footer and in the Organization data; empty = hidden. email: the public contact address (empty = left out). offers: the approved prices, e.g. {\"name\": \"اشتراك شهر\", \"price\": 29, \"currency\": \"SAR\"}; empty = no prices in the structured data.",
+  "_about": "Public facts about the site for search engines and the footer. sameAs: links to the game's own accounts (X, Instagram, TikTok, Snapchat, YouTube…), shown in the footer and in the Organization data; empty = hidden. maker: who makes the game, shown on /about and as the creator in the structured data; empty = left out. offers: the approved prices, e.g. {\"name\": \"اشتراك شهر\", \"price\": 29, \"currency\": \"SAR\"}; empty = no prices in the structured data. The contact email is not here on purpose: players write through /contact, and the address is set in the admin panel.",
   "name": "الصندوق",
   "alternateName": "Albox",
   "url": "https://albox.fun",
-  "email": "",
+  "maker": "HueMood",
   "sameAs": [],
   "offers": []
 }

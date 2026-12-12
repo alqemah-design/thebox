@@ -21,6 +21,7 @@ export const PAGES = {
   tvGuide: '/tv-guide',
   about: '/about',
   privacy: '/privacy',
+  contact: '/contact',
 } as const;
 
 /** Each section's own page. */
@@ -293,6 +294,7 @@ const FOOTER_LINKS: { href: string; text: string }[] = [
   { href: PAGES.harmony, text: 'صناديق التناغم' },
   { href: PAGES.tvGuide, text: 'اللعب على التلفزيون' },
   { href: PAGES.about, text: 'عن الصندوق' },
+  { href: PAGES.contact, text: 'راسلنا' },
   { href: PAGES.privacy, text: 'الخصوصية والشروط' },
 ];
 
