@@ -87,6 +87,7 @@ export interface Settings {
   reminderEmails?: boolean;
   /** Seasonal theme, the TV's mode, and the computer player (AdminLook.tsx). */
   season?: Season;
+  seasonAuto?: boolean;
   tvMode?: TvMode;
   botEnabled?: boolean;
   /** «🤝 صناديق التناغم» (AdminHarmony.tsx). */
