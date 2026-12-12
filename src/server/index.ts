@@ -1,4 +1,5 @@
 import express from 'express';
+import { activeSeason } from '../shared/look';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { createServer, type IncomingMessage } from 'node:http';
 import path from 'node:path';
@@ -65,7 +66,7 @@ const publicConfig = () => {
     maintenance: s.maintenance,
     /** Online checkout is ready (provider, key and price set). */
     checkout: payments.enabled(),
-    look: { season: s.season, tvMode: s.tvMode },
+    look: { season: activeSeason(s), tvMode: s.tvMode },
   };
 };
 const mailer = createMailer(config.mailer);
@@ -252,7 +253,7 @@ function perks(room: Room): Perks {
     harmonyAvailable: s.harmonyEnabled !== false,
     harmonyLocked: !paid && s.harmonyPaidOnly === true,
     harmonySeconds: s.harmonySeconds ?? 30,
-    look: { season: s.season, tvMode: s.tvMode },
+    look: { season: activeSeason(s), tvMode: s.tvMode },
   };
 }
 

@@ -1097,3 +1097,5 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .harmony-results.on-tv .logo { display: none; }
 .harmony-results.on-tv { gap: 1.5vh 2vw; }
 .harmony-results.on-tv .harmony-title { padding: 0.6vh 1vw; }
+.season-choices .choice:disabled { opacity: 0.45; cursor: not-allowed; }
+.season-next { margin: 6px 0 0; padding-inline-start: 1.2em; display: flex; flex-direction: column; gap: 4px; }

@@ -118,6 +118,8 @@ export interface Settings {
   mailFrom: string;
   /** Seasonal theme every player and TV sees ("none" = the usual look). Switched by hand for now. */
   season: Season;
+  /** The theme follows the calendar (Ramadan, the Eids, the national day, summer): look.ts activeSeason. */
+  seasonAuto: boolean;
   /** The TV screen's mode: dark (as before), light, or following the TV's own setting. */
   tvMode: TvMode;
   /** «🤖 الروبوت»: a computer player the host can add to small rooms (fewer than 4 people). */
@@ -212,6 +214,7 @@ export const DEFAULTS: Settings = {
   mailApiKey: '',
   mailFrom: '',
   season: 'none',
+  seasonAuto: false,
   tvMode: 'dark',
   botEnabled: true,
   harmonyEnabled: true,
@@ -407,6 +410,9 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   if ('season' in patch) {
     if (!isSeason(patch.season)) throw new SettingsError(`الثيم غير معروف (${SEASONS.join('، ')})`);
     next.season = patch.season;
+  }
+  if ('seasonAuto' in patch) {
+    next.seasonAuto = patch.seasonAuto === true;
   }
   if ('tvMode' in patch) {
     if (!isTvMode(patch.tvMode)) throw new SettingsError(`مظهر التلفاز غير معروف (${TV_MODES.join('، ')})`);

@@ -1,6 +1,7 @@
 // GameRoom Durable Object: one object per room code. Holds the room's state, its players'
 // WebSockets (Hibernation API) and its timers (one storage alarm). This is the Cloudflare
 // counterpart of the room handling in src/server/index.ts and keeps the same event contract.
+import { activeSeason } from '../shared/look';
 import { DurableObject } from 'cloudflare:workers';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, enabledItems, enabledQuestions, refreshDatedAnswers, sectionPlayable } from '../shared/content';
 import * as engine from '../shared/gameEngine';
@@ -641,7 +642,7 @@ export class GameRoom extends DurableObject<Env> {
       harmonyAvailable: s.harmonyEnabled !== false,
       harmonyLocked: !paid && s.harmonyPaidOnly === true && !owned.includes('harmony'),
       harmonySeconds: s.harmonySeconds ?? 30,
-      look: { season: s.season ?? 'none', tvMode: s.tvMode ?? 'dark' },
+      look: { season: activeSeason(s), tvMode: s.tvMode ?? 'dark' },
     };
   }
 

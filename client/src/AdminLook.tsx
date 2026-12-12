@@ -1,6 +1,6 @@
 // Admin panel: the game's look (seasonal theme, the TV's light or dark mode) and «🤖 الروبوت».
 import { useState } from 'react';
-import { SEASONS, SEASON_INFO, type Season, type TvMode } from '../../src/shared/look';
+import { SEASONS, SEASON_INFO, SEASON_TIME_ZONE, activeSeason, upcomingSeasons, type Season, type TvMode } from '../../src/shared/look';
 import { BOT_HUMANS_LIMIT, BOT_MAX } from '../../src/shared/gameEngine';
 import { api, Toggle, type Settings } from './Admin';
 
@@ -13,6 +13,10 @@ const TV_CHOICES: { id: TvMode; title: string; text: string }[] = [
 export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
   const [msg, setMsg] = useState('');
   const season: Season = settings.season ?? 'none';
+  const auto = settings.seasonAuto === true;
+  const now = activeSeason({ seasonAuto: true });
+  const next = upcomingSeasons(Date.now()).slice(0, 4);
+  const day = (t: number) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { timeZone: SEASON_TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' });
   const tvMode: TvMode = settings.tvMode ?? 'dark';
   const save = async (patch: Partial<Settings>, done: string) => {
     const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
@@ -25,8 +29,26 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
       <h2>🎨 الثيم الموسمي</h2>
       <p className="hint">
         يغيّر ألوان اللعبة ويضيف تحية وزينة خفيفة على الصفحة الرئيسية والتلفزيون، في الوضعين النهاري والليلي. يصل لكل اللاعبين خلال
-        ثوانٍ (ومن في روم يراه مع أول حركة). أطفئه بعد انتهاء المناسبة. التفعيل التلقائي حسب التاريخ يأتي لاحقاً.
+        ثوانٍ (ومن في روم يراه مع أول حركة). اختر واحداً بنفسك وأطفئه بعد المناسبة، أو فعّل «تلقائي حسب التاريخ».
       </p>
+      <Toggle
+        label="تلقائي حسب التاريخ"
+        help="العيدان (١–٣ شوال، و٩–١٣ ذو الحجة من يوم عرفة)، ورمضان، واليوم الوطني (٢٠–٢٤ سبتمبر)، والصيف (يوليو وأغسطس)، وفي غيرها المعتاد. حسب تقويم أم القرى وتوقيت السعودية، وقد يختلف عن رؤية الهلال بيوم"
+        checked={auto}
+        onChange={(v) => save({ seasonAuto: v }, v ? `صار الثيم تلقائياً: اليوم ${now === 'none' ? 'المعتاد 📦' : `${SEASON_INFO[now].name} ${SEASON_INFO[now].icon}`}` : 'رجع الاختيار يدوياً')}
+      />
+      {auto && (
+        <div className="hint" data-testid="season-auto-info">
+          <p>اليوم: <strong>{now === 'none' ? 'المعتاد 📦' : `${SEASON_INFO[now].icon} ${SEASON_INFO[now].name}`}</strong></p>
+          {next.length > 0 && (
+            <ul className="season-next">
+              {next.map((x) => (
+                <li key={x.from}>{SEASON_INFO[x.season].icon} {SEASON_INFO[x.season].name}: من {day(x.from)} إلى {day(x.to)}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <div className="method-choices season-choices" role="radiogroup" aria-label="الثيم الموسمي">
         {SEASONS.map((id) => {
           const info = id === 'none' ? null : SEASON_INFO[id];
@@ -35,10 +57,11 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
               key={id}
               type="button"
               role="radio"
-              aria-checked={season === id}
+              aria-checked={!auto && season === id}
               data-testid={`season-${id}`}
-              className={`choice ${season === id ? 'on' : ''}`}
+              className={`choice ${!auto && season === id ? 'on' : ''}`}
               data-season-preview={id}
+              disabled={auto}
               onClick={() => season !== id && save({ season: id }, info ? `تفعّل ثيم ${info.name} ${info.icon}` : 'رجعت اللعبة لمظهرها المعتاد')}
             >
               <strong>{info ? `${info.icon} ${info.name}` : '📦 المعتاد'}</strong>

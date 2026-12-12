@@ -33,3 +33,72 @@ export interface Look {
   season: Season;
   tvMode: TvMode;
 }
+
+/* ---------------- Automatic themes by date ---------------- */
+
+/**
+ * When the owner turns on «تلقائي حسب التاريخ», the theme follows the calendar in Saudi time:
+ * Eid al-Fitr (1–3 Shawwal) and Eid al-Adha (9–13 Dhu al-Hijjah, from the day of Arafah) → العيد;
+ * Ramadan → رمضان; 20–24 September → اليوم الوطني; July and August → الصيف; otherwise none.
+ * Hijri dates are the Umm al-Qura calendar (the official sighting may differ by a day).
+ */
+export const SEASON_TIME_ZONE = 'Asia/Riyadh';
+
+interface Day { hy: number; hm: number; hd: number; gm: number; gd: number }
+
+let hijri: Intl.DateTimeFormat | null | undefined;
+const gregorian = new Intl.DateTimeFormat('en-u-nu-latn', { timeZone: SEASON_TIME_ZONE, month: 'numeric', day: 'numeric' });
+
+/** The Umm al-Qura formatter, or null where the runtime does not have that calendar. */
+function hijriFormat(): Intl.DateTimeFormat | null {
+  if (hijri !== undefined) return hijri;
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: SEASON_TIME_ZONE, year: 'numeric', month: 'numeric', day: 'numeric' });
+    hijri = f.resolvedOptions().calendar === 'islamic-umalqura' ? f : null;
+  } catch {
+    hijri = null;
+  }
+  return hijri;
+}
+
+const parts = (f: Intl.DateTimeFormat, t: number) => Object.fromEntries(f.formatToParts(new Date(t)).map((p) => [p.type, Number(p.value)]));
+
+function dayOf(t: number): Day {
+  const g = parts(gregorian, t);
+  const h = hijriFormat();
+  const hp = h ? parts(h, t) : { year: 0, month: 0, day: 0 };
+  return { hy: hp.year, hm: hp.month, hd: hp.day, gm: g.month, gd: g.day };
+}
+
+/** The occasion on a given moment, or null on an ordinary day. */
+export function seasonOn(t: number): Exclude<Season, 'none' | 'festive'> | null {
+  const d = dayOf(t);
+  if ((d.hm === 10 && d.hd <= 3) || (d.hm === 12 && d.hd >= 9 && d.hd <= 13)) return 'eid';
+  if (d.hm === 9) return 'ramadan';
+  if (d.gm === 9 && d.gd >= 20 && d.gd <= 24) return 'national';
+  if (d.gm === 7 || d.gm === 8) return 'summer';
+  return null;
+}
+
+/** The theme everyone sees now: the owner's choice, or the calendar's when automatic is on. */
+export function activeSeason(s: { season?: Season; seasonAuto?: boolean }, now: number = Date.now()): Season {
+  if (s.seasonAuto) return seasonOn(now) ?? 'none';
+  return s.season ?? 'none';
+}
+
+/** The next occasions from a moment (for the panel): each one's first and last day, in order. */
+export function upcomingSeasons(now: number, days = 400): { season: Exclude<Season, 'none' | 'festive'>; from: number; to: number }[] {
+  const out: { season: Exclude<Season, 'none' | 'festive'>; from: number; to: number }[] = [];
+  const DAY = 86_400_000;
+  let current = seasonOn(now);
+  let start = now;
+  for (let i = 1; i <= days; i++) {
+    const t = now + i * DAY;
+    const s = seasonOn(t);
+    if (s === current) continue;
+    if (current) out.push({ season: current, from: start, to: t - DAY });
+    current = s;
+    start = t;
+  }
+  return out;
+}

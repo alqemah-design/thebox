@@ -189,6 +189,28 @@ check('and the usual light colours', l.mode === 'light' && l.bg === '#f6f0e4', l
 if (shots) await light.screenshot({ path: `${shots}/look-light-plain.png` });
 await settings({ tvMode: 'dark' });
 
+// --- Automatic by date: the calendar wins over the owner's pick (an ordinary day here unless the test runs on an occasion) ---
+await settings({ season: 'festive' });
+await adminPage.reload();
+await adminPage.getByRole('tab', { name: '🎨 المظهر والروبوت' }).click();
+await adminPage.getByRole('switch', { name: /تلقائي حسب التاريخ/ }).click();
+await adminPage.getByText(/صار الثيم تلقائياً/).waitFor();
+st = (await admin('/overview')).settings;
+check('the panel turns automatic on', st.seasonAuto === true, st.seasonAuto);
+const info = (await adminPage.getByTestId('season-auto-info').textContent()) ?? '';
+check('it says what today is and lists the next occasions (Ramadan among them)', /اليوم:/.test(info) && /رمضان: من/.test(info), info);
+check('the manual choices are off while automatic is on', await adminPage.getByTestId('season-festive').isDisabled());
+if (shots) await adminPage.screenshot({ path: `${shots}/look-auto.png`, fullPage: true });
+const expected = await adminPage.evaluate(() => document.querySelector('[data-testid=season-auto-info] strong')?.textContent ?? '');
+await light.reload();
+await light.getByLabel('اسمك').waitFor();
+await sleep(500);
+l = await look(light);
+check('phones follow the calendar, not the owner\'s pick', /المعتاد/.test(expected) ? l.season === '' : l.season !== 'festive', { l, expected });
+await adminPage.getByRole('switch', { name: /تلقائي حسب التاريخ/ }).click();
+await adminPage.getByText('✅ رجع الاختيار يدوياً').waitFor();
+await settings({ season: 'none' });
+
 check('no page errors', errors.length === 0, errors);
 for (const c of [T, A, B, C, D, E]) c.close();
 await browser.close();

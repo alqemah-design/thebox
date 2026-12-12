@@ -1,5 +1,6 @@
 // Cloudflare Worker entry: static site, room creation, the room WebSocket, account sign-in,
 // payments and the admin API. Each room lives in its own GameRoom Durable Object.
+import { activeSeason } from '../shared/look';
 import { AccountError, type AccountView } from '../server/accountsCore';
 import { discounted, priceText } from '../server/plans';
 import { PaymentError } from '../server/payments/providers';
@@ -261,7 +262,7 @@ const worker = {
                 checkout: pay.enabled(),
                 contactEmail: st.contactEmail,
                 offer: (({ packs, ...o }) => ({ ...o, packs: packs.filter((x) => packOnSale(st, x.section)) }))(publicOffer(st)),
-                look: { season: st.season ?? 'none', tvMode: st.tvMode ?? 'dark' },
+                look: { season: activeSeason(st), tvMode: st.tvMode ?? 'dark' },
               },
               /** The app version deployed now, the one every device must run, and the content version. */
               version: (await appVersion(env)).version,
