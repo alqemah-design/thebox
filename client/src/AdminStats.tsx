@@ -16,7 +16,9 @@ interface RoomRow {
   code: string; createdAt: number; lastAt: number; endedAt: number | null; players: number; maxPlayers: number; games: number;
   gamesFinished: number; playMs: number; questions: number; screens: number;
 }
-interface Report { days: number; totals: Totals; daily: DayRow[]; rooms: RoomRow[]; cards: { card: string; uses: number }[] }
+interface Report { days: number; totals: Totals; daily: DayRow[]; rooms: RoomRow[]; cards: { card: string; uses: number }[]; events?: Record<string, number> }
+
+const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : '—');
 
 const PERIODS: [number, string][] = [[1, 'اليوم'], [7, '٧ أيام'], [30, '٣٠ يوماً'], [0, 'الكل']];
 const OPEN_MS = 3 * 60 * 60 * 1000;
@@ -90,6 +92,21 @@ export function StatsTab() {
             مدة اللعب: من بدء الجولة إلى النتائج، بدون وقت الانتظار في اللوبي. الأيام بتوقيت السعودية.
             بدأ تسجيل هذه الأرقام مع هذا التحديث، فما لُعب قبله لا يظهر هنا.
           </p>
+
+          <h2>المشاركة والدعوة</h2>
+          {(() => {
+            const e = r.events ?? {};
+            const n = (k: string) => e[k] ?? 0;
+            const rooms = n('room_created:share') + n('room_created:guest') + n('room_created:direct');
+            return (
+              <div className="stat-grid" data-testid="share-stats">
+                <Stat label="نسبة المشاركة" value={pct(n('share_done'), t.gamesFinished)} hint={`${n('share_done')} مشاركة لـ ${t.gamesFinished} جولة اكتملت (كل لاعب يشارك يُحسب)`} />
+                <Stat label="ضغطوا «شارك النتيجة»" value={n('share_opened')} hint={`أكمل منهم ${n('share_done')} المشاركة أو الحفظ`} />
+                <Stat label="ضيوف فتحوا غرفة" value={pct(n('room_created:guest'), n('guest_seen'))} hint={`${n('room_created:guest')} من ${n('guest_seen')} ضيف رأى النتائج، وضغط الزر ${n('guest_cta')}`} />
+                <Stat label="رومات من رابط المشاركة" value={n('room_created:share')} hint={`من ${rooms} روم سُجّل مصدره`} />
+              </div>
+            );
+          })()}
 
           <h2>كروت المساعدة</h2>
           {r.cards.length === 0 ? <p className="muted">لم يُستخدم أي كرت في هذه الفترة.</p> : (
