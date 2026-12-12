@@ -1,17 +1,53 @@
-// Front page sections around the start card, and the short guided tour.
+// Front page sections around the start card, the site footer, and the short guided tour.
+// Every number here comes from content/ at build time (__SITE_STATS__, see src/shared/siteStats.ts).
 import { useEffect, useRef, useState } from 'react';
 import { SeasonRibbon } from './look';
 import { GiftBox } from './GiftBox';
+import { SECTION_LABELS } from '../../src/shared/sectionLabels';
+import { arNum, moreThan } from '../../src/shared/arNumbers';
+import type { SectionId } from '../../src/shared/types';
+import site from '../../site.config.json';
+
+const STATS = __SITE_STATS__;
+const TOTAL_ITEMS = moreThan(STATS.totalItems);
+const TOTAL_QUESTIONS = moreThan(STATS.totalQuestions);
+
+/** The public pages (footer and links between pages). */
+export const PAGES = {
+  home: '/',
+  howToPlay: '/how-to-play',
+  harmony: '/harmony',
+  freePlay: '/free-play',
+  tvGuide: '/tv-guide',
+  about: '/about',
+  privacy: '/privacy',
+} as const;
+
+/** Each section's own page. */
+export const sectionPage = (id: SectionId) => (id === 'free' ? PAGES.freePlay : `/sections/${id}`);
 
 /** Big hero at the top of the home page. */
 export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
   return (
     <header className="hero">
       <SeasonRibbon />
-      <h1 className="hero-logo">
-        <img src="/brand/logo-512.webp" alt="الصندوق" width={220} height={220} fetchPriority="high" />
-      </h1>
-      <p className="hero-tagline">لعبة أسئلة وتخمين جماعية للعائلة والأصدقاء: خبّئ شيئاً في صندوقك، اسأل بكلامك، واكشف صناديق الآخرين قبل أن يكشفوا صندوقك!</p>
+      <img
+        className="hero-logo"
+        src="/brand/logo-512.webp"
+        srcSet="/brand/logo-256.webp 256w, /brand/logo-400.webp 400w, /brand/logo-512.webp 512w"
+        sizes="220px"
+        alt="شعار لعبة الصندوق"
+        width={220}
+        height={220}
+        fetchPriority="high"
+      />
+      <h1 className="hero-title">لعبة الصندوق: لعبة أسئلة وتخمين جماعية للعائلة والأصدقاء</h1>
+      <p className="hero-tagline">
+        الصندوق لعبة جماعية بالعربي تجمع العائلة والأصدقاء أونلاين: كل لاعب يخبّئ شيئاً في صندوقه، وبالدور تسألون
+        أسئلة بكلامكم، والإجابة تظهر فوق كل صندوق، وآخر صندوق ما انكشف يفوز. من أمتع الألعاب الجماعية للعائلة في
+        السهرات والجمعات، وتلعبونها من الجوال بدون تحميل. فيها {TOTAL_ITEMS} شيء و{TOTAL_QUESTIONS} سؤال جاهز
+        في {arNum(STATS.sections)} أقسام، منها اللعب الحر اللي تكتبون فيه أي شيء تبونه.
+      </p>
       <ul className="hero-badges" aria-label="مزايا سريعة">
         <li>👨‍👩‍👧‍👦 من ٢ إلى ١٢ لاعباً</li>
         <li>📱 من الجوال بدون تحميل</li>
@@ -29,17 +65,59 @@ export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: 
 }
 
 const STEPS = [
-  { theme: 3, icon: '🔗', title: 'أنشئ روماً', text: 'وادعُ أهلك وأصحابك برابط أو كود من ٤ أحرف، كل واحد من جواله.' },
-  { theme: 4, icon: '🤫', title: 'خبّئ شيئاً', text: 'كل لاعب يكتب شيئاً ويخبّيه في صندوقه، بدون ما يشوفه أحد.' },
-  { theme: 5, icon: '❓', title: 'اسأل وخمّن', text: 'في دورك اكتب سؤالك بكلامك، والإجابة تظهر فوق كل صندوق. آخر صندوق مغلق يفوز!' },
+  {
+    theme: 3, icon: '🔗', title: 'أنشئ غرفة لعب (روم)',
+    text: 'اضغط «إنشاء روم جديد»، واكتب اسمك، واختر شخصيتك. بعدها أرسل الرابط أو الكود (٤ أحرف) لأهلك وأصحابك، وكل واحد يدخل من جواله.',
+  },
+  {
+    theme: 4, icon: '🤫', title: 'خبّئ شيئاً في صندوقك',
+    text: 'كل لاعب يختار شيئاً ويخبّيه في صندوقه بدون ما يشوفه أحد. ملعقة، أو جمل، أو لاعب مثل سالم الدوسري، حسب القسم اللي اخترتوه.',
+  },
+  {
+    theme: 5, icon: '❓', title: 'اسأل وخمّن',
+    text: 'في دورك اكتب سؤالك بكلامك مثل «ينأكل؟»، والإجابة تظهر فوق كل صندوق: نعم أو لا أو أحياناً. إذا عرفت وش في صندوق أحد خمّنه واكشفه، وآخر صندوق مغلق يفوز.',
+  },
 ];
 
+const MODES = [
+  {
+    icon: '🎁', title: 'الكلاسيكي', link: PAGES.howToPlay, linkText: 'طريقة لعب الكلاسيكي بالتفصيل',
+    text: 'كل واحد يخبّي شيئاً في صندوقه، والكل يحاول يكشف صناديق الباقين بالأسئلة والتخمين. الصندوق اللي ينكشف يطلع صاحبه، وآخر صندوق ما انكشف يفوز. الأنسب للجمعات الكبيرة.',
+  },
+  {
+    icon: '📦', title: 'تحدي الصندوق الواحد', link: `${PAGES.howToPlay}#challenge`, linkText: 'قواعد تحدي الصندوق الواحد',
+    text: 'اللعبة تخبّي شيئاً عشوائياً في صندوق واحد، والكل يسأل بالدور. أول من يخمّن صح يفوز، والتخمين الغلط يخسّرك دورك الجاي. سريع وممتع حتى للاعبَين فقط.',
+  },
+  {
+    icon: '🤝', title: 'صناديق التناغم', link: PAGES.harmony, linkText: 'تعرّف على صناديق التناغم',
+    text: `صناديق بفئات مثل «وجبة» و«لاعب» و«مدينة»، والكل يكتب أول شيء يجي في باله بنفس الوقت. كل ما تطابقت إجاباتكم زادت نقاطكم، وفي النهاية تعرفون مين أكثر اثنين أفكارهم متشابهة. فيها ${arNum(STATS.harmonyCategories)} فئة.`,
+  },
+];
+
+const SECTION_ORDER: SectionId[] = ['general', 'football', 'artists', 'cities', 'cars', 'brands', 'free'];
+/** One line per section for its card (the count is added from the content). */
+const SECTION_TEXT: Record<SectionId, string> = {
+  general: 'أشياء من البيت والمطبخ والسوق والحيوانات والأكل، من الملعقة والكبسة إلى سحاب البنطلون.',
+  football: 'لاعبون حاليون ومعتزلون من السعودية والعالم: الجنسية والنادي والمركز والبطولات.',
+  artists: 'مطربون وممثلون عرب وعالميون: البلد والمهنة والعمر وبداية المشوار.',
+  cities: 'عواصم دول العالم: القارة واللغة والبحر وعدد السكان.',
+  cars: 'موديلات السيارات المعروفة: الشركة والبلد والشكل والفئة والمحرك.',
+  brands: 'ماركات سعودية وعالمية: المجال والبلد والسعر والشعار.',
+  free: 'اكتب أي شيء تخبّيه واسأل أي سؤال، واللاعبون يجاوبون عن صناديقهم بأنفسهم.',
+};
+
+const sectionCount = (id: SectionId) => {
+  if (id === 'free') return 'بلا حدود: أنتم تكتبون الأشياء والأسئلة';
+  const one = SECTION_LABELS[id].one;
+  return `${arNum(STATS.items[id])} ${id === 'general' ? 'شيء' : one} و${arNum(STATS.questions[id])} سؤال`;
+};
+
 const FEATURES = [
-  { icon: '⚽', title: 'قسم كرة القدم', text: 'خبّئ لاعباً حالياً أو معتزلاً، واسأل عن جنسيته وناديه ومركزه وبطولاته: من ميسي وسالم الدوسري إلى بيليه وماجد عبدالله.' },
+  { icon: '⚽', title: 'قسم كرة القدم', text: `خبّئ واحداً من ${arNum(STATS.items.football)} لاعباً حالياً أو معتزلاً، واسأل عن جنسيته وناديه ومركزه وبطولاته: من ميسي وسالم الدوسري إلى بيليه وماجد عبدالله.` },
   { icon: '🃏', title: 'كروت المساعدة', text: 'قبل كل جولة يسحب كل لاعب كرتاً سرياً: يحجب صندوقه، أو يقفله، أو يسكت لاعباً، أو يسأل سؤالاً سرياً.' },
   { icon: '📺', title: 'شاشة التلفزيون', text: 'اعرض اللعبة على التلفزيون أو اللابتوب ليتابعها الجميع، والكل يلعب من جواله.' },
   { icon: '🗣️', title: 'اسأل بلهجتك', text: '«ينأكل؟»، «فيه حديد؟»، «نلقاه في المطبخ؟»: اللعبة تفهم سؤالك وتختار الأقرب.' },
-  { icon: '🔥', title: 'أكثر من ٢٨٠ شيئاً و١٧٠ سؤالاً', text: 'من الملعقة والجمل والكبسة إلى بذور البطيخ وسحاب البنطلون لمن يحب التحدي.' },
+  { icon: '🔥', title: `${TOTAL_ITEMS} شيء و${TOTAL_QUESTIONS} سؤال`, text: `في القسم العام وحده ${arNum(STATS.items.general)} شيء و${arNum(STATS.questions.general)} سؤال، من الملعقة والجمل والكبسة إلى بذور البطيخ لمن يحب التحدي.` },
   { icon: '📲', title: 'تطبيق على جوالك', text: 'ثبّت اللعبة على الشاشة الرئيسية وافتحها بلمسة، بدون متجر.' },
   { icon: '🔊', title: 'أصوات وحماس', text: 'نغمة واهتزاز عند دورك، وصوت لفتح الصناديق والفوز.' },
   { icon: '🏆', title: 'إحصائيات الجولات', text: 'ترتيب ونقاط لكل جولة، ومجموع لكل السهرة.' },
@@ -53,44 +131,64 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'ما هي لعبة الصندوق؟', a: 'لعبة أسئلة وتخمين جماعية بالعربي: كل لاعب يخبّئ شيئاً في صندوقه، وبالدور يسأل الجميع أسئلة بكلامهم، والإجابة تظهر فوق كل صندوق. من يُكشف صندوقه يخرج، وآخر صندوق مغلق يفوز.' },
   { q: 'كم عدد اللاعبين؟', a: 'من لاعبَين إلى ١٢ لاعباً في الروم الواحد، كل واحد من جواله.' },
   { q: 'هل أحتاج تحميل تطبيق؟', a: 'لا، اللعبة تعمل في متصفح الجوال مباشرة. ويمكنك تثبيتها على الشاشة الرئيسية لتفتحها بلمسة مثل أي تطبيق.' },
-  { q: 'هل اللعب مجاني؟', a: 'تبدأ اللعب مجاناً من المتصفح، ومن تدعوهم لا يحتاجون أي تسجيل.' },
+  { q: 'هل تعمل على الآيفون والأندرويد؟', a: 'نعم، تعمل على الآيفون والأندرويد والآيباد واللابتوب، في أي متصفح حديث مثل سفاري وكروم. ولا يحتاج أحد نفس نوع الجوال، فكل لاعب يدخل من جهازه.' },
+  { q: 'هل اللعب مجاني؟', a: 'نعم، تقدر تبدأ اللعب مجاناً من المتصفح، ومن تدعوهم يدخلون الروم مجاناً دائماً بدون أي تسجيل. وفيه اشتراك اختياري لصاحب الروم فقط إذا أراد مزايا أكثر.' },
+  { q: 'ما الفرق بين اللعب المجاني والاشتراك؟', a: 'اللعب المجاني يكفي لسهرة كاملة: تنشئ روماً وتدعو أهلك وأصحابك. والاشتراك لصاحب الروم فقط، ويفتح إنشاء رومات بلا حدود حتى ١٢ لاعباً، وكل الأقسام والمزايا التي عليها قفل 🔒. مدته ليلة أو أسبوع أو شهر أو سنة، والسعر يظهر قبل الدفع، ومن تدعوهم يلعبون مجاناً.' },
+  { q: 'هل نقدر نلعب وكل واحد في بيته؟', a: 'نعم، كل لاعب يدخل الروم من جواله أينما كان، والصناديق والأسئلة تظهر للجميع في نفس اللحظة. وللضحك والحماس شغّلوا مكالمة صوتية أو مكالمة فيديو جماعية وأنتم تلعبون.' },
+  { q: 'كيف أدعو أصدقائي؟', a: 'بعد ما تنشئ الروم يظهر لك كود من ٤ أحرف ورابط دعوة. أرسل الرابط في الواتساب أو أي محادثة، ومن يفتحه يكتب اسمه ويدخل مباشرة، أو يكتب الكود في صفحة اللعبة.' },
   { q: 'هل يمكن عرض اللعبة على التلفزيون؟', a: 'نعم، افتح albox.fun/tv على متصفح التلفزيون واكتب الرقم الظاهر من داخل اللعبة، فتظهر الصناديق والأسئلة على الشاشة الكبيرة والكل يلعب من جواله.' },
   { q: 'كم تستغرق الجولة؟', a: 'بين ١٠ و٢٥ دقيقة تقريباً حسب عدد اللاعبين، ويمكن لعب جولات متتالية في نفس الروم مع ترتيب ونقاط لكل السهرة.' },
   { q: 'هل تناسب الأطفال؟', a: 'نعم، هي لعبة عائلية: الأشياء من البيت والمطبخ والحيوانات والأكل، والأسئلة بسيطة، واللعبة تفهم السؤال بالفصحى أو باللهجة.' },
 ];
 
-/** Sections below the start card: how to play, modes, features, FAQ, final call to action. */
+/** Sections below the start card: how to play, modes, sections, features, when, FAQ, final call to action. */
 export function LandingSections({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
   return (
     <div className="landing-sections">
       <section className="landing-section" aria-labelledby="how">
-        <h2 id="how">كيف تلعب؟</h2>
+        <h2 id="how">كيف تلعب لعبة الصندوق؟</h2>
         <ol className="steps">
           {STEPS.map((s, i) => (
             <li key={s.title} className="step">
               <span className="step-num">{['١', '٢', '٣'][i]}</span>
-              <GiftBox theme={s.theme} size={58} tag={s.icon} />
-              <strong>{s.title}</strong>
+              <GiftBox theme={s.theme} size={58} tag={s.icon} preloadOpen={false} />
+              <h3>{s.title}</h3>
               <p>{s.text}</p>
             </li>
           ))}
         </ol>
+        <p className="section-more"><a href={PAGES.howToPlay}>اقرأ طريقة اللعب كاملة مع أمثلة ←</a></p>
       </section>
 
       <section className="landing-section" aria-labelledby="modes">
-        <h2 id="modes">طريقتان للعب</h2>
+        <h2 id="modes">طرق اللعب</h2>
         <div className="mode-cards">
-          <div className="mode-card">
-            <span className="mode-icon">🎁</span>
-            <strong>الكلاسيكي</strong>
-            <p>كل واحد يخبّي شيئاً في صندوقه، والكل يحاول كشف صناديق الباقين. آخر صندوق ما انكشف يفوز.</p>
-          </div>
-          <div className="mode-card">
-            <span className="mode-icon">📦</span>
-            <strong>تحدي الصندوق الواحد</strong>
-            <p>اللعبة تخبّي شيئاً عشوائياً في صندوق واحد، والكل يسأل بالدور. أول من يخمّن صح يفوز!</p>
-          </div>
+          {MODES.map((m) => (
+            <div key={m.title} className="mode-card">
+              <span className="mode-icon" aria-hidden>{m.icon}</span>
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+              <a href={m.link}>{m.linkText} ←</a>
+            </div>
+          ))}
         </div>
+      </section>
+
+      <section className="landing-section" aria-labelledby="sections">
+        <h2 id="sections">أقسام اللعبة</h2>
+        <p className="section-lead">اختاروا القسم في غرفة الانتظار قبل كل جولة، وكل قسم له أسئلته الخاصة.</p>
+        <ul className="section-cards">
+          {SECTION_ORDER.map((id) => (
+            <li key={id} className="section-card">
+              <a href={sectionPage(id)}>
+                <img src={`/sections/${id}.webp`} srcSet={`/sections/${id}-144.webp 144w, /sections/${id}.webp 224w`} sizes="72px" alt="" width={72} height={72} loading="lazy" decoding="async" />
+                <h3>{SECTION_LABELS[id].icon} {SECTION_LABELS[id].title}</h3>
+                <span className="section-count">{sectionCount(id)}</span>
+                <p>{SECTION_TEXT[id]}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="landing-section" aria-labelledby="features">
@@ -99,10 +197,29 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
           {FEATURES.map((f) => (
             <div key={f.title} className="feature">
               <span className="feature-icon" aria-hidden>{f.icon}</span>
-              <strong>{f.title}</strong>
+              <h3>{f.title}</h3>
               <p>{f.text}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="landing-section" aria-labelledby="when">
+        <h2 id="when">متى تلعبها؟</h2>
+        <div className="prose">
+          <p>
+            الصندوق يناسب أي جمعة فيها ناس يحبون الضحك والتحدي. في سهرات العائلة بعد العشاء، اعرضوا الروم على
+            <a href={PAGES.tvGuide}> شاشة التلفزيون</a> والكل يلعب من جواله، من الجد إلى أصغر واحد يعرف يكتب.
+          </p>
+          <p>
+            وفي جمعات العيد ورمضان بعد الفطور أو قبل السحور، جولة أو جولتين تكسر الروتين وتجمع الكبار والصغار على شاشة
+            وحدة. وفي الاستراحة مع الشباب، جربوا <a href={sectionPage('football')}>قسم اللاعبين</a> أو
+            <a href={sectionPage('cars')}> قسم السيارات</a> وشوفوا مين يعرف أكثر.
+          </p>
+          <p>
+            وفي الرحلات والطلعات والانتظار في المطار، يكفي الجوال وشبكته بدون أي تحميل. وإذا كل واحد في بيته أو في
+            مدينة ثانية، أرسلوا رابط الروم في القروب، وشغّلوا مكالمة جماعية، والعبوا كأنكم في مجلس واحد.
+          </p>
         </div>
       </section>
 
@@ -119,7 +236,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
       </section>
 
       <section className="landing-final">
-        <GiftBox theme={7} size={90} tag="🎉" />
+        <GiftBox theme={7} size={90} tag="🎉" preloadOpen={false} />
         <h2>جاهزين للسهرة؟</h2>
         <div className="hero-actions">
           <button className="btn primary hero-cta" onClick={onStart}>ابدأ اللعب الآن 🚀</button>
@@ -130,8 +247,71 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
         </div>
       </section>
 
-      <footer className="landing-footer">📦 الصندوق · لعبة عائلية عربية · <a href="/privacy">الخصوصية والشروط</a></footer>
+      <SiteFooter />
     </div>
+  );
+}
+
+/* ---------------- Footer ---------------- */
+
+const SOCIAL_NAMES: [RegExp, string][] = [
+  [/(^|\.)(x|twitter)\.com$/, 'إكس'],
+  [/(^|\.)instagram\.com$/, 'إنستغرام'],
+  [/(^|\.)tiktok\.com$/, 'تيك توك'],
+  [/(^|\.)snapchat\.com$/, 'سناب شات'],
+  [/(^|\.)(youtube\.com|youtu\.be)$/, 'يوتيوب'],
+  [/(^|\.)facebook\.com$/, 'فيسبوك'],
+  [/(^|\.)threads\.net$/, 'ثريدز'],
+  [/(^|\.)whatsapp\.com$/, 'واتساب'],
+  [/(^|\.)t\.me$/, 'تيليجرام'],
+];
+
+/** The game's own accounts (site.config.json sameAs), with a readable name. */
+export const SOCIAL_LINKS: { url: string; name: string }[] = (site.sameAs as string[]).flatMap((url) => {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    return [{ url, name: SOCIAL_NAMES.find(([re]) => re.test(host))?.[1] ?? host }];
+  } catch {
+    return [];
+  }
+});
+
+const FOOTER_SECTION_NAMES: Record<SectionId, string> = {
+  general: 'عشرين سؤال بالعربي',
+  football: 'تخمين لاعبي كرة القدم',
+  artists: 'تخمين الفنانين',
+  cities: 'الدول والعواصم',
+  cars: 'تخمين السيارات',
+  brands: 'تخمين الماركات',
+  free: 'اللعب الحر',
+};
+
+const FOOTER_LINKS: { href: string; text: string }[] = [
+  { href: PAGES.home, text: 'الرئيسية' },
+  { href: PAGES.howToPlay, text: 'طريقة اللعب' },
+  ...SECTION_ORDER.map((id) => ({ href: sectionPage(id), text: FOOTER_SECTION_NAMES[id] })),
+  { href: PAGES.harmony, text: 'صناديق التناغم' },
+  { href: PAGES.tvGuide, text: 'اللعب على التلفزيون' },
+  { href: PAGES.about, text: 'عن الصندوق' },
+  { href: PAGES.privacy, text: 'الخصوصية والشروط' },
+];
+
+/** Links to every public page (and the game's accounts, when there are any). */
+export function SiteFooter() {
+  return (
+    <footer className="landing-footer">
+      <nav aria-label="صفحات الموقع">
+        <ul className="footer-links">
+          {FOOTER_LINKS.map((l) => <li key={l.href}><a href={l.href}>{l.text}</a></li>)}
+        </ul>
+      </nav>
+      {SOCIAL_LINKS.length > 0 && (
+        <ul className="footer-social" aria-label="حساباتنا">
+          {SOCIAL_LINKS.map((l) => <li key={l.url}><a href={l.url} rel="me noopener" target="_blank">{l.name}</a></li>)}
+        </ul>
+      )}
+      <p>📦 الصندوق · لعبة عائلية عربية</p>
+    </footer>
   );
 }
 

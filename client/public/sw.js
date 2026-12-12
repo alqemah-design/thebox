@@ -22,8 +22,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.startsWith('/socket.io') || url.pathname.startsWith('/api/') || url.pathname === '/health') return;
 
-  // Built files have a content hash in their name: cache forever.
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')) {
+  // Built files have a content hash in their name, and the fonts never change: cache forever.
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/fonts/')) {
     event.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
