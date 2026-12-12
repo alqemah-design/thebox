@@ -15,6 +15,7 @@ import { call, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
 import { syncSection, useContentVersion } from './contentSync';
 import { SeasonDecor, SeasonRibbon, setLook } from './look';
+import { HarmonyResults, TvHarmony, TvHarmonyLobby } from './Harmony';
 
 type ScreenState = PublicState & { perks: Perks; serverNow: number };
 
@@ -148,7 +149,8 @@ export function PresenterScreen() {
       {s.phase === 'lobby' && <TvLobby s={s} />}
       {s.phase === 'hiding' && <TvHiding s={s} />}
       {(s.phase === 'asking' || s.phase === 'answering' || s.phase === 'guessing' || s.phase === 'judging') && (s.mode === 'challenge' ? <TvChallenge s={s} /> : <TvPlay s={s} />)}
-      {s.phase === 'finished' && <TvResults s={s} />}
+      {(s.phase === 'writing' || s.phase === 'revealing') && <TvHarmony s={s} />}
+      {s.phase === 'finished' && (s.mode === 'harmony' && s.harmony ? <section className="tv-results"><HarmonyResults s={s} tv /></section> : <TvResults s={s} />)}
 
       <div className="reactions" aria-hidden>
         {reactions.map((r) => (
@@ -243,6 +245,7 @@ function TvLobby({ s }: { s: ScreenState }) {
             </li>
           ))}
         </ul>
+        <TvHarmonyLobby s={s} />
         <p className="muted">المضيف يبدأ اللعبة من جواله</p>
       </div>
     </section>

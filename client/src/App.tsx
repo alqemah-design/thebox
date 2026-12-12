@@ -13,6 +13,7 @@ import { ANSWER_CHOICES, STATE_ICON, STATE_TEXT, answerOf, shortQuestion, thingO
 import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './account';
 import { sounds, useMuted, useWakeLock } from './feedback';
 import { GiftBox } from './GiftBox';
+import { HarmonyLobby, HarmonyResults, HarmonyReveal, HarmonyWriting } from './Harmony';
 import { InstallButton } from './install';
 import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
 import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './socket';
@@ -124,6 +125,8 @@ export function App() {
   if (!state) screen = <Home notify={notify} />;
   else if (state.phase === 'lobby') screen = <Lobby s={state} notify={notify} onLeave={leave} />;
   else if (state.phase === 'hiding') screen = <Hide s={state} offset={clockOffset} notify={notify} />;
+  else if (state.phase === 'writing') screen = <HarmonyWriting s={state} offset={clockOffset} notify={notify} />;
+  else if (state.phase === 'revealing') screen = <HarmonyReveal s={state} offset={clockOffset} notify={notify} />;
   else if (state.phase === 'finished') screen = <Results s={state} notify={notify} onLeave={leave} />;
   else if (state.mode === 'challenge') screen = <ChallengeGame s={state} offset={clockOffset} notify={notify} onLeave={leave} />;
   else screen = <Game s={state} offset={clockOffset} notify={notify} onLeave={leave} />;
@@ -232,6 +235,7 @@ function Home({ notify }: { notify: Notify }) {
     const bought = q.get('gift');
     const pack = q.get('pack');
     if (pay === 'success' && bought) setGiftBought(bought.slice(0, 20));
+    else if (pay === 'success' && pack === 'harmony') notify('✅ تم الدفع وفُتحت صناديق التناغم 🤝 لك للأبد. شكراً لك!');
     else if (pay === 'success' && pack && SECTION_LABELS[pack as SectionId]) notify(`✅ تم الدفع وفُتح قسم ${SECTION_LABELS[pack as SectionId].title} لك للأبد. شكراً لك!`);
     else if (messages[pay]) notify(messages[pay]);
     history.replaceState(null, '', '/');
@@ -450,7 +454,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
             )}
           </li>
         ))}
-        <BotSlot s={s} notify={notify} />
+        {s.mode !== 'harmony' && <BotSlot s={s} notify={notify} />}
         {s.players.length < MAX_PLAYERS && (
           <li className="slot">
             <span className="dots"><i /><i /><i /></span> بانتظار انضمام لاعبين… شارك الكود
@@ -463,9 +467,9 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
           onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }} />
       )}
       <AvatarSwitcher s={s} notify={notify} />
-      <SectionPicker s={s} notify={notify} packs={config?.offer?.packs.map((p) => p.section) ?? []} onBuy={(pack) => setPaywall({ pack })} />
-      <ModePicker s={s} notify={notify} />
-      <CardsToggle s={s} notify={notify} />
+      {s.mode !== 'harmony' && <SectionPicker s={s} notify={notify} packs={config?.offer?.packs.map((p) => p.section) ?? []} onBuy={(pack) => setPaywall({ pack })} />}
+      <ModePicker s={s} notify={notify} packs={config?.offer?.packs.map((p) => p.section) ?? []} onLocked={(pack) => setPaywall({ pack })} />
+      {s.mode === 'harmony' ? <HarmonyLobby s={s} notify={notify} /> : <CardsToggle s={s} notify={notify} />}
       {isHost && !s.perks?.presenterLocked ? (
         <TvCastButton s={s} notify={notify} />
       ) : (
@@ -1231,6 +1235,39 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
     const res = await call('room:reset');
     if (!res.ok) notify(res.error);
   };
+  const footer = (
+    <>
+      {s.hostId === s.you ? (
+        <button className="btn primary" onClick={again}>جولة جديدة 🔁</button>
+      ) : (
+        <p className="muted center">بانتظار المضيف لبدء جولة جديدة…</p>
+      )}
+      <button className="btn ghost" onClick={onLeave}>خروج</button>
+    </>
+  );
+
+  if (s.mode === 'harmony' && s.harmony) {
+    return (
+      <main className="screen">
+        <HarmonyResults s={s} />
+        {multi && (
+          <section className="stats-card" data-testid="series-stats">
+            <h3>كل الجولات ({s.series.gamesPlayed})</h3>
+            <ol className="stat-rows">
+              {board.map((t, i) => (
+                <li key={t.id} className={i === 0 ? 'win' : ''}>
+                  <span className="rank">{MEDALS[i] ?? i + 1}</span>
+                  <span className="who"><strong><Avatar a={t.avatar} size={28} /> {t.name}</strong><small>الأكثر تناغماً {t.wins} من {t.games}</small></span>
+                  <span className="points">{t.points}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        {footer}
+      </main>
+    );
+  }
 
   return (
     <main className="screen">
@@ -1321,12 +1358,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
         </section>
       )}
 
-      {s.hostId === s.you ? (
-        <button className="btn primary" onClick={again}>جولة جديدة 🔁</button>
-      ) : (
-        <p className="muted center">بانتظار المضيف لبدء جولة جديدة…</p>
-      )}
-      <button className="btn ghost" onClick={onLeave}>خروج</button>
+      {footer}
     </main>
   );
 }
@@ -1391,32 +1423,43 @@ function AvatarSwitcher({ s, notify }: { s: PublicState; notify: Notify }) {
 const MODES: { id: GameMode; icon: string; title: string; text: string }[] = [
   { id: 'classic', icon: '🎁', title: 'الكلاسيكي', text: 'كل لاعب يخبّي شيئاً في صندوقه، وآخر صندوق ما انكشف يفوز' },
   { id: 'challenge', icon: '📦', title: 'تحدي الصندوق الواحد', text: 'اللعبة تخبّي شيئاً عشوائياً في صندوق واحد، الكل يسأل بالدور، وأول من يخمّن صح يفوز. التخمين الخاطئ يخسّرك دورك القادم' },
+  { id: 'harmony', icon: '🤝', title: 'صناديق التناغم', text: 'صناديق بفئات (وجبة، لاعب، مدينة…) والكل يكتب أول ما يجي في باله. كم مرة بتتطابقون؟' },
 ];
 
-function ModePicker({ s, notify }: { s: PublicState; notify: Notify }) {
+function ModePicker({ s, notify, packs = [], onLocked }: { s: PublicState; notify: Notify; packs?: string[]; onLocked?: (pack?: string) => void }) {
   const isHost = s.hostId === s.you;
+  const harmonyLocked = !!s.perks?.harmonyLocked;
   const pick = async (mode: GameMode) => {
     if (!isHost || mode === s.mode) return;
+    if (mode === 'harmony' && harmonyLocked && onLocked) return onLocked(packs.includes('harmony') ? 'harmony' : undefined);
     const res = await call('room:mode', { mode });
-    if (!res.ok) notify(res.error);
+    if (!res.ok) {
+      if (res.code === 'payment_required' && onLocked) return onLocked();
+      notify(res.error);
+    }
   };
+  const shown = MODES.filter((m) => (m.id === 'harmony' ? !!s.perks?.harmonyAvailable || s.mode === 'harmony' : m.id === 'classic' || s.section !== 'free'));
   return (
-    <div className="modes" role="radiogroup" aria-label="نوع اللعب">
-      {MODES.filter((m) => m.id === 'classic' || s.section !== 'free').map((m) => (
-        <button
-          key={m.id}
-          role="radio"
-          aria-checked={s.mode === m.id}
-          className={`mode ${s.mode === m.id ? 'on' : ''}`}
-          disabled={!isHost}
-          onClick={() => pick(m.id)}
-        >
-          <span className="mode-icon">{m.icon}</span>
-          <strong>{m.title}</strong>
-          <small>{m.text}</small>
-        </button>
-      ))}
-      {s.section === 'free' && <p className="muted small center">في اللعب الحر: الكلاسيكي فقط</p>}
+    <div className={`modes ${shown.length === 3 ? 'three' : ''}`} role="radiogroup" aria-label="نوع اللعب">
+      {shown.map((m) => {
+        const locked = m.id === 'harmony' && harmonyLocked;
+        return (
+          <button
+            key={m.id}
+            role="radio"
+            aria-checked={s.mode === m.id}
+            className={`mode ${s.mode === m.id ? 'on' : ''} ${locked ? 'locked' : ''}`}
+            disabled={!isHost}
+            onClick={() => pick(m.id)}
+            data-testid={`mode-${m.id}`}
+          >
+            <span className="mode-icon">{m.icon}{locked && <span className="mode-lock" aria-hidden="true">🔒</span>}</span>
+            <strong>{m.title}{locked && <span className="sr-only"> (مقفل)</span>}</strong>
+            <small>{locked ? 'للمشتركين 🔒' : m.text}</small>
+          </button>
+        );
+      })}
+      {s.section === 'free' && s.mode !== 'harmony' && <p className="muted small center">في اللعب الحر: بدون تحدي الصندوق الواحد</p>}
       {!isHost && <p className="muted small center">المضيف يختار نوع اللعب</p>}
     </div>
   );

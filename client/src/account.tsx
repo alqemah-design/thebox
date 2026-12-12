@@ -1,7 +1,7 @@
 // Optional email accounts for room creators (enabled on the server with REQUIRE_ACCOUNT=true).
 import { useEffect, useState } from 'react';
 import { call } from './socket';
-import { SECTION_LABELS } from '../../src/shared/sectionLabels';
+import { packLabel } from '../../src/shared/sectionLabels';
 import type { SectionId } from '../../src/shared/types';
 import type { Look } from '../../src/shared/look';
 import { setLook } from './look';
@@ -140,7 +140,7 @@ export function AccountBar({ account, config, onLogout, onSubscribe }: { account
 }
 
 const sectionName = (id: string) => {
-  const l = SECTION_LABELS[id as SectionId];
+  const l = packLabel(id);
   return l ? `${l.icon} ${l.title}` : id;
 };
 

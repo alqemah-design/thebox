@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AccountStore } from '../src/server/accounts';
-import { DEFAULTS, SettingsError, SettingsStore, envDefaults, validate } from '../src/server/settings';
+import { DEFAULTS, SettingsError, SettingsStore, envDefaults, harmonyPool, timingsFrom, validate } from '../src/server/settings';
 
 const dirs: string[] = [];
 const tmp = () => {
@@ -132,5 +132,35 @@ describe('the look and the computer player', () => {
     const { season, tvMode, botEnabled, ...old } = DEFAULTS;
     const loaded = validate(old as Record<string, unknown>, DEFAULTS);
     expect([loaded.season, loaded.tvMode, loaded.botEnabled]).toEqual([season, tvMode, botEnabled]);
+  });
+});
+
+describe('«صناديق التناغم» settings', () => {
+  it('start free and on, 30 seconds a box, the game\'s own categories', () => {
+    expect([DEFAULTS.harmonyEnabled, DEFAULTS.harmonyPaidOnly, DEFAULTS.harmonySeconds, DEFAULTS.harmonyCategories]).toEqual([true, false, 30, null]);
+    expect(timingsFrom(DEFAULTS).harmonyWriteMs).toBe(30_000);
+  });
+  it('a box stays open 15–45 seconds', () => {
+    expect(validate({ harmonySeconds: 20 }, DEFAULTS).harmonySeconds).toBe(20);
+    expect(timingsFrom({ ...DEFAULTS, harmonySeconds: 45 }).harmonyWriteMs).toBe(45_000);
+    expect(() => validate({ harmonySeconds: 10 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ harmonySeconds: 60 }, DEFAULTS)).toThrow(SettingsError);
+  });
+  it('the owner\'s categories: one per line, cleaned, no repeats, 10 to 200', () => {
+    const ten = Array.from({ length: 10 }, (_, i) => `فئة ${i + 1}`);
+    expect(validate({ harmonyCategories: ['  وجبة  ', 'وجبة', ...ten].join('\n') }, DEFAULTS).harmonyCategories).toEqual(['وجبة', ...ten]);
+    expect(validate({ harmonyCategories: ten }, DEFAULTS).harmonyCategories).toEqual(ten);
+    expect(validate({ harmonyCategories: null }, DEFAULTS).harmonyCategories).toBeNull();
+    expect(() => validate({ harmonyCategories: ten.slice(0, 9) }, DEFAULTS)).toThrow('10 على الأقل');
+    expect(() => validate({ harmonyCategories: [...ten, 'ا'.repeat(25)] }, DEFAULTS)).toThrow('فئة طويلة');
+    expect(() => validate({ harmonyCategories: Array.from({ length: 201 }, (_, i) => `ف${i}`) }, DEFAULTS)).toThrow('200');
+    expect(harmonyPool(DEFAULTS)).toEqual([]);
+    expect(harmonyPool({ harmonyCategories: ten })).toEqual(ten);
+  });
+  it('settings saved before harmony existed: on, free, 30 seconds', () => {
+    const { harmonyEnabled, harmonyPaidOnly, harmonySeconds, harmonyCategories, ...old } = DEFAULTS;
+    const loaded = validate(old as Record<string, unknown>, DEFAULTS);
+    expect([loaded.harmonyEnabled, loaded.harmonyPaidOnly, loaded.harmonySeconds, loaded.harmonyCategories]).toEqual([harmonyEnabled, harmonyPaidOnly, harmonySeconds, harmonyCategories]);
+    expect(timingsFrom(old as typeof DEFAULTS).harmonyWriteMs).toBe(30_000);
   });
 });

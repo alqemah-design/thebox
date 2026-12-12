@@ -9,8 +9,8 @@ export const PLAN_NAMES: Record<PlanId, string> = { night: 'ليلة', week: 'أ
 /** Starting prices (in riyals) until the owner sets their own; the owner's old single price becomes the month. */
 export const SUGGESTED_PRICES: Record<PlanId, number> = { night: 9, week: 19, month: 29, year: 149 };
 
-/** Sections that can be sold on their own, once, for good. */
-export const PACK_SECTIONS = ['football', 'artists', 'cities', 'cars', 'brands'] as const;
+/** Sections (and «صناديق التناغم») that can be sold on their own, once, for good. */
+export const PACK_SECTIONS = ['football', 'artists', 'cities', 'cars', 'brands', 'harmony'] as const;
 export const SUGGESTED_PACK_PRICE = 19;
 
 /** Product ids in the App Store and Google Play, for the phone app (empty until it exists). */

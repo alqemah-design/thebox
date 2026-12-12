@@ -1012,3 +1012,88 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .player-list .bot-slot .btn { padding: 8px 14px; }
 .player-list li.bot .status { color: var(--muted); }
 .season-choices { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+/* ---------------- «🤝 صناديق التناغم» ---------------- */
+.modes.three .mode:last-of-type { grid-column: 1 / -1; }
+.mode.locked .mode-icon { position: relative; }
+.mode-lock { position: absolute; inset-inline-end: -14px; top: -6px; font-size: 0.9rem; }
+.harmony-setup { background: var(--card); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.harmony-setup h3 { text-align: center; font-size: 1.05rem; }
+.harmony-count { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.harmony-count .pick-chip { padding: 6px 14px; }
+.harmony-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.harmony-cat { width: 100%; display: flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--card2); border-radius: 12px; padding: 8px 10px; color: inherit; font: inherit; text-align: start; }
+.harmony-cat:disabled { opacity: 1; cursor: default; }
+.harmony-cat .n { background: var(--card2); border-radius: 99px; min-width: 26px; height: 26px; display: inline-grid; place-items: center; font-weight: 800; font-size: 0.8rem; }
+.harmony-cat [aria-hidden] { margin-inline-start: auto; font-size: 0.85rem; }
+.harmony-edit { display: flex; gap: 6px; align-items: center; }
+.harmony-edit input { flex: 1; }
+
+.harmony-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.harmony-steps { list-style: none; display: flex; gap: 6px; justify-content: center; margin: 0; padding: 0; flex-wrap: wrap; }
+.harmony-steps li { width: 12px; height: 12px; border-radius: 99px; background: var(--card2); }
+.harmony-steps li.done { background: var(--muted); }
+.harmony-steps li.now { background: var(--accent); transform: scale(1.3); }
+.harmony-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.harmony-cat-title { font-size: 1.8rem; text-align: center; color: var(--accent-ink); animation: pop 0.25s ease-out; overflow-wrap: anywhere; }
+.harmony-write { display: flex; gap: 8px; }
+.harmony-write input { flex: 1; font-size: 1.15rem; }
+.harmony-sent { background: var(--card); border: 1px solid var(--yes); border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.harmony-sent strong { overflow-wrap: anywhere; }
+.harmony-sent .link { align-self: center; }
+.harmony-who { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.harmony-who li { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 99px; padding: 3px 10px 3px 4px; font-size: 0.85rem; }
+.harmony-who li.done { box-shadow: inset 0 0 0 2px var(--yes); }
+.harmony-who li.offline { opacity: 0.55; }
+
+.harmony-groups { display: flex; flex-direction: column; gap: 8px; }
+.harmony-group { background: var(--card); border-radius: 14px; padding: 8px; border: 2px solid transparent; }
+.harmony-group.matched { border-color: var(--g); background: color-mix(in srgb, var(--g) 18%, var(--card)); }
+.harmony-group.blank { opacity: 0.6; }
+.harmony-group-head { font-weight: 800; font-size: 0.85rem; margin-bottom: 4px; display: flex; justify-content: space-between; }
+.harmony-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.harmony-answer { width: 100%; display: flex; align-items: center; gap: 8px; background: var(--bg2); border: 2px solid transparent; border-radius: 10px; padding: 5px 8px; color: inherit; font: inherit; text-align: start; }
+.harmony-answer:disabled { opacity: 1; cursor: default; }
+.harmony-answer.picked { border-color: var(--accent); }
+.harmony-answer .who { color: var(--muted); font-size: 0.8rem; min-width: 0; max-width: 35%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.harmony-answer strong { flex: 1; overflow-wrap: anywhere; }
+.harmony-scores { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.harmony-scores li { display: flex; align-items: center; gap: 5px; background: var(--card); border-radius: 99px; padding: 3px 10px 3px 4px; font-size: 0.85rem; }
+.harmony-scores li.me { box-shadow: inset 0 0 0 2px var(--accent); }
+.harmony-scores strong { color: var(--accent-ink); }
+
+.harmony-results { display: flex; flex-direction: column; gap: 12px; }
+.harmony-titles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.harmony-title { background: linear-gradient(135deg, var(--card2), var(--card)); border: 1px solid var(--accent); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.harmony-title > span { font-size: 1.8rem; }
+.harmony-title small { color: var(--muted); }
+.harmony-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.harmony-bars li { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; }
+.harmony-bars li > span:not(.bar) { flex: 0 1 45%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.harmony-bars .bar { flex: 1; min-width: 50px; height: 10px; background: var(--bg2); border-radius: 99px; overflow: hidden; }
+.harmony-bars strong { min-width: 42px; }
+.harmony-bars .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--yes)); border-radius: 99px; }
+.harmony-bars strong { text-align: end; }
+.harmony-recap summary { cursor: pointer; font-weight: 800; }
+.harmony-recap-box h4 { margin: 10px 0 6px; }
+
+.tv-harmony { flex: 1; display: flex; flex-direction: column; gap: 2vh; }
+.harmony-box.on-tv { flex-direction: row; justify-content: center; gap: 3vw; }
+.harmony-box.on-tv .tv-title { color: var(--accent-ink); }
+.harmony-who.on-tv li { font-size: 1.4em; padding: 6px 18px 6px 6px; }
+.tv-harmony-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2vw; align-items: start; }
+.harmony-groups.on-tv { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.harmony-groups.on-tv .harmony-answer { font-size: 1.3em; }
+.harmony-groups.on-tv .harmony-group-head { font-size: 1.1em; }
+.harmony-scores.on-tv { flex-direction: column; align-items: stretch; }
+.harmony-scores.on-tv li { font-size: 1.3em; justify-content: space-between; }
+.tv-results:has(> .harmony-results) { display: block; }
+.harmony-results.on-tv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2vw; align-items: start; }
+.harmony-results.on-tv > :is(.logo, h2, p) { grid-column: 1 / -1; }
+.harmony-results.on-tv .harmony-titles { grid-column: 1 / -1; }
+.tv-harmony-cats { background: var(--card); border-radius: var(--radius); padding: 1.5vh 1.5vw; margin: 1.5vh 0; }
+.tv-harmony-cats ol { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 0; padding-inline-start: 1.4em; }
+.harmony-list { width: 100%; font: inherit; line-height: 1.7; background: var(--bg2); color: var(--text); border: 1px solid var(--card2); border-radius: 12px; padding: 8px 10px; resize: vertical; }
+.harmony-results.on-tv .logo { display: none; }
+.harmony-results.on-tv { gap: 1.5vh 2vw; }
+.harmony-results.on-tv .harmony-title { padding: 0.6vh 1vw; }

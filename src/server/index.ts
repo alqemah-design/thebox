@@ -15,7 +15,7 @@ import * as engine from '../shared/gameEngine';
 import { botAct, botDue } from '../shared/bot';
 import { matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
-import type { GameState, Perks } from '../shared/types';
+import type { GameMode, GameState, Perks } from '../shared/types';
 import { AccountError, AccountStore } from './accounts';
 import { mountAdmin } from './admin';
 import { config } from './config';
@@ -24,7 +24,7 @@ import { createMailer } from './mailer';
 import { PaymentError } from './payments/providers';
 import { OrderStore } from './payments/fileStore';
 import { Payments } from './payments/service';
-import { SettingsStore } from './settings';
+import { SettingsStore, harmonyPool } from './settings';
 import { getRoom, newCode, newId, newToken, rooms, sweepRooms, type Room } from './rooms';
 
 const PORT = Number(process.env.PORT ?? 3001);
@@ -230,6 +230,9 @@ function clientIp(socket: Socket): string {
 
 const screenCount = (code: string) => io.sockets.adapter.rooms.get(`w:${code}`)?.size ?? 0;
 
+/** Where the harmony boxes draw their categories from (the owner's list, or the game's own). */
+const harmonyOptions = (): engine.HarmonyOptions => ({ pool: harmonyPool(settings.get()) });
+
 /** What the room's owner has unlocked. With accounts off, everything is free and unlimited. */
 function perks(room: Room): Perks {
   const s = settings.get();
@@ -246,6 +249,9 @@ function perks(room: Room): Perks {
     screens: screenCount(room.state.code),
     contentVersion: 0,
     botAvailable: s.botEnabled !== false,
+    harmonyAvailable: s.harmonyEnabled !== false,
+    harmonyLocked: !paid && s.harmonyPaidOnly === true,
+    harmonySeconds: s.harmonySeconds ?? 30,
     look: { season: s.season, tvMode: s.tvMode },
   };
 }
@@ -495,7 +501,50 @@ io.on('connection', (socket) => {
 
   on<{ mode: string }>('room:mode', (p, ack) => {
     const { room, me } = myRoom();
-    commit(room, engine.setMode(room.state, me, clean(p.mode, 20) as 'classic' | 'challenge'));
+    const mode = clean(p.mode, 20) as GameMode;
+    if (mode === 'harmony') {
+      if (!perks(room).harmonyAvailable) throw new engine.GameError('صناديق التناغم غير متاحة الآن');
+      if (perks(room).harmonyLocked) throw new AccountError('صناديق التناغم 🤝 متاحة للمشتركين', 'payment_required');
+    }
+    commit(room, engine.setMode(room.state, me, mode, harmonyOptions()));
+    ack({ ok: true });
+  });
+
+  // ----- «صناديق التناغم» -----
+
+  on<{ count: number }>('harmony:count', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.setHarmonyCount(room.state, me, p.count, harmonyOptions()));
+    ack({ ok: true });
+  });
+
+  on('harmony:shuffle', (_p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.shuffleHarmony(room.state, me, harmonyOptions()));
+    ack({ ok: true });
+  });
+
+  on<{ index: number; text: string }>('harmony:category', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.setHarmonyCategory(room.state, me, p.index, clean(p.text, 40)));
+    ack({ ok: true });
+  });
+
+  on<{ text: string }>('harmony:write', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.writeHarmony(room.state, me, clean(p.text, 80), Date.now()));
+    ack({ ok: true });
+  });
+
+  on('harmony:next', (_p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.nextHarmonyBox(room.state, me, Date.now()));
+    ack({ ok: true });
+  });
+
+  on<{ box: number; a: string; b: string }>('harmony:merge', (p, ack) => {
+    const { room, me } = myRoom();
+    commit(room, engine.mergeHarmony(room.state, me, p.box, clean(p.a, 120), clean(p.b, 120), Date.now()));
     ack({ ok: true });
   });
 
@@ -556,6 +605,11 @@ io.on('connection', (socket) => {
 
   on('game:start', (_p, ack) => {
     const { room, me } = myRoom();
+    const p0 = perks(room);
+    if (room.state.mode === 'harmony' && (!p0.harmonyAvailable || p0.harmonyLocked)) {
+      commit(room, engine.setMode(room.state, me, 'classic'));
+      throw new engine.GameError('صناديق التناغم لم تعد متاحة لهذا الروم، فرجعنا للعبة العادية');
+    }
     const next = engine.startGame(room.state, me, Date.now(), {
       allowHard: !perks(room).hardItemsLocked,
       // Automated tests only (needs both variables): a known item in the challenge box.
@@ -620,7 +674,7 @@ io.on('connection', (socket) => {
 
   on('room:reset', (_p, ack) => {
     const { room, me } = myRoom();
-    const next = engine.resetToLobby(room.state, me);
+    const next = engine.resetToLobby(room.state, me, harmonyOptions());
     for (const p of room.state.players) if (!next.players.some((x) => x.id === p.id)) dropPlayer(room, p.id);
     commit(room, next);
     ack({ ok: true });
