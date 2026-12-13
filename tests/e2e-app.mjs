@@ -82,6 +82,9 @@ const evil = await fetch(`${URL_BASE}/api/rpc/app:config`, { method: 'POST', hea
 check('other origins get no CORS', !evilPre.headers.get('access-control-allow-origin') && !evil.headers.get('access-control-allow-origin'));
 const plain = await fetch(`${URL_BASE}/api/rpc/app:config`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
 check('the website (same origin) is answered as before', !plain.headers.get('access-control-allow-origin') && (await plain.json()).ok);
+// The results-picture counters (share card) are sent from the app too.
+const ev = await fetch(`${URL_BASE}/api/event`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'capacitor://localhost' }, body: JSON.stringify({ name: 'share_opened' }) });
+check('share-card counters are accepted from the app', ev.ok && ev.headers.get('access-control-allow-origin') === 'capacitor://localhost', ev.status);
 
 // ---- The room socket accepts the app's origins only ----
 const made = await (await fetch(`${URL_BASE}/api/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json();

@@ -1,6 +1,7 @@
 // The phone app's native side (Capacitor plugins). Loaded only inside the app (see ./platform), so none
 // of this reaches the website. Every call is best effort: a missing plugin never breaks the game.
 import { App } from '@capacitor/app';
+import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { Network } from '@capacitor/network';
@@ -53,6 +54,26 @@ export async function shareLink(text: string, url: string): Promise<boolean> {
   } catch (err) {
     // Closing the sheet is not a failure.
     return /cancel/i.test(String((err as Error)?.message ?? err));
+  }
+}
+
+/**
+ * Share a picture (the results card) with the phone's share sheet: written to the app's cache first,
+ * since the native sheet takes files. «Save image» is in the sheet too.
+ */
+export async function shareImage(blob: Blob, name: string, text: string): Promise<'done' | 'cancelled' | 'failed'> {
+  try {
+    const data = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1] ?? '');
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(blob);
+    });
+    const { uri } = await Filesystem.writeFile({ path: name, data, directory: Directory.Cache });
+    await Share.share({ files: [uri], text, dialogTitle: 'شارك النتيجة' });
+    return 'done';
+  } catch (err) {
+    return /cancel/i.test(String((err as Error)?.message ?? err)) ? 'cancelled' : 'failed';
   }
 }
 

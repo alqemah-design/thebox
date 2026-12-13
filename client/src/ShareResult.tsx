@@ -7,6 +7,7 @@ import { ITEMS_BY_ID } from '../../src/shared/content';
 import { renderShareCard, shareCardData, SHARE_URL } from './shareCard';
 import { thingOf } from './things';
 import { track } from './track';
+import { isNative } from './platform';
 
 type Notify = (msg: string) => void;
 
@@ -46,7 +47,13 @@ export function ShareResult({ s, notify }: { s: PublicState; notify: Notify }) {
     track('share_opened');
     const file = new File([blob], 'albox-result.png', { type: 'image/png' });
     try {
-      if (navigator.canShare?.({ files: [file] })) {
+      if (isNative) {
+        // The app: the phone's own share sheet (it has «Save image» too).
+        const { shareImage } = await import('./native');
+        const r = await shareImage(blob, file.name, SHARE_TEXT);
+        if (r === 'done') track('share_done');
+        else if (r === 'failed') notify('تعذّرت مشاركة الصورة، حاول مرة أخرى');
+      } else if (navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], text: SHARE_TEXT });
           track('share_done');
