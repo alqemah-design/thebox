@@ -18,24 +18,50 @@ const title = home.text.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
 check('home: title says what the game is', title.includes('لعبة جماعية') && title.includes('الصندوق'), title);
 check('home: canonical link', home.text.includes('<link rel="canonical" href="https://albox.fun/"'));
 check('home: not noindex', !home.text.includes('noindex'));
-check('home: landing content is in the HTML', ['<h1', 'كيف تلعب؟', 'طريقتان للعب', 'أسئلة شائعة', 'كم عدد اللاعبين؟'].every((t) => home.text.includes(t)));
+check('home: landing content is in the HTML', ['<h1', 'كيف تلعب لعبة الصندوق؟', 'طرق اللعب', 'أقسام اللعبة', 'متى تلعبها؟', 'أسئلة شائعة', 'كم عدد اللاعبين؟'].every((t) => home.text.includes(t)));
+const body = home.text.split('<body>')[1] ?? '';
+const h1s = [...body.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]);
+// The heading the owner chose: «لعبة الصندوق: لعبة أسئلة وتخمين جماعية للعائلة والأصدقاء» (text, not the logo).
+check('home: one text H1 about a group game (no picture inside)', h1s.length === 1 && !h1s[0].includes('<img') && h1s[0].includes('لعبة الصندوق') && h1s[0].includes('لعبة') && h1s[0].includes('جماعية'), h1s);
+check('home: the logo has its own alt text', body.includes('alt="شعار لعبة الصندوق"') && /srcset="\/brand\/logo-256\.webp 256w,[^"]*\/brand\/logo-512\.webp 512w" sizes="220px"/i.test(body));
+const desc = home.text.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+check(`home: description starts with the name, ${desc.length} characters (at most 160)`, desc.startsWith('لعبة الصندوق') && desc.length <= 160 && desc.length >= 120 && ['لعبة جماعية', 'العائلة والأصدقاء', 'من الجوال بدون تحميل'].every((t) => desc.includes(t)), desc);
+const visible = body.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ');
+const words = visible.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+check(`home: ${words} words of text (at least 900)`, words >= 900, words);
+const internal = new Set([...body.matchAll(/<a [^>]*href="(\/[^"#]*)/g)].map((m) => m[1]));
+check(`home: ${internal.size} different internal links (at least 8)`, internal.size >= 8, [...internal]);
+check('home: bold text only in a few places (at most 8)', (body.match(/<(b|strong)[ >]/g) ?? []).length <= 8);
+check('home: no Google Fonts (the font is served by the site)', !home.text.includes('fonts.googleapis.com') && home.text.includes('/fonts/cairo-arabic.woff2'));
+const stats = body.match(/أكثر من ([٠-٩]+) شيء/);
+check('home: the number of things is counted from the content', !!stats, stats?.[0]);
 const blocks = [...home.text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 const types = blocks.map((b) => b['@type']);
-check('home: structured data WebSite, WebApplication, FAQPage', ['WebSite', 'WebApplication', 'FAQPage'].every((t) => types.includes(t)), types);
+check('home: structured data WebSite, Organization, WebApplication, FAQPage', ['WebSite', 'Organization', 'WebApplication', 'FAQPage'].every((t) => types.includes(t)), types);
+const org = blocks.find((b) => b['@type'] === 'Organization');
+check('home: Organization has name, alternate name, address and logo', org?.name === 'الصندوق' && org.alternateName === 'Albox' && org.url === 'https://albox.fun/' && /\/brand\/logo-512\.webp$/.test(org.logo?.url ?? ''), org);
+const app = blocks.find((b) => b['@type'] === 'WebApplication');
+check('home: WebApplication is published by the Organization, with a screenshot and no lone free offer', app?.publisher?.['@id'] === org?.['@id'] && app.screenshot?.length > 0 && !(app.offers && [].concat(app.offers).every((o) => o.price === '0')), app);
+check('home: no ratings or reviews in the structured data', !/aggregateRating|"review"/.test(JSON.stringify(blocks)));
 const faq = blocks.find((b) => b['@type'] === 'FAQPage');
-check('home: every FAQ answer is also on the page', faq?.mainEntity.length >= 5 && faq.mainEntity.every((q) => home.text.includes(q.name)), faq?.mainEntity.length);
+check('home: every FAQ question and answer is also on the page, word for word', faq?.mainEntity.length >= 7 && faq.mainEntity.length <= 11 && faq.mainEntity.every((q) => home.text.includes(`<summary>${q.name}</summary>`) && home.text.includes(`<p>${q.acceptedAnswer.text}</p>`)), faq?.mainEntity.length);
 check('home: buttons wait for the app', !/<button (?!disabled)/.test(home.text.split('<div id="root">')[1] ?? ''));
 
 // --- Crawling files ---
 const robots = await raw('/robots.txt');
 check('robots.txt: keeps /admin, /setup and /api out, points to the sitemap', robots.status === 200 && /Disallow: \/admin/.test(robots.text) && /Disallow: \/setup/.test(robots.text) && /Disallow: \/api\//.test(robots.text) && /Sitemap: https:\/\/albox\.fun\/sitemap\.xml/.test(robots.text), robots.text);
+const favicon = await raw('/favicon.ico');
+check('/favicon.ico is there', favicon.status === 200, favicon.status);
+const font = await raw('/fonts/cairo-arabic.woff2');
+check('the Cairo font is served by the site', font.status === 200 && /font\/woff2|octet-stream/.test(font.type), [font.status, font.type]);
 const sitemap = await raw('/sitemap.xml');
 check('sitemap.xml: lists / and /privacy', sitemap.status === 200 && sitemap.text.includes('<loc>https://albox.fun/</loc>') && sitemap.text.includes('<loc>https://albox.fun/privacy</loc>'), sitemap.status);
+check('sitemap.xml: each page has a real date', [...sitemap.text.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].every((m) => /^20\d\d-\d\d-\d\d$/.test(m[1])));
 
 // --- The owner's pages: their own empty page, not indexed ---
 for (const path of ['/admin', '/setup', '/tv']) {
   const p = await raw(path);
-  check(`${path}: noindex, no landing content`, p.status === 200 && p.text.includes('<meta name="robots" content="noindex"') && !p.text.includes('كيف تلعب؟') && p.text.includes('<div id="root"></div>'), p.status);
+  check(`${path}: noindex, no landing content`, p.status === 200 && p.text.includes('<meta name="robots" content="noindex"') && !p.text.includes('أقسام اللعبة') && p.text.includes('<div id="root"></div>'), p.status);
 }
 const privacy = await raw('/privacy');
 check('/privacy: its own title and canonical', privacy.text.includes('<title>الخصوصية والشروط · الصندوق</title>') && privacy.text.includes('href="https://albox.fun/privacy"'));
@@ -86,7 +112,7 @@ await admin.goto(URL_BASE + '/admin');
 await admin.getByLabel('كلمة المرور').or(admin.getByRole('heading', { name: /تثبيت/ })).first().waitFor();
 await admin.waitForLoadState('networkidle');
 const adminUrl = new URL(admin.url()).pathname;
-check('/admin opens the panel login (or set-up, when not installed)', (adminUrl === '/admin' || adminUrl === '/setup') && !(await admin.getByText('كيف تلعب؟').count()), adminUrl);
+check('/admin opens the panel login (or set-up, when not installed)', (adminUrl === '/admin' || adminUrl === '/setup') && !(await admin.getByText('أقسام اللعبة').count()), adminUrl);
 const tv = await ctx.newPage();
 watch(tv);
 await tv.goto(URL_BASE + '/tv');

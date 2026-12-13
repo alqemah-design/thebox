@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { packLabel } from '../../src/shared/sectionLabels';
 import type { AccountView, AppConfig } from './account';
-import { loadAccountToken } from './account';
+import { loadAccountToken, storeKey } from './account';
 import { platform } from './platform';
 import { call } from './socket';
 import type { StoreProducts } from './purchases';
@@ -16,8 +16,6 @@ type Field = 'apple' | 'google';
 const field = (): Field => (platform === 'ios' ? 'apple' : 'google');
 const storeName = () => (platform === 'ios' ? 'App Store' : 'Google Play');
 
-/** The RevenueCat key of this phone's store, or '' (in-app purchases not set up yet). */
-export const storeKey = (config: AppConfig | null) => config?.store?.[field()] ?? '';
 
 interface Option {
   kind: 'plan' | 'pack';

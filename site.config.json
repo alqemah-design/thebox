@@ -1,0 +1,9 @@
+{
+  "_about": "Public facts about the site for search engines and the footer. sameAs: links to the game's own accounts (X, Instagram, TikTok, Snapchat, YouTube…), shown in the footer and in the Organization data; empty = hidden. email: the public contact address (empty = left out). offers: the approved prices, e.g. {\"name\": \"اشتراك شهر\", \"price\": 29, \"currency\": \"SAR\"}; empty = no prices in the structured data.",
+  "name": "الصندوق",
+  "alternateName": "Albox",
+  "url": "https://albox.fun",
+  "email": "",
+  "sameAs": [],
+  "offers": []
+}

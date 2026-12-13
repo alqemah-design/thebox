@@ -10,6 +10,7 @@ import { CARS, carGroup, carHint, carItem, carsContent, cleanCarFacts, deriveCar
 import { BRANDS, brandGroup, brandHint, brandItem, brandsContent, cleanBrandFacts, deriveBrandAnswers, type BrandFacts } from './brands';
 import { FOOTBALL, cleanFacts, deriveAnswers, footballContent, footballHint, playerItem, type PlayerFacts } from './football';
 import type { Attribute, Item, Question, SectionId } from './types';
+import { setAnswerRules } from './content';
 
 /** How a facts section works. */
 export interface FactSection {
@@ -131,3 +132,6 @@ export function withDerivedAnswers(items: Item[], now?: Date): Item[] {
   });
 }
 
+// Every place that loads this module (servers, the panel, a room's screens) has the content work
+// out the facts sections' answers (content.ts does not import this file; see setAnswerRules).
+setAnswerRules(derivedAnswers);

@@ -2,6 +2,7 @@
 // app stores ask for a page like this. The contact email is set in the admin panel.
 import { useEffect, useState } from 'react';
 import { call } from './socket';
+import { SiteFooter } from './Landing';
 
 export function PrivacyPage() {
   const [contact, setContact] = useState('');
@@ -53,6 +54,7 @@ export function PrivacyPage() {
       ) : (
         <p className="muted">سيُضاف بريد التواصل قريباً.</p>
       )}
+      <SiteFooter />
     </main>
   );
 }

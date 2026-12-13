@@ -11,6 +11,8 @@ interface Props {
   /** Small gift tag with the owner's avatar. */
   tag?: string;
   size?: number;
+  /** Load the open chest in advance (for boxes that open during a game; not on the landing page). */
+  preloadOpen?: boolean;
 }
 
 /** Number of chest designs in public/chests (c01–c12 closed, o01–o12 open). */
@@ -21,7 +23,7 @@ const chest = (theme: number, open: boolean) => {
 };
 
 /** A treasure chest (one design per player). When open, it glows and the hidden item pops out. */
-export function GiftBox({ theme, open = false, icon, shake = false, tag, size = 96 }: Props) {
+export function GiftBox({ theme, open = false, icon, shake = false, tag, size = 96, preloadOpen = true }: Props) {
   const id = useId().replace(/:/g, '');
 
   return (
@@ -50,7 +52,7 @@ export function GiftBox({ theme, open = false, icon, shake = false, tag, size = 
         <>
           <image className="chest" href={chest(theme, false)} x="4" y="8" width="112" height="105" />
           {/* Loads the open chest in advance, so the reveal shows at once. */}
-          <image href={chest(theme, true)} x="4" y="8" width="1" height="1" opacity="0" aria-hidden />
+          {preloadOpen && <image href={chest(theme, true)} x="4" y="8" width="1" height="1" opacity="0" aria-hidden />}
         </>
       )}
 

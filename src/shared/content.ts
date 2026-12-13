@@ -4,7 +4,6 @@
 // setSectionContent() swap it in place, so every module that imported these arrays and maps sees
 // the new content without re-importing. The built-in JSON is NOT imported here, so it stays out of
 // the game's bundle.
-import { derivedAnswers, withDerivedAnswers } from './sections';
 import { AVATARS } from './sanitize';
 import type { Answer, Attribute, Item, Question, SectionId } from './types';
 
@@ -31,6 +30,22 @@ export const ITEMS_BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 export const QUESTIONS_BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+
+/**
+ * How the facts sections (footballers, artists…) work out an item's answers. sections.ts registers
+ * itself here when it loads, so this module does not import it: the landing page, which never needs
+ * answers (phones get items without facts), then does not download every section's tables.
+ */
+type Derive = (item: Item, now?: Date) => { yes: string[]; sometimes: string[] } | null;
+let derive: Derive = () => null;
+export function setAnswerRules(fn: Derive) {
+  derive = fn;
+}
+const derivedAnswers: Derive = (item, now) => derive(item, now);
+const withDerivedAnswers = (items: Item[]) => items.map((i) => {
+  const a = derive(i);
+  return a ? { ...i, ...a } : i;
+});
 
 let version = 0;
 /** Version of the content currently loaded (0 = built-in). */

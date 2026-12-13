@@ -46,7 +46,7 @@ const errors = [];
   await p.evaluate(() => window.scrollTo(0, 0));
   await shot(p, '32-landing-top');
   await shot(p, '33-landing-full', true);
-  for (const h of ['كيف تلعب؟', 'طريقتان للعب', 'ليش الصندوق؟', 'جاهزين للسهرة؟']) await p.getByRole('heading', { name: h }).waitFor();
+  for (const h of ['كيف تلعب لعبة الصندوق؟', 'طرق اللعب', 'أقسام اللعبة', 'ليش الصندوق؟', 'متى تلعبها؟', 'جاهزين للسهرة؟']) await p.getByRole('heading', { name: h }).waitFor();
   await p.getByRole('button', { name: 'ابدأ اللعب الآن 🚀' }).first().click();
   await p.waitForTimeout(800);
   if (!(await p.evaluate(() => document.activeElement?.getAttribute('autocomplete') === 'nickname'))) throw new Error('"start" does not focus the name field');
@@ -73,7 +73,7 @@ const errors = [];
   for (const w of [320, 375, 768, 1280]) {
     await p.goto(URL);
     await p.setViewportSize({ width: w, height: 800 });
-    await p.getByRole('heading', { name: 'كيف تلعب؟' }).waitFor();
+    await p.getByRole('heading', { name: 'كيف تلعب لعبة الصندوق؟' }).waitFor();
     const o = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (o > 1) throw new Error(`landing scrolls sideways by ${o}px at ${w}px`);
   }
@@ -86,7 +86,7 @@ const errors = [];
   await q.goto(`${URL}/?room=ABCD`);
   await q.getByText('أنت مدعو للعب!').waitFor();
   if (await q.getByTestId('tour').count()) throw new Error('tour shown on an invite link');
-  if (await q.getByRole('heading', { name: 'كيف تلعب؟' }).count()) throw new Error('landing shown on an invite link');
+  if (await q.getByRole('heading', { name: 'كيف تلعب لعبة الصندوق؟' }).count()) throw new Error('landing shown on an invite link');
   await shot(q, '35-invite');
   step('invite link: goes straight to joining (no landing, no tour)');
 
