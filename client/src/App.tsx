@@ -14,6 +14,8 @@ import { AccountBar, Paywall, SignIn, loadAccountToken, useAccount, } from './ac
 import { sounds, useMuted, useWakeLock } from './feedback';
 import { GiftBox } from './GiftBox';
 import { HarmonyLobby, HarmonyResults, HarmonyReveal, HarmonyWriting } from './Harmony';
+import { GuestCta, ShareResult } from './ShareResult';
+import { readRef, roomCreated } from './track';
 import { InstallButton } from './install';
 import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
 import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './socket';
@@ -214,8 +216,15 @@ function Home({ notify }: { notify: Notify }) {
   const [subscribeOnly, setSubscribeOnly] = useState(false);
   const needsAccount = !!config?.requireAccount;
   const nameRef = useRef<HTMLInputElement>(null);
+  // A guest who pressed «افتح غرفتك الخاصة» (?ref=guest): straight to the start card, no tour.
+  const [ref] = useState(readRef);
   // First visit (not from an invite link): show the short tour once.
-  const [tour, setTour] = useState(() => !initialCode && shouldAutoShowTour());
+  const [tour, setTour] = useState(() => !initialCode && ref !== 'guest' && shouldAutoShowTour());
+  useEffect(() => {
+    if (ref !== 'guest' || initialCode) return;
+    history.replaceState(null, '', '/');
+    setTimeout(() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+  }, []);
   /** Scroll to the start card and put the cursor in the name field. */
   const toStart = () => {
     document.getElementById('start')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -265,6 +274,7 @@ function Home({ notify }: { notify: Notify }) {
     }
     saveSession({ code: res.code, token: res.token });
     history.replaceState(null, '', `?room=${res.code}`);
+    if (event === 'room:create') roomCreated();
   };
 
   return (
@@ -1242,10 +1252,14 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
   };
   const footer = (
     <>
+      <ShareResult s={s} notify={notify} />
       {s.hostId === s.you ? (
         <button className="btn primary" onClick={again}>جولة جديدة 🔁</button>
       ) : (
-        <p className="muted center">بانتظار المضيف لبدء جولة جديدة…</p>
+        <>
+          <GuestCta onLeave={onLeave} />
+          <p className="muted center">بانتظار المضيف لبدء جولة جديدة…</p>
+        </>
       )}
       <button className="btn ghost" onClick={onLeave}>خروج</button>
     </>

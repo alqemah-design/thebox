@@ -17,7 +17,7 @@ import { D1Accounts, D1Content, D1Coupons, D1Gifts, D1Live, D1Orders, D1Packs, D
 import { publicOffer } from '../server/plans';
 import { createMailer, mailEnvFrom, MailError } from './mailer';
 import { ensureSchema } from './schema';
-import { Stats } from './stats';
+import { Stats, eventName } from './stats';
 import { Updates } from './updates';
 import { appVersion } from './version';
 import { makeFootballAi } from './footballAi';
@@ -455,6 +455,16 @@ const worker = {
       if (await s.limits.take(`visit:${ip}`, 30, 24 * 60 * 60_000)) {
         const b = await readBody(req);
         ctx.waitUntil(new Stats(env.DB).visit(Date.now(), b.first === true).catch((err) => console.error('visit count failed', err)));
+      }
+      return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', ...SECURITY_HEADERS } });
+    }
+
+    // ---- Sharing and invitations: counted events (no cookie, nothing personal) ----
+    if (path === '/api/event' && req.method === 'POST') {
+      const b = await readBody(req);
+      const name = eventName(b.name, b.source);
+      if (name && (await s.limits.take(`event:${ip}`, 200, 24 * 60 * 60_000))) {
+        ctx.waitUntil(new Stats(env.DB).event(name, Date.now()).catch((err) => console.error('event count failed', err)));
       }
       return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', ...SECURITY_HEADERS } });
     }

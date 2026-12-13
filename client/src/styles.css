@@ -1100,6 +1100,13 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .season-choices .choice:disabled { opacity: 0.45; cursor: not-allowed; }
 .season-next { margin: 6px 0 0; padding-inline-start: 1.2em; display: flex; flex-direction: column; gap: 4px; }
 
+/* Results: share the round's picture, and guests open their own room */
+.share-result { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 18px; padding: 12px 14px; }
+.share-preview { width: 72px; height: 128px; object-fit: cover; border-radius: 10px; flex: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); background: #1d1438; }
+.share-preview.loading { animation: pulse 1.2s ease-in-out infinite; }
+.share-actions { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.share-btn { background: linear-gradient(135deg, #ff4fa3, #8a4dff); color: #fff; font-size: 1.05rem; }
+
 /* ---------------- The phone app ---------------- */
 .offline-screen {
   position: fixed; inset: 0; z-index: 1000;
