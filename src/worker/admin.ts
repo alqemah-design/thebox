@@ -26,7 +26,7 @@ import { SectionItemError, setSectionItemDisabled, upsertSectionItem, type Secti
 import type { SectionId } from '../shared/types';
 import { WikidataError, checkOnWikidata } from './wikidataCheck';
 import { json } from './http';
-import { D1Accounts, D1Content, D1Coupons, D1Gifts, D1Live, D1Orders, D1Packs, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
+import { D1Accounts, D1Content, D1Coupons, D1Gifts, D1Live, D1Messages, D1Orders, D1Packs, D1RateLimit, D1Settings, MissingTableError, invalidateContent, randomToken, sha256Hex } from './stores';
 import { Stats, type UnmatchedRow } from './stats';
 import { UpdateError, type Updates } from './updates';
 import type { AppVersion } from './version';
@@ -532,6 +532,30 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       const norm = String(b.norm ?? '').slice(0, 120);
       if (!status || !norm) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
       await new Stats(d.db).setUnmatchedStatus(norm, status);
+      return reply({ ok: true });
+    }
+
+    // ----- Messages from the «راسلنا» page -----
+    if (path === '/messages' && req.method === 'GET') {
+      const store = new D1Messages(d.db);
+      const want = new URL(req.url).searchParams.get('status');
+      const status = (['new', 'done', 'all'] as const).find((x) => x === want) ?? 'new';
+      const [messages, counts, st, mailer] = await Promise.all([store.list(status), store.counts(), d.settings.get(), d.mailer()]);
+      return reply({ ok: true, messages, counts, forwarding: { contactEmail: !!st.contactEmail, mailer: mailer.ready } });
+    }
+    if (path === '/messages/status' && req.method === 'POST') {
+      const b = (await body(req)) ?? {};
+      const status = (['new', 'done'] as const).find((x) => x === b.status);
+      const id = Math.floor(Number(b.id));
+      if (!status || !(id > 0)) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      if (!(await new D1Messages(d.db).setStatus(id, status))) return reply({ ok: false, error: 'الرسالة غير موجودة' }, 404);
+      return reply({ ok: true });
+    }
+    if (path === '/messages' && req.method === 'DELETE') {
+      const b = (await body(req)) ?? {};
+      const id = Math.floor(Number(b.id));
+      if (!(id > 0)) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
+      if (!(await new D1Messages(d.db).remove(id))) return reply({ ok: false, error: 'الرسالة غير موجودة' }, 404);
       return reply({ ok: true });
     }
 

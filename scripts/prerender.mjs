@@ -4,18 +4,22 @@
 //   (WebSite, WebApplication, FAQPage). The app replaces #root when it starts, as before.
 // - /admin, /setup and /tv get their own copy of the empty page (Cloudflare serves admin.html for
 //   /admin), marked noindex, so they neither show the landing page for a moment nor get indexed.
-// - /privacy gets its own title and description.
+// - /privacy and /contact get their own title and description (their text is in the HTML; the
+//   contact form's button waits for the app, which sends the message).
+// - The guide pages (client/src/InfoPages.tsx: /how-to-play, /sections/…, /free-play, /harmony,
+//   /tv-guide, /about) are written as plain pages with their own title, description, preview
+//   picture and breadcrumb, without the game's script.
 // - dist/sitemap.xml lists the public pages.
 //
 // The site address comes from SITE_URL (default https://albox.fun).
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 const SITE = (process.env.SITE_URL ?? 'https://albox.fun').replace(/\/+$/, '');
-// Public facts about the site: accounts (sameAs), contact email, approved prices (empty = left out).
+// Public facts about the site: accounts (sameAs), the maker, approved prices (empty = left out).
 const config = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
 const dist = new URL('../dist/', import.meta.url);
 const shell = readFileSync(new URL('index.html', dist), 'utf8');
@@ -27,12 +31,29 @@ const consoleError = console.error;
 console.error = (...args) => (args.join(' ').includes('fetchPriority') ? undefined : consoleError(...args));
 let landing;
 let other;
+let info;
 try {
   const { LandingHero, LandingSections, FAQ } = await vite.ssrLoadModule('/src/Landing.tsx');
   // The privacy page and the «not found» page as plain HTML too (search engines read them without the app).
   const { PrivacyPage } = await vite.ssrLoadModule('/src/Privacy.tsx');
   const { NotFoundPage } = await vite.ssrLoadModule('/src/NotFound.tsx');
-  other = { privacy: renderToStaticMarkup(h(PrivacyPage)), notFound: renderToStaticMarkup(h(NotFoundPage)) };
+  const { ContactPage } = await vite.ssrLoadModule('/src/Contact.tsx');
+  other = {
+    privacy: renderToStaticMarkup(h(PrivacyPage)),
+    notFound: renderToStaticMarkup(h(NotFoundPage)),
+    // Sending needs the app: the button stays disabled until it starts (no plain form submission).
+    contact: renderToStaticMarkup(h(ContactPage)).replace(/<button /g, '<button disabled="" '),
+  };
+  // The guide pages (how to play, one per section, free play, harmony, TV, about): plain HTML only.
+  const { INFO_PAGES, InfoPageView, GUIDE_PATHS } = await vite.ssrLoadModule('/src/InfoPages.tsx');
+  info = INFO_PAGES.map((p) => ({ ...p, markup: renderToStaticMarkup(h(InfoPageView, { page: p })) }));
+  // The same list the Node server and _headers use, and the lengths search engines show in full.
+  if (info.map((p) => p.path).join() !== GUIDE_PATHS.join()) throw new Error('prerender: InfoPages.tsx and src/shared/guidePages.ts list different pages');
+  for (const p of info) {
+    const t = [...p.title].length, d = [...p.description].length;
+    if (t < 50 || t > 60) throw new Error(`prerender: ${p.path} title is ${t} characters (50–60)`);
+    if (d < 120 || d > 155) throw new Error(`prerender: ${p.path} description is ${d} characters (120–155)`);
+  }
   const noop = () => {};
   // Inside the same wrapper the app renders (div.app), so the page does not move when the app starts.
   const markup = renderToStaticMarkup(h('div', { className: 'app' },
@@ -62,7 +83,6 @@ const organization = {
   alternateName: config.alternateName,
   url: `${SITE}/`,
   logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.webp`, width: 512, height: 512 },
-  ...(config.email ? { email: config.email } : {}),
   ...(config.sameAs.length ? { sameAs: config.sameAs } : {}),
 };
 // Prices only once the owner has approved them in site.config.json: a lone «free» offer would be
@@ -90,6 +110,7 @@ const structured = [
     screenshot: [
       { '@type': 'ImageObject', url: `${SITE}/icons/og.jpg`, width: 1200, height: 630, caption: 'لعبة الصندوق: صناديق اللاعبين والأسئلة' },
     ],
+    ...(config.maker ? { creator: { '@type': 'Organization', name: config.maker } } : {}),
     applicationCategory: 'GameApplication',
     genre: ['لعبة جماعية', 'لعبة أسئلة', 'لعبة عائلية'],
     operatingSystem: 'Web, Android, iOS',
@@ -128,8 +149,59 @@ write('privacy.html', page(shell, {
   desc: 'ما تحفظه لعبة الصندوق وما لا تحفظه، وشروط الاستخدام والاشتراك، وطريقة التواصل.',
   path: '/privacy',
 }).replace('<div id="root"></div>', `<div id="root">${other.privacy}</div>`));
+write('contact.html', page(shell, {
+  title: 'راسلنا · الصندوق',
+  desc: 'راسل فريق لعبة الصندوق: اقتراح لسؤال أو قسم جديد، أو مشكلة في اللعب، أو سؤال عن الاشتراك، أو طلب حذف حسابك وبياناتك.',
+  path: '/contact',
+}).replace('<div id="root"></div>', `<div id="root">${other.contact}</div>`));
 // Served by Cloudflare (and the Node server) with status 404 for any address that is not a page.
 write('404.html', page(shell, { title: 'الصفحة غير موجودة · الصندوق', noindex: true }).replace('<div id="root"></div>', `<div id="root">${other.notFound}</div>`));
+
+// The guide pages: their own title, description, link preview and breadcrumb. They are plain pages
+// without the game's script (their links lead into the game), so nothing replaces them and the
+// browser downloads only the stylesheet, the font and the pictures.
+const setMeta = (html, attr, key, value) => html.replace(new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`), `$1${esc(value)}$2`);
+for (const p of info) {
+  const crumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: p.crumb, item: `${SITE}${p.path}` },
+    ],
+  };
+  const webPage = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: p.title,
+    description: p.description,
+    url: `${SITE}${p.path}`,
+    inLanguage: 'ar',
+    image: `${SITE}${p.og}`,
+    isPartOf: { '@type': 'WebSite', name: config.name, url: `${SITE}/` },
+    publisher: { '@id': ORG_ID },
+  };
+  let html = page(shell, { title: p.title, desc: p.description, path: p.path, ld: [crumbs, webPage].map(jsonld).join('\n    ') });
+  for (const [attr, key, value] of [
+    ['property', 'og:type', 'article'],
+    ['property', 'og:title', p.title],
+    ['property', 'og:description', p.description],
+    ['property', 'og:image', `${SITE}${p.og}`],
+    ['property', 'og:image:alt', p.ogAlt],
+    ['name', 'twitter:title', p.title],
+    ['name', 'twitter:description', p.description],
+    ['name', 'twitter:image', `${SITE}${p.og}`],
+    ['name', 'twitter:image:alt', p.ogAlt],
+  ]) html = setMeta(html, attr, key, value);
+  html = html
+    .replace(/\s*<script type="module"[^>]*><\/script>/, '')
+    .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+    .replace(/\s*<link rel="preload" as="image"[^>]*>/, '')
+    .replace('<div id="root"></div>', `<div id="root">${p.markup}</div>`);
+  const file = `${p.path.slice(1)}.html`;
+  mkdirSync(new URL(file.replace(/[^/]*$/, ''), dist), { recursive: true });
+  write(file, html);
+}
 
 // Each page's last change: the newest commit touching its source files (today when git has none,
 // e.g. a build from a downloaded copy or files not yet committed).
@@ -144,6 +216,8 @@ const lastChange = (files) => {
 };
 const sitemap = [
   { path: '/', files: ['client/src/Landing.tsx', 'client/index.html', 'content'], freq: 'weekly', priority: '1.0' },
+  ...info.map((p) => ({ path: p.path, files: p.files, freq: 'monthly', priority: p.path.startsWith('/sections/') ? '0.7' : '0.8' })),
+  { path: '/contact', files: ['client/src/Contact.tsx'], freq: 'yearly', priority: '0.3' },
   { path: '/privacy', files: ['client/src/Privacy.tsx'], freq: 'monthly', priority: '0.3' },
 ];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -151,4 +225,4 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${sitemap.map((u) => `  <url><loc>${SITE}${u.path}</loc><lastmod>${lastChange(u.files)}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`).join('\n')}
 </urlset>
 `);
-console.log(`prerender: / (${Math.round(landing.markup.length / 1024)} KB of landing HTML, ${landing.faq.length} FAQ), /admin /setup /tv /privacy, sitemap.xml`);
+console.log(`prerender: / (${Math.round(landing.markup.length / 1024)} KB of landing HTML, ${landing.faq.length} FAQ), /admin /setup /tv /privacy /contact, ${info.length} guide pages, sitemap.xml`);

@@ -1,6 +1,7 @@
 // What search engines and link previews see, against wrangler dev serving a fresh `npm run build`:
-// the prerendered landing page, structured data, robots.txt, sitemap.xml, noindex on the owner's
-// pages, and that the app still starts on top of the prerendered page (no errors, no jump).
+// the prerendered landing page, the guide pages (/how-to-play, /sections/…), structured data,
+// robots.txt, sitemap.xml, noindex on the owner's pages, and that the app still starts on top of the
+// prerendered page (no errors, no jump).
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 import { URL_BASE } from './probes/wsclient.mjs';
@@ -73,6 +74,59 @@ for (const path of ['/no-such-page', '/admin/x', '/join/ABCD']) {
 const invite = await raw('/?room=ABCD');
 check('invite link: served (canonical points to /)', invite.status === 200 && invite.text.includes('href="https://albox.fun/"'));
 
+// --- The guide pages: plain HTML, each with its keyword, its own preview and a way into the game ---
+const GUIDES = [
+  // path, the keyword in its H1, words of text [min, max], where «play» goes
+  ['/how-to-play', 'طريقة لعب لعبة الصندوق', [800, 1000], '/#start'],
+  ['/sections/general', 'لعبة عشرين سؤال بالعربي', [500, 700], '/?play=general#start'],
+  ['/sections/football', 'لعبة تخمين لاعبين كرة القدم', [500, 700], '/?play=football#start'],
+  ['/sections/artists', 'لعبة تخمين المشاهير والفنانين', [500, 700], '/?play=artists#start'],
+  ['/sections/cities', 'لعبة الدول والعواصم', [500, 700], '/?play=cities#start'],
+  ['/sections/cars', 'لعبة تخمين السيارات', [500, 700], '/?play=cars#start'],
+  ['/sections/brands', 'لعبة تخمين الماركات', [500, 700], '/?play=brands#start'],
+  ['/free-play', 'لعبة أسئلة جماعية بدون حدود', [400, 600], '/?play=free#start'],
+  ['/harmony', 'لعبة توافق الأفكار للجمعات', [500, 700], '/?play=harmony#start'],
+  ['/tv-guide', 'ألعاب جماعية على شاشة التلفزيون', [400, 600], '/tv'],
+  ['/about', 'لعبة الصندوق Albox', [300, 500], '/#start'],
+];
+const titles = new Set();
+const linked = new Set([...internal]);
+for (const [path, keyword, [min, max], play] of GUIDES) {
+  const g = await raw(path);
+  const t = g.text.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+  const d = g.text.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+  titles.add(t);
+  check(`${path}: served, indexable, title ${[...t].length} and description ${[...d].length} characters`, g.status === 200 && !g.text.includes('noindex') && [...t].length >= 50 && [...t].length <= 60 && [...d].length >= 120 && [...d].length <= 155, [g.status, t, d]);
+  const canonical = `https://albox.fun${path}`;
+  const og = g.text.match(/<meta property="og:image" content="https:\/\/albox\.fun([^"]*)"/)?.[1] ?? '';
+  check(`${path}: canonical, og:url and its own preview picture`, g.text.includes(`<link rel="canonical" href="${canonical}"`) && g.text.includes(`<meta property="og:url" content="${canonical}"`) && og.startsWith('/og/') && g.text.includes('<meta property="og:image:alt" content="') && (await raw(og)).status === 200, og);
+  const gb = g.text.split('<body>')[1] ?? '';
+  const gh1 = [...gb.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]);
+  check(`${path}: one H1 with «${keyword}»`, gh1.length === 1 && gh1[0].includes(keyword), gh1);
+  const gld = [...g.text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const crumbs = gld.find((b) => b['@type'] === 'BreadcrumbList');
+  check(`${path}: breadcrumb (structured and on the page)`, crumbs?.itemListElement?.length === 2 && crumbs.itemListElement[1].item === canonical && gb.includes('aria-label="مسار الصفحة"'), crumbs);
+  const main = gb.replace(/<footer[\s\S]*<\/footer>/, '');
+  const text = main.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ');
+  const n = text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+  check(`${path}: ${n} words of text (${min}–${max})`, n >= min && n <= max, n);
+  const links = new Set([...main.matchAll(/<a [^>]*href="(\/[^"]*)"/g)].map((m) => m[1]));
+  const toPages = [...links].filter((h) => GUIDES.some(([other]) => other !== path && h === other) || h === '/privacy');
+  check(`${path}: links to ${toPages.length} other pages (at least 2) and «play» goes to ${play}`, toPages.length >= 2 && links.has(play.replace(/&/g, '&amp;')), [...links]);
+  check(`${path}: in the sitemap and in the home page's footer`, sitemap.text.includes(`<loc>${canonical}</loc>`) && home.text.includes(`href="${path}"`));
+  check(`${path}: a plain page (the game's script is not loaded)`, !g.text.includes('<script type="module"') && g.text.includes('rel="stylesheet"'));
+  for (const h of links) linked.add(h);
+}
+check('the guide pages have different titles', titles.size === GUIDES.length, [...titles]);
+// Every page linked from the home page and the guide pages answers 200 (no broken internal link).
+const broken = [];
+for (const href of linked) {
+  const path = href.replace(/&amp;/g, '&').split('#')[0] || '/';
+  const r = await fetch(URL_BASE + path, { redirect: 'manual' });
+  if (r.status !== 200) broken.push(`${path} ${r.status}`);
+}
+check(`all ${linked.size} internal links answer 200`, broken.length === 0, broken);
+
 // --- In a browser ---
 const browser = await chromium.launch();
 const errors = [];
@@ -113,6 +167,19 @@ await admin.getByLabel('كلمة المرور').or(admin.getByRole('heading', { 
 await admin.waitForLoadState('networkidle');
 const adminUrl = new URL(admin.url()).pathname;
 check('/admin opens the panel login (or set-up, when not installed)', (adminUrl === '/admin' || adminUrl === '/setup') && !(await admin.getByText('أقسام اللعبة').count()), adminUrl);
+// A guide page in the browser, then its «play» button: the room starts on that section.
+const guide = await ctx.newPage();
+watch(guide);
+await guide.goto(URL_BASE + '/sections/cars');
+check('/sections/cars: shows its heading and breadcrumb', await guide.getByRole('heading', { level: 1, name: 'لعبة تخمين السيارات' }).isVisible() && await guide.getByRole('navigation', { name: 'مسار الصفحة' }).isVisible());
+if (process.env.E2E_SHOTS) await guide.screenshot({ path: `${process.env.E2E_SHOTS}/seo-guide-cars.png`, fullPage: true });
+await guide.getByRole('link', { name: 'العب هذا القسم الآن 🚀' }).first().click();
+await guide.getByLabel('اسمك').waitFor();
+check('«play» opens the game with the section named', await guide.getByText('ستبدأ الروم على «سيارات»').isVisible());
+await guide.getByLabel('اسمك').fill('زائر');
+await guide.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+await guide.locator('[data-testid="section-cars"][aria-checked="true"]').waitFor({ timeout: 15000 }).then(() => true, () => false)
+  .then((on) => check('«play»: the new room is on the cars section', on));
 const tv = await ctx.newPage();
 watch(tv);
 await tv.goto(URL_BASE + '/tv');

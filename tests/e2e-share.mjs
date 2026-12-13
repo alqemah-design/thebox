@@ -26,7 +26,11 @@ const browser = await chromium.launch();
 async function phone(session, { share = false } = {}) {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ar', acceptDownloads: true });
   await ctx.addInitScript(([s, canShare]) => {
-    localStorage.setItem('alsundooq:session', JSON.stringify(s));
+    // Only on the first page: a later page (e.g. after «افتح غرفتك الخاصة») keeps what the app saved.
+    if (!sessionStorage.getItem('e2e:seeded')) {
+      sessionStorage.setItem('e2e:seeded', '1');
+      localStorage.setItem('alsundooq:session', JSON.stringify(s));
+    }
     localStorage.setItem('alsundooq:tour-seen', '1');
     if (canShare) {
       navigator.canShare = (d) => !!d?.files?.length;
@@ -106,14 +110,17 @@ check('guest: «تم حفظ الصورة، نزّلها في الستوري»', 
 if (process.env.E2E_SHOTS) await guest.screenshot({ path: `${process.env.E2E_SHOTS}/share-guest.png`, fullPage: true });
 
 // «افتح غرفتك الخاصة»: leaves the room and goes to the start card (no tour), then makes a room.
-await guest.getByTestId('guest-cta').click();
-await guest.locator('#start').waitFor();
+// The front page is prerendered (it has #start before the app runs): wait for the new page and the app.
+await Promise.all([guest.waitForURL(/\?ref=guest/, { waitUntil: 'commit' }), guest.getByTestId('guest-cta').click()]);
+await guest.getByPlaceholder('مثلاً: أبو فهد').waitFor();
+await until('the address cleaned', async () => new URL(guest.url()).search === '');
 await until('the guest to leave the room', () => A.st.players.find((p) => p.id === keep)?.left === true || !A.st.players.some((p) => p.id === keep));
 check('guest: back home without the tour, address cleaned', (await guest.getByTestId('tour').count()) === 0 && new URL(guest.url()).search === '');
 await guest.getByPlaceholder('مثلاً: أبو فهد').fill('بدر');
 await guest.getByRole('button', { name: 'إنشاء روم جديد' }).click();
 await guest.getByText('غرفة الانتظار').waitFor();
-check('guest: opened a room of their own', /\?room=[A-Z]{4}/.test(guest.url()));
+await until('the room in the address', async () => /\?room=[A-Z]{4}/.test(guest.url())).catch(() => {});
+check('guest: opened a room of their own', /\?room=[A-Z]{4}/.test(guest.url()), guest.url());
 
 // ---------------- A harmony round: the guest sees the button too ----------------
 const H = mk(), G = mk(), J = mk();

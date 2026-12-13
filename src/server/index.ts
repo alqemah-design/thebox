@@ -27,6 +27,7 @@ import { OrderStore } from './payments/fileStore';
 import { Payments } from './payments/service';
 import { SettingsStore, harmonyPool } from './settings';
 import { getRoom, newCode, newId, newToken, rooms, sweepRooms, type Room } from './rooms';
+import { GUIDE_PATHS } from '../shared/guidePages';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const PROD = process.env.NODE_ENV === 'production';
@@ -162,7 +163,10 @@ if (PROD) {
   app.use(express.static(dist, { maxAge: '1h', index: false }));
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
   // The pages (as Cloudflare serves them: /admin → admin.html), and a real 404 for anything else.
-  const pages: Record<string, string> = { '/': 'index.html', '/admin': 'admin.html', '/setup': 'setup.html', '/tv': 'tv.html', '/privacy': 'privacy.html' };
+  const pages: Record<string, string> = {
+    '/': 'index.html', '/admin': 'admin.html', '/setup': 'setup.html', '/tv': 'tv.html', '/privacy': 'privacy.html', '/contact': 'contact.html',
+    ...Object.fromEntries(GUIDE_PATHS.map((p) => [p, `${p.slice(1)}.html`])),
+  };
   app.get('*', (req, res) => {
     const file = pages[req.path.replace(/(.)\/+$/, '$1')];
     res.status(file ? 200 : 404).sendFile(path.join(dist, file ?? '404.html'), { headers: { 'Cache-Control': 'no-cache' } });

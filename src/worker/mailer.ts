@@ -1,6 +1,7 @@
 // Sends sign-in codes by email.
 // - MAILER=resend: sends through the Resend HTTP API (secret RESEND_API_KEY, var MAIL_FROM).
 // - MAILER=console (default): writes the code to the Worker log only (`wrangler tail`), for testing.
+import { topicName, type ContactMessage } from '../shared/contact';
 /** The Worker variables the mailer reads (a subset of Env). */
 export interface MailEnv {
   MAILER?: string;
@@ -19,6 +20,8 @@ export interface Mailer {
   sendGift(email: string, code: string, planName: string): Promise<void>;
   /** The subscription ends soon (`until`: Arabic date text). */
   sendReminder(email: string, until: string, link: string): Promise<void>;
+  /** A message from the «راسلنا» page, to the owner's contact address (replies go to the sender). */
+  sendContact(to: string, m: ContactMessage, id: number): Promise<void>;
 }
 
 /** `message` is safe to show players; `detail` (the provider's answer) is for the admin panel. */
@@ -34,6 +37,8 @@ export function mailEnvFrom(env: MailEnv, s: { mailProvider: string; mailApiKey:
   return env;
 }
 
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 const box = (inner: string) => `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:16px;line-height:1.7">${inner}</div>`;
 
 export function createMailer(env: MailEnv, fetcher: typeof fetch = fetch): Mailer {
@@ -41,7 +46,7 @@ export function createMailer(env: MailEnv, fetcher: typeof fetch = fetch): Maile
   if (kind === 'resend') {
     const key = env.RESEND_API_KEY ?? '';
     const from = env.MAIL_FROM ?? '';
-    const send = async (to: string, subject: string, text: string, html: string) => {
+    const send = async (to: string, subject: string, text: string, html: string, replyTo?: string) => {
       if (!key || !from) {
         console.error('mailer: resend needs an API key and a sender address');
         throw new MailError('تسجيل الدخول غير متاح حالياً، حاول لاحقاً', 'أدخل مفتاح Resend وعنوان المرسل أولاً');
@@ -51,7 +56,7 @@ export function createMailer(env: MailEnv, fetcher: typeof fetch = fetch): Maile
         res = await fetcher('https://api.resend.com/emails', {
           method: 'POST',
           headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-          body: JSON.stringify({ from, to: [to], subject, text, html }),
+          body: JSON.stringify({ from, to: [to], subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
         });
       } catch (err) {
         console.error('resend unreachable', err);
@@ -95,6 +100,18 @@ export function createMailer(env: MailEnv, fetcher: typeof fetch = fetch): Maile
 <p>جدّده من اللعبة لتستمر في اللعب بكل المزايا. ما بقي من اشتراكك يُضاف إلى المدة الجديدة.</p>${link ? `
 <p><a href="${link}">افتح الصندوق</a></p>` : ''}`),
         ),
+      sendContact: (to, m, id) => {
+        const who = [m.name, m.email].filter(Boolean).join(' · ') || 'بلا اسم ولا بريد';
+        return send(
+          to,
+          `✉️ رسالة من الصندوق (${topicName(m.topic)}) #${id}`,
+          `الموضوع: ${topicName(m.topic)}\nمن: ${who}\n\n${m.message}\n\n${m.email ? 'للرد: اضغط «رد» في بريدك.' : 'لم يكتب المرسل بريداً، فلا يمكن الرد عليه.'}`,
+          box(`<p><b>الموضوع:</b> ${escapeHtml(topicName(m.topic))}<br><b>من:</b> ${escapeHtml(who)}</p>
+<p style="white-space:pre-wrap;border-right:3px solid #ccc;padding-right:12px">${escapeHtml(m.message)}</p>
+<p style="color:#666">${m.email ? 'للرد: اضغط «رد» في بريدك.' : 'لم يكتب المرسل بريداً، فلا يمكن الرد عليه.'} الرسالة محفوظة أيضاً في لوحة التحكم، تبويب «✉️ الرسائل».</p>`),
+          m.email || undefined,
+        );
+      },
     };
   }
   return {
@@ -111,6 +128,9 @@ export function createMailer(env: MailEnv, fetcher: typeof fetch = fetch): Maile
     },
     async sendReminder(email, until) {
       console.log(`[renewal reminder] ${email}: ${until}`);
+    },
+    async sendContact(_to, m, id) {
+      console.log(`[contact message] #${id} (${m.topic})`);
     },
   };
 }

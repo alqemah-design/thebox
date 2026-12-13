@@ -648,7 +648,55 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .privacy-page h2 { font-size: 1.1rem; margin: 22px 0 6px; }
 .privacy-page ul { padding-inline-start: 1.2em; margin: 0; }
 .privacy-page li { margin-bottom: 6px; }
+/* «راسلنا» (/contact) */
+.contact-form { display: flex; flex-direction: column; gap: 14px; margin: 16px 0 8px; }
+.contact-form .field > span { font-weight: 700; }
+.contact-form select, .contact-form textarea {
+  width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid transparent; background: var(--card); font: inherit; font-size: 1.05rem; outline: none;
+}
+.contact-form textarea { resize: vertical; min-height: 140px; line-height: 1.7; }
+.contact-form :is(select, textarea):focus { border-color: var(--accent); }
+.contact-form .small { font-size: 0.85rem; margin: 0; }
+.contact-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.contact-sent { background: var(--card); border-radius: 16px; padding: 14px 16px; margin: 16px 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.contact-sent p { margin: 0; }
+/* Admin: messages from «راسلنا» */
+.message-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.message-card { background: var(--card); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; border-inline-start: 4px solid var(--accent); }
+.message-card.done { border-inline-start-color: transparent; opacity: 0.8; }
+.message-card p { margin: 0; }
+.message-head { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; align-items: baseline; }
+.message-from { overflow-wrap: anywhere; }
+.message-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; }
 .landing-footer a { color: inherit; display: inline-block; padding: 10px 6px; } /* a comfortable finger target */
+
+/* Guide pages (/how-to-play, /sections/…, /harmony…): plain HTML built by scripts/prerender.mjs */
+.info-page { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; line-height: 1.9; display: flex; flex-direction: column; gap: 10px; }
+.info-page h1 { font-size: clamp(1.35rem, 5vw, 1.85rem); line-height: 1.5; margin: 0; }
+.info-page h2 { font-size: 1.15rem; margin: 18px 0 0; }
+.info-page p { margin: 0; }
+.info-page ul, .info-page ol { margin: 0; padding-inline-start: 1.3em; }
+.info-page li { margin-bottom: 6px; }
+.info-page p a, .info-page li a { color: var(--accent-ink); }
+.info-head { display: flex; justify-content: center; }
+.info-brand { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-weight: 800; font-size: 1.2rem; }
+.info-brand img { width: 56px; height: 56px; }
+.info-lead { font-size: 1.05rem; }
+.info-play { align-self: center; text-decoration: none; margin: 6px 0; }
+.crumbs ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+.crumbs li { margin: 0; }
+.crumbs li + li::before { content: '‹'; margin-inline-end: 6px; }
+.crumbs a { color: inherit; display: inline-block; padding: 6px 0; }
+.chips { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { margin: 0; background: var(--card); border-radius: 999px; padding: 4px 14px; font-size: 0.95rem; }
+.q-list { list-style: none; padding: 0 !important; display: grid; gap: 6px; }
+.q-list li { margin: 0; background: var(--card); border-radius: 12px; padding: 6px 14px; }
+.q-list li::before { content: '❓ '; }
+.info-steps li::marker { color: var(--accent-ink); font-weight: 800; }
+.info-related { background: var(--card); border-radius: 18px; padding: 4px 16px 10px; margin-top: 12px; }
+.info-related h2 { margin-top: 10px; }
+.info-related a { color: var(--accent-ink); display: inline-block; padding: 4px 0; }
+.play-note { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: var(--card2); text-align: center; }
 
 /* Set-up wizard (/setup) */
 .setup { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }

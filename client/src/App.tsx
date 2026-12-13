@@ -163,6 +163,16 @@ export function App() {
 
 type Notify = (msg: string) => void;
 
+/**
+ * Opened from a guide page's «العب هذا القسم الآن» (/?play=football#start): the room this visitor
+ * creates starts on that section, or in «صناديق التناغم».
+ */
+const PLAY_CHOICES: Record<string, string> = { general: 'عام', football: 'لاعبين', artists: 'فنانين', cities: 'عواصم', cars: 'سيارات', brands: 'براندات', free: 'اللعب الحر', harmony: 'صناديق التناغم 🤝' };
+const playChoice = () => {
+  const p = new URLSearchParams(location.search).get('play') ?? '';
+  return Object.hasOwn(PLAY_CHOICES, p) ? p : '';
+};
+
 function Home({ notify }: { notify: Notify }) {
   const [initialCode, setInitialCode] = useState(() => new URLSearchParams(location.search).get('room')?.toUpperCase().slice(0, 4) ?? '');
   const [name, setName] = useState(() => {
@@ -188,7 +198,10 @@ function Home({ notify }: { notify: Notify }) {
   // A guest who pressed «افتح غرفتك الخاصة» (?ref=guest): straight to the start card, no tour.
   const [ref] = useState(readRef);
   // First visit (not from an invite link): show the short tour once.
-  const [tour, setTour] = useState(() => !initialCode && ref !== 'guest' && shouldAutoShowTour());
+  const [play] = useState(playChoice);
+  // Straight to the name field (the page may have been scrolled before the app took over).
+  useEffect(() => { if (play) document.getElementById('start')?.scrollIntoView({ block: 'start' }); }, []);
+  const [tour, setTour] = useState(() => !initialCode && !play && ref !== 'guest' && shouldAutoShowTour());
   useEffect(() => {
     if (ref !== 'guest' || initialCode) return;
     history.replaceState(null, '', '/');
@@ -245,6 +258,11 @@ function Home({ notify }: { notify: Notify }) {
     saveSession({ code: res.code, token: res.token });
     history.replaceState(null, '', `?room=${res.code}`);
     if (event === 'room:create') roomCreated();
+    if (event === 'room:create' && play) {
+      // The new room's lobby: switch it to the section (or mode) the guide page offered.
+      const chosen = play === 'harmony' ? await call('room:mode', { mode: 'harmony' }) : await call('room:section', { section: play });
+      if (!chosen.ok) notify(chosen.error);
+    }
   };
 
   return (
@@ -261,6 +279,7 @@ function Home({ notify }: { notify: Notify }) {
       )}
       <section id="start" className="start-card" aria-label="ابدأ اللعب">
       {config?.announcement && <div className="announcement" role="note">📣 {config.announcement}</div>}
+      {play && !initialCode && <p className="play-note" role="note">ستبدأ الروم على «{PLAY_CHOICES[play]}»: اكتب اسمك وأنشئ الروم.</p>}
       {config?.maintenance && <div className="announcement warn" role="note">🛠️ اللعبة في صيانة قصيرة: لا يمكن إنشاء رومات جديدة الآن</div>}
 
       <label className="field">

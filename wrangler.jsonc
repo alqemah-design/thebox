@@ -9,7 +9,8 @@
   // migrations/*.sql are bundled as text: the Worker creates its own tables (src/worker/schema.ts).
   "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
 
-  // The Vite build (npm run build → dist/). Unknown paths fall back to index.html (SPA);
+  // The Vite build (npm run build → dist/). Pages are served from their .html files (/privacy,
+  // /how-to-play, /sections/cars → sections/cars.html…); other paths get 404.html with status 404.
   // API, socket, payment and health paths always reach the Worker first.
   "assets": {
     "directory": "./dist",

@@ -13,6 +13,7 @@ import m0008 from '../../migrations/0008_content_parts.sql';
 import m0009 from '../../migrations/0009_content_review.sql';
 import m0010 from '../../migrations/0010_content_snapshots.sql';
 import m0011 from '../../migrations/0011_plans.sql';
+import m0012 from '../../migrations/0012_messages.sql';
 import m0013 from '../../migrations/0013_events.sql';
 import m0014 from '../../migrations/0014_app.sql';
 
@@ -28,7 +29,7 @@ export const MIGRATIONS: [name: string, sql: string][] = [
   ['0009_content_review.sql', m0009],
   ['0010_content_snapshots.sql', m0010],
   ['0011_plans.sql', m0011],
-  // 0012 is taken by another branch (contact messages).
+  ['0012_messages.sql', m0012],
   ['0013_events.sql', m0013],
   ['0014_app.sql', m0014],
 ];

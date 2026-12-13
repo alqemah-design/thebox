@@ -1,6 +1,7 @@
 // Admin panel: timers, live rooms, what players typed, and app updates.
 import { useEffect, useMemo, useState } from 'react';
 import { normalizeArabic } from '../../src/shared/arabicNormalize';
+import { topicName } from '../../src/shared/contact';
 import { api, Field, fmtDate, Toggle, type Settings } from './Admin';
 
 /* ---------------- Timers ---------------- */
@@ -115,6 +116,79 @@ export function RoomsTab() {
             </tbody>
           </table>
         </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------------- Messages from the «راسلنا» page ---------------- */
+
+type MessageStatus = 'new' | 'done';
+interface MessageRow { id: number; createdAt: number; topic: string; name: string; email: string; message: string; status: MessageStatus; mailed: boolean }
+const MESSAGE_FILTERS: [MessageStatus | 'all', string][] = [['new', 'جديدة'], ['done', 'تمّت'], ['all', 'الكل']];
+
+export function MessagesTab() {
+  const [status, setStatus] = useState<MessageStatus | 'all'>('new');
+  const [data, setData] = useState<{ messages: MessageRow[]; counts: Record<MessageStatus, number>; forwarding: { contactEmail: boolean; mailer: boolean } } | null>(null);
+  const [msg, setMsg] = useState('');
+  const load = async (s = status) => {
+    const res = await api<NonNullable<typeof data>>(`/messages?status=${s}`);
+    if (res.ok) setData({ messages: res.messages, counts: res.counts, forwarding: res.forwarding });
+    else setMsg(`❌ ${res.error}`);
+  };
+  useEffect(() => { load(status); }, [status]);
+  const mark = async (id: number, next: MessageStatus) => {
+    const res = await api('/messages/status', { method: 'POST', body: JSON.stringify({ id, status: next }) });
+    setMsg(res.ok ? '' : `❌ ${res.error}`);
+    load();
+  };
+  const remove = async (id: number) => {
+    if (!confirm('حذف هذه الرسالة نهائياً؟')) return;
+    const res = await api('/messages', { method: 'DELETE', body: JSON.stringify({ id }) });
+    setMsg(res.ok ? '🗑️ حُذفت الرسالة' : `❌ ${res.error}`);
+    load();
+  };
+  const f = data?.forwarding;
+  return (
+    <section className="admin-section">
+      <p className="hint">
+        رسائل صفحة «راسلنا» (/contact). بريدك لا يظهر في الموقع: الرسائل تُحفظ هنا، وتصل إلى «بريد التواصل» أيضاً إن كان البريد مربوطاً، وزر «رد» في بريدك يرد على المرسل مباشرة.
+      </p>
+      {f && (!f.contactEmail || !f.mailer) && (
+        <p className="hint warn-text">
+          ⚠️ الرسائل لا تصل لبريدك الآن ({!f.contactEmail ? 'اكتب «بريد التواصل» في «الربح والاشتراك»' : 'اربط البريد من «البريد والأمان»'})، لكنها محفوظة هنا.
+        </p>
+      )}
+      <div className="row" role="tablist" aria-label="حالة الرسائل" style={{ justifyContent: 'flex-start' }}>
+        {MESSAGE_FILTERS.map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={status === k} className={`btn small ${status === k ? 'primary' : ''}`} onClick={() => setStatus(k)}>
+            {label}{k !== 'all' && data ? ` (${data.counts[k]})` : ''}
+          </button>
+        ))}
+      </div>
+      {msg && <p role="status">{msg}</p>}
+      {!data ? <p className="muted">جارٍ التحميل…</p> : data.messages.length === 0 ? <p className="muted">لا توجد رسائل هنا.</p> : (
+        <ul className="message-list">
+          {data.messages.map((m) => (
+            <li key={m.id} className={`message-card ${m.status}`}>
+              <div className="message-head">
+                <strong>{topicName(m.topic)}</strong>
+                <span className="muted small">#{m.id} · {fmtDate(m.createdAt)}{m.mailed ? ' · ✉️ أُرسلت لبريدك' : ''}</span>
+              </div>
+              <p className="message-from">
+                {m.name || 'بلا اسم'}
+                {m.email ? <> · <a href={`mailto:${m.email}`} dir="ltr">{m.email}</a></> : <span className="muted"> · بلا بريد (لا يمكن الرد)</span>}
+              </p>
+              <p className="message-text">{m.message}</p>
+              <div className="row" style={{ justifyContent: 'flex-start' }}>
+                {m.status === 'new'
+                  ? <button className="btn small" onClick={() => mark(m.id, 'done')}>✓ تمّت</button>
+                  : <button className="btn small" onClick={() => mark(m.id, 'new')}>أعدها جديدة</button>}
+                <button className="btn small danger" onClick={() => remove(m.id)}>حذف</button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
