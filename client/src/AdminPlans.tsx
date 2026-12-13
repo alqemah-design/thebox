@@ -35,6 +35,8 @@ const offerForm = (s: Settings) => {
     vatNote: s.vatNote ?? '',
     giftsEnabled: s.giftsEnabled !== false,
     reminderEmails: s.reminderEmails !== false,
+    iapAppleKey: s.iapAppleKey ?? '',
+    iapGoogleKey: s.iapGoogleKey ?? '',
   };
 };
 
@@ -74,7 +76,7 @@ export function PlansTab({ settings, onSaved }: { settings: Settings; onSaved: (
           <input type="number" inputMode="decimal" min={0} step="0.01" value={o.price} onChange={(e) => setOffer(group, id, { price: Number(e.target.value) })} />
         </label>
         <details>
-          <summary>للتطبيق لاحقاً (معرّفات المتاجر)</summary>
+          <summary>تطبيق الجوال (معرّف المنتج في كل متجر)</summary>
           <label className="price-input"><span>App Store</span><input dir="ltr" value={o.apple} maxLength={100} onChange={(e) => setOffer(group, id, { apple: e.target.value.trim() })} placeholder="fun.albox.month" /></label>
           <label className="price-input"><span>Google Play</span><input dir="ltr" value={o.google} maxLength={100} onChange={(e) => setOffer(group, id, { google: e.target.value.trim() })} placeholder="month" /></label>
         </details>
@@ -114,6 +116,17 @@ export function PlansTab({ settings, onSaved }: { settings: Settings; onSaved: (
         </div>
       )}
       <p className="hint">السعر لا يتغير: الضريبة محسوبة من داخله، وتظهر في تقرير المبيعات.</p>
+
+      <h2>تطبيق الجوال (App Store و Google Play)</h2>
+      <p className="hint">
+        الشراء داخل التطبيق يمر عبر RevenueCat. ضع هنا مفتاحيه العامين (Project settings ← API keys)، ومعرّف كل منتج تحت سعره أعلاه.
+        وفي RevenueCat أضف Webhook إلى <b dir="ltr">{(settings.siteUrl || location.origin).replace(/\/+$/, '')}/api/app/revenuecat</b> بنفس قيمة السر <code dir="ltr">REVENUECAT_WEBHOOK_SECRET</code>. الخطوات كاملة في <code dir="ltr">docs/IOS.md</code>.
+      </p>
+      <div className="price-row">
+        <label className="price-input"><span>مفتاح iOS العام</span><input dir="ltr" value={form.iapAppleKey} maxLength={110} onChange={(e) => setForm((f) => ({ ...f, iapAppleKey: e.target.value.trim() }))} placeholder="appl_…" data-testid="iap-apple-key" /></label>
+        <label className="price-input"><span>مفتاح Android العام</span><input dir="ltr" value={form.iapGoogleKey} maxLength={110} onChange={(e) => setForm((f) => ({ ...f, iapGoogleKey: e.target.value.trim() }))} placeholder="goog_…" data-testid="iap-google-key" /></label>
+      </div>
+      <p className="hint">داخل التطبيق لا تظهر بوابة الدفع ولا الهدايا ولا أكواد الخصم (شروط المتاجر).</p>
 
       <h2>الهدايا والتذكير</h2>
       <label className="check-row">

@@ -1,14 +1,16 @@
 // Orders: create a checkout for a signed-in account, then confirm it by asking the provider.
 // Runs on Node and on Cloudflare Workers (no Node-only modules here).
 import { PACK_SECTIONS, PLAN_DAYS, PLAN_IDS, PLAN_NAMES, discounted, packsOf, plansOf, vatInside, type OfferSettings, type PlanId } from '../plans';
-import { PaymentError, PROVIDERS, type PaymentProvider, type ProviderId } from './providers';
+import { PaymentError, PROVIDERS, toMinor, type PaymentProvider, type ProviderId } from './providers';
+import { storeOrderId, type StoreId, type StoreProduct } from './store';
 
 export type PurchaseKind = 'plan' | 'pack' | 'gift';
 
 export interface Order {
   orderId: string;
   email: string;
-  provider: ProviderId;
+  /** A payment provider (website), or the App Store / Google Play (the phone app). */
+  provider: ProviderId | StoreId;
   providerRef: string | null;
   amountMinor: number;
   currency: string;
@@ -202,10 +204,11 @@ export class Payments {
       return 'paid';
     }
     const ref = order.providerRef ?? providerRefHint;
-    if (!ref) return order.status;
+    if (!ref || !(order.provider in PROVIDERS)) return order.status; // store orders are paid when made
+    const providerId = order.provider as ProviderId;
     // Verified with the provider that created the order, using the secret key saved in the panel.
     const s = this.d.settings();
-    const provider = PROVIDERS[order.provider].make({ secretKey: s.paymentSecretKey, apiBase: this.d.apiBase }, this.d.fetch);
+    const provider = PROVIDERS[providerId].make({ secretKey: s.paymentSecretKey, apiBase: this.d.apiBase }, this.d.fetch);
     const v = await provider.verify(ref);
     const matches = v.paid && v.amountMinor === order.amountMinor && v.currency === order.currency && (!v.orderId || v.orderId === order.orderId);
     if (!matches) {
@@ -258,6 +261,43 @@ export class Payments {
     return { ...order, status: 'refunded', refundedAt: at };
   }
 
+  /**
+   * A purchase in the phone app (App Store / Google Play, confirmed by RevenueCat): record it as a paid
+   * order and give what it bought, like a web payment. The same transaction is given once, however many
+   * times it is reported (webhook retries, «استعادة المشتريات»). Test purchases are recorded at 0.
+   */
+  async grantStore(p: {
+    store: StoreId; transactionId: string; email: string; product: StoreProduct;
+    price: number | null; currency: string | null; at: number; sandbox: boolean;
+  }): Promise<'granted' | 'already'> {
+    const orderId = storeOrderId(p.store, p.transactionId);
+    if (await this.d.orders.get(orderId)) return 'already';
+    const currency = p.currency || this.d.settings().currency;
+    const amountMinor = p.sandbox || p.price === null ? 0 : toMinor(p.price, currency);
+    const order: Order = {
+      orderId, email: p.email, provider: p.store, providerRef: p.transactionId, amountMinor, currency,
+      days: p.product.days, status: 'pending', createdAt: p.at, paidAt: null,
+      kind: p.product.kind, item: p.product.item, coupon: null, discountMinor: 0, vatMinor: vatInside(amountMinor, this.offer()),
+      note: p.sandbox ? 'شراء تجريبي (sandbox)' : undefined,
+    };
+    await this.d.orders.put(order);
+    const paid: Order = { ...order, status: 'paid', paidAt: this.now() };
+    if (this.d.orders.markPaidOnce) {
+      if (!(await this.d.orders.markPaidOnce(orderId, p.transactionId, paid.paidAt!))) return 'already';
+      if (p.sandbox) await this.d.orders.put({ ...paid, note: order.note });
+    } else await this.d.orders.put(paid);
+    await this.fulfil(paid);
+    return 'granted';
+  }
+
+  /** The store refunded a purchase: take back what it gave (once). */
+  async refundStore(store: StoreId, transactionId: string): Promise<boolean> {
+    const order = await this.d.orders.get(storeOrderId(store, transactionId));
+    if (!order || order.status !== 'paid') return false;
+    await this.refund(order.orderId);
+    return true;
+  }
+
   /** A webhook arrived: find our order from its body, then confirm by asking the provider. */
   async onWebhook(providerId: string, body: unknown): Promise<void> {
     if (!(providerId in PROVIDERS)) return;
@@ -267,7 +307,7 @@ export class Payments {
     if (order.status === 'paid' && order.providerRef) {
       // A paid order's provider writes again: maybe a refund. Ask the provider, not the body.
       const s = this.d.settings();
-      const v = await PROVIDERS[order.provider].make({ secretKey: s.paymentSecretKey, apiBase: this.d.apiBase }, this.d.fetch).verify(order.providerRef);
+      const v = await PROVIDERS[order.provider as ProviderId].make({ secretKey: s.paymentSecretKey, apiBase: this.d.apiBase }, this.d.fetch).verify(order.providerRef);
       if (v.refunded) await this.refund(order.orderId);
       return;
     }

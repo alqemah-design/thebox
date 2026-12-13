@@ -18,6 +18,7 @@ import { InstallButton } from './install';
 import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
 import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
+import { SITE_ORIGIN, isApp, isNative } from './platform';
 import { sectionLoaded, syncSection, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
 import { ModeButton, SeasonDecor, SeasonRibbon, setLook } from './look';
@@ -322,6 +323,7 @@ function Home({ notify }: { notify: Notify }) {
           {paywall ? (
             <Paywall config={config} exhausted={!subscribeOnly} signedIn={!!account} owned={account?.packs}
               onRedeemed={(a, days) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }}
+              onBought={(a, msg) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(msg); }}
               onClose={() => { setPaywall(false); setSubscribeOnly(false); }} />
           ) : showSignIn ? (
             <SignIn
@@ -353,13 +355,13 @@ function Home({ notify }: { notify: Notify }) {
         <button className={`btn ${initialCode ? 'primary' : ''}`} disabled={busy} onClick={() => go('room:join')}>دخول</button>
       </div>
       <p className="muted small center">الكود ٤ أحرف إنجليزية، تجده عند صاحب الروم</p>
-      {!initialCode && (
+      {!initialCode && !isApp && (
         <a className="btn tv-btn start-tv" href="/tv">
           📺 شاشة التلفزيون
           <small>اعرض اللعبة على التلفزيون أو اللابتوب ليتابعها الجميع</small>
         </a>
       )}
-      <InstallButton />
+      {!isApp && <InstallButton />}
       {initialCode && (
         <button className="link center-link" onClick={() => { setInitialCode(''); setCode(''); history.replaceState(null, '', '/'); }}>
           أو أنشئ روماً خاصاً بك
@@ -377,7 +379,7 @@ function Home({ notify }: { notify: Notify }) {
 function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave: () => void }) {
   const isHost = s.hostId === s.you;
   const mine = me(s);
-  const link = `${location.origin}/?room=${s.code}`;
+  const link = `${SITE_ORIGIN}/?room=${s.code}`;
   const online = s.players.filter((p) => p.connected);
   const readyCount = online.filter((p) => p.ready).length;
   const allReady = readyCount === online.length;
@@ -404,6 +406,8 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
   const share = async () => {
     const text = `تعال العب معنا "الصندوق" 📦\nالكود: ${s.code}\n${link}`;
+    // The app: the phone's own share sheet.
+    if (isNative && (await import('./native').then((n) => n.shareLink(`تعال العب معنا "الصندوق" 📦\nالكود: ${s.code}`, link)).catch(() => false))) return;
     if (navigator.share) {
       try { await navigator.share({ text }); return; } catch { /* cancelled */ }
     }
@@ -464,7 +468,8 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
       {paywall && (
         <Paywall config={config} pack={paywall.pack} exhausted={!paywall.pack} signedIn={!!account} owned={account?.packs} onClose={() => setPaywall(false)}
-          onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }} />
+          onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }}
+          onBought={(a, msg) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(msg); }} />
       )}
       <AvatarSwitcher s={s} notify={notify} />
       {s.mode !== 'harmony' && <SectionPicker s={s} notify={notify} packs={config?.offer?.packs.map((p) => p.section) ?? []} onBuy={(pack) => setPaywall({ pack })} />}

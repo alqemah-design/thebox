@@ -78,6 +78,9 @@ export interface Settings {
   vatNote: string;
   /** Players may buy a plan as a gift (they get a code to pass on). */
   giftsEnabled: boolean;
+  /** RevenueCat's public SDK keys of the phone app (appl_… and goog_…): public by design, sent to the app. */
+  iapAppleKey: string;
+  iapGoogleKey: string;
   /** Email subscribers two days before their subscription ends. */
   reminderEmails: boolean;
   /** Public address of the game (https://…), used for return and webhook links. */
@@ -192,6 +195,8 @@ export const DEFAULTS: Settings = {
   vatRate: 15,
   vatNote: 'شامل ضريبة القيمة المضافة',
   giftsEnabled: true,
+  iapAppleKey: '',
+  iapGoogleKey: '',
   reminderEmails: true,
   siteUrl: '',
   hideSeconds: 60,
@@ -365,6 +370,12 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   }
   if ('vatNote' in patch) next.vatNote = text(patch.vatNote, 60, 'نص الضريبة');
   if ('giftsEnabled' in patch) next.giftsEnabled = patch.giftsEnabled !== false;
+  for (const [k, prefix] of [['iapAppleKey', 'appl_'], ['iapGoogleKey', 'goog_']] as const) {
+    if (!(k in patch)) continue;
+    const key = String(patch[k] ?? '').trim();
+    if (key && !new RegExp(`^${prefix}[A-Za-z0-9]{8,100}$`).test(key)) throw new SettingsError(`مفتاح RevenueCat العام يبدأ بـ ${prefix}`);
+    next[k] = key;
+  }
   if ('reminderEmails' in patch) next.reminderEmails = patch.reminderEmails !== false;
   if ('paymentDescription' in patch) next.paymentDescription = text(patch.paymentDescription, 80, 'وصف الدفع') || DEFAULTS.paymentDescription;
   if ('siteUrl' in patch) {
