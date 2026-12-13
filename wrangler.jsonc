@@ -16,7 +16,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/ws", "/pay/*", "/health"]
+    "run_worker_first": ["/api/*", "/ws", "/pay/*", "/health", "/.well-known/*"]
   },
 
   // One GameRoom Durable Object per room code (SQLite-backed storage).

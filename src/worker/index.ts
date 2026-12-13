@@ -7,6 +7,9 @@ import { PaymentError } from '../server/payments/providers';
 import { SettingsError, packOnSale, validate } from '../server/settingsCore';
 import { Payments } from '../server/payments/service';
 import { createSession, handleAdmin } from './admin';
+import { appleAppSiteAssociation, assetLinks, forgetAtRevenueCat, isAppOrigin, onRevenueCatWebhook, preflight, syncPurchases, withCors } from './app';
+import { D1AppUsers, deleteAccount } from './appAccounts';
+import { webhookAuthorized } from '../server/payments/store';
 import { AdminAuth, AuthError } from './adminAuth';
 import type { Env } from './env';
 import { clientIp, json, SECURITY_HEADERS } from './http';
@@ -15,7 +18,7 @@ import { D1Accounts, D1Content, D1Coupons, D1Gifts, D1Live, D1Messages, D1Orders
 import { publicOffer } from '../server/plans';
 import { createMailer, mailEnvFrom, MailError } from './mailer';
 import { ensureSchema } from './schema';
-import { Stats } from './stats';
+import { Stats, eventName } from './stats';
 import { Updates } from './updates';
 import { appVersion } from './version';
 import { makeFootballAi } from './footballAi';
@@ -37,6 +40,10 @@ const RPC_LIMITS: Record<string, [number, number]> = {
   'pay:coupon': [10, 60_000],
   'gift:redeem': [5, 60_000],
   'contact:send': [3, 10 * 60_000],
+  // The phone app.
+  'app:identity': [20, 60_000],
+  'app:restore': [5, 60_000],
+  'account:delete': [3, 60_000],
 };
 
 const normalizeCode = (raw: string | null) => String(raw ?? '').trim().toUpperCase().slice(0, 8);
@@ -122,6 +129,7 @@ function services(env: Env) {
 function originAllowed(req: Request, env: Env): boolean {
   const origin = req.headers.get('Origin');
   if (!origin) return true; // non-browser clients
+  if (isAppOrigin(origin)) return true; // the phone app's pages (capacitor://localhost, https://localhost)
   try {
     if (new URL(origin).host === new URL(req.url).host) return true;
   } catch {
@@ -143,14 +151,32 @@ async function readBody(req: Request): Promise<Record<string, unknown>> {
 
 const str = (v: unknown, max: number) => Array.from(String(v ?? '').trim()).slice(0, max).join('');
 
+/** The App Review account (REVIEW_LOGIN = "email:123456"), when this email is it. */
+function reviewLogin(env: Env, rawEmail: string): { email: string; code: string } | null {
+  const [email, code] = (env.REVIEW_LOGIN ?? '').trim().split(':');
+  if (!email || !/^\d{6}$/.test(code ?? '')) return null;
+  return rawEmail.trim().toLowerCase() === email.toLowerCase() ? { email: email.toLowerCase(), code } : null;
+}
+
+/** Compare without leaking how much matched. */
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 const worker = {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    // The phone app's pages are on another origin: it asks first (OPTIONS), and may read the answers.
+    const asked = preflight(req);
+    if (asked) return asked;
     try {
-      return await worker.handle(req, env, ctx);
+      return withCors(req, await worker.handle(req, env, ctx));
     } catch (err) {
       // Anything not handled below (the database busy, say): a JSON reply the pages can show, and a log line.
       console.error('request failed', new URL(req.url).pathname, err);
-      return json({ ok: false, error: 'الخادم مشغول الآن، حاول بعد قليل' }, 503, { 'Cache-Control': 'no-store' });
+      return withCors(req, json({ ok: false, error: 'الخادم مشغول الآن، حاول بعد قليل' }, 503, { 'Cache-Control': 'no-store' }));
     }
   },
 
@@ -160,6 +186,11 @@ const worker = {
     const ip = clientIp(req);
 
     if (path === '/health') return json({ ok: true });
+
+    // ---- Invite links open the phone app when it is installed ----
+    if (path === '/.well-known/apple-app-site-association') return appleAppSiteAssociation(env);
+    if (path === '/.well-known/assetlinks.json') return assetLinks(env);
+    if (path.startsWith('/.well-known/')) return env.ASSETS.fetch(req);
 
     // ---- Game socket: hand the connection to the room's Durable Object ----
     if (path === '/ws') {
@@ -264,6 +295,8 @@ const worker = {
                 checkout: pay.enabled(),
                 offer: (({ packs, ...o }) => ({ ...o, packs: packs.filter((x) => packOnSale(st, x.section)) }))(publicOffer(st)),
                 look: { season: activeSeason(st), tvMode: st.tvMode ?? 'dark' },
+                /** The phone app's in-app purchases (RevenueCat public keys; empty until set in the panel). */
+                store: { apple: st.iapAppleKey ?? '', google: st.iapGoogleKey ?? '' },
               },
               /** The app version deployed now, the one every device must run, and the content version. */
               version: (await appVersion(env)).version,
@@ -273,6 +306,8 @@ const worker = {
             });
           }
           case 'auth:request-code': {
+            // The App Review account: its code is fixed (REVIEW_LOGIN), nothing to send.
+            if (reviewLogin(env, str(p.email, 254))) return json({ ok: true, email: reviewLogin(env, str(p.email, 254))!.email });
             // Each email costs money and reputation with the mail provider: cap codes per IP per day.
             if (!(await s.limits.take(`codes-day:${ip}`, 15, 24 * 60 * 60_000))) {
               return json({ ok: false, error: 'طلبت رموزاً كثيرة اليوم، حاول غداً', code: 'rate_limited' });
@@ -282,6 +317,12 @@ const worker = {
             return json({ ok: true, email });
           }
           case 'auth:verify': {
+            const reviewer = reviewLogin(env, str(p.email, 254));
+            if (reviewer) {
+              if (!sameText(str(p.code, 10), reviewer.code)) throw new AccountError('الرمز غير صحيح');
+              const r = await s.accounts.signInReviewer(reviewer.email);
+              return json({ ok: true, token: r.token, account: r.account });
+            }
             const { token, account } = await s.accounts.verifyCode(str(p.email, 254), str(p.code, 10));
             return json({ ok: true, token, account });
           }
@@ -329,6 +370,30 @@ const worker = {
                 })().catch((err) => console.error('contact email failed', err instanceof Error ? err.message : err)),
               );
             }
+            return json({ ok: true });
+          }
+          case 'app:identity': {
+            // The account's anonymous id at RevenueCat (the app's in-app purchases are made under it).
+            const account = await s.accounts.fromToken(str(p.accountToken, 100));
+            if (!account) throw new AccountError('سجّل دخولك بالبريد أولاً', 'unauthorized');
+            return json({ ok: true, appUserId: await new D1AppUsers(env.DB).idFor(account.email) });
+          }
+          case 'app:restore': {
+            // «استعادة المشتريات»: give anything bought in the stores that has not reached this account yet.
+            const account = await s.accounts.fromToken(str(p.accountToken, 100));
+            if (!account) throw new AccountError('سجّل دخولك بالبريد أولاً', 'unauthorized');
+            const users = new D1AppUsers(env.DB);
+            const r = await syncPurchases({ env, settings: await s.settings.get(), payments: await s.payments(), users }, await users.idFor(account.email));
+            return json({ ok: true, ...r, account: await withPacks(s, await s.accounts.view(account.email)) });
+          }
+          case 'account:delete': {
+            // From the app (App Store rule): the account and its data, after the player confirmed.
+            const account = await s.accounts.fromToken(str(p.accountToken, 100));
+            if (!account) throw new AccountError('سجّل دخولك بالبريد أولاً', 'unauthorized');
+            if (p.confirm !== 'حذف') throw new AccountError('اكتب «حذف» للتأكيد');
+            const appUserId = await env.DB.prepare('SELECT id FROM app_users WHERE email = ?').bind(account.email).first<{ id: string }>();
+            await deleteAccount(env.DB, account.email);
+            if (appUserId) ctx.waitUntil(forgetAtRevenueCat(env, appUserId.id));
             return json({ ok: true });
           }
           case 'gift:redeem': {
@@ -394,11 +459,36 @@ const worker = {
       return json({ received: true });
     }
 
+    // ---- The phone app's purchases: RevenueCat reports each purchase and refund ----
+    if (path === '/api/app/revenuecat' && req.method === 'POST') {
+      if (!webhookAuthorized(req.headers.get('Authorization'), env.REVENUECAT_WEBHOOK_SECRET)) return json({ ok: false, error: 'unauthorized' }, 401);
+      if (Number(req.headers.get('content-length') ?? 0) > 64_000) return json({ ok: false, error: 'too large' }, 413);
+      let body: unknown = null;
+      try {
+        body = await req.json();
+      } catch {
+        return json({ ok: false, error: 'bad body' }, 400);
+      }
+      // Not in the background: a failure answers 500, so RevenueCat sends it again later.
+      const result = await onRevenueCatWebhook({ env, settings: await s.settings.get(), payments: await s.payments(), users: new D1AppUsers(env.DB) }, body);
+      return json({ ok: true, result });
+    }
+
     // ---- Visitor count: each browser reports its first visit of the day (no cookie, nothing personal) ----
     if (path === '/api/visit' && req.method === 'POST') {
       if (await s.limits.take(`visit:${ip}`, 30, 24 * 60 * 60_000)) {
         const b = await readBody(req);
         ctx.waitUntil(new Stats(env.DB).visit(Date.now(), b.first === true).catch((err) => console.error('visit count failed', err)));
+      }
+      return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', ...SECURITY_HEADERS } });
+    }
+
+    // ---- Sharing and invitations: counted events (no cookie, nothing personal) ----
+    if (path === '/api/event' && req.method === 'POST') {
+      const b = await readBody(req);
+      const name = eventName(b.name, b.source);
+      if (name && (await s.limits.take(`event:${ip}`, 200, 24 * 60 * 60_000))) {
+        ctx.waitUntil(new Stats(env.DB).event(name, Date.now()).catch((err) => console.error('event count failed', err)));
       }
       return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', ...SECURITY_HEADERS } });
     }

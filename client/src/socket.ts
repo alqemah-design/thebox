@@ -4,13 +4,15 @@
 // Room events travel over a native WebSocket to /ws?code=XXXX; account and payment events
 // (which belong to no room) go over HTTP to /api/rpc/<event>.
 
+import { apiUrl, backup, wsUrl } from './platform';
+
 export type AckResult<T = {}> = ({ ok: true } & T) | { ok: false; error: string; code?: string };
 
 const TIMEOUT_MS = 8000;
 const LOST = 'انقطع الاتصال، حاول مرة أخرى';
 const PING_MS = 25_000;
 /** Events that do not belong to a room. */
-const HTTP_EVENTS = new Set(['app:config', 'auth:request-code', 'auth:verify', 'auth:logout', 'pay:checkout', 'pay:coupon', 'gift:redeem', 'contact:send']);
+const HTTP_EVENTS = new Set(['app:config', 'auth:request-code', 'auth:verify', 'auth:logout', 'pay:checkout', 'pay:coupon', 'gift:redeem', 'contact:send', 'app:identity', 'app:restore', 'account:delete']);
 /** Events that open (or switch to) the room named in their payload. */
 const ROOM_OPENERS = new Set(['room:join', 'room:rejoin', 'screen:watch']);
 
@@ -68,8 +70,7 @@ class GameSocket {
 
   private connect(): Promise<boolean> {
     const code = this.code!;
-    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(`${proto}//${location.host}/ws?code=${encodeURIComponent(code)}`);
+    const ws = new WebSocket(wsUrl(code));
     this.ws = ws;
     this.opened = new Promise((resolve) => {
       ws.onopen = () => {
@@ -171,7 +172,7 @@ async function http<T>(path: string, body: unknown): Promise<AckResult<T>> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(path, {
+    const res = await fetch(apiUrl(path), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body ?? {}),
@@ -228,6 +229,7 @@ export function saveSession(s: Session | null) {
   } catch {
     /* storage unavailable: reconnect just won't survive reloads */
   }
+  backup(SESSION_KEY, s ? JSON.stringify(s) : null);
 }
 
 export function loadSession(): Session | null {
@@ -246,8 +248,7 @@ export function loadSession(): Session | null {
  */
 export function leaveRoomQuietly(s: Session): void {
   try {
-    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(`${proto}//${location.host}/ws?code=${encodeURIComponent(s.code)}`);
+    const ws = new WebSocket(wsUrl(s.code));
     const done = () => {
       try { ws.close(); } catch { /* already closed */ }
     };

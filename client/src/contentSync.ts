@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { contentVersion, loadedSectionVersion, setSectionContent } from '../../src/shared/content';
 import type { SectionBundle } from '../../src/shared/contentParts';
+import { apiUrl } from './platform';
 
 const listeners = new Set<(v: number) => void>();
 /** Failed downloads are tried again (2 s, 4 s, 8 s… up to 30 s): a phone that lost the network for a
@@ -25,7 +26,7 @@ export function syncSection(section: string, serverVersion?: number): Promise<vo
   const running = loading.get(key);
   if (running) return running;
   const url = `/api/content/${section}${serverVersion !== undefined ? `?v=${serverVersion}` : ''}`;
-  const p = fetch(url, { cache: serverVersion !== undefined ? 'default' : 'no-store' })
+  const p = fetch(apiUrl(url), { cache: serverVersion !== undefined ? 'default' : 'no-store' })
     .then((r) => {
       if (r.status === 404) return null; // no such section: nothing to try again
       if (!r.ok) throw new Error(`HTTP ${r.status}`);

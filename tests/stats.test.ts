@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Stats, dayKey, newRoomStats, onPhaseChange, periodStart } from '../src/worker/stats';
+import { Stats, dayKey, eventName, newRoomStats, onPhaseChange, periodStart } from '../src/worker/stats';
 import { fakeD1 } from './helpers/fakeD1';
 
-const MIGRATION = ['0006_stats.sql', '0007_cards.sql', '0009_content_review.sql'].map((f) => readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8')).join('\n');
+const MIGRATION = ['0006_stats.sql', '0007_cards.sql', '0009_content_review.sql', '0013_events.sql'].map((f) => readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8')).join('\n');
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 // 30 Nov 2026, 09:00 in Riyadh (06:00 UTC).
@@ -94,6 +94,19 @@ describe('Stats', () => {
     const r = await stats.report(NOW, 7);
     expect(r.totals).toMatchObject({ visitors: 0, roomsCreated: 0, roomsPlayed: 0, avgPlayers: 0, avgPlayMs: 0 });
     expect(r.daily).toEqual([]);
+  });
+
+  it('counts sharing and guests opening rooms, only known names', async () => {
+    expect(eventName('share_done', undefined)).toBe('share_done');
+    expect(eventName('room_created_from', 'guest')).toBe('room_created:guest');
+    expect(eventName('room_created_from', 'evil')).toBe('room_created:direct');
+    expect(eventName('room_created:share', undefined)).toBe('room_created:share');
+    expect(eventName('drop table', undefined)).toBeNull();
+    for (const e of ['share_opened', 'share_done', 'share_done', 'guest_seen', 'guest_cta', 'room_created:guest'] as const) await stats.event(e, NOW);
+    await stats.event('share_done', NOW - 10 * DAY); // outside the last 7 days
+    const r = await stats.report(NOW, 7);
+    expect(r.events).toMatchObject({ share_opened: 1, share_done: 2, guest_seen: 1, guest_cta: 1, 'room_created:guest': 1, 'room_created:share': 0, 'room_created:direct': 0 });
+    expect((await stats.report(NOW, 0)).events.share_done).toBe(3);
   });
 
   it('keeps the questions it did not understand, grouped by spelling', async () => {

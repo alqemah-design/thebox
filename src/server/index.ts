@@ -88,7 +88,7 @@ app.use((_req, res, next) => {
       "script-src 'self'",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self'",
-      "img-src 'self' data:",
+      "img-src 'self' data: blob:",
       "connect-src 'self' ws: wss:",
       "manifest-src 'self'",
       "worker-src 'self'",

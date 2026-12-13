@@ -84,6 +84,8 @@ export interface Settings {
   vatRate?: number;
   vatNote?: string;
   giftsEnabled?: boolean;
+  iapAppleKey?: string;
+  iapGoogleKey?: string;
   reminderEmails?: boolean;
   /** Seasonal theme, the TV's mode, and the computer player (AdminLook.tsx). */
   season?: Season;
