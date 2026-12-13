@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PublicState } from '../../src/shared/types';
 import { call } from './socket';
+import { SITE_ORIGIN, siteHost } from './platform';
 
 type Notify = (msg: string) => void;
 const PENDING_KEY = 'alsundooq:pending-tv';
@@ -21,7 +22,7 @@ function presentationRequest(url: string): { start: () => Promise<unknown> } | n
 }
 
 export function tvViewUrl(code: string) {
-  return `${location.origin}/tv?room=${code}`;
+  return `${SITE_ORIGIN}/tv?room=${code}`;
 }
 
 /** Link the waiting TV with this number to the host's room. */
@@ -127,7 +128,7 @@ function TvCastSheet({ s, notify, onClose }: { s: PublicState; notify: Notify; o
             <section className="tv-way">
               <strong>١. بالرقم الظاهر على التلفزيون</strong>
               <small>
-                افتح على متصفح التلفزيون: <b dir="ltr">{location.host}/tv</b>، سيظهر رقم من ٤ أرقام. اكتبه هنا:
+                افتح على متصفح التلفزيون: <b dir="ltr">{siteHost()}/tv</b>، سيظهر رقم من ٤ أرقام. اكتبه هنا:
               </small>
               <form className="pair-form" onSubmit={(e) => { e.preventDefault(); if (pair.length === 4) link(); }}>
                 <input

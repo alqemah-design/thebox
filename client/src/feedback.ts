@@ -1,5 +1,6 @@
 // Sounds (made in the browser, no audio files), vibration, and keeping the screen awake.
 import { useEffect, useState } from 'react';
+import { isNative } from './platform';
 
 /* ---------------- Sound ---------------- */
 
@@ -82,10 +83,16 @@ export const sounds = {
 
 /* ---------------- Vibration ---------------- */
 
-/** Vibrate the phone (Android; iPhones do not allow websites to vibrate). */
+/** Vibrate the phone (Android; iPhones do not allow websites to vibrate). The app uses `haptic` instead. */
 export function vibrate(pattern: number | number[]) {
-  if (muted) return;
+  if (muted || isNative) return;
   try { navigator.vibrate?.(pattern); } catch { /* not supported */ }
+}
+
+/** The phone app's own buzz (iPhone and Android): your turn, answers landing, a box opening. Nothing on the website. */
+export function haptic(kind: 'turn' | 'answer' | 'open') {
+  if (muted || !isNative) return;
+  import('./native').then((n) => n.haptic(kind)).catch(() => { /* not critical */ });
 }
 
 /* ---------------- Keep the screen on ---------------- */

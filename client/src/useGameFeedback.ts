@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { PublicState } from '../../src/shared/types';
-import { sounds, vibrate } from './feedback';
+import { haptic, sounds, vibrate } from './feedback';
 
 /**
  * Plays a sound (and vibrates on phones) when something happens in the room:
@@ -36,10 +36,14 @@ export function useGameFeedback(s: PublicState | null) {
     if (myTurnNow && newTurn) {
       sounds.yourTurn();
       vibrate([250, 100, 250, 100, 500]); // long-short pattern of its own
+      haptic('turn');
       flagTitle('🔔 دورك!');
     }
 
-    if (s.asked.length > p.asked.length) sounds.answer();
+    if (s.asked.length > p.asked.length) {
+      sounds.answer();
+      haptic('answer');
+    }
     // «صناديق التناغم»: a new box to write in, or the next box opening.
     const box = (x: PublicState) => `${x.phase}:${x.harmony?.box ?? -1}`;
     if (box(s) !== box(p)) {
@@ -58,6 +62,7 @@ export function useGameFeedback(s: PublicState | null) {
     const opened = s.players.filter((x) => x.eliminated && !x.left && !p.players.find((o) => o.id === x.id)?.eliminated);
     if (opened.length) {
       sounds.reveal();
+      haptic('open');
       if (opened.some((x) => x.id === s.you)) vibrate(400);
     }
 
@@ -65,7 +70,10 @@ export function useGameFeedback(s: PublicState | null) {
     if (newGuesses.some((g) => !g.correct)) sounds.wrong();
 
     // Challenge mode: the shared box opens when the round ends.
-    if (s.phase === 'finished' && p.phase !== 'finished' && s.mode === 'challenge') sounds.reveal();
+    if (s.phase === 'finished' && p.phase !== 'finished' && s.mode === 'challenge') {
+      sounds.reveal();
+      haptic('open');
+    }
 
     if (s.phase === 'finished' && p.phase !== 'finished') {
       setTimeout(sounds.win, opened.length ? 700 : 0);

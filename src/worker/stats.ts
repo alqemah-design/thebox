@@ -88,6 +88,15 @@ export interface DayRow {
   tvRooms: number;
 }
 
+/** Counted events from the players' devices (POST /api/event). */
+export const EVENT_NAMES = ['share_opened', 'share_done', 'guest_seen', 'guest_cta', 'room_created:share', 'room_created:guest', 'room_created:direct'] as const;
+
+/** The event's stored name, or null when the device sent something unknown. */
+export function eventName(name: unknown, source: unknown): (typeof EVENT_NAMES)[number] | null {
+  const key = name === 'room_created_from' ? `room_created:${['share', 'guest'].includes(String(source)) ? source : 'direct'}` : String(name);
+  return (EVENT_NAMES as readonly string[]).includes(key) ? (key as (typeof EVENT_NAMES)[number]) : null;
+}
+
 export type TermKind = 'item' | 'question';
 export type TermSource = 'hide' | 'guess' | 'free';
 
@@ -120,6 +129,16 @@ export class Stats {
          ON CONFLICT(day) DO UPDATE SET visitors = visitors + 1, new_visitors = new_visitors + excluded.new_visitors`,
       )
       .bind(dayKey(now), firstEver ? 1 : 0)
+      .run();
+  }
+
+  /* ---------------- Sharing and invitations ---------------- */
+
+  /** One counted event (a name from EVENT_NAMES). */
+  async event(name: string, now: number) {
+    await this.db
+      .prepare('INSERT INTO daily_events (day, name, n) VALUES (?, ?, 1) ON CONFLICT(day, name) DO UPDATE SET n = n + 1')
+      .bind(dayKey(now), name)
       .run();
   }
 
@@ -240,6 +259,13 @@ export class Stats {
       .bind(sinceDay)
       .all<{ card: string; uses: number }>();
 
+    const { results: eventRows } = await this.db
+      .prepare('SELECT name, SUM(n) AS n FROM daily_events WHERE day >= ? GROUP BY name')
+      .bind(sinceDay)
+      .all<{ name: string; n: number }>();
+    const events: Record<string, number> = Object.fromEntries(EVENT_NAMES.map((e) => [e, 0]));
+    for (const e of eventRows) if (e.name in events) events[e.name] = num(e.n);
+
     const empty = (day: string): DayRow => ({
       day, visitors: 0, newVisitors: 0, roomsCreated: 0, roomsPlayed: 0, games: 0, gamesFinished: 0, players: 0, playMs: 0, questions: 0, tvRooms: 0,
     });
@@ -278,6 +304,7 @@ export class Stats {
         avgGames: played ? Math.round((games / played) * 10) / 10 : 0,
       },
       cards: cards.map((c) => ({ card: c.card, uses: num(c.uses) })),
+      events,
       daily,
     };
   }

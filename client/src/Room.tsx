@@ -17,6 +17,8 @@ import { Paywall } from './accountForms';
 import { sounds } from './feedback';
 import { GiftBox } from './GiftBox';
 import { HarmonyLobby, HarmonyResults, HarmonyReveal, HarmonyWriting } from './Harmony';
+import { GuestCta, ShareResult } from './ShareResult';
+import { SITE_ORIGIN, isNative } from './platform';
 import { call } from './socket';
 import { sectionLoaded, useContentVersion } from './contentSync';
 import { PLAYABLE_SECTIONS, SECTION_LABELS, sectionAccess } from '../../src/shared/sectionLabels';
@@ -77,7 +79,7 @@ const me = (s: PublicState) => s.players.find((p) => p.id === s.you)!;
 function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave: () => void }) {
   const isHost = s.hostId === s.you;
   const mine = me(s);
-  const link = `${location.origin}/?room=${s.code}`;
+  const link = `${SITE_ORIGIN}/?room=${s.code}`;
   const online = s.players.filter((p) => p.connected);
   const readyCount = online.filter((p) => p.ready).length;
   const allReady = readyCount === online.length;
@@ -104,6 +106,8 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
   const share = async () => {
     const text = `تعال العب معنا "الصندوق" 📦\nالكود: ${s.code}\n${link}`;
+    // The app: the phone's own share sheet.
+    if (isNative && (await import('./native').then((n) => n.shareLink(`تعال العب معنا "الصندوق" 📦\nالكود: ${s.code}`, link)).catch(() => false))) return;
     if (navigator.share) {
       try { await navigator.share({ text }); return; } catch { /* cancelled */ }
     }
@@ -164,7 +168,8 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
       {paywall && (
         <Paywall config={config} pack={paywall.pack} exhausted={!paywall.pack} signedIn={!!account} owned={account?.packs} onClose={() => setPaywall(false)}
-          onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }} />
+          onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }}
+          onBought={(a, msg) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(msg); }} />
       )}
       <AvatarSwitcher s={s} notify={notify} />
       {s.mode !== 'harmony' && <SectionPicker s={s} notify={notify} packs={config?.offer?.packs.map((p) => p.section) ?? []} onBuy={(pack) => setPaywall({ pack })} />}
@@ -937,10 +942,14 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
   };
   const footer = (
     <>
+      <ShareResult s={s} notify={notify} />
       {s.hostId === s.you ? (
         <button className="btn primary" onClick={again}>جولة جديدة 🔁</button>
       ) : (
-        <p className="muted center">بانتظار المضيف لبدء جولة جديدة…</p>
+        <>
+          <GuestCta onLeave={onLeave} />
+          <p className="muted center">بانتظار المضيف لبدء جولة جديدة…</p>
+        </>
       )}
       <button className="btn ghost" onClick={onLeave}>خروج</button>
     </>

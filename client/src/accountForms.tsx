@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { call } from './socket';
 import { packLabel } from '../../src/shared/sectionLabels';
 import { type AccountView, type AppConfig, loadAccountToken } from './account';
+import { isApp } from './platform';
+import { StorePaywall } from './StorePaywall';
 
 export function SignIn({ onDone, onCancel, notify }: {
   onDone: (token: string, a: AccountView) => void; onCancel: () => void; notify: (m: string) => void;
@@ -64,7 +66,17 @@ type Choice = { kind: 'plan' | 'pack'; item: string };
  * Subscribe: pick a plan (or one section for good), optionally as a gift or with a discount code,
  * then pay on the provider's page. Also where a gift code is redeemed.
  */
-export function Paywall({ config, onClose, exhausted = true, pack, signedIn = true, onRedeemed, owned = [] }: {
+type PaywallProps = Parameters<typeof WebPaywall>[0] & {
+  /** The app: a store purchase reached the account. */
+  onBought?: (a: AccountView, message: string) => void;
+};
+
+/** The website pays on the provider's page; the phone app through its store (./StorePaywall). */
+export function Paywall({ onBought, ...props }: PaywallProps) {
+  return isApp ? <StorePaywall {...props} onBought={onBought} /> : <WebPaywall {...props} />;
+}
+
+function WebPaywall({ config, onClose, exhausted = true, pack, signedIn = true, onRedeemed, owned = [] }: {
   config: AppConfig | null;
   onClose?: () => void;
   exhausted?: boolean;

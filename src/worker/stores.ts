@@ -163,6 +163,20 @@ export class D1Accounts {
     return { token, account: await this.view(email) };
   }
 
+  /**
+   * Sign in without an emailed code: only for the App Review account the owner set (REVIEW_LOGIN),
+   * whose fixed code the caller has already checked.
+   */
+  async signInReviewer(rawEmail: string): Promise<{ token: string; account: AccountView }> {
+    const email = normalizeEmail(rawEmail);
+    const token = randomToken(32);
+    await this.db.batch([
+      this.db.prepare('INSERT OR IGNORE INTO accounts (email, created_at, games_started, paid_until) VALUES (?, ?, 0, NULL)').bind(email, this.now()),
+      this.db.prepare('INSERT INTO sessions (token_hash, email, created_at) VALUES (?, ?, ?)').bind(await sha256Hex(token), email, this.now()),
+    ]);
+    return { token, account: await this.view(email) };
+  }
+
   /** The account for a session token, or null. */
   async fromToken(token: string | undefined | null): Promise<AccountView | null> {
     if (!token) return null;

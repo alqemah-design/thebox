@@ -30,4 +30,20 @@ export interface Env {
   /** Tests only (with ALLOW_TEST_HOOKS=1): send Claude API calls to a local stand-in. */
   ANTHROPIC_API_BASE?: string;
   TEST_MYSTERY_ITEM?: string;
+  /* ---- The phone app (see docs/IOS.md) ---- */
+  /** Apple Team ID (10 characters, developer account → Membership): invite links open the iPhone app. */
+  APPLE_TEAM_ID?: string;
+  /** SHA-256 of the Android app's signing certificate (Play Console → App signing), comma separated. */
+  ANDROID_CERT_SHA256?: string;
+  /** The value RevenueCat sends in its webhook's Authorization header (secret: `wrangler secret put`). */
+  REVENUECAT_WEBHOOK_SECRET?: string;
+  /** RevenueCat secret API key (v1), for «استعادة المشتريات» and deleting a customer (secret). */
+  REVENUECAT_API_KEY?: string;
+  /**
+   * The App Review team's account: "email:code" (secret). That email signs in with that fixed 6-digit code
+   * and no email is sent; every other account still needs its emailed code. Remove it after review.
+   */
+  REVIEW_LOGIN?: string;
+  /** Tests only (with ALLOW_TEST_HOOKS=1): send RevenueCat API calls to a local stand-in. */
+  REVENUECAT_API_BASE?: string;
 }
