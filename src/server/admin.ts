@@ -56,7 +56,7 @@ export function mountAdmin(
   const loginLimiter = new RateLimiter(5, 10 * 60_000);
 
   router.post('/login', (req, res) => {
-    if (!loginLimiter.take(deps.ip(req))) return res.status(429).json({ ok: false, error: 'محاولات كثيرة، انتظر ١٠ دقائق' });
+    if (!loginLimiter.take(deps.ip(req))) return res.status(429).json({ ok: false, error: 'محاولات كثيرة، انتظر 10 دقائق' });
     const password = String(req.body?.password ?? '');
     if (!passwordMatches(password, deps.password)) return res.status(401).json({ ok: false, error: 'كلمة المرور غير صحيحة' });
     const token = randomBytes(32).toString('base64url');

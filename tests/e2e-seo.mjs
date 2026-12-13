@@ -10,7 +10,7 @@ let failures = 0;
 const check = (name, ok, detail = '') => { if (!ok) failures++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${!ok && detail ? ' — ' + JSON.stringify(detail).slice(0, 300) : ''}`); };
 const raw = async (path) => {
   const res = await fetch(URL_BASE + path, { redirect: 'manual' });
-  return { status: res.status, type: res.headers.get('content-type') ?? '', text: await res.text() };
+  return { status: res.status, type: res.headers.get('content-type') ?? '', csp: res.headers.get('content-security-policy') ?? '', text: await res.text() };
 };
 
 // --- The home page without JavaScript ---
@@ -19,6 +19,8 @@ const title = home.text.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
 check('home: title says what the game is', title.includes('لعبة جماعية') && title.includes('الصندوق'), title);
 check('home: canonical link', home.text.includes('<link rel="canonical" href="https://albox.fun/"'));
 check('home: not noindex', !home.text.includes('noindex'));
+check('home: CSP lets Cloudflare Web Analytics load and report', home.csp.includes('script-src \'self\' https://static.cloudflareinsights.com') && home.csp.includes('https://cloudflareinsights.com'), home.csp);
+check('privacy: says visits are counted by Cloudflare without cookies', (await raw('/privacy')).text.includes('نجمع إحصاءات زيارات عامة بدون كوكيز عبر Cloudflare'));
 check('home: landing content is in the HTML', ['<h1', 'كيف تلعب لعبة الصندوق؟', 'طرق اللعب', 'أقسام اللعبة', 'متى تلعبها؟', 'أسئلة شائعة', 'كم عدد اللاعبين؟'].every((t) => home.text.includes(t)));
 const body = home.text.split('<body>')[1] ?? '';
 const h1s = [...body.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]);
@@ -34,7 +36,8 @@ const internal = new Set([...body.matchAll(/<a [^>]*href="(\/[^"#]*)/g)].map((m)
 check(`home: ${internal.size} different internal links (at least 8)`, internal.size >= 8, [...internal]);
 check('home: bold text only in a few places (at most 8)', (body.match(/<(b|strong)[ >]/g) ?? []).length <= 8);
 check('home: no Google Fonts (the font is served by the site)', !home.text.includes('fonts.googleapis.com') && home.text.includes('/fonts/cairo-arabic.woff2'));
-const stats = body.match(/أكثر من ([٠-٩]+) شيء/);
+const stats = body.match(/أكثر من ([0-9]+) (شيء|شيئاً|أشياء)/);
+check('home: numbers use Latin digits only', !/[\u0660-\u0669\u06F0-\u06F9]/.test(visible), visible.match(/.{0,20}[\u0660-\u0669\u06F0-\u06F9].{0,20}/)?.[0]);
 check('home: the number of things is counted from the content', !!stats, stats?.[0]);
 const blocks = [...home.text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 const types = blocks.map((b) => b['@type']);
@@ -175,9 +178,9 @@ check('/sections/cars: shows its heading and breadcrumb', await guide.getByRole(
 if (process.env.E2E_SHOTS) await guide.screenshot({ path: `${process.env.E2E_SHOTS}/seo-guide-cars.png`, fullPage: true });
 await guide.getByRole('link', { name: 'العب هذا القسم الآن 🚀' }).first().click();
 await guide.getByLabel('اسمك').waitFor();
-check('«play» opens the game with the section named', await guide.getByText('ستبدأ الروم على «سيارات»').isVisible());
+check('«play» opens the game with the section named', await guide.getByText('ستبدأ الغرفة على «سيارات»').isVisible());
 await guide.getByLabel('اسمك').fill('زائر');
-await guide.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+await guide.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
 await guide.locator('[data-testid="section-cars"][aria-checked="true"]').waitFor({ timeout: 15000 }).then(() => true, () => false)
   .then((on) => check('«play»: the new room is on the cars section', on));
 const tv = await ctx.newPage();

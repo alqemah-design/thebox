@@ -117,7 +117,7 @@ async function started(n, items = ['cat', 'car', 'spoon', 'pen', 'dog', 'cup', '
 {
   const c = new Client();
   const res = await c.call('room:join', { code: 'ZZZZ', name: 'x', avatar: '🦁' });
-  out('unknown room → same Arabic message', res.error !== 'الروم غير موجود، تأكد من الكود', JSON.stringify(res));
+  out('unknown room → same Arabic message', res.error !== 'الغرفة غير موجودة، تأكد من الكود', JSON.stringify(res));
   const r = await room(1);
   r.host.raw('{not json');
   const u = await r.host.send('no:such-event');

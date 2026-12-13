@@ -18,7 +18,7 @@ const errors = [];
   const join = async (p, name, code) => {
     await p.goto(code ? `${URL}/?room=${code}` : URL);
     await p.getByLabel('اسمك').fill(name);
-    await p.getByRole('button', { name: code ? 'دخول' : 'إنشاء روم جديد' }).click();
+    await p.getByRole('button', { name: code ? 'دخول' : 'إنشاء غرفة جديدة' }).click();
     await p.getByTestId('room-code').waitFor();
     return (await p.getByTestId('room-code').textContent()).trim();
   };
@@ -38,7 +38,7 @@ const errors = [];
   await join(c, 'نورة', code);
   await join(d, 'مزعج', code);
   await a.getByRole('button', { name: 'إخراج مزعج' }).click();
-  await d.getByText('أخرجك المضيف من الروم').waitFor();
+  await d.getByText('أخرجك المضيف من الغرفة').waitFor();
   await a.getByText('مزعج').waitFor({ state: 'detached' });
   step('host removes a player from the lobby; the player is told');
 
@@ -109,7 +109,7 @@ const errors = [];
   await c.getByLabel('اكتب تخمينك…').fill('قلم');
   await c.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
   await c.getByTestId('winner').getByText(/نورة/).waitFor();
-  await c.getByTestId('game-stats').getByText('غادر الجولة').waitFor();
+  await c.getByTestId('game-stats').getByText('خارج الجولة').waitFor();
   await check('results');
   step('results list the player who left; results fit all widths');
 

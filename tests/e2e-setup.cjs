@@ -40,7 +40,7 @@ const PASSWORD = 'family-box-2026!';
   await next();
   // Password step: too short → blocked
   await p.getByLabel('كلمة المرور', { exact: true }).fill('short');
-  await p.getByText('10 أحرف على الأقل').or(p.getByText('١٠ أحرف على الأقل')).first().waitFor();
+  await p.getByText('10 أحرف على الأقل').or(p.getByText('10 أحرف على الأقل')).first().waitFor();
   if (await p.getByRole('button', { name: 'التالي' }).isEnabled()) throw new Error('short password accepted');
   await p.getByLabel('كلمة المرور', { exact: true }).fill(PASSWORD);
   await p.getByLabel('تأكيد كلمة المرور').fill(PASSWORD);
@@ -108,7 +108,7 @@ const PASSWORD = 'family-box-2026!';
   await p.getByRole('tab', { name: 'نظرة عامة' }).click();
   p.once('dialog', (d) => d.accept());
   await mode.getByRole('button', { name: /تفعيل التسجيل/ }).click();
-  await mode.getByText('إنشاء الروم يحتاج تسجيلاً').waitFor({ timeout: 15_000 });
+  await mode.getByText('إنشاء الغرفة يحتاج تسجيلاً').waitFor({ timeout: 15_000 });
   const cfg2 = await (await p.request.post(`${URL}/api/rpc/app:config`, { data: {} })).json();
   if (!cfg2.config.requireAccount) throw new Error('sign-up not on');
   await mode.getByRole('button', { name: /فتح اللعبة للجميع/ }).click();

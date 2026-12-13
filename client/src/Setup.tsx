@@ -2,6 +2,7 @@
 // database tables; the owner only chooses options and types a few details, then presses install.
 import { useEffect, useState } from 'react';
 import { TOKEN_KEY } from './adminToken';
+import { countLabel } from '../../src/shared/countLabel';
 
 interface Status {
   ok: boolean;
@@ -45,7 +46,7 @@ export function SetupWizard() {
 
   const mailNeeded = requireAccount;
   const mailOk = !!mailKey.trim() && /@/.test(mailFrom);
-  const pwError = pw && Array.from(pw).length < MIN_PW ? `${MIN_PW} أحرف على الأقل` : pw2 && pw !== pw2 ? 'كلمتا المرور غير متطابقتين' : '';
+  const pwError = pw && Array.from(pw).length < MIN_PW ? `${countLabel(MIN_PW, 'حرف')} على الأقل` : pw2 && pw !== pw2 ? 'كلمتا المرور غير متطابقتين' : '';
 
   const canNext = [
     !!status && status.checks.database && status.checks.tables,
@@ -158,7 +159,7 @@ export function SetupWizard() {
         <section className="stack">
           <h2>كلمة مرور لوحة التحكم</h2>
           <p className="hint">بها تدخل إلى /admin لإدارة اللعبة. احفظها في مكان آمن.</p>
-          <label className="setting"><span className="setting-text"><strong>كلمة المرور</strong><small>{MIN_PW} أحرف على الأقل</small></span>
+          <label className="setting"><span className="setting-text"><strong>كلمة المرور</strong><small>{countLabel(MIN_PW, 'حرف')} على الأقل</small></span>
             <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} aria-label="كلمة المرور" autoFocus />
           </label>
           <label className="setting"><span className="setting-text"><strong>تأكيدها</strong><small>اكتبها مرة أخرى</small></span>
@@ -185,11 +186,11 @@ export function SetupWizard() {
           <h2>كيف يبدأ اللاعبون؟</h2>
           <button type="button" className={`choice ${!requireAccount ? 'on' : ''}`} onClick={() => setRequireAccount(false)} aria-pressed={!requireAccount}>
             <strong>🟢 مفتوحة مجاناً للجميع <span className="badge">موصى به للإطلاق</span></strong>
-            <small>أي شخص ينشئ روماً بدون تسجيل. أسرع طريقة لانتشار اللعبة، وتستطيع تفعيل التسجيل لاحقاً بضغطة من لوحة التحكم.</small>
+            <small>أي شخص ينشئ غرفة بدون تسجيل. أسرع طريقة لانتشار اللعبة، وتستطيع تفعيل التسجيل لاحقاً بضغطة من لوحة التحكم.</small>
           </button>
           <button type="button" className={`choice ${requireAccount ? 'on' : ''}`} onClick={() => setRequireAccount(true)} aria-pressed={requireAccount}>
             <strong>🔒 بالتسجيل بالبريد</strong>
-            <small>منشئ الروم يسجّل ببريده، وله ألعاب مجانية ثم اشتراك. المدعوون يلعبون بدون حساب. يحتاج ربط بريد.</small>
+            <small>منشئ الغرفة يسجّل ببريده، وله ألعاب مجانية ثم اشتراك. المدعوون يلعبون بدون حساب. يحتاج ربط بريد.</small>
           </button>
           {requireAccount && (
             <label className="setting"><span className="setting-text"><strong>عدد الألعاب المجانية</strong><small>قبل طلب الاشتراك</small></span>
@@ -221,7 +222,7 @@ export function SetupWizard() {
             <li>🔑 كلمة مرور لوحة التحكم: محددة</li>
             <li>🌐 رابط اللعبة: <span dir="ltr">{siteUrl || '—'}</span></li>
             <li>✉️ بريد التواصل: <span dir="ltr">{contactEmail || '—'}</span></li>
-            <li>🎮 طريقة اللعب: {requireAccount && mailOk ? `بالتسجيل (${freeGames} ألعاب مجانية)` : 'مفتوحة مجاناً للجميع'}</li>
+            <li>🎮 طريقة اللعب: {requireAccount && mailOk ? `بالتسجيل (${countLabel(freeGames, 'لعبة')} مجانية)` : 'مفتوحة مجاناً للجميع'}</li>
             {requireAccount && !mailOk && <li className="warn-text">⚠️ لا يوجد بريد، فستبقى اللعبة مفتوحة حتى تربطه.</li>}
           </ul>
           <button className="btn primary big" onClick={install} disabled={busy} data-testid="install">{busy ? 'جارٍ التثبيت…' : '🚀 ثبّت اللعبة'}</button>

@@ -1,6 +1,7 @@
 // Admin password: either the ADMIN_PASSWORD secret (set in Cloudflare, always wins and doubles as a
 // recovery path) or the password chosen in the /setup wizard, stored as a PBKDF2 hash in D1.
 import { sha256Hex } from './stores';
+import { countLabel } from '../shared/countLabel';
 
 const ITERATIONS = 100_000; // the most Workers' Web Crypto allows for PBKDF2
 export const MIN_PASSWORD = 10;
@@ -26,7 +27,7 @@ export async function same(a: string, b: string): Promise<boolean> {
 export class AuthError extends Error {}
 
 export function checkNewPassword(pw: string) {
-  if (Array.from(pw).length < MIN_PASSWORD) throw new AuthError(`كلمة المرور: ${MIN_PASSWORD} أحرف على الأقل`);
+  if (Array.from(pw).length < MIN_PASSWORD) throw new AuthError(`كلمة المرور: ${countLabel(MIN_PASSWORD, 'حرف')} على الأقل`);
   if (pw.length > 200) throw new AuthError('كلمة المرور طويلة جداً');
 }
 

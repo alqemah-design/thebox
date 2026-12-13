@@ -3,6 +3,7 @@
 // refreshing players' devices, and how updates are triggered (Deploy Hook or GitHub release branch).
 import { useEffect, useRef, useState } from 'react';
 import { api, Field, fmtDate, Toggle, type Settings } from './Admin';
+import { countLabel } from '../../src/shared/countLabel';
 
 interface Change { sha: string; title: string; date: string; url: string }
 interface Check {
@@ -89,8 +90,8 @@ export function UpdatesTab({ settings, onSaved }: { settings: Settings; onSaved:
 
   const start = async (kind: Row['kind'], when: 'now' | 'tonight', target?: string) => {
     const warn = info && info.roomsPlaying > 0 && when === 'now'
-      ? `\n\nيوجد ${info.roomsPlaying} جولة جارية: لن تضيع، لكن اللاعبين ينقطعون ثوانٍ ثم يعودون تلقائياً.` : '';
-    const what = kind === 'rollback' ? 'الرجوع لهذه النسخة' : kind === 'redeploy' ? 'إعادة بناء النسخة الحالية' : when === 'tonight' ? 'جدولة التحديث الليلة الساعة ٣ فجراً' : 'التحديث الآن';
+      ? `\n\nتُلعب الآن ${countLabel(info.roomsPlaying, 'جولة')}: لن تضيع، لكن اللاعبين ينقطعون ثوانٍ ثم يعودون تلقائياً.` : '';
+    const what = kind === 'rollback' ? 'الرجوع لهذه النسخة' : kind === 'redeploy' ? 'إعادة بناء النسخة الحالية' : when === 'tonight' ? 'جدولة التحديث الليلة الساعة 3 فجراً' : 'التحديث الآن';
     if (!confirm(`${what}؟${warn}`)) return;
     setBusy(true);
     setMsg('');
@@ -136,7 +137,7 @@ export function UpdatesTab({ settings, onSaved }: { settings: Settings; onSaved:
       {active?.status === 'building' && <Progress row={active} now={now} />}
       {active?.status === 'scheduled' && (
         <div className="update-card scheduled" data-testid="update-scheduled">
-          <strong>🌙 تحديث مجدول الليلة الساعة ٣ فجراً (بتوقيت السعودية)</strong>
+          <strong>🌙 تحديث مجدول الليلة الساعة 3 فجراً (بتوقيت السعودية)</strong>
           <small>يأخذ أحدث نسخة وقت التنفيذ. تستطيع الإغلاق، سيعمل وحده.</small>
           <button className="btn ghost small" onClick={cancel}>إلغاء الجدولة</button>
         </div>
@@ -173,7 +174,7 @@ export function UpdatesTab({ settings, onSaved }: { settings: Settings; onSaved:
 
           {ready ? (
             <>
-              {check.behind !== 0 && info.roomsPlaying > 0 && <p className="hint">🎮 {info.roomsPlaying} جولة جارية الآن: التحديث لا يضيّعها، واللاعبون يعودون تلقائياً بعد ثوانٍ. أو اختر «الليلة».</p>}
+              {check.behind !== 0 && info.roomsPlaying > 0 && <p className="hint">🎮 تُلعب الآن {countLabel(info.roomsPlaying, 'جولة')}: التحديث لا يضيّعها، واللاعبون يعودون تلقائياً بعد ثوانٍ. أو اختر «الليلة».</p>}
               {check.behind !== 0 && (
                 <Toggle label="حدّث أجهزة اللاعبين تلقائياً" help="بعد اكتمال التحديث، كل جهاز يحمّل النسخة الجديدة بين الجولات" checked={forceDevices} onChange={setForceDevices} />
               )}
@@ -181,7 +182,7 @@ export function UpdatesTab({ settings, onSaved }: { settings: Settings; onSaved:
                 {check.behind !== 0 && (
                   <>
                     <button className="btn primary" disabled={busy} onClick={() => start('update', 'now')} data-testid="update-now">🚀 حدّث الآن</button>
-                    <button className="btn" disabled={busy} onClick={() => start('update', 'tonight')}>🌙 حدّث الليلة ٣ فجراً</button>
+                    <button className="btn" disabled={busy} onClick={() => start('update', 'tonight')}>🌙 حدّث الليلة 3 فجراً</button>
                   </>
                 )}
                 {s.hasDeployHook && <button className="btn ghost" disabled={busy} onClick={() => start('redeploy', 'now')}>🔁 إعادة بناء النسخة الحالية</button>}

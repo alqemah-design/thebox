@@ -13,6 +13,7 @@ import type { Attribute, Item as AnyItem } from '../../src/shared/types';
 type Item = Omit<AnyItem, 'facts'> & { facts?: PlayerFacts };
 import { api, Field, Toggle, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
+import { countLabel } from '../../src/shared/countLabel';
 
 const TARGET = { world: 60, saudi: 30, arab: 10 } as const;
 const GROUP_LABEL = { world: '🌍 عالميون', saudi: '🇸🇦 سعوديون', arab: '🌙 عرب' } as const;
@@ -50,7 +51,7 @@ export function FootballTab({ settings, onSaved }: { settings: Settings; onSaved
 
   const saveSetting = async (patch: Partial<Settings>) => {
     const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
-    setMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الرومات خلال ثوانٍ' : `❌ ${res.error}`);
+    setMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الغرف خلال ثوانٍ' : `❌ ${res.error}`);
     if (res.ok) onSaved();
   };
 
@@ -89,15 +90,15 @@ export function FootballTab({ settings, onSaved }: { settings: Settings; onSaved
           <div className="choice-cards" role="radiogroup" aria-label="لمن قسم كرة القدم">
             <button role="radio" aria-checked={!settings.footballPaidOnly} className={`choice-card ${!settings.footballPaidOnly ? 'on' : ''}`} onClick={() => saveSetting({ footballPaidOnly: false })}>
               <strong>🎁 مجاني للجميع</strong>
-              <small>كل الرومات تستطيع اختياره</small>
+              <small>كل الغرف تستطيع اختياره</small>
             </button>
             <button role="radio" aria-checked={settings.footballPaidOnly} className={`choice-card ${settings.footballPaidOnly ? 'on' : ''}`} onClick={() => saveSetting({ footballPaidOnly: true })}>
               <strong>⭐ للمشتركين فقط</strong>
-              <small>يظهر 🔒 في رومات الحسابات المجانية</small>
+              <small>يظهر 🔒 في غرف الحسابات المجانية</small>
             </button>
           </div>
           {settings.footballPaidOnly && !settings.requireAccount && (
-            <p className="hint warn-text">⚠️ «للمشتركين فقط» لا يعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً». حالياً اللعبة مفتوحة، فالقسم متاح للجميع.</p>
+            <p className="hint warn-text">⚠️ «للمشتركين فقط» لا يعمل إلا عند تفعيل «إنشاء الغرفة يحتاج حساباً». حالياً اللعبة مفتوحة، فالقسم متاح للجميع.</p>
           )}
         </>
       )}
@@ -127,7 +128,7 @@ export function FootballTab({ settings, onSaved }: { settings: Settings; onSaved
           />
           <AiCheckSettings settings={settings} onSaved={onSaved} />
           {toCheck > 0 && (
-            <p className="hint">🔎 {toCheck} لاعباً يلعبون حالياً لم تُراجع معلوماتهم منذ ٦ أشهر أو أكثر: تأكد من ناديهم الحالي بعد فترات الانتقالات (فلتر «يحتاج تحقق»).</p>
+            <p className="hint">🔎 لاعبون حاليون لم تُراجع معلوماتهم منذ 6 أشهر أو أكثر ({countLabel(toCheck, 'لاعب')}): تأكد من ناديهم الحالي بعد فترات الانتقالات (فلتر «يحتاج تحقق»).</p>
           )}
           <div className="fb-tools">
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن لاعب" aria-label="ابحث عن لاعب" />
@@ -281,7 +282,7 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial, not
     });
     setBusy(false);
     if (!res.ok) return setErr(res.error ?? 'تعذّر الحفظ');
-    onSaved(`✅ ${patch.disabled ? 'أُرشف' : player ? 'حُفظ' : 'أُضيف'} «${name}»: يصل للرومات خلال ثوانٍ`);
+    onSaved(`✅ ${patch.disabled ? 'أُرشف' : player ? 'حُفظ' : 'أُضيف'} «${name}»: يصل للغرف خلال ثوانٍ`);
   };
 
   return (
@@ -418,7 +419,7 @@ export function PlayerSheet({ player, attributes, onClose, onSaved, initial, not
 
         {preview.length > 0 && (
           <details className="fb-preview">
-            <summary>اللعبة ستجيب «نعم» على {preview.length} سؤالاً</summary>
+            <summary>اللعبة ستجيب «نعم» على {countLabel(preview.length, 'سؤال', { oblique: true })}</summary>
             <p className="small">{preview.join(' · ')}</p>
           </details>
         )}
@@ -513,7 +514,7 @@ function PoolHelper({ neediest, items, attributes, canAi, onAdded }: {
     setState((x) => ({ ...x, [p.qid]: 'adding' }));
     const res = await api('/football/player', { method: 'PUT', body: JSON.stringify({ player: { name: p.name, aliases: p.aliases, facts: p.facts } }) });
     setState((x) => ({ ...x, [p.qid]: res.ok ? 'added' : `⚠️ ${res.error ?? 'تعذّر الحفظ'}` }));
-    if (res.ok) onAdded(`✅ أُضيف «${p.name}»: يصل للرومات خلال ثوانٍ`);
+    if (res.ok) onAdded(`✅ أُضيف «${p.name}»: يصل للغرف خلال ثوانٍ`);
     return res.ok;
   };
   const addPicked = async () => {
@@ -522,7 +523,7 @@ function PoolHelper({ neediest, items, attributes, canAi, onAdded }: {
     for (const { p } of rows.filter(({ p }) => picked.has(p.qid))) if (await add(p)) added++;
     setPicked(new Set());
     setBulk(false);
-    onAdded(`✅ أُضيف ${added} لاعباً من Wikidata`);
+    onAdded(`✅ أُضيف ${countLabel(added, 'لاعب')} من Wikidata`);
   };
   const toggle = (qid: string, on: boolean) => setPicked((s) => { const x = new Set(s); if (on) x.add(qid); else x.delete(qid); return x; });
 
@@ -555,7 +556,7 @@ function PoolHelper({ neediest, items, attributes, canAi, onAdded }: {
             ))}
           </div>
           <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="ابحث باسم لاعب أو نادٍ (مثلاً: الهلال)" aria-label="ابحث في قائمة Wikidata" />
-          <p className="muted small">{rows.length} لاعباً غير موجودين في اللعبة، الأشهر أولاً.</p>
+          <p className="muted small">ليسوا في اللعبة: {countLabel(rows.length, 'لاعب')}، الأشهر أولاً.</p>
           <ul className="fb-ai-list" aria-label="لاعبون مقترحون">
             {shown.map(({ p, hit }) => {
               const f = p.facts;

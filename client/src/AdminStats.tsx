@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CARDS_BY_ID } from '../../src/shared/cards';
 import type { CardId } from '../../src/shared/types';
 import { api, Stat } from './Admin';
+import { countLabel } from '../../src/shared/countLabel';
 
 interface Totals {
   visitors: number; newVisitors: number; roomsCreated: number; roomsPlayed: number; games: number; gamesFinished: number;
@@ -20,7 +21,7 @@ interface Report { days: number; totals: Totals; daily: DayRow[]; rooms: RoomRow
 
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : '—');
 
-const PERIODS: [number, string][] = [[1, 'اليوم'], [7, '٧ أيام'], [30, '٣٠ يوماً'], [0, 'الكل']];
+const PERIODS: [number, string][] = [[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوماً'], [0, 'الكل']];
 const OPEN_MS = 3 * 60 * 60 * 1000;
 
 /** "45 ث", "12 د", "1 س 20 د". */
@@ -71,22 +72,22 @@ export function StatsTab() {
             <Stat label="زوار جدد" value={t.newVisitors} hint="أول زيارة لهم" />
           </div>
 
-          <h2>الرومات</h2>
+          <h2>الغرف</h2>
           <div className="stat-grid">
-            <Stat label="رومات لُعبت" value={t.roomsPlayed} hint={`من ${t.roomsCreated} روم أُنشئ`} />
+            <Stat label="غرف لُعبت" value={t.roomsPlayed} hint={`من ${countLabel(t.roomsCreated, 'غرفة', { oblique: true })} أُنشئت`} />
             <Stat label="جولات لُعبت" value={t.games} hint={`اكتمل منها ${t.gamesFinished}`} />
-            <Stat label="متوسط الجولات في الروم" value={t.avgGames || '—'} />
+            <Stat label="متوسط الجولات في الغرفة" value={t.avgGames || '—'} />
             <Stat label="أسئلة طُرحت" value={t.questions} />
-            <Stat label="رومات على التلفزيون" value={t.tvRooms} />
+            <Stat label="غرف على التلفزيون" value={t.tvRooms} />
           </div>
 
           <h2>اللاعبون ومدة اللعب</h2>
           <div className="stat-grid">
-            <Stat label="لاعبون دخلوا الرومات" value={t.players} hint="في الرومات التي لُعبت" />
-            <Stat label="متوسط اللاعبين في الروم" value={t.avgPlayers || '—'} />
-            <Stat label="أكبر روم" value={t.biggestRoom ? `${t.biggestRoom} لاعبين` : '—'} />
+            <Stat label="لاعبون دخلوا الغرف" value={t.players} hint="في الغرف التي لُعبت" />
+            <Stat label="متوسط اللاعبين في الغرفة" value={t.avgPlayers || '—'} />
+            <Stat label="أكبر غرفة" value={t.biggestRoom ? countLabel(t.biggestRoom, 'لاعب') : '—'} />
             <Stat label="مجموع وقت اللعب" value={fmtDuration(t.playMs)} />
-            <Stat label="متوسط مدة اللعب للروم" value={fmtDuration(t.avgPlayMs)} />
+            <Stat label="متوسط مدة اللعب للغرفة" value={fmtDuration(t.avgPlayMs)} />
           </div>
           <p className="hint">
             مدة اللعب: من بدء الجولة إلى النتائج، بدون وقت الانتظار في اللوبي. الأيام بتوقيت السعودية.
@@ -100,10 +101,10 @@ export function StatsTab() {
             const rooms = n('room_created:share') + n('room_created:guest') + n('room_created:direct');
             return (
               <div className="stat-grid" data-testid="share-stats">
-                <Stat label="نسبة المشاركة" value={pct(n('share_done'), t.gamesFinished)} hint={`${n('share_done')} مشاركة لـ ${t.gamesFinished} جولة اكتملت (كل لاعب يشارك يُحسب)`} />
+                <Stat label="نسبة المشاركة" value={pct(n('share_done'), t.gamesFinished)} hint={`${countLabel(n('share_done'), 'مشاركة')} لـ ${countLabel(t.gamesFinished, 'جولة', { oblique: true })} اكتملت (كل لاعب يشارك يُحسب)`} />
                 <Stat label="ضغطوا «شارك النتيجة»" value={n('share_opened')} hint={`أكمل منهم ${n('share_done')} المشاركة أو الحفظ`} />
                 <Stat label="ضيوف فتحوا غرفة" value={pct(n('room_created:guest'), n('guest_seen'))} hint={`${n('room_created:guest')} من ${n('guest_seen')} ضيف رأى النتائج، وضغط الزر ${n('guest_cta')}`} />
-                <Stat label="رومات من رابط المشاركة" value={n('room_created:share')} hint={`من ${rooms} روم سُجّل مصدره`} />
+                <Stat label="غرف من رابط المشاركة" value={n('room_created:share')} hint={`من ${countLabel(rooms, 'غرفة', { oblique: true })} سُجّل مصدرها`} />
               </div>
             );
           })()}
@@ -123,7 +124,7 @@ export function StatsTab() {
               <h2>يوماً بيوم</h2>
               <div className="table-wrap">
                 <table className="admin-table">
-                  <thead><tr><th>اليوم</th><th>زوار</th><th>رومات لُعبت</th><th>جولات</th><th>لاعبون</th><th>وقت اللعب</th></tr></thead>
+                  <thead><tr><th>اليوم</th><th>زوار</th><th>غرف لُعبت</th><th>جولات</th><th>لاعبون</th><th>وقت اللعب</th></tr></thead>
                   <tbody>
                     {r.daily.map((x) => (
                       <tr key={x.day}>
@@ -141,8 +142,8 @@ export function StatsTab() {
             </>
           )}
 
-          <h2>آخر الرومات</h2>
-          {r.rooms.length === 0 ? <p className="muted">لا توجد رومات بعد.</p> : (
+          <h2>آخر الغرف</h2>
+          {r.rooms.length === 0 ? <p className="muted">لا توجد غرف بعد.</p> : (
             <div className="table-wrap">
               <table className="admin-table" data-testid="stats-rooms">
                 <thead><tr><th>الوقت</th><th>الكود</th><th>اللاعبون</th><th>الجولات</th><th>مدة اللعب</th><th>📺</th><th>الحالة</th></tr></thead>

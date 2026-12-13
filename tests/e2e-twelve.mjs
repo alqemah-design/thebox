@@ -49,7 +49,7 @@ await noOverflow(p, 'home');
 await shot(p, '70-home-avatars');
 step('home shows the logo and 12 picture avatars');
 
-await p.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+await p.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
 const code = (await p.getByTestId('room-code').innerText()).trim();
 
 // Two players ask for the host's character (الشيخ): each gets a different, free one.
@@ -96,8 +96,8 @@ step('lobby holds 12 players, the 13th is refused');
 const tv = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'ar' })).newPage();
 tv.on('pageerror', (e) => errors.push(e.message));
 await tv.goto(URL_BASE + '/tv');
-await tv.getByText('أو اكتب كود الروم بنفسك').click();
-await tv.getByLabel('كود الروم').fill(code);
+await tv.getByText('أو اكتب كود الغرفة بنفسك').click();
+await tv.getByLabel('كود الغرفة').fill(code);
 await tv.keyboard.press('Enter');
 await tv.waitForTimeout(1500);
 await shot(tv, '72-tv-lobby-12');

@@ -6,6 +6,7 @@ import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import { api, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
 import { AiCheckSettings } from './AdminFootball';
+import { countLabel } from '../../src/shared/countLabel';
 
 interface ReviewData {
   suggestions: Suggestion[];
@@ -73,7 +74,7 @@ export function ReviewTab({ settings, onSaved }: { settings: Settings; onSaved: 
     if (status !== 'pending') setStatus('pending');
     else await load('pending');
     setBusy('');
-    setMsg(added ? `تمت إضافة ${added} اقتراحاً للمراجعة${sorted ? ` من ${sorted} نصاً` : ''}.` : sorted ? `فُرز ${sorted} نصاً، ولا جديد فيها.` : 'لا جديد.');
+    setMsg(added ? `تمت إضافة ${countLabel(added, 'اقتراح')} للمراجعة${sorted ? ` من ${sorted} نصاً` : ''}.` : sorted ? `فُرز ${sorted} نصاً، ولا جديد فيها.` : 'لا جديد.');
   };
 
   const decide = async (s: Suggestion, decision: 'approve' | 'reject', answers?: Record<string, Answer>) => {
@@ -106,7 +107,7 @@ export function ReviewTab({ settings, onSaved }: { settings: Settings; onSaved: 
     <div className="review" data-testid="review">
       <h2>🤖 اقتراحات المحتوى</h2>
       <p className="hint">
-        تجمع اللعبة ما يكتبه اللاعبون ولا تعرفه: الأشياء في الإخفاء والتخمين، والأشياء والأسئلة في اللعب الحر (بدون أسماء أو أكواد رومات).
+        تجمع اللعبة ما يكتبه اللاعبون ولا تعرفه: الأشياء في الإخفاء والتخمين، والأشياء والأسئلة في اللعب الحر (بدون أسماء أو أكواد غرف).
         يفرزها Claude: الجديد يذهب لقائمة «جديد» مع إجاباته، وما هو اسم آخر أو صياغة أخرى لشيء أو سؤال موجود يذهب لقائمة «دمج»، والكلام الشخصي أو العشوائي يُستبعد.
         لا يُضاف شيء للعبة إلا بموافقتك.
       </p>
@@ -125,7 +126,7 @@ export function ReviewTab({ settings, onSaved }: { settings: Settings; onSaved: 
         {busy && <button className="btn ghost small" onClick={() => (stop.current = true)}>إيقاف</button>}
       </div>
       <OutsideAi onImported={(m) => { setMsg(m); setErr(''); if (status !== 'pending') setStatus('pending'); else void load('pending'); }} />
-      {data && waiting > 0 && <p className="muted small">بانتظار الفرز: {data.terms.item} شيء و{data.terms.question} سؤال.</p>}
+      {data && waiting > 0 && <p className="muted small">بانتظار الفرز: {countLabel(data.terms.item, 'شيء')} و{countLabel(data.terms.question, 'سؤال')}.</p>}
       {busy && <p role="status" className="review-busy">⏳ {busy}</p>}
       {msg && !busy && <p role="status">{msg}</p>}
       {err && <p className="error-text" role="alert">{err}</p>}
@@ -226,7 +227,7 @@ function Card({ s, data, onDecide, onEdit }: {
           <strong>{s.kind === 'item' && s.action === 'new' && d.icon ? `${d.icon} ` : ''}«{title(s)}»</strong>
         )}
         <span className="muted small">
-          {kindLabel} · {s.origin === 'players' ? `كتبه اللاعبون${s.count > 1 ? ` ${s.count} مرات` : ''}` : s.origin === 'imported' ? <span className="pill imported">📥 مستورد</span> : 'اقتراح Claude'}
+          {kindLabel} · {s.origin === 'players' ? `كتبه اللاعبون${s.count > 1 ? ` ${countLabel(s.count, 'مرة')}` : ''}` : s.origin === 'imported' ? <span className="pill imported">📥 مستورد</span> : 'اقتراح Claude'}
         </span>
       </div>
       {s.action === 'merge' && (
@@ -284,7 +285,7 @@ function ItemDetails({ d, attrs }: { d: NewItemData; attrs: Record<string, strin
 function QuestionDetails({ d, items }: { d: NewQuestionData; items: Record<string, string> }) {
   return (
     <details className="review-details">
-      <summary>{d.label ? `الصفة: ${d.label} · ` : ''}نعم لـ {d.yes.length} شيء · أحياناً لـ {d.sometimes.length}{d.variants.length ? ` · صيغ: ${d.variants.join('، ')}` : ''}</summary>
+      <summary>{d.label ? `الصفة: ${d.label} · ` : ''}نعم لـ {countLabel(d.yes.length, 'شيء', { oblique: true })} · أحياناً لـ {countLabel(d.sometimes.length, 'شيء', { oblique: true })}{d.variants.length ? ` · صيغ: ${d.variants.join('، ')}` : ''}</summary>
       <div><b>نعم:</b> <Pills ids={d.yes} names={items} cls="yes" empty="لا شيء" /></div>
       {d.sometimes.length > 0 && <div><b>أحياناً:</b> <Pills ids={d.sometimes} names={items} cls="sometimes" /></div>}
       <small className="muted block">الباقي «لا».</small>
@@ -416,7 +417,7 @@ function ImportSheet({ section, onClose }: { section: ImportSection; onClose: (m
 
   const pick = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 1_000_000) return setErr('الملف أكبر من المسموح (١ ميجابايت)');
+    if (file.size > 1_000_000) return setErr('الملف أكبر من المسموح (1 ميجابايت)');
     setText(await file.text());
   };
   const send = async () => {
@@ -491,7 +492,7 @@ function MissingAnswers({ ids, names, kind, answers, onAnswer }: {
   return (
     <div className="review-missing" data-testid="review-missing">
       <p className="small">
-        ⚠️ {kind === 'item' ? `أُضيف ${ids.length} سؤال بعد كتابة هذا الشيء، فلا يعرف إجابته:` : `أُضيف ${ids.length} شيء بعد كتابة هذا السؤال، فلا يعرف إجابته لها:`}
+        ⚠️ {kind === 'item' ? `أُضيف ${countLabel(ids.length, 'سؤال')} بعد كتابة هذا الشيء، فلا يعرف إجابته:` : `أُضيف ${countLabel(ids.length, 'شيء')} بعد كتابة هذا السؤال، فلا يعرف إجابته لها:`}
         {left > 0 && <b> بقي {left}</b>}
       </p>
       <ul>

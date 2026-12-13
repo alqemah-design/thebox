@@ -10,6 +10,7 @@ import { CONTENT_REVISION, mergeBuiltInFixes } from '../../src/shared/builtinCon
 import { checkContent } from '../../src/shared/contentCheck';
 import type { Answer, Item, Question } from '../../src/shared/types';
 import { api, Field, Toggle } from './Admin';
+import { countLabel } from '../../src/shared/countLabel';
 
 /** This tab edits the everyday section; footballers have their own tab. */
 const isGeneral = (x: { section?: string }) => !x.section || x.section === 'general';
@@ -143,9 +144,9 @@ export function ContentTab() {
     const { pack, changed, addedQuestions, addedItems, skippedItems, ownItems } = mergeBuiltInFixes(draft);
     setDraft(pack);
     const parts = [
-      addedQuestions ? `أُضيف ${addedQuestions} سؤالاً جديداً` : '',
-      addedItems ? `و${addedItems} شيئاً جديداً` : '',
-      changed.length ? `وحُدّثت إجابات ${changed.length} شيئاً` : '',
+      addedQuestions ? `أُضيف ${countLabel(addedQuestions, 'سؤال')}` : '',
+      addedItems ? `و${countLabel(addedItems, 'شيء')}` : '',
+      changed.length ? `وحُدّثت إجابات ${countLabel(changed.length, 'شيء', { oblique: true })}` : '',
     ].filter(Boolean).join(' ').replace(/^و/, '');
     const skipped = skippedItems.length ? ` لم تُضف (اسمها مستخدم في أشياء عندك): ${skippedItems.join('، ')}.` : '';
     setMsg(`🛠️ ${parts || 'لا يوجد ما يحتاج تحديثاً'}. راجعها ثم اضغط «حفظ ونشر للاعبين».${skipped}${
@@ -158,8 +159,8 @@ export function ContentTab() {
         <div className="fixes-banner" data-testid="content-fixes">
           <strong>🛠️ أشياء وأسئلة جديدة وتصحيحات للمحتوى الأصلي</strong>
           <small>
-            أُضيف ١٠٠ شيء جديد للإخفاء (حيوانات، فواكه وخضار، أكلات مثل الكبسة واللقيمات، ملابس مثل البشت والعقال، أجهزة،
-            ألعاب…) و١٠٠ سؤال جديد (الألوان، الملمس، الطعم، المادة والشكل والحجم، الاستخدام، الأماكن، ومن يستخدمه) مع
+            أُضيف 100 شيء جديد للإخفاء (حيوانات، فواكه وخضار، أكلات مثل الكبسة واللقيمات، ملابس مثل البشت والعقال، أجهزة،
+            ألعاب…) و100 سؤال جديد (الألوان، الملمس، الطعم، المادة والشكل والحجم، الاستخدام، الأماكن، ومن يستخدمه) مع
             إجاباتها، وصُحّحت إجابات قديمة.
             محتواك المحفوظ أقدم منها. الدمج يضيفها ويحدّث الإجابات، ويبقي أسماءك وأيقوناتك والأشياء والأسئلة التي أضفتها.
           </small>
@@ -437,7 +438,7 @@ function AvatarsEditor({ pack, onChange }: { pack: ContentPack; onChange: (p: Pa
   };
   return (
     <>
-      <p className="hint">الأيقونات التي يختار منها اللاعب صورته. اضغط ✕ للحذف (٤ أيقونات على الأقل).</p>
+      <p className="hint">الأيقونات التي يختار منها اللاعب صورته. اضغط ✕ للحذف (4 أيقونات على الأقل).</p>
       <div className="avatar-edit">
         {pack.avatars.map((a) => (
           <span key={a} className="avatar-chip">

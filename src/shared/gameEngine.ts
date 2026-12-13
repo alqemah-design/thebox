@@ -7,6 +7,7 @@ import { AVATARS, cleanAvatar, cleanName, cleanText, uniqueName } from './saniti
 import { addToSeries, emptySeries } from './stats';
 import { HARMONY_CATEGORY_MAX, HARMONY_COUNTS, HARMONY_DEFAULT_COUNT, HARMONY_TEXT_MAX, drawCategories, harmonyKey, harmonyScores } from './harmony';
 import type { Answer, CardId, CardSecret, GameMode, GameState, Harmony, Item, Player, PublicState, SectionId, ShownAnswer } from './types';
+import { countLabel } from './countLabel';
 
 /** Free play: longest hidden thing / guess, and longest question. */
 export const FREE_ITEM_MAX = 40;
@@ -20,7 +21,7 @@ export const MAX_PLAYERS = 12;
 /** «🤖 الروبوت»: at most this many computer players, and only while the people are fewer than BOT_HUMANS_LIMIT. */
 export const BOT_MAX = 2;
 export const BOT_HUMANS_LIMIT = 4;
-const BOT_NAMES = ['الروبوت', 'الروبوت ٢'];
+const BOT_NAMES = ['الروبوت', 'الروبوت 2'];
 export const BOT_AVATAR = '🤖';
 /** Turns before a forced draw: at least this many… */
 export const MIN_TURNS = 20;
@@ -165,7 +166,7 @@ export function addPlayer(s: GameState, p: NewPlayer): GameState {
   if (s.players.some((x) => x.id === p.id)) return s;
   // The computer players make room for people: they only play while the people are few.
   const players = humans(s).length + 1 >= BOT_HUMANS_LIMIT ? humans(s) : s.players;
-  if (players.length >= MAX_PLAYERS) fail('الروم ممتلئ');
+  if (players.length >= MAX_PLAYERS) fail('الغرفة ممتلئة');
   return { ...s, players: [...players, newPlayer(p, players)] };
 }
 
@@ -180,7 +181,7 @@ export function botBlocked(s: GameState): string {
   if (s.mode === 'harmony') return 'الروبوت لا يلعب صناديق التناغم';
   if (humans(s).length >= BOT_HUMANS_LIMIT) return `الروبوت يلعب فقط إذا كنتم أقل من ${BOT_HUMANS_LIMIT}`;
   if (bots(s).length >= BOT_MAX) return `لا يزيد عدد الروبوتات عن ${BOT_MAX}`;
-  if (s.players.length >= MAX_PLAYERS) return 'الروم ممتلئ';
+  if (s.players.length >= MAX_PLAYERS) return 'الغرفة ممتلئة';
   return '';
 }
 
@@ -378,7 +379,7 @@ export function startGame(s: GameState, byId: string, now: number, opts: StartOp
   if (s.phase !== 'lobby') fail('اللعبة بدأت بالفعل');
   // Players who went offline in the lobby are not dealt in.
   const players = s.players.filter((p) => p.connected);
-  if (players.length < MIN_PLAYERS) fail(`تحتاج ${MIN_PLAYERS} لاعبين متصلين على الأقل`);
+  if (players.length < MIN_PLAYERS) fail(`تحتاج ${countLabel(MIN_PLAYERS, 'لاعب', { oblique: true })} متصلين على الأقل`);
   // Power cards: classic mode only (in challenge mode nobody has a box of their own).
   // Not in free play either: 🔍 and 💡 need the game to know what is in the box.
   const cardDeck = s.mode === 'classic' && !isFree(s) && s.cardsOn !== false ? [...(opts.cards ?? [])] : [];

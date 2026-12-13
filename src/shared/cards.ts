@@ -18,13 +18,13 @@ export interface CardDef {
 export const SHIELD_QUESTIONS = 2;
 
 export const CARDS: CardDef[] = [
-  { id: 'shield', icon: '🙈', title: 'احجب صندوقي', text: 'لا تظهر إجابات صندوقك للآخرين في السؤالين القادمين', target: false, announce: '{p} حجب صندوقه عن السؤالين القادمين' },
-  { id: 'silence', icon: '🤐', title: 'اسكت لاعباً', text: 'اختر لاعباً يخسر دوره القادم', target: true, announce: '{p} أسكت {t}: يخسر دوره القادم' },
-  { id: 'secret', icon: '🔍', title: 'سؤال سري', text: 'اسأل سؤالاً عن صندوق لاعب، والإجابة تظهر لك وحدك', target: true, announce: '{p} سأل سؤالاً سرياً عن صندوق {t}' },
-  { id: 'hint', icon: '💡', title: 'تلميح', text: 'اعرف نوع الشيء في صندوق لاعب تختاره', target: true, announce: '{p} أخذ تلميحاً عن صندوق {t}' },
-  { id: 'lock', icon: '🔒', title: 'اقفل صندوقي', text: 'لا أحد يستطيع تخمين صندوقك حتى يرجع لك الدور', target: false, announce: '{p} قفل صندوقه حتى يرجع له الدور' },
-  { id: 'extra', icon: '➕', title: 'سؤال إضافي', text: 'اسأل سؤالين في هذا الدور', target: false, announce: '{p} سيسأل سؤالين في هذا الدور' },
-  { id: 'safe', icon: '🛟', title: 'تخمين آمن', text: 'إذا خمّنت خطأ في هذا الدور لا تخسر دورك القادم', target: false, announce: '{p} يخمّن بأمان: الخطأ لا يكلّفه دوره' },
+  { id: 'shield', icon: '🙈', title: 'احجب صندوقي', text: 'لا تظهر إجابات صندوقك للآخرين في السؤالين القادمين', target: false, announce: 'صندوق {p} محجوب عن السؤالين القادمين' },
+  { id: 'silence', icon: '🤐', title: 'اسكت لاعباً', text: 'اختر لاعباً يخسر دوره القادم', target: true, announce: 'إسكات من {p}: الدور القادم يفوت {t}' },
+  { id: 'secret', icon: '🔍', title: 'سؤال سري', text: 'اسأل سؤالاً عن صندوق لاعب، والإجابة تظهر لك وحدك', target: true, announce: 'سؤال سري من {p} عن صندوق {t}' },
+  { id: 'hint', icon: '💡', title: 'تلميح', text: 'اعرف نوع الشيء في صندوق لاعب تختاره', target: true, announce: 'تلميح لـ{p} عن صندوق {t}' },
+  { id: 'lock', icon: '🔒', title: 'اقفل صندوقي', text: 'لا أحد يستطيع تخمين صندوقك حتى يرجع لك الدور', target: false, announce: 'صندوق {p} مقفل حتى يرجع الدور لصاحبه' },
+  { id: 'extra', icon: '➕', title: 'سؤال إضافي', text: 'اسأل سؤالين في هذا الدور', target: false, announce: 'سؤالان لـ{p} في هذا الدور' },
+  { id: 'safe', icon: '🛟', title: 'تخمين آمن', text: 'إذا خمّنت خطأ في هذا الدور لا تخسر دورك القادم', target: false, announce: 'تخمين آمن لـ{p}: الخطأ في هذا الدور بلا خسارة' },
   // A blank: it does nothing, but nobody else knows (the 🃏 stays on your box all round).
   { id: 'luck', icon: '🍀', title: 'حظ أوفر', text: 'كرت فاضي ما يسوي شيء… حظ أوفر في الجولة الجاية! ولا أحد يعرف، فخلّهم يحسبون معك كرت 😉', target: false, announce: '' },
 ];

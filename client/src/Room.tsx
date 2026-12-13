@@ -22,6 +22,7 @@ import { SITE_ORIGIN, isNative } from './platform';
 import { call } from './socket';
 import { sectionLoaded, useContentVersion } from './contentSync';
 import { PLAYABLE_SECTIONS, SECTION_LABELS, sectionAccess } from '../../src/shared/sectionLabels';
+import { countLabel } from '../../src/shared/countLabel';
 
 export type State = PublicState & { serverNow: number };
 
@@ -33,8 +34,8 @@ const ANSWER_TEXT: Record<ShownAnswer, string> = { yes: 'نعم', no: 'لا', so
 export function RoomScreen({ state, offset, notify, onLeave }: { state: State; offset: number; notify: Notify; onLeave: () => void }): ReactNode {
   if (state.phase === 'lobby') return <Lobby s={state} notify={notify} onLeave={onLeave} />;
   if (state.phase === 'hiding') return <Hide s={state} offset={offset} notify={notify} />;
-  if (state.phase === 'writing') return <HarmonyWriting s={state} offset={offset} notify={notify} />;
-  if (state.phase === 'revealing') return <HarmonyReveal s={state} offset={offset} notify={notify} />;
+  if (state.phase === 'writing') return <HarmonyWriting s={state} offset={offset} notify={notify} onLeave={onLeave} />;
+  if (state.phase === 'revealing') return <HarmonyReveal s={state} offset={offset} notify={notify} onLeave={onLeave} />;
   if (state.phase === 'finished') return <Results s={state} notify={notify} onLeave={onLeave} />;
   if (state.mode === 'challenge') return <ChallengeGame s={state} offset={offset} notify={notify} onLeave={onLeave} />;
   return <Game s={state} offset={offset} notify={notify} onLeave={onLeave} />;
@@ -85,7 +86,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
   const allReady = readyCount === online.length;
   const enough = online.length >= MIN_PLAYERS;
   const kick = async (id: string, name: string, bot?: boolean) => {
-    if (!bot && !confirm(`إخراج ${name} من الروم؟`)) return;
+    if (!bot && !confirm(`إخراج ${name} من الغرفة؟`)) return;
     const res = await call('player:kick', { playerId: id });
     if (!res.ok) notify(res.error);
   };
@@ -99,7 +100,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
     const robotsLeft = botsBefore.current.some((id) => !s.players.some((p) => p.id === id)) && !s.players.some((p) => p.bot) && joined.length > 0;
     botsBefore.current = s.players.filter((p) => p.bot).map((p) => p.id);
     if (joined.length) {
-      notify(`انضم ${joined.map((p) => `${avatarText(p.avatar)} ${p.name}`.trim()).join('، ')} 🎉${robotsLeft ? ' وخرج الروبوت ليفسح له المكان 🤖' : ''}`);
+      notify(`🎉 جديد في الغرفة: ${joined.map((p) => `${avatarText(p.avatar)} ${p.name}`.trim()).join('، ')}${robotsLeft ? ' (وخرج الروبوت ليفسح المكان 🤖)' : ''}`);
       setKnown(new Set(s.players.map((p) => p.id)));
     }
   }, [s.players]);
@@ -131,7 +132,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
     <main className="screen">
       <h2>غرفة الانتظار</h2>
       <div className="code-card">
-        <span className="muted">كود الروم</span>
+        <span className="muted">كود الغرفة</span>
         <strong dir="ltr" data-testid="room-code">{s.code}</strong>
         <div className="row">
           <button className="btn" onClick={share}>📤 مشاركة الدعوة</button>
@@ -168,7 +169,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
 
       {paywall && (
         <Paywall config={config} pack={paywall.pack} exhausted={!paywall.pack} signedIn={!!account} owned={account?.packs} onClose={() => setPaywall(false)}
-          onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }}
+          onRedeemed={(a, days) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(`🎁 تم تفعيل الهدية: ${countLabel(days, 'يوم')} من الاشتراك`); }}
           onBought={(a, msg) => { setAccount(loadAccountToken() ?? '', a); setPaywall(false); notify(msg); }} />
       )}
       <AvatarSwitcher s={s} notify={notify} />
@@ -182,33 +183,36 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
           {s.perks?.presenterLocked ? (
             <span>📺 شاشة العرض على التلفزيون 🔒 للمشتركين</span>
           ) : s.perks?.screens ? (
-            <span>📺 الروم معروض على {s.perks.screens === 1 ? 'شاشة' : `${s.perks.screens} شاشات`} ✅</span>
+            <span>📺 الغرفة معروضة على {s.perks.screens === 1 ? 'شاشة' : countLabel(s.perks.screens, 'شاشة', { oblique: true })} ✅</span>
           ) : (
-            <span>📺 منشئ الروم يستطيع عرض اللعبة على التلفزيون ليتابعها الجميع</span>
+            <span>📺 منشئ الغرفة يستطيع عرض اللعبة على التلفزيون ليتابعها الجميع</span>
           )}
         </div>
       )}
-      {isHost ? (
-        <div className="host-panel">
-          {!enough ? (
-            <p className="muted center">تحتاج {MIN_PLAYERS} لاعبين متصلين على الأقل للبدء</p>
-          ) : allReady ? (
-            <p className="muted center">الجميع جاهز! 🎉</p>
-          ) : (
-            <p className="muted center">بعض اللاعبين لم يجهزوا بعد. تقدر تبدأ الآن أو تنتظرهم.</p>
-          )}
-          <button className="btn primary" onClick={start} disabled={!enough}>
-            {allReady || !enough ? 'ابدأ اللعبة 🚀' : `ابدأ الآن (${readyCount} من ${online.length} جاهزين)`}
-          </button>
-        </div>
-      ) : (
-        <>
-          <button className={`btn ${mine.ready ? '' : 'primary'}`} onClick={toggleReady}>
-            {mine.ready ? 'لست جاهزاً بعد' : 'أنا جاهز ✋'}
-          </button>
-          <p className="muted center">المضيف يبدأ اللعبة متى ما شاف الجميع جاهز</p>
-        </>
-      )}
+      {/* Start / ready: always at hand, in a bar fixed to the bottom of the screen. */}
+      <div className="lobby-actions" data-testid="lobby-actions">
+        {isHost ? (
+          <>
+            {!enough ? (
+              <p className="muted center small">تحتاج {countLabel(MIN_PLAYERS, 'لاعب', { oblique: true })} متصلين على الأقل للبدء</p>
+            ) : allReady ? (
+              <p className="muted center small">الجميع جاهز! 🎉</p>
+            ) : (
+              <p className="muted center small">بعض اللاعبين لم يجهزوا بعد. تقدر تبدأ الآن أو تنتظرهم.</p>
+            )}
+            <button className="btn primary" onClick={start} disabled={!enough}>
+              {allReady || !enough ? 'ابدأ اللعبة 🚀' : `ابدأ الآن (${readyCount} من ${online.length} جاهزين)`}
+            </button>
+          </>
+        ) : (
+          <>
+            <button className={`btn ${mine.ready ? '' : 'primary'}`} onClick={toggleReady}>
+              {mine.ready ? 'لست جاهزاً بعد' : 'أنا جاهز ✋'}
+            </button>
+            <p className="muted center small">المضيف يبدأ اللعبة متى ما شاف الجميع جاهز</p>
+          </>
+        )}
+      </div>
       <button className="btn ghost" onClick={onLeave}>خروج</button>
     </main>
   );
@@ -234,7 +238,7 @@ function BotSlot({ s, notify }: { s: PublicState; notify: Notify }) {
   return (
     <li className="slot bot-slot">
       <button className="btn" onClick={add} disabled={busy} data-testid="add-bot">🤖 أضف {bots ? 'روبوتاً ثانياً' : 'الروبوت'}</button>
-      <span className="muted small">يلعب معكم إذا كنتم أقل من {BOT_HUMANS_LIMIT} أشخاص</span>
+      <span className="muted small">يلعب معكم إذا كنتم أقل من {countLabel(BOT_HUMANS_LIMIT, 'شخص', { oblique: true })}</span>
     </li>
   );
 }
@@ -330,7 +334,7 @@ function FreeHide({ s, offset, notify }: { s: PublicState; offset: number; notif
         {mine.freeItem ? (
           <>
             <p>خبّأت: <strong data-testid="my-free-item">{mine.freeItem}</strong></p>
-            <p className="muted">{waiting ? `بانتظار ${waiting} لاعب…` : '✅ الكل جاهز، تبدأ الجولة…'}</p>
+            <p className="muted">{waiting ? `بانتظار ${countLabel(waiting, 'لاعب', { oblique: true })}…` : '✅ الكل جاهز، تبدأ الجولة…'}</p>
             <p className="muted small">يمكنك تغييره قبل انتهاء الوقت:</p>
           </>
         ) : (
@@ -378,7 +382,7 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
         <div className="hidden-card">
           <GiftBox theme={myIndex} open icon={hidden.icon} size={120} />
           <p>خبّأت: <strong>{hidden.icon} {hidden.name}</strong></p>
-          <p className="muted">{waiting ? `بانتظار ${waiting} لاعب…` : '✅ الكل جاهز، تبدأ الجولة…'}</p>
+          <p className="muted">{waiting ? `بانتظار ${countLabel(waiting, 'لاعب', { oblique: true })}…` : '✅ الكل جاهز، تبدأ الجولة…'}</p>
           <p className="muted small">يمكنك تغييره قبل انتهاء الوقت:</p>
         </div>
       ) : (
@@ -388,11 +392,12 @@ function ItemHide({ s, offset, notify }: { s: PublicState; offset: number; notif
           {cards && <p className="muted small">بعدها تسحب كرت مساعدة 🃏</p>}
         </div>
       )}
-      {hidden && <CardDraw s={s} notify={notify} />}
       {!sectionLoaded(section) && <p className="hint" role="status">⏳ جارٍ تحميل {labels.many}…</p>}
       <ItemPicker onPick={pick} section={section} suggest={hideSuggest} placeholder={labels.placeholder} actionLabel="خبّئه" />
+      {/* After hiding: the field to change it stays right under «يمكنك تغييره…», the cards come after. */}
+      {hidden && <CardDraw s={s} notify={notify} />}
       {!hideSuggest ? null : s.perks?.hardItemsLocked ? (
-        <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الروم مشتركاً</span></div>
+        <div className="ideas hard-ideas locked"><span className="small">🔥 الأشياء الصعبة 🔒 متاحة عندما يكون صاحب الغرفة مشتركاً</span></div>
       ) : (
         <div className="ideas hard-ideas">
           <span className="small">🔥 تبي تصعّبها؟</span>
@@ -563,7 +568,7 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
                       <li key={a.questionId} className={ans}>
                         <span className="q">
                           {a.text}
-                          <small>سأله <Avatar a={asker?.avatar} /> {asker?.name}</small>
+                          <small>سأله: <Avatar a={asker?.avatar} /> {asker?.name}</small>
                         </span>
                         <span className={`pill ${ans}`}>{STATE_ICON[ans]} {STATE_TEXT[ans]}</span>
                       </li>
@@ -714,7 +719,7 @@ function AskPanel({ s, notify }: { s: PublicState; notify: Notify }) {
           autoFocus
           value={text}
           onChange={(e) => { setText(e.target.value); setResult(null); }}
-          placeholder="اكتب سؤالك… مثلاً: هل هو معدن؟"
+          placeholder="مثلاً: هل يؤكل؟"
           aria-label="سؤالك"
         />
         <button className="btn primary" disabled={busy || !text.trim()}>اسأل</button>
@@ -816,7 +821,7 @@ function JudgePanel({ s, notify }: { s: PublicState; notify: Notify }) {
   if (g.targetId === s.you) {
     return (
       <div className="panel judge-panel" role="group" aria-label="هل التخمين صحيح؟">
-        <p className="hint"><Avatar a={guesser?.avatar} /> {guesser?.name} يخمّن أن في صندوقك: <strong>«{g.text}»</strong></p>
+        <p className="hint">تخمين <Avatar a={guesser?.avatar} /> {guesser?.name} لصندوقك: <strong>«{g.text}»</strong></p>
         <p className="small muted">أنت خبّأت: {me(s).freeItem}. هل هذا تخمين صحيح؟</p>
         <div className="answer-choices two">
           <button className="btn answer-btn yes" disabled={busy} onClick={() => judge(true)}>✅ صح، انكشف صندوقي</button>
@@ -827,7 +832,7 @@ function JudgePanel({ s, notify }: { s: PublicState; notify: Notify }) {
   }
   return (
     <div className="panel waiting-panel" role="status" data-testid="judging">
-      ⚖️ {guesser?.name} خمّن «{g.text}» لصندوق {owner?.name}… بانتظار حكم {owner?.name}
+      ⚖️ تخمين {guesser?.name}: «{g.text}» لصندوق {owner?.name}… بانتظار حكم {owner?.name}
     </div>
   );
 }
@@ -983,10 +988,10 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
       <div className="logo">{winners.length ? '🏆' : '📦'}</div>
       <h2 className="center" data-testid="winner">
         {s.mode === 'challenge'
-          ? winners.length ? <>🎯 <Avatar a={winners[0].avatar} size={34} /> {winners[0].name} خمّن الصندوق وفاز!</> : 'الصندوق انتصر! لم يخمّنه أحد'
+          ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={34} /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'
           : winners.length === 1 ? <>الفائز: <Avatar a={winners[0].avatar} size={34} /> {winners[0].name}</> : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
       </h2>
-      <p className="muted center small">الجولة رقم {s.series.gamesPlayed} في هذا الروم · {s.mode === 'challenge' ? 'تحدي الصندوق الواحد' : s.section === 'free' ? 'اللعب الحر ✍️' : 'الكلاسيكي'}</p>
+      <p className="muted center small">الجولة رقم {s.series.gamesPlayed} في هذه الغرفة · {s.mode === 'challenge' ? 'تحدي الصندوق الواحد' : s.section === 'free' ? 'اللعب الحر ✍️' : 'الكلاسيكي'}</p>
 
       {s.mode === 'challenge' && s.mysteryItemId && (
         <div className="mystery-reveal" data-testid="mystery-reveal">
@@ -1029,8 +1034,8 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
                   <strong><Avatar a={r.avatar} size={28} /> {r.name}</strong>
                   <small>
                     {s.mode === 'challenge'
-                      ? r.won ? 'خمّن الصندوق 🎯' : r.left ? 'غادر الجولة 🚪' : `${r.wrongGuesses ? `${r.wrongGuesses} تخمين خاطئ` : 'لم يخمّن'}`
-                      : r.won ? 'صندوقه لم يُكشف 🛡️' : r.left ? 'غادر الجولة 🚪' : `كشفه ${name(r.revealedBy)} في الدور ${r.revealedOnTurn}`}
+                      ? r.won ? 'خمّن الصندوق 🎯' : r.left ? '🚪 خارج الجولة' : `${r.wrongGuesses ? `${r.wrongGuesses} تخمين خاطئ` : 'لم يخمّن'}`
+                      : r.won ? 'صندوقه لم يُكشف 🛡️' : r.left ? '🚪 خارج الجولة' : `كشفه: ${name(r.revealedBy)} (الدور ${r.revealedOnTurn})`}
                   </small>
                 </span>
                 <span className="nums">
@@ -1052,7 +1057,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
                 <span className="rank">{MEDALS[i] ?? i + 1}</span>
                 <span className="who">
                   <strong><Avatar a={t.avatar} size={28} /> {t.name}</strong>
-                  <small>فاز {t.wins} من {t.games} · انكشف {t.timesRevealed} مرة</small>
+                  <small>فاز {t.wins} من {t.games} · {t.timesRevealed ? `انكشف ${countLabel(t.timesRevealed, 'مرة')}` : 'ما انكشف أبداً'}</small>
                 </span>
                 <span className="nums">
                   <span title="أسئلة">❓ {t.questionsAsked}</span>
@@ -1063,7 +1068,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
               </li>
             ))}
           </ol>
-          <p className="legend">مجموع النقاط في كل الجولات التي لعبتموها في هذا الروم</p>
+          <p className="legend">مجموع النقاط في كل الجولات التي لعبتموها في هذه الغرفة</p>
         </section>
       )}
 
@@ -1206,7 +1211,7 @@ function SectionPicker({ s, notify, packs = [], onBuy }: { s: PublicState; notif
               {locked && <span className="section-lock" aria-hidden="true">🔒</span>}
             </span>
             <strong className="sr-only">{x.title}{locked && ' (مقفل)'}</strong>
-            <small>{locked ? 'متاح عندما يكون صاحب الروم مشتركاً' : x.text}</small>
+            <small>{locked ? 'متاح عندما يكون صاحب الغرفة مشتركاً' : x.text}</small>
             {buyable && <span className="buy-pack">🔓 افتحه للأبد</span>}
           </button>
         );
@@ -1298,7 +1303,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
               const asker = name(a.askerId);
               return (
                 <li key={a.questionId} className={a.answers[MYSTERY_ID]}>
-                  <span className="q">{a.text}<small>سأله <Avatar a={asker?.avatar} /> {asker?.name}</small></span>
+                  <span className="q">{a.text}<small>سأله: <Avatar a={asker?.avatar} /> {asker?.name}</small></span>
                   <span className={`pill ${a.answers[MYSTERY_ID]}`}>{ANSWER_ICON[a.answers[MYSTERY_ID]]} {ANSWER_TEXT[a.answers[MYSTERY_ID]]}</span>
                 </li>
               );

@@ -11,6 +11,11 @@ export interface Env {
   PAYMENT_URL?: string;
   /** Rooms one IP may create per 10 minutes (default 20). */
   ROOMS_PER_IP?: string;
+  /**
+   * "1" on the staging copy (staging.albox.fun): every reply carries «X-Robots-Tag: noindex» and
+   * robots.txt disallows everything, so search engines never list it. Set in wrangler.jsonc → env.staging.
+   */
+  NOINDEX?: string;
   /** Extra origins allowed to open game sockets, comma separated. */
   ALLOWED_ORIGINS?: string;
   /** How login codes are sent: "resend" (real email) or "console" (Worker log only, for testing). */

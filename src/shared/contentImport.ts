@@ -22,6 +22,7 @@ import { BRAND_TAGS, FIELDS, TIERS } from './brands';
 import { SECTION_LABELS } from './sectionLabels';
 import { factSection } from './sections';
 import type { Item } from './types';
+import { countLabel } from './countLabel';
 
 export const IMPORT_FORMAT = 'albox-content-v1';
 /** An imported file: at most this big (characters), this many entries read, and this many suggestions made. */
@@ -51,7 +52,7 @@ export class ImportError extends Error {}
  * or with words around it.
  */
 export function parseImportText(text: string): unknown {
-  if (text.length > IMPORT_MAX_CHARS) throw new ImportError('الملف أكبر من المسموح (١ ميجابايت)');
+  if (text.length > IMPORT_MAX_CHARS) throw new ImportError('الملف أكبر من المسموح (1 ميجابايت)');
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
   let body = (fenced ? fenced[1] : text).trim();
   if (!body.startsWith('{') && !body.startsWith('[')) {
@@ -91,8 +92,8 @@ export function readImport(raw: unknown, pack: ContentPack, ref?: number): Impor
   const rawQuestions = list(r.questions);
   const rawEdits = list(r.edits);
   if (rawItems.length + rawQuestions.length + rawEdits.length === 0) throw new ImportError('الملف لا يحتوي أشياء أو أسئلة أو تعديلات (items / questions / edits)');
-  if (rawItems.length + rawQuestions.length + rawEdits.length > IMPORT_MAX_ENTRIES) throw new ImportError(`الملف فيه أكثر من ${IMPORT_MAX_ENTRIES} عنصر: قسّمه إلى عدة ملفات`);
-  const tooMany = () => new ImportError(`الملف فيه أكثر من ${IMPORT_MAX_SUGGESTIONS} اقتراح: قسّمه إلى عدة ملفات`);
+  if (rawItems.length + rawQuestions.length + rawEdits.length > IMPORT_MAX_ENTRIES) throw new ImportError(`الملف فيه أكثر من ${countLabel(IMPORT_MAX_ENTRIES, 'عنصر')}: قسّمه إلى عدة ملفات`);
+  const tooMany = () => new ImportError(`الملف فيه أكثر من ${countLabel(IMPORT_MAX_SUGGESTIONS, 'اقتراح')}: قسّمه إلى عدة ملفات`);
 
   const items = generalItems(pack);
   const questions = generalQuestions(pack);
@@ -276,7 +277,7 @@ export function importPrompt(kind: PromptKind, pack: ContentPack, ref?: number, 
   if (kind === 'items') {
     return `${GAME_AR}
 
-المطلوب: اقترح ${count} أشياء جديدة غير موجودة في اللعبة، مع إجاباتها على كل الأسئلة.
+المطلوب: اقترح ${countLabel(count, 'شيء', { oblique: true })} جديدة غير موجودة في اللعبة، مع إجاباتها على كل الأسئلة.
 
 الصفات (المعرّف | السؤال الذي يسأل عنها):
 ${propertyLines(pack)}
@@ -288,7 +289,7 @@ ${generalItems(pack).map((i) => i.name).join('، ')}
 
 لكل شيء:
 - name: الاسم بالعربية الفصحى المختصرة، مثل أسماء الموجود.
-- aliases: حتى ٦ أسماء أخرى يكتبها الناس (لهجة خليجية، أخطاء إملائية شائعة).
+- aliases: حتى 6 أسماء أخرى يكتبها الناس (لهجة خليجية، أخطاء إملائية شائعة).
 - icon: إيموجي واحد يمثله.
 - category: تصنيف من القائمة.
 - yes: معرّفات الصفات التي إجابتها «نعم» بوضوح.
@@ -299,7 +300,7 @@ ${head}, "items": [{"name": "مهفة", "aliases": ["مروحة يد"], "icon": 
   if (kind === 'questions') {
     return `${GAME_AR}
 
-المطلوب: اقترح ${count} أسئلة نعم/لا جديدة لا يسألها أي سؤال موجود، وتساعد على التفريق بين الأشياء، مع إجابتها لكل شيء.
+المطلوب: اقترح ${countLabel(count, 'سؤال', { oblique: true })} نعم/لا جديدة لا يسألها أي سؤال موجود، وتساعد على التفريق بين الأشياء، مع إجابتها لكل شيء.
 
 الأسئلة الموجودة (لا تكررها بصيغة أخرى):
 ${generalQuestions(pack).map((q) => q.text).join('\n')}
@@ -310,7 +311,7 @@ ${generalItems(pack).map((i) => `${i.id} | ${i.name}`).join('\n')}
 لكل سؤال:
 - text: السؤال بالعربية الفصحى، بصيغة «هل …؟».
 - label: وصف قصير للصفة (كلمتان أو ثلاث).
-- variants: حتى ١٠ صيغ أخرى قد يكتبها اللاعبون (باللهجة الخليجية أيضاً).
+- variants: حتى 10 صيغ أخرى قد يكتبها اللاعبون (باللهجة الخليجية أيضاً).
 - yes: معرّفات الأشياء التي إجابتها «نعم».
 - sometimes: معرّفات الأشياء التي إجابتها «أحياناً».
 - كل شيء غير مذكور إجابته «لا». استخدم المعرّفات من القائمة فقط.${end}
@@ -352,7 +353,7 @@ export function readFactsImport(raw: unknown, pack: ContentPack, section: FactIm
   const r = (Array.isArray(raw) ? { items: raw } : raw ?? {}) as Record<string, unknown>;
   const entries = list(r.items ?? r.players ?? r.artists);
   if (!entries.length) throw new ImportError(`الملف لا يحتوي ${SECTION_LABELS[section].many} (items)`);
-  if (entries.length > IMPORT_MAX_ENTRIES) throw new ImportError(`الملف فيه أكثر من ${IMPORT_MAX_ENTRIES} عنصر: قسّمه إلى عدة ملفات`);
+  if (entries.length > IMPORT_MAX_ENTRIES) throw new ImportError(`الملف فيه أكثر من ${countLabel(IMPORT_MAX_ENTRIES, 'عنصر')}: قسّمه إلى عدة ملفات`);
   const byName = new Map<string, Item>();
   for (const i of pack.items) if (i.section === section) for (const n of [i.name, ...i.aliases]) byName.set(normalizeArabic(n), i);
   const seen = new Set<string>();
@@ -377,7 +378,7 @@ export function readFactsImport(raw: unknown, pack: ContentPack, section: FactIm
       else if (n !== key && !aliases.some((x) => normalizeArabic(x) === n)) aliases.push(a);
     }
     const item = def.item({ id: 'import', name, aliases, facts });
-    if (out.suggestions.length >= IMPORT_MAX_SUGGESTIONS) throw new ImportError(`الملف فيه أكثر من ${IMPORT_MAX_SUGGESTIONS} اقتراح: قسّمه إلى عدة ملفات`);
+    if (out.suggestions.length >= IMPORT_MAX_SUGGESTIONS) throw new ImportError(`الملف فيه أكثر من ${countLabel(IMPORT_MAX_SUGGESTIONS, 'اقتراح')}: قسّمه إلى عدة ملفات`);
     const answers = def.derive(facts, now);
     const data: NewItemData = {
       name,
@@ -427,14 +428,14 @@ export function sectionImportPrompt(section: FactImportSection, pack: ContentPac
   if (section === 'football') {
     return `${SECTION_GAME.football}
 
-المطلوب: اقترح ${count} لاعبين مشهورين عند الجمهور العربي والخليجي غير موجودين في اللعبة، مع معلوماتهم.
+المطلوب: اقترح ${countLabel(count, 'لاعب', { oblique: true })} مشهورين عند الجمهور العربي والخليجي غير موجودين في اللعبة، مع معلوماتهم.
 
 اللاعبون الموجودون (لا تكررهم):
 ${existing}
 
 لكل لاعب:
 - name: الاسم بالعربية كما يعرفه الجمهور العربي (مثل «سالم الدوسري»، «ميسي»).
-- aliases: حتى ٦ أسماء أخرى يكتبها الناس (الاسم الكامل، اللقب، أخطاء إملائية شائعة).
+- aliases: حتى 6 أسماء أخرى يكتبها الناس (الاسم الكامل، اللقب، أخطاء إملائية شائعة).
 - born: سنة الميلاد (مطلوب).
 - nation: رمز المنتخب من قائمة المنتخبات (مطلوب).
 - pos: المراكز من قائمة المراكز، الأساسي أولاً (مطلوب).
@@ -473,7 +474,7 @@ ${existing}
 
 لكل موديل:
 - name: اسم الموديل بالعربية كما يقوله الناس (مثل «لاندكروزر»، «كامري»).
-- aliases: حتى ٦ أسماء أخرى يكتبها الناس (الاسم مع الشركة، أخطاء إملائية شائعة، لقبه في الخليج).
+- aliases: حتى 6 أسماء أخرى يكتبها الناس (الاسم مع الشركة، أخطاء إملائية شائعة، لقبه في الخليج).
 - make: رمز الشركة من قائمة الشركات (مطلوب).
 - body: رمز الشكل من قائمة الأشكال (مطلوب).
 - cls: الفئة من قائمة الفئات (مطلوب).
@@ -512,7 +513,7 @@ ${existing}
 
 لكل ماركة:
 - name: الاسم بالعربية كما يكتبه الناس (مثل «المراعي»، «نايكي»).
-- aliases: حتى ٦ أسماء أخرى يكتبها الناس (الاسم بالإنجليزية، أخطاء إملائية شائعة).
+- aliases: حتى 6 أسماء أخرى يكتبها الناس (الاسم بالإنجليزية، أخطاء إملائية شائعة).
 - country: رمز بلدها الأصلي من قائمة الدول (مطلوب).
 - fields: رموز مجالاتها من قائمة المجالات، الأشهر أولاً (مطلوب).
 - founded: سنة التأسيس (مطلوب).
@@ -542,7 +543,7 @@ ${existing}
 
 لكل مدينة:
 - name: الاسم بالعربية كما يكتبه الناس (مثل «الرياض»، «باريس»).
-- aliases: حتى ٦ أسماء أخرى يكتبها الناس (أخطاء إملائية شائعة، اسم قديم معروف).
+- aliases: حتى 6 أسماء أخرى يكتبها الناس (أخطاء إملائية شائعة، اسم قديم معروف).
 - country: رمز دولتها من قائمة الدول (مطلوب).
 - capital: true إن كانت عاصمة الدولة، وإلا احذف الحقل.
 - pop: عدد سكان المدينة نفسها، رقماً صحيحاً (مطلوب).
@@ -565,7 +566,7 @@ ${existing}
 
 لكل فنان:
 - name: الاسم بالعربية كما يعرفه الجمهور العربي.
-- aliases: حتى ٦ أسماء أخرى يكتبها الناس (الاسم الكامل، اللقب، أخطاء إملائية شائعة).
+- aliases: حتى 6 أسماء أخرى يكتبها الناس (الاسم الكامل، اللقب، أخطاء إملائية شائعة).
 - born: سنة الميلاد (مطلوب).
 - gender: "m" للرجل أو "f" للمرأة (مطلوب).
 - country: رمز بلده من قائمة الدول (مطلوب).

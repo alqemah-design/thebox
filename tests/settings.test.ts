@@ -24,8 +24,8 @@ describe('admin settings', () => {
   });
 
   it('validates every field and ignores unknown keys', () => {
-    const next = validate({ freeGames: 10, freeMaxPlayers: 4, priceLabel: ' ١٩ ريال ', paymentUrl: 'https://pay.example.com/x', hacker: 1 }, DEFAULTS);
-    expect(next).toMatchObject({ freeGames: 10, freeMaxPlayers: 4, priceLabel: '١٩ ريال', paymentUrl: 'https://pay.example.com/x' });
+    const next = validate({ freeGames: 10, freeMaxPlayers: 4, priceLabel: ' 19 ريال ', paymentUrl: 'https://pay.example.com/x', hacker: 1 }, DEFAULTS);
+    expect(next).toMatchObject({ freeGames: 10, freeMaxPlayers: 4, priceLabel: '19 ريال', paymentUrl: 'https://pay.example.com/x' });
     expect(next).not.toHaveProperty('hacker');
     expect(() => validate({ freeGames: -1 }, DEFAULTS)).toThrow(SettingsError);
     expect(() => validate({ freeGames: 2.5 }, DEFAULTS)).toThrow(SettingsError);

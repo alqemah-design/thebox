@@ -58,7 +58,8 @@ let l = await look(light);
 check('a phone set to light gets the light look', l.mode === 'light', l);
 check('with Ramadan’s light colours', l.season === 'ramadan' && l.bg === '#f5efdf', l);
 if (shots) await light.screenshot({ path: `${shots}/look-light-ramadan.png` });
-// Its own switch: device → light → dark (kept after a reload) → device.
+// Its own switch, in the ⚙️ menu: device → light → dark (kept after a reload) → device.
+await light.getByTestId('settings-btn').click();
 await light.getByTestId('mode-btn').click();
 check('switch: always light', (await look(light)).mode === 'light');
 await light.getByTestId('mode-btn').click();
@@ -68,6 +69,7 @@ await light.reload();
 await light.getByTestId('season-ribbon').waitFor();
 check('the choice stays on the phone', (await look(light)).mode === 'dark');
 if (shots) await light.screenshot({ path: `${shots}/look-dark-ramadan.png` });
+await light.getByTestId('settings-btn').click();
 await light.getByTestId('mode-btn').click();
 check('back to following the device', (await look(light)).mode === 'light');
 
@@ -89,7 +91,7 @@ await host.getByTestId('add-bot').click();
 await host.getByTestId('bot-player').nth(1).waitFor();
 check('two computer players at most: the button goes', (await host.getByTestId('add-bot').count()) === 0);
 if (shots) await host.screenshot({ path: `${shots}/bot-lobby.png`, fullPage: true });
-await host.getByRole('button', { name: 'إخراج الروبوت ٢' }).click();
+await host.getByRole('button', { name: 'إخراج الروبوت 2' }).click();
 await host.getByTestId('bot-player').nth(1).waitFor({ state: 'detached' });
 check('removed with ✕, no question asked', (await host.getByTestId('bot-player').count()) === 1);
 
@@ -155,8 +157,8 @@ const code2 = (await host2.getByTestId('room-code').textContent()).trim();
 await host2.getByTestId('add-bot').click();
 await host2.getByTestId('bot-player').waitFor();
 for (const [n, av] of [['ك', 'box06'], ['ل', 'box07'], ['م', 'box08']]) await (await mk()).call('room:join', { code: code2, name: n, avatar: av });
-await host2.getByText(/وخرج الروبوت ليفسح له المكان/).waitFor({ timeout: 10_000 }).catch(() => {});
-check('the lobby tells the host it made room', await host2.getByText(/انضم .*م 🎉 وخرج الروبوت ليفسح له المكان/).count() === 1, await host2.locator('.toast').allTextContents());
+await host2.getByText(/وخرج الروبوت ليفسح المكان/).waitFor({ timeout: 10_000 }).catch(() => {});
+check('the lobby tells the host it made room', await host2.getByText(/جديد في الغرفة: .*م \(وخرج الروبوت ليفسح المكان 🤖\)/).count() === 1, await host2.locator('.toast').allTextContents());
 check('and its place is gone from the list', (await host2.getByTestId('bot-player').count()) === 0);
 
 const E = await mk();

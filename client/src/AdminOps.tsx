@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { normalizeArabic } from '../../src/shared/arabicNormalize';
 import { topicName } from '../../src/shared/contact';
 import { api, Field, fmtDate, Toggle, type Settings } from './Admin';
+import { countLabel } from '../../src/shared/countLabel';
 
 /* ---------------- Timers ---------------- */
 
@@ -28,7 +29,7 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
   const [toggleMsg, setToggleMsg] = useState('');
   const saveToggle = async (patch: Partial<Settings>) => {
     const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
-    setToggleMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الرومات خلال ثوانٍ' : `❌ ${res.error}`);
+    setToggleMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الغرف خلال ثوانٍ' : `❌ ${res.error}`);
     if (res.ok) onSaved();
   };
   const save = async (values = f) => {
@@ -40,7 +41,7 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
   };
   return (
     <section className="admin-section">
-      <p className="hint">المؤقتات تُطبَّق على كل الرومات، من الدور أو المرحلة التالية.</p>
+      <p className="hint">المؤقتات تُطبَّق على كل الغرف، من الدور أو المرحلة التالية.</p>
       {TIMER_FIELDS.map((t) => (
         <Field key={t.k} label={t.label} help={`${t.help} (${t.min}–${t.max})`}>
           <input type="number" inputMode="numeric" min={t.min} max={t.max} value={f[t.k]} onChange={(e) => setF({ ...f, [t.k]: Number(e.target.value) })} aria-label={t.label} />
@@ -55,7 +56,7 @@ export function TimersTab({ settings, onSaved }: { settings: Settings; onSaved: 
       <h2>اقتراحات الأشياء</h2>
       <p className="hint">
         عند الكتابة تظهر «هل تقصد أحد هذه؟» وقائمة «تصفح كل الأصناف». مع محتوى قليل تكشف هذه الاقتراحات الأشياء الممكنة وتسهّل التخمين:
-        أطفئها الآن، وشغّلها لاحقاً إذا كبر المحتوى (مثلاً أكثر من ١٠٠٠ شيء). عند الإطفاء يُقبل الاسم الصحيح فقط.
+        أطفئها الآن، وشغّلها لاحقاً إذا كبر المحتوى (مثلاً أكثر من 1000 شيء). عند الإطفاء يُقبل الاسم الصحيح فقط.
       </p>
       <Toggle label="الاقتراحات عند الإخفاء" help="هل تقصد، وتصفح الأصناف، و🔥 الأفكار الصعبة" checked={settings.hideSuggestions} onChange={(v) => saveToggle({ hideSuggestions: v })} />
       <Toggle label="الاقتراحات عند التخمين" help="هل تقصد، وتصفح الأصناف عند تخمين صندوق" checked={settings.guessSuggestions} onChange={(v) => saveToggle({ guessSuggestions: v })} />
@@ -89,16 +90,16 @@ export function RoomsTab() {
     return () => clearInterval(t);
   }, []);
   const close = async (code: string) => {
-    if (!confirm(`إغلاق الروم ${code}؟ يخرج كل اللاعبين وتنتهي الجولة.`)) return;
+    if (!confirm(`إغلاق الغرفة ${code}؟ يخرج كل اللاعبين وتنتهي الجولة.`)) return;
     const res = await api(`/rooms/close`, { method: 'POST', body: JSON.stringify({ code }) });
-    setMsg(res.ok ? `✅ أُغلق الروم ${code}` : `❌ ${res.error}`);
+    setMsg(res.ok ? `✅ أُغلقت الغرفة ${code}` : `❌ ${res.error}`);
     load();
   };
   return (
     <section className="admin-section">
-      <p className="hint">الرومات النشطة في آخر ٣ ساعات (تتحدث كل ١٠ ثوانٍ). إغلاق روم مفيد عند الإساءة أو المشاكل.</p>
+      <p className="hint">الغرف النشطة في آخر 3 ساعات (تتحدث كل 10 ثوانٍ). إغلاق غرفة مفيد عند الإساءة أو المشاكل.</p>
       {msg && <p role="status">{msg}</p>}
-      {!rooms ? <p className="muted">جارٍ التحميل…</p> : rooms.length === 0 ? <p className="muted">لا توجد رومات نشطة الآن</p> : (
+      {!rooms ? <p className="muted">جارٍ التحميل…</p> : rooms.length === 0 ? <p className="muted">لا توجد غرف نشطة الآن</p> : (
         <div className="table-wrap">
           <table className="admin-table">
             <thead><tr><th>الكود</th><th>المرحلة</th><th>متصلون</th><th>شاشات</th><th>آخر نشاط</th><th /></tr></thead>
@@ -360,7 +361,7 @@ function UnmatchedItem({ row, questions, all, onAdd, onStatus }: {
       <div className="unmatched-head">
         <strong>«{row.typed}»</strong>
         <span className="muted small">
-          {row.count > 1 ? `${row.count} مرات · ` : ''}{new Date(row.lastAt).toLocaleDateString('ar-SA-u-nu-latn', { day: 'numeric', month: 'short' })}
+          {row.count > 1 ? `${countLabel(row.count, 'مرة')} · ` : ''}{new Date(row.lastAt).toLocaleDateString('ar-SA-u-nu-latn', { day: 'numeric', month: 'short' })}
         </span>
       </div>
       {(picked || guess) && (
@@ -438,7 +439,7 @@ export function MailSecurityTab({ settings, onSaved }: { settings: Settings; onS
   return (
     <section className="admin-section">
       <h2>بريد رموز الدخول</h2>
-      <p className="hint">يلزم فقط عند تفعيل التسجيل: يصل منه رمز الدخول لمن ينشئ روماً.</p>
+      <p className="hint">يلزم فقط عند تفعيل التسجيل: يصل منه رمز الدخول لمن ينشئ غرفة.</p>
       <Field label="مزوّد البريد" help="Resend خدمة إرسال بريد فيها خطة مجانية">
         <select value={provider} onChange={(e) => setProvider(e.target.value as Settings['mailProvider'])} aria-label="مزوّد البريد">
           <option value="none">غير مربوط</option>
@@ -475,7 +476,7 @@ export function MailSecurityTab({ settings, onSaved }: { settings: Settings; onS
           <Field label="الحالية" help="">
             <input type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} aria-label="كلمة المرور الحالية" />
           </Field>
-          <Field label="الجديدة" help="١٠ أحرف على الأقل">
+          <Field label="الجديدة" help="10 أحرف على الأقل">
             <input type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} aria-label="كلمة المرور الجديدة" />
           </Field>
           <Field label="تأكيد الجديدة" help="">

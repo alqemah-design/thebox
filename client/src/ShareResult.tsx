@@ -86,7 +86,7 @@ export function ShareResult({ s, notify }: { s: PublicState; notify: Notify }) {
       {preview ? <img className="share-preview" src={preview} alt="صورة نتيجة الجولة للمشاركة" width={90} height={160} /> : <div className="share-preview loading" aria-hidden="true" />}
       <div className="share-actions">
         <button className="btn share-btn" onClick={share} disabled={!blob}>{blob ? 'شارك النتيجة 📤' : 'نجهّز الصورة…'}</button>
-        <small className="muted">{saved ? 'تم حفظ الصورة، نزّلها في الستوري' : 'صورة للستوري والواتساب، بدون كود الروم'}</small>
+        <small className="muted">{saved ? 'تم حفظ الصورة، نزّلها في الستوري' : 'صورة للستوري والواتساب، بدون كود الغرفة'}</small>
       </div>
     </section>
   );
@@ -100,5 +100,5 @@ export function GuestCta({ onLeave }: { onLeave: () => Promise<void> | void }) {
     await onLeave();
     location.assign('/?ref=guest');
   };
-  return <button className="btn primary" onClick={go} data-testid="guest-cta">افتح غرفتك الخاصة 🎁</button>;
+  return <button className="btn gold" onClick={go} data-testid="guest-cta">افتح غرفتك الخاصة 🎁</button>;
 }

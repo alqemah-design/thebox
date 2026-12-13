@@ -20,7 +20,7 @@ const codeFor = (email) => {
 
   await host.goto(URL);
   await host.getByLabel('اسمك').fill('سارة');
-  await host.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await host.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   await host.getByTestId('signin').waitFor();
   await host.getByLabel('البريد الإلكتروني').fill('sara@example.com');
   if (SHOTS) await host.screenshot({ path: `${SHOTS}/13-signin.png` });
@@ -33,7 +33,7 @@ const codeFor = (email) => {
   if (SHOTS) await host.screenshot({ path: `${SHOTS}/14-signed-in.png` });
   step('signed in with emailed code; 1 free game shown');
 
-  await host.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await host.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   const code = (await host.getByTestId('room-code').textContent()).trim();
   await guest.goto(`${URL}/?room=${code}`);
   await guest.getByLabel('اسمك').fill('فهد');
@@ -48,7 +48,7 @@ const codeFor = (email) => {
   await host.goto(URL);
   await host.getByTestId('account-bar').getByText('متبقي 0 من 1').waitFor();
   await host.getByLabel('اسمك').fill('سارة');
-  await host.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await host.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   await host.getByTestId('paywall').waitFor();
   if (SHOTS) await host.screenshot({ path: `${SHOTS}/15-paywall.png` });
   step('after the free games, creating a room shows the paywall');

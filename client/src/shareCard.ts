@@ -8,6 +8,7 @@ import { avatarUrl } from '../../src/shared/avatars';
 import { harmonyScores } from '../../src/shared/harmony';
 import { gameStats } from '../../src/shared/stats';
 import type { PublicState } from '../../src/shared/types';
+import { countLabel } from '../../src/shared/countLabel';
 
 export const CARD_W = 1080;
 export const CARD_H = 1920;
@@ -45,15 +46,9 @@ export interface ShareCardData {
 const PLACES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
 export const placeName = (rank: number) => PLACES[rank - 1] ?? String(rank);
 
-/** «دور واحد»، «دورين»، «٥ أدوار»، «١٢ دوراً» (Arabic counting rules, digits as in the game). */
-export function countOf(n: number, one: string, two: string, few: string, many: string): string {
-  if (n === 1) return `${one} واحد`;
-  if (n === 2) return two;
-  if (n >= 3 && n <= 10) return `${n} ${few}`;
-  return `${n} ${many}`;
-}
-const turns = (n: number) => countOf(n, 'دور', 'دورين', 'أدوار', 'دوراً');
-const boxes = (n: number) => countOf(n, 'صندوق', 'صندوقين', 'صناديق', 'صندوقاً');
+/** «في دور واحد»، «في دورَين»، «في 5 أدوار» (countLabel in src/shared). */
+const turns = (n: number) => countLabel(n, 'دور', { oblique: true });
+const boxes = (n: number, oblique = true) => countLabel(n, 'صندوق', { oblique });
 
 const chestOf = (index: number) => ((((index % CHESTS) + CHESTS) % CHESTS) + 1);
 const quoted = (s: string) => `«${s}»`;
@@ -86,7 +81,7 @@ export function shareCardData(s: PublicState, thingOf: (p: PublicState['players'
       mode: 'harmony',
       heroes,
       line1: heroes.length ? 'الأكثر تناغماً في الشلة' : 'ولا تطابق! كل واحد في عالم',
-      line2: heroes.length ? `فكّروا مثل بعض في ${boxes(matched)}` : `${boxes(h.categories.length)} وما تطابق أحد`,
+      line2: heroes.length ? `فكّروا مثل بعض في ${boxes(matched)}` : `${boxes(h.categories.length, false)} وما تطابق أحد`,
       boxChest: heroes.length ? undefined : 8,
       others: ranked.filter((id) => !heroIds.includes(id)).slice(0, 3).map((id) => ({ ...person(id)!, place: placeName(rank(id)) })),
       dare: heroes.length > 1 ? 'تقدرون تهزمونهم؟' : 'تقدرون تهزمونه؟',
@@ -109,7 +104,7 @@ export function shareCardData(s: PublicState, thingOf: (p: PublicState['players'
     const guess = s.guesses.find((g) => g.correct && g.guesserId === s.winnerIds[0]);
     return {
       mode: 'challenge', heroes: winners, icon: thing?.icon,
-      line1: thing ? `خمّن ${quoted(thing.name)}` : 'خمّن سر الصندوق',
+      line1: thing ? `التخمين الصحيح: ${quoted(thing.name)}` : 'سر الصندوق انكشف',
       line2: `وكشف الصندوق في الدور ${guess?.turn ?? s.turnNumber}`,
       others, dare,
     };
@@ -119,8 +114,8 @@ export function shareCardData(s: PublicState, thingOf: (p: PublicState['players'
   const things = s.winnerIds.map((id) => s.players.find((p) => p.id === id)).map((p) => (p ? thingOf(p) : null));
   const first = things[0];
   let line1: string;
-  if (winners.length === 1) line1 = first ? `خبّى ${quoted(first.name)}` : 'خبّى صندوقه للنهاية';
-  else if (winners.length === 2 && things.every(Boolean)) line1 = `خبّوا ${quoted(things[0]!.name)} و${quoted(things[1]!.name)}`;
+  if (winners.length === 1) line1 = first ? `المخبّأ: ${quoted(first.name)}` : 'صمد صندوقه للنهاية';
+  else if (winners.length === 2 && things.every(Boolean)) line1 = `المخبّأ: ${quoted(things[0]!.name)} و${quoted(things[1]!.name)}`;
   else line1 = 'خبّوا صناديقهم للنهاية';
   return {
     mode: 'classic',

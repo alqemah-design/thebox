@@ -94,6 +94,7 @@ if (shots) await host.screenshot({ path: `${shots}/harmony-lobby.png`, fullPage:
 await host.getByRole('button', { name: /ابدأ/ }).click();
 await host.getByTestId('harmony-input').waitFor();
 check('box 1 shows its category', (await host.getByTestId('harmony-category').textContent()) === 'وجبة');
+check('a way out of the round while writing', await host.getByTestId('harmony-leave').isVisible());
 await host.getByTestId('harmony-input').fill('الكبسة');
 await host.getByTestId('harmony-send').click();
 await host.getByTestId('harmony-sent').waitFor();
@@ -129,6 +130,14 @@ await host.getByTestId('harmony-groups').waitFor();
 check('box 1 opens: الكبسة = كبسه', await host.getByTestId('harmony-match').count() === 1 && await host.getByTestId('harmony-match').getByText('كبسه').count() === 1);
 check('the others now see box 1, not box 2', B.state.harmony.answers[C.state.you][0] === 'برجر' && B.state.harmony.answers[C.state.you][1] === null);
 check('only the host moves on', !(await B.call('harmony:next')).ok);
+check('a way out of the round while the boxes open', await host.getByTestId('harmony-leave').isVisible());
+{
+  // «الصندوق التالي» is never under anything: the point in its middle hits the button itself.
+  const next = host.getByTestId('harmony-next');
+  await next.scrollIntoViewIfNeeded();
+  const free = await next.evaluate((b) => { const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 8, r.top + r.height / 2); return !!hit && (hit === b || b.contains(hit)); });
+  check('nothing covers «الصندوق التالي»', free);
+}
 // The host joins برجر to the كبسة group (tap one, then the other).
 await host.getByRole('button', { name: /جود.*برجر/ }).click();
 await host.getByRole('button', { name: /سارة.*الكبسة/ }).click();

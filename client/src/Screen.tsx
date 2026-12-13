@@ -61,7 +61,7 @@ export function PresenterScreen() {
     };
     const onClosed = () => {
       setS(null);
-      setError('انتهى الروم');
+      setError('انتهت الغرفة');
       try { sessionStorage.removeItem(WATCH_KEY); } catch { /* ignore */ }
     };
     const onReaction = (r: { emoji: string }) => {
@@ -107,7 +107,7 @@ export function PresenterScreen() {
         <Pairing onLinked={watch} />
         {error && <p className="error-text" role="alert">{error}</p>}
         <details className="tv-manual">
-          <summary>أو اكتب كود الروم بنفسك</summary>
+          <summary>أو اكتب كود الغرفة بنفسك</summary>
         <form className="join" onSubmit={(e) => { e.preventDefault(); if (code.length === 4) watch(code); }}>
           <input
             value={code}
@@ -116,7 +116,7 @@ export function PresenterScreen() {
             className="code-input"
             onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
             placeholder="ABCD"
-            aria-label="كود الروم"
+            aria-label="كود الغرفة"
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
@@ -217,7 +217,7 @@ function JoinQr({ code }: { code: string }) {
   }, [link]);
   return (
     <div className="qr-card">
-      {src && <img src={src} alt={`رمز QR للانضمام إلى الروم ${code}`} width={260} height={260} />}
+      {src && <img src={src} alt={`رمز QR للانضمام إلى الغرفة ${code}`} width={260} height={260} />}
       <div className="qr-text">
         <span>امسح الرمز بكاميرا الجوال</span>
         <span className="muted">أو افتح <strong dir="ltr">{siteHost()}</strong> واكتب الكود</span>
@@ -283,7 +283,7 @@ function TvBox({ p, i, s }: { p: PublicPlayer; i: number; s: ScreenState }) {
       {latest && <div className={`answer-bubble ${latest}`} key={last.questionId}>{STATE_ICON[latest]} {STATE_TEXT[latest]}</div>}
       <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} shake={!!showLatest} size={120} key={`${p.id}-${s.asked.length}`} />
       <strong className="tv-name"><Avatar a={p.avatar} size={40} /> {p.name}{!p.connected && ' 📴'}</strong>
-      {p.eliminated && item && <span className="revealed">{p.left ? 'غادر · ' : ''}{item.name}</span>}
+      {p.eliminated && item && <span className="revealed">{p.left ? '🚪 خارج · ' : ''}{item.name}</span>}
       <BoxBadges p={p} />
       <div className="chips">
         {history.map((a) => {
@@ -314,7 +314,7 @@ function TvPlay({ s }: { s: ScreenState }) {
         {s.phase === 'answering' && <span className="muted">اللاعبون يجاوبون عن صناديقهم…</span>}
         {s.phase === 'guessing' && <span className="muted">يقرر هل يخمّن صندوقاً…</span>}
         {s.phase === 'judging' && s.pendingGuess && (
-          <span className="muted">⚖️ خمّن «{s.pendingGuess.text}» لصندوق {name(s.pendingGuess.targetId)}… بانتظار حكم صاحب الصندوق</span>
+          <span className="muted">⚖️ تخمين «{s.pendingGuess.text}» لصندوق {name(s.pendingGuess.targetId)}… بانتظار حكم صاحب الصندوق</span>
         )}
       </div>
       <CardBanner s={s} tv />
@@ -323,8 +323,8 @@ function TvPlay({ s }: { s: ScreenState }) {
       ) : lastGuess && lastGuess.turn === s.turnNumber - 1 ? (
         <div className={`tv-guess ${lastGuess.correct ? 'yes' : 'no'}`}>
           {lastGuess.correct
-            ? `🎯 ${name(lastGuess.guesserId)} كشف صندوق ${name(lastGuess.targetId)}!`
-            : `💨 ${name(lastGuess.guesserId)} خمّن «${lastGuess.text ?? ITEMS_BY_ID.get(lastGuess.itemId)?.name}» لـ ${name(lastGuess.targetId)}… خطأ`}
+            ? `🎯 انكشف صندوق ${name(lastGuess.targetId)}! كشفه: ${name(lastGuess.guesserId)}`
+            : `💨 تخمين ${name(lastGuess.guesserId)}: «${lastGuess.text ?? ITEMS_BY_ID.get(lastGuess.itemId)?.name}» لصندوق ${name(lastGuess.targetId)}… خطأ`}
         </div>
       ) : null}
       <div className="tv-grid" style={{ ['--cols' as string]: Math.min(s.players.length > 8 ? 6 : 4, s.players.length) }}>
@@ -345,8 +345,8 @@ function TvResults({ s }: { s: ScreenState }) {
         <div className="logo">{winners.length ? '🏆' : '📦'}</div>
         <h2 className="tv-title">
           {s.mode === 'challenge'
-            ? winners.length ? <>🎯 <Avatar a={winners[0].avatar} size={64} /> {winners[0].name} خمّن الصندوق وفاز!</> : 'الصندوق انتصر! لم يخمّنه أحد'
-            : winners.length === 1 ? <><Avatar a={winners[0].avatar} size={64} /> {winners[0].name} فاز!</> : `تعادل: ${winners.map((w) => w.name).join('، ')}`}
+            ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={64} /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'
+            : winners.length === 1 ? <>🏆 الفائز: <Avatar a={winners[0].avatar} size={64} /> {winners[0].name}</> : `تعادل: ${winners.map((w) => w.name).join('، ')}`}
         </h2>
         {s.mode === 'challenge' && s.mysteryItemId ? (
           <div className="mystery-reveal">
@@ -423,12 +423,12 @@ function TvChallenge({ s }: { s: ScreenState }) {
         {s.phase === 'guessing' && last ? (
           <div className="question-banner tv-question">❓ {last.text}</div>
         ) : lastGuess && !lastGuess.correct && lastGuess.turn === s.turnNumber - 1 ? (
-          <div className="tv-guess no">💨 {who(lastGuess.guesserId)} خمّن «{ITEMS_BY_ID.get(lastGuess.itemId)?.name}»… خطأ، ويخسر دوره القادم</div>
+          <div className="tv-guess no">💨 تخمين {who(lastGuess.guesserId)}: «{ITEMS_BY_ID.get(lastGuess.itemId)?.name}»… خطأ، والدور القادم يفوته</div>
         ) : null}
         <ol className="turn-order tv-order">
           {order.map((p, i) => (
             <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
-              <span><Avatar a={p.avatar} size={40} /></span> <span>{p.name}</span> {p.skipNext && <small>يخسر دوره</small>}
+              <span><Avatar a={p.avatar} size={40} /></span> <span>{p.name}</span> {p.skipNext && <small>⏭️ الدور القادم يفوته</small>}
             </li>
           ))}
         </ol>
@@ -510,7 +510,7 @@ function Pairing({ onLinked }: { onLinked: (room: string) => void }) {
   return (
     <section className="pairing" data-testid="pairing">
       <div className="pair-main">
-        <p className="pairing-lead">من جوال منشئ الروم: اضغط <strong>📺 اعرض على التلفزيون</strong> واكتب هذا الرقم</p>
+        <p className="pairing-lead">من جوال منشئ الغرفة: اضغط <strong>📺 اعرض على التلفزيون</strong> واكتب هذا الرقم</p>
         <div className="pair-code" dir="ltr" data-testid="pair-code" aria-label={pair ? `رقم الشاشة ${pair.code.split('').join(' ')}` : 'جارٍ تجهيز الرقم'}>
           {pair ? pair.code : '····'}
         </div>
