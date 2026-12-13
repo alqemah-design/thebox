@@ -97,7 +97,7 @@ for (let i = 0; i < 2; i++) {
   await rows.nth(i).getByRole('checkbox').check();
 }
 await box.getByRole('button', { name: /أضف المختارين \(2\)/ }).click();
-await page.getByText('✅ أُضيف 2 لاعباً من Wikidata').waitFor();
+await page.getByText('✅ أُضيف لاعبان من Wikidata').waitFor();
 let items = await football();
 const added = qids.map((q) => items.find((i) => i.facts?.qid === q));
 check('both are saved with their Wikidata item, today\'s check date and answers', added.every((i) => i && /^\d{4}-\d{2}$/.test(i.facts.checked) && i.yes.includes(`fb_nat_${i.facts.nation}`)), added.map((i) => i?.name));

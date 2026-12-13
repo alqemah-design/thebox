@@ -19,6 +19,7 @@ import { OWN_SETTING_SECTIONS, harmonyPool, sectionSetting, timingsFrom } from '
 import { ensureSchema } from './schema';
 import { Stats, newRoomStats, onPhaseChange, type RoomStats } from './stats';
 import { D1Accounts, D1Packs, D1Live, D1RateLimit, D1Screens, D1Settings, PairError, ensureContent, randomToken, sectionContentVersion } from './stores';
+import { countLabel } from '../shared/countLabel';
 
 /** Rooms with no activity for this long are deleted (same as the Node server). */
 export const IDLE_MS = 3 * 60 * 60 * 1000;
@@ -32,7 +33,7 @@ const MAX_SCREENS_PER_ROOM = 3;
 const LIVE_ROW_MS = 30_000;
 /** …and a busy room refreshes its row this often (its «last activity»). */
 const LIVE_ROW_REFRESH_MS = 10 * 60_000;
-const NOT_FOUND = 'الروم غير موجود، تأكد من الكود';
+const NOT_FOUND = 'الغرفة غير موجودة، تأكد من الكود';
 
 /** What survives hibernation and redeploys. */
 interface Stored {
@@ -183,8 +184,8 @@ export class GameRoom extends DurableObject<Env> {
     const state = () => d.state ?? fail(NOT_FOUND);
     const me = () => {
       const s = state();
-      if (!att.playerId) throw new engine.GameError('لست داخل روم');
-      if (!s.players.some((x) => x.id === att.playerId)) throw new engine.GameError('لست داخل هذا الروم');
+      if (!att.playerId) throw new engine.GameError('لست داخل غرفة');
+      if (!s.players.some((x) => x.id === att.playerId)) throw new engine.GameError('لست داخل هذه الغرفة');
       return att.playerId;
     };
 
@@ -209,7 +210,7 @@ export class GameRoom extends DurableObject<Env> {
         const limit = (await this.perks()).maxPlayers;
         // The limit counts people: a computer player leaves to make room (engine.addPlayer).
         if (s.phase === 'lobby' && engine.humans(s).length >= limit) {
-          throw new engine.GameError(`الروم المجاني يتسع لـ ${limit} لاعبين. صاحب الروم يستطيع الاشتراك لزيادة العدد`);
+          throw new engine.GameError(`الغرفة المجانية تتسع لـ ${countLabel(limit, 'لاعب', { oblique: true })}. صاحب الغرفة يستطيع الاشتراك لزيادة العدد`);
         }
         const id = crypto.randomUUID();
         const token = randomToken(18);
@@ -226,7 +227,7 @@ export class GameRoom extends DurableObject<Env> {
         const s = state();
         const id = d.tokens.find(([t]) => t === clean(p.token, 64))?.[1];
         const player = id ? s.players.find((x) => x.id === id) : undefined;
-        if (!id || !player || player.left) throw new engine.GameError('انتهت جلستك في هذا الروم');
+        if (!id || !player || player.left) throw new engine.GameError('انتهت جلستك في هذه الغرفة');
         this.attach(ws, att, { playerId: id });
         d.graces = d.graces.filter((g) => g.playerId !== id);
         reply({ ok: true, code: d.code });
@@ -356,12 +357,12 @@ export class GameRoom extends DurableObject<Env> {
           const { available, locked } = sectionAccess(perks, def.id);
           if (!available || locked) {
             await this.commit(engine.setSection(s, me(), 'general'));
-            throw new engine.GameError(`قسم ${def.name} لم يعد متاحاً لهذا الروم، فرجعنا للقسم العام`);
+            throw new engine.GameError(`قسم ${def.name} لم يعد متاحاً لهذه الغرفة، فرجعنا للقسم العام`);
           }
         }
         if (s.mode === 'harmony' && (!perks.harmonyAvailable || perks.harmonyLocked)) {
           await this.commit(engine.setMode(s, me(), 'classic'));
-          throw new engine.GameError('صناديق التناغم لم تعد متاحة لهذا الروم، فرجعنا للعبة العادية');
+          throw new engine.GameError('صناديق التناغم لم تعد متاحة لهذه الغرفة، فرجعنا للعبة العادية');
         }
         if (engine.isFree(s) && !perks.freeAvailable) {
           await this.commit(engine.setSection(s, me(), 'general'));
@@ -508,7 +509,7 @@ export class GameRoom extends DurableObject<Env> {
       case 'screen:watch': {
         state();
         if ((await this.perks()).presenterLocked) throw new AccountError('شاشة العرض متاحة للمشتركين', 'payment_required');
-        if (!att.screen && this.screenSockets().length >= MAX_SCREENS_PER_ROOM) throw new engine.GameError('هذا الروم معروض على شاشات كثيرة');
+        if (!att.screen && this.screenSockets().length >= MAX_SCREENS_PER_ROOM) throw new engine.GameError('هذه الغرفة معروضة على شاشات كثيرة');
         this.attach(ws, att, { screen: true });
         reply({ ok: true, code: d.code });
         await this.broadcast();
@@ -517,10 +518,10 @@ export class GameRoom extends DurableObject<Env> {
       case 'screen:link': {
         // The host sends the room to a TV showing a pairing number (albox.fun/tv).
         const s = state();
-        if (s.hostId !== me()) throw new engine.GameError('منشئ الروم فقط يستطيع عرض الروم على التلفزيون');
+        if (s.hostId !== me()) throw new engine.GameError('منشئ الغرفة فقط يستطيع عرض الغرفة على التلفزيون');
         if ((await this.perks()).presenterLocked) throw new AccountError('شاشة العرض متاحة للمشتركين', 'payment_required');
         const pair = clean(p.pair, 8).replace(/\D/g, '');
-        if (!/^\d{4}$/.test(pair)) throw new engine.GameError('اكتب الرقم الظاهر على التلفزيون (٤ أرقام)');
+        if (!/^\d{4}$/.test(pair)) throw new engine.GameError('اكتب الرقم الظاهر على التلفزيون (4 أرقام)');
         if (!(await new D1RateLimit(this.env.DB).take(`screen-link:${d.code}`, 10, 10 * 60_000))) {
           throw new engine.GameError('محاولات كثيرة، انتظر قليلاً');
         }
@@ -682,7 +683,7 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   /**
-   * The admin panel's «الرومات» row. Written when something the owner sees changes (stage of the
+   * The admin panel's «الغرف» row. Written when something the owner sees changes (stage of the
    * round, players in the room, TV screens), and at most every 30 s for players going on and off
    * line, instead of on every move: a round used to write about a hundred times.
    */

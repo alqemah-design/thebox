@@ -126,13 +126,13 @@ await page.getByRole('button', { name: /🔍 هل هو حيوان/ }).first().cl
 await page.getByTestId('card-secrets').getByText('✅ نعم').waitFor();
 check('the secret answer shows to B only', (sc.cardSecrets ?? []).length === 0 && (sa.cardSecrets ?? []).length === 0);
 check('everyone sees the card was used', sc.cardLog.at(-1)?.card === 'secret' && sc.cardLog.at(-1)?.targetId === sa.you);
-await page.getByTestId('card-banner').getByText('سأل سؤالاً سرياً عن صندوق أحمد').waitFor();
+await page.getByTestId('card-banner').getByText('سؤال سري من بدر عن صندوق أحمد').waitFor();
 check('the card button is gone after use', (await page.getByTestId('card-use').count()) === 0);
 
 // The TV shows the announcement, never the secret.
 const tv = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
 await tv.goto(`${URL_BASE}/tv?room=${code}`);
-await tv.getByTestId('card-banner').getByText('سأل سؤالاً سرياً').waitFor();
+await tv.getByTestId('card-banner').getByText('سؤال سري من').waitFor();
 check('TV shows the card announcement without the answer', !(await tv.locator('.card-banner').textContent()).includes('نعم') && (await tv.getByTestId('card-secrets').count()) === 0);
 await wide('game with a secret');
 await shot('cards-secret-done');
@@ -186,7 +186,7 @@ await adminPage.getByRole('button', { name: 'حفظ الكروت' }).click();
 await adminPage.getByText('✅ تم الحفظ').waitFor();
 const st = (await admin('/overview')).settings;
 check('admin saved: subscribers only, secret card back in the deck', st.cardsPaidOnly === true && !st.disabledCards.includes('secret'), st);
-await adminPage.getByText('استُخدم 1 مرة في آخر ٣٠ يوماً').first().waitFor();
+await adminPage.getByText('استُخدم مرة واحدة في آخر 30 يوماً').first().waitFor();
 const w = await adminPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check('cards tab fits the phone', w <= 1, w);
 if (process.env.E2E_SHOTS) await adminPage.screenshot({ path: `${process.env.E2E_SHOTS}/cards-admin.png`, fullPage: true });

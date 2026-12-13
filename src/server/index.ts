@@ -28,6 +28,7 @@ import { Payments } from './payments/service';
 import { SettingsStore, harmonyPool } from './settings';
 import { getRoom, newCode, newId, newToken, rooms, sweepRooms, type Room } from './rooms';
 import { GUIDE_PATHS } from '../shared/guidePages';
+import { countLabel } from '../shared/countLabel';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const PROD = process.env.NODE_ENV === 'production';
@@ -85,11 +86,11 @@ app.use((_req, res, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self'",
+      "script-src 'self' https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self'",
       "img-src 'self' data: blob:",
-      "connect-src 'self' ws: wss:",
+      "connect-src 'self' ws: wss: https://cloudflareinsights.com",
       "manifest-src 'self'",
       "worker-src 'self'",
       "frame-ancestors 'none'",
@@ -368,9 +369,9 @@ io.on('connection', (socket) => {
   const on = <T>(event: string, fn: (payload: T, ack: Ack) => void) =>
     socket.on(event, handle<T>(socket, event, (p: T, ack: Ack) => (refreshDatedAnswers(), fn(p, ack))));
   const myRoom = () => {
-    if (!data.code || !data.playerId) throw new engine.GameError('لست داخل روم');
+    if (!data.code || !data.playerId) throw new engine.GameError('لست داخل غرفة');
     const room = getRoom(data.code);
-    if (!room.state.players.some((p) => p.id === data.playerId)) throw new engine.GameError('لست داخل هذا الروم');
+    if (!room.state.players.some((p) => p.id === data.playerId)) throw new engine.GameError('لست داخل هذه الغرفة');
     return { room, me: data.playerId };
   };
 
@@ -414,11 +415,11 @@ io.on('connection', (socket) => {
   on<{ name: string; avatar: string; accountToken?: string }>('room:create', (p, ack) => {
     if (settings.get().maintenance) throw new engine.GameError('اللعبة في صيانة قصيرة، جرّب بعد قليل');
     if (rooms.size >= MAX_ROOMS) throw new engine.GameError('الخادم مشغول الآن، حاول بعد قليل');
-    if (!roomsPerIp.take(clientIp(socket))) throw new engine.GameError('أنشأت رومات كثيرة، انتظر قليلاً');
+    if (!roomsPerIp.take(clientIp(socket))) throw new engine.GameError('أنشأت غرف كثيرة، انتظر قليلاً');
     let ownerEmail: string | undefined;
     if (settings.get().requireAccount) {
       const account = accounts.fromToken(clean(p.accountToken, 100));
-      if (!account) throw new AccountError('سجّل دخولك بالبريد لإنشاء روم', 'unauthorized');
+      if (!account) throw new AccountError('سجّل دخولك بالبريد لإنشاء غرفة', 'unauthorized');
       accounts.assertCanPlay(account.email);
       ownerEmail = account.email;
     }
@@ -442,7 +443,7 @@ io.on('connection', (socket) => {
     const room = getRoom(clean(p.code, 8));
     const limit = perks(room).maxPlayers;
     if (room.state.phase === 'lobby' && engine.humans(room.state).length >= limit) {
-      throw new engine.GameError(`الروم المجاني يتسع لـ ${limit} لاعبين. صاحب الروم يستطيع الاشتراك لزيادة العدد`);
+      throw new engine.GameError(`الغرفة المجانية تتسع لـ ${countLabel(limit, 'لاعب', { oblique: true })}. صاحب الغرفة يستطيع الاشتراك لزيادة العدد`);
     }
     const id = newId();
     const token = newToken();
@@ -457,7 +458,7 @@ io.on('connection', (socket) => {
     const room = getRoom(clean(p.code, 8));
     const id = room.tokens.get(clean(p.token, 64));
     const player = id ? room.state.players.find((x) => x.id === id) : undefined;
-    if (!id || !player || player.left) throw new engine.GameError('انتهت جلستك في هذا الروم');
+    if (!id || !player || player.left) throw new engine.GameError('انتهت جلستك في هذه الغرفة');
     joinSocket(socket, room, id);
     ack({ ok: true, code: room.state.code });
     commit(room, engine.ensureHost(engine.setConnected(room.state, id, true)));
@@ -470,7 +471,7 @@ io.on('connection', (socket) => {
     if (perks(room).presenterLocked) throw new AccountError('شاشة العرض متاحة للمشتركين', 'payment_required');
     if (data.watching) socket.leave(`w:${data.watching}`);
     if (data.watching !== room.state.code && screenCount(room.state.code) >= MAX_SCREENS_PER_ROOM) {
-      throw new engine.GameError('هذا الروم معروض على شاشات كثيرة');
+      throw new engine.GameError('هذه الغرفة معروضة على شاشات كثيرة');
     }
     data.watching = room.state.code;
     socket.join(`w:${room.state.code}`);
@@ -613,7 +614,7 @@ io.on('connection', (socket) => {
     const p0 = perks(room);
     if (room.state.mode === 'harmony' && (!p0.harmonyAvailable || p0.harmonyLocked)) {
       commit(room, engine.setMode(room.state, me, 'classic'));
-      throw new engine.GameError('صناديق التناغم لم تعد متاحة لهذا الروم، فرجعنا للعبة العادية');
+      throw new engine.GameError('صناديق التناغم لم تعد متاحة لهذه الغرفة، فرجعنا للعبة العادية');
     }
     const next = engine.startGame(room.state, me, Date.now(), {
       allowHard: !perks(room).hardItemsLocked,

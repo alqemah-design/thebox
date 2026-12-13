@@ -87,7 +87,7 @@ const logLines = (needle) => readFileSync(LOG, 'utf8').split('\n').filter((l) =>
   const signIn = async (p, name, email) => {
     await p.goto(URL);
     await p.getByLabel('اسمك').fill(name);
-    await p.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+    await p.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
     await p.getByLabel('البريد الإلكتروني').fill(email);
     await p.getByRole('button', { name: 'أرسل رمز الدخول' }).click();
     await p.getByLabel('رمز الدخول').waitFor();
@@ -162,7 +162,7 @@ const logLines = (needle) => readFileSync(LOG, 'utf8').split('\n').filter((l) =>
   // ---- A section for good, bought from the lobby ----
   const f = again;
   await f.goto(URL);
-  await f.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await f.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   await f.getByTestId('room-code').waitFor();
   await f.getByTestId('section-artists').getByText('افتحه للأبد').waitFor();
   await shot(f, 'p4-lobby-locked');

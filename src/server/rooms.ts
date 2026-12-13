@@ -32,7 +32,7 @@ export const newToken = () => randomBytes(18).toString('base64url');
 
 export function getRoom(code: string): Room {
   const room = rooms.get(code.toUpperCase().trim());
-  if (!room) throw new GameError('الروم غير موجود، تأكد من الكود');
+  if (!room) throw new GameError('الغرفة غير موجودة، تأكد من الكود');
   return room;
 }
 

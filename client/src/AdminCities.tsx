@@ -10,6 +10,7 @@ import type { Attribute, Item as AnyItem } from '../../src/shared/types';
 import { api, Toggle, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
 import { SectionSettings } from './AdminSection';
+import { countLabel } from '../../src/shared/countLabel';
 
 type Item = Omit<AnyItem, 'facts'> & { facts?: CityFacts };
 type Filter = 'all' | CityGroup | 'archived';
@@ -191,7 +192,7 @@ function CitySheet({ city, attributes, onClose, onSaved }: {
         <Toggle label="🔥 عاصمة صعبة" help="أقل شهرة: تظهر في اقتراحات «تبي تصعّبها؟» وبين الأشياء الصعبة" checked={hard} onChange={setHard} />
         {preview.length > 0 && (
           <details className="fb-preview">
-            <summary>اللعبة ستجيب «نعم» على {preview.length} سؤالاً</summary>
+            <summary>اللعبة ستجيب «نعم» على {countLabel(preview.length, 'سؤال', { oblique: true })}</summary>
             <p className="small">{preview.join(' · ')}</p>
           </details>
         )}

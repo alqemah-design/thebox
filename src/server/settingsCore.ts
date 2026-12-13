@@ -6,6 +6,7 @@ import { SEASONS, TV_MODES, isSeason, isTvMode, type Season, type TvMode } from 
 import type { CardId } from '../shared/types';
 import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
 import { PACK_SECTIONS, PLAN_IDS, packsOf, plansOf, type Packs, type Plans } from './plans';
+import { countLabel } from '../shared/countLabel';
 
 export interface Settings {
   /** Creating a room needs an email account. When off, everything is free and unlimited. */
@@ -14,7 +15,7 @@ export interface Settings {
   freeGames: number;
   /** Days of access granted per payment (used by the admin "grant" button and later the payment webhook). */
   subscriptionDays: number;
-  /** Price text shown on the paywall, e.g. "١٩ ريال شهرياً". */
+  /** Price text shown on the paywall, e.g. "19 ريال شهرياً". */
   priceLabel: string;
   /** Payment page opened by the "subscribe" button. */
   paymentUrl: string;
@@ -249,7 +250,7 @@ const int = (v: unknown, min: number, max: number, name: string) => {
 };
 const text = (v: unknown, max: number, name: string) => {
   const s = String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
-  if (Array.from(s).length > max) throw new SettingsError(`${name}: ${max} حرفاً كحد أقصى`);
+  if (Array.from(s).length > max) throw new SettingsError(`${name}: ${countLabel(max, 'حرف')} كحد أقصى`);
   return s;
 };
 const url = (v: unknown) => {
@@ -527,7 +528,7 @@ function harmonyCategories(raw: unknown): string[] {
   for (const v of list) {
     const c = String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!c) continue;
-    if (Array.from(c).length > HARMONY_CATEGORY_MAX) throw new SettingsError(`فئة طويلة: «${c}» (${HARMONY_CATEGORY_MAX} حرفاً كحد أقصى)`);
+    if (Array.from(c).length > HARMONY_CATEGORY_MAX) throw new SettingsError(`فئة طويلة: «${c}» (${countLabel(HARMONY_CATEGORY_MAX, 'حرف')} كحد أقصى)`);
     if (!out.includes(c)) out.push(c);
   }
   if (out.length < HARMONY_POOL_MIN) throw new SettingsError(`فئات صناديق التناغم: ${HARMONY_POOL_MIN} على الأقل`);

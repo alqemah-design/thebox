@@ -106,7 +106,7 @@ export interface PublicOffer {
   plans: PublicPlan[];
   packs: PublicPack[];
   gifts: boolean;
-  /** "شامل ضريبة القيمة المضافة ١٥٪" or empty. */
+  /** "شامل ضريبة القيمة المضافة 15٪" or empty. */
   vatNote: string;
 }
 

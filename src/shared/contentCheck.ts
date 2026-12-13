@@ -5,6 +5,7 @@ import { sectionOf, type ContentPack } from './content';
 import { CONTENT_SECTIONS, factSection } from './sections';
 import type { Item, SectionId } from './types';
 import { truncate } from './sanitize';
+import { countLabel } from './countLabel';
 
 export interface ContentReport {
   errors: string[];
@@ -108,8 +109,8 @@ export function checkContent(pack: ContentPack): ContentReport {
 
   // The everyday section is the game's main content: it must stay playable.
   const general = pack.items.filter((i) => !i.disabled && sectionOf(i) === 'general');
-  if (general.length < MIN_ENABLED_ITEMS) errors.push(`يجب أن يبقى ${MIN_ENABLED_ITEMS} أشياء مفعّلة على الأقل`);
-  if (askedAttrs.general.size < MIN_ENABLED_QUESTIONS) errors.push(`يجب أن يبقى ${MIN_ENABLED_QUESTIONS} أسئلة مفعّلة على الأقل`);
+  if (general.length < MIN_ENABLED_ITEMS) errors.push(`يجب أن يبقى مفعّلاً على الأقل ${countLabel(MIN_ENABLED_ITEMS, 'شيء')}`);
+  if (askedAttrs.general.size < MIN_ENABLED_QUESTIONS) errors.push(`يجب أن يبقى مفعّلاً على الأقل ${countLabel(MIN_ENABLED_QUESTIONS, 'سؤال')}`);
   if (pack.avatars.length < MIN_AVATARS) errors.push(`يجب أن تبقى ${MIN_AVATARS} أيقونات لاعبين على الأقل`);
 
   for (const sec of CONTENT_SECTIONS) {

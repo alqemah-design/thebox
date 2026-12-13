@@ -59,7 +59,7 @@ export function appleAppSiteAssociation(env: Env): Response {
       details: [
         {
           appIDs: [`${team}.${APP_ID}`],
-          components: [{ '/': '/', '?': { room: '????' }, comment: 'دعوة إلى روم' }],
+          components: [{ '/': '/', '?': { room: '????' }, comment: 'دعوة إلى غرفة' }],
         },
       ],
     },

@@ -103,7 +103,7 @@ await page.getByLabel('مفتاح Claude').fill('sk-ant-api03-e2e-key-1234');
 await page.getByTestId('ai-save').click();
 await page.getByRole('button', { name: /إعدادات Claude \(مفعّل\)/ }).waitFor();
 await page.getByTestId('review-run').click();
-await page.getByText(/تمت إضافة \d+ اقتراحاً/).waitFor({ timeout: 30_000 });
+await page.getByText(/تمت إضافة (\d+ اقتراح|اقتراح واحد|اقتراحان)/).waitFor({ timeout: 30_000 });
 check('Claude sorted, then filled in the answers', calls.includes('save_sorting') && calls.includes('save_things') && calls.includes('save_question'), calls);
 
 const newCards = page.getByTestId('review-new').getByTestId('review-card');
@@ -149,7 +149,7 @@ check('the phone download has it, without answers', !!slim && slim.yes.length ==
 
 // --- 3. Ideas from Claude ---
 await page.getByTestId('review-generate').click();
-await page.getByText(/تمت إضافة 1 اقتراحاً/).waitFor({ timeout: 30_000 });
+await page.getByText(/تمت إضافة اقتراح واحد/).waitFor({ timeout: 30_000 });
 check('an idea is suggested with its answers', /مكحلة/.test(await newCards.first().innerText()) && calls.includes('save_ideas'));
 await page.getByRole('tab', { name: /مرفوضة/ }).click();
 await page.getByText('«هل يذكرك بكوكب المريخ؟»').waitFor();

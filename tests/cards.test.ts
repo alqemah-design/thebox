@@ -221,7 +221,7 @@ describe('using a card', () => {
 
 describe('announcements', () => {
   it('names who used the card and on whom', () => {
-    expect(cardAnnouncement('silence', 'سارة', 'خالد')).toBe('🤐 سارة أسكت خالد: يخسر دوره القادم');
-    expect(cardAnnouncement('lock', 'سارة')).toBe('🔒 سارة قفل صندوقه حتى يرجع له الدور');
+    expect(cardAnnouncement('silence', 'سارة', 'خالد')).toBe('🤐 إسكات من سارة: الدور القادم يفوت خالد');
+    expect(cardAnnouncement('lock', 'سارة')).toBe('🔒 صندوق سارة مقفل حتى يرجع الدور لصاحبه');
   });
 });

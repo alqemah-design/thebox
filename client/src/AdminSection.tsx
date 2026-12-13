@@ -8,6 +8,7 @@ import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import type { Attribute, Item as AnyItem } from '../../src/shared/types';
 import { api, Toggle, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
+import { countLabel } from '../../src/shared/countLabel';
 
 type Item = Omit<AnyItem, 'facts'> & { facts?: ArtistFacts };
 type Filter = 'all' | 'arab' | 'world' | 'dead' | 'archived';
@@ -24,7 +25,7 @@ export function SectionSettings({ section, settings, onSaved, onMsg }: {
   const setting = { enabled: true, paidOnly: false, ...(settings.sections?.[section] ?? {}) };
   const saveSetting = async (patch: Partial<typeof setting>) => {
     const res = await api('/settings', { method: 'PUT', body: JSON.stringify({ sections: { [section]: patch } }) });
-    onMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الرومات خلال ثوانٍ' : `❌ ${res.error}`);
+    onMsg(res.ok ? '✅ تم الحفظ: يُطبَّق على الغرف خلال ثوانٍ' : `❌ ${res.error}`);
     if (res.ok) onSaved();
   };
   return (
@@ -36,15 +37,15 @@ export function SectionSettings({ section, settings, onSaved, onMsg }: {
           <div className="choice-cards" role="radiogroup" aria-label={`لمن قسم ${labels.many}`}>
             <button role="radio" aria-checked={!setting.paidOnly} className={`choice-card ${!setting.paidOnly ? 'on' : ''}`} onClick={() => saveSetting({ paidOnly: false })}>
               <strong>🎁 مجاني للجميع</strong>
-              <small>كل الرومات تستطيع اختياره</small>
+              <small>كل الغرف تستطيع اختياره</small>
             </button>
             <button role="radio" aria-checked={setting.paidOnly} className={`choice-card ${setting.paidOnly ? 'on' : ''}`} onClick={() => saveSetting({ paidOnly: true })}>
               <strong>⭐ للمشتركين فقط</strong>
-              <small>يظهر 🔒 في رومات الحسابات المجانية</small>
+              <small>يظهر 🔒 في غرف الحسابات المجانية</small>
             </button>
           </div>
           {setting.paidOnly && !settings.requireAccount && (
-            <p className="hint warn-text">⚠️ «للمشتركين فقط» لا يعمل إلا عند تفعيل «إنشاء الروم يحتاج حساباً». حالياً اللعبة مفتوحة، فالقسم متاح للجميع.</p>
+            <p className="hint warn-text">⚠️ «للمشتركين فقط» لا يعمل إلا عند تفعيل «إنشاء الغرفة يحتاج حساباً». حالياً اللعبة مفتوحة، فالقسم متاح للجميع.</p>
           )}
         </>
       )}
@@ -233,7 +234,7 @@ function ArtistSheet({ section, artist, attributes, onClose, onSaved }: {
         <Toggle label="🔥 فنان صعب" help="أقل شهرة: يظهر في اقتراحات «تبي تصعّبها؟» وبين الأشياء الصعبة" checked={hard} onChange={setHard} />
         {preview.length > 0 && (
           <details className="fb-preview">
-            <summary>اللعبة ستجيب «نعم» على {preview.length} سؤالاً</summary>
+            <summary>اللعبة ستجيب «نعم» على {countLabel(preview.length, 'سؤال', { oblique: true })}</summary>
             <p className="small">{preview.join(' · ')}</p>
           </details>
         )}

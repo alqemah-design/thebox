@@ -150,7 +150,7 @@ class GameSocket {
 
   /** Send an event on the current room socket and wait for its reply (8 s at most). */
   async send<T>(event: string, payload: unknown): Promise<AckResult<T>> {
-    if (!this.ws || !this.opened) return { ok: false, error: 'لست داخل روم' };
+    if (!this.ws || !this.opened) return { ok: false, error: 'لست داخل غرفة' };
     const timeout = new Promise<AckResult<T>>((r) => setTimeout(() => r({ ok: false, error: LOST }), TIMEOUT_MS));
     const ready = await Promise.race([this.opened, timeout.then(() => false)]);
     if (!ready || !this.ws || this.ws.readyState !== WebSocket.OPEN) return { ok: false, error: LOST };
@@ -203,7 +203,7 @@ export async function call<T = {}>(event: string, body: object = {}): Promise<Ac
 
   if (ROOM_OPENERS.has(event)) {
     const code = String(payload.code ?? '').trim().toUpperCase();
-    if (!/^[A-Z]{4}$/.test(code)) return { ok: false, error: 'الروم غير موجود، تأكد من الكود' };
+    if (!/^[A-Z]{4}$/.test(code)) return { ok: false, error: 'الغرفة غير موجودة، تأكد من الكود' };
     if (!(await socket.open(code))) return { ok: false, error: LOST };
     const res = await socket.send<T>(event, payload);
     if (res.ok && event !== 'screen:watch') socket.seated = true;

@@ -64,9 +64,9 @@ const mock = http.createServer(async (req, res) => {
   await adm.getByLabel('كلمة المرور').fill('test-pass');
   await adm.getByRole('button', { name: 'دخول' }).click();
   await adm.getByRole('tab', { name: 'الربح والاشتراك' }).click();
-  await adm.getByRole('switch', { name: /إنشاء الروم يحتاج حساباً/ }).check();
+  await adm.getByRole('switch', { name: /إنشاء الغرفة يحتاج حساباً/ }).check();
   await adm.getByLabel(/عدد الألعاب المجانية/).fill('1');
-  await adm.getByLabel(/نص السعر/).fill('١٩ ريال شهرياً');
+  await adm.getByLabel(/نص السعر/).fill('19 ريال شهرياً');
   await adm.getByRole('button', { name: 'حفظ التغييرات' }).click();
   await adm.getByText('تم الحفظ').waitFor();
   await adm.getByRole('tab', { name: 'بوابة الدفع' }).click();
@@ -94,7 +94,7 @@ const mock = http.createServer(async (req, res) => {
   const a = await phone();
   await a.goto(URL);
   await a.getByLabel('اسمك').fill('سارة');
-  await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await a.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   await a.getByLabel('البريد الإلكتروني').fill('sara@example.com');
   await a.getByRole('button', { name: 'أرسل رمز الدخول' }).click();
   await a.getByLabel('رمز الدخول').waitFor();
@@ -130,7 +130,7 @@ const mock = http.createServer(async (req, res) => {
   step('forged webhook / return links are ignored');
 
   // ---- Challenge mode on phones + TV ----
-  await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await a.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   await a.getByTestId('room-code').waitFor({ timeout: 8000 }).catch(async () => {
     if (process.env.DEBUG_SHOT) await a.screenshot({ path: process.env.DEBUG_SHOT });
     throw new Error('room not created: ' + (await a.locator('main').innerText()).slice(0, 400));
@@ -186,9 +186,9 @@ const mock = http.createServer(async (req, res) => {
   await b.getByRole('button', { name: '🎯 خمّن الصندوق' }).click();
   await b.getByLabel('اكتب تخمينك…').fill('قطه');
   await b.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
-  for (const p of [a, b, c]) await p.getByTestId('winner').getByText('فهد خمّن الصندوق وفاز').waitFor();
+  for (const p of [a, b, c]) await p.getByTestId('winner').getByText(/الفائز بتخمين الصندوق:.*فهد/).waitFor();
   await a.getByTestId('mystery-reveal').getByText('قطة').waitFor();
-  await tv.getByText('فهد خمّن الصندوق وفاز').waitFor();
+  await tv.getByText(/الفائز بتخمين الصندوق:.*فهد/).waitFor();
   await shot(a, '28-challenge-results');
   await shot(tv, '29-tv-challenge-results');
   step('first correct guess wins; the box opens on phones and TV');

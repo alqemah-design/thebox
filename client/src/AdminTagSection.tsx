@@ -14,6 +14,7 @@ import type { Attribute, Item as AnyItem } from '../../src/shared/types';
 import { api, Toggle, type Settings } from './Admin';
 import { Sheet } from './AdminContent';
 import { SectionSettings } from './AdminSection';
+import { countLabel } from '../../src/shared/countLabel';
 
 type Facts = Record<string, unknown> & { tags?: string[]; some?: string[] };
 type Item = Omit<AnyItem, 'facts'> & { facts?: Facts };
@@ -270,7 +271,7 @@ function TagSheet({ section, item, attributes, onClose, onSaved }: {
         <Toggle label={`🔥 ${one} صعب`} help="أقل شهرة: يظهر في اقتراحات «تبي تصعّبها؟» وبين الأشياء الصعبة" checked={hard} onChange={setHard} />
         {preview ? (
           <details className="fb-preview">
-            <summary>اللعبة ستجيب «نعم» على {preview.yes.length} سؤالاً{preview.some.length ? ` و«أحياناً» على ${preview.some.length}` : ''}</summary>
+            <summary>اللعبة ستجيب «نعم» على {countLabel(preview.yes.length, 'سؤال', { oblique: true })}{preview.some.length ? ` و«أحياناً» على ${countLabel(preview.some.length, 'سؤال', { oblique: true })}` : ''}</summary>
             <p className="small">{preview.yes.join(' · ')}</p>
             {preview.some.length > 0 && <p className="small muted">أحياناً: {preview.some.join(' · ')}</p>}
           </details>

@@ -43,7 +43,7 @@ const AVATARS = { سارة: 'الغامض', فهد: 'أبو شماغ', نورة:
   // Lobby
   await join(a, 'سارة', URL);
   await shot(a, '01-home');
-  await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await a.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   const code = (await a.getByTestId('room-code').textContent()).trim();
   for (const [p, name] of [[b, 'فهد'], [c, 'نورة'], [d, 'خالد']]) {
     await join(p, name, `${URL}/?room=${code}`);

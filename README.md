@@ -92,6 +92,68 @@ npm run dev
 
 تقرير الفحص الشامل في `docs/AUDIT.md`.
 
+### البيئة التجريبية (staging.albox.fun)
+
+التجارب لا تكون على الموقع الحي. للتجربة نسخة مستقلة تماماً:
+
+- Worker اسمه `thebox-staging`.
+- قاعدة D1 خاصة بها اسمها `thebox-staging`، فلا تختلط غرفها وحساباتها وإحصاءاتها بالموقع الحقيقي.
+- رابطها `staging.albox.fun`.
+- محجوبة عن محركات البحث: كل رد فيه `X-Robots-Tag: noindex`، و`robots.txt` يمنع كل شيء.
+
+إعدادها في `wrangler.jsonc` داخل `env.staging`. لا تُنشر تلقائياً من GitHub، بل بأمر يدوي فقط.
+
+**أول مرة** (بحساب Cloudflare نفسه):
+
+1. سجّل الدخول من جهازك:
+
+   ```bash
+   npx wrangler login
+   ```
+
+2. انشر:
+
+   ```bash
+   npm run deploy:staging
+   ```
+
+   هذا الأمر يبني اللعبة ثم ينشر الـ Worker. وفي أول مرة ينشئ أيضاً:
+
+   - قاعدة `thebox-staging`، فلا حاجة لـ `wrangler d1 create`.
+   - النطاق `staging.albox.fun`، وسجلّ DNS الخاص به تلقائياً لأن `albox.fun` على Cloudflare.
+
+   إن فضّلت إنشاء القاعدة بنفسك أولاً، فشغّل `npx wrangler d1 create thebox-staging`، وضع الـ `database_id` الناتج داخل `env.staging.d1_databases` في `wrangler.jsonc`.
+3. افتح `https://staging.albox.fun/setup` وأكمل معالج التثبيت. اختر كلمة مرور مختلفة عن الموقع الحي.
+
+**بعد ذلك**، لتجربة أي فرع:
+
+```bash
+git checkout <الفرع> && npm run deploy:staging
+```
+
+**ملاحظات:**
+
+- البريد في التجريبية `console`: رموز الدخول تظهر في سجل الـ Worker، ولا تُرسل:
+
+  ```bash
+  npx wrangler tail --env staging
+  ```
+
+- لا تضع فيها مفاتيح الدفع الحقيقية.
+- **لا تربط GitHub في تبويب «التحديثات» في لوحة التجريبية.** زر «حدّث الآن» هناك يحدّث فرع `release`، أي الموقع الحي نفسه.
+- المهمة المجدولة تعمل فيها أيضاً، لكنها لا تلمس الموقع الحي ما دام GitHub غير مربوط فيها، لأن قاعدتها مستقلة.
+- لحذفها بالكامل:
+
+  ```bash
+  npx wrangler delete --env staging
+  ```
+
+  ثم احذف القاعدة:
+
+  ```bash
+  npx wrangler d1 delete thebox-staging
+  ```
+
 ## تطبيق الجوال (iPhone وAndroid)
 
 نفس اللعبة داخل تطبيق مبني بـ **Capacitor**. ملفات الواجهة مضمّنة في التطبيق، وهو يتصل بـ `https://albox.fun` للعب. الموقع لا يتغير: ما يخص التطبيق لا يعمل إلا داخله.

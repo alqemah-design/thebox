@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import type { PublicState } from '../../src/shared/types';
 import { call } from './socket';
 import { SITE_ORIGIN, siteHost } from './platform';
+import { countLabel } from '../../src/shared/countLabel';
 
 type Notify = (msg: string) => void;
 const PENDING_KEY = 'alsundooq:pending-tv';
@@ -32,7 +33,7 @@ export async function linkTv(pair: string, notify: Notify): Promise<boolean> {
     notify(res.error);
     return false;
   }
-  notify('📺 تم! الروم معروض الآن على التلفزيون');
+  notify('📺 تم! الغرفة معروضة الآن على التلفزيون');
   return true;
 }
 
@@ -59,7 +60,7 @@ export function usePendingTv(s: PublicState | null, notify: Notify) {
   useEffect(() => {
     if (!pending || !s) return;
     if (s.hostId !== s.you) {
-      notify('منشئ الروم فقط يستطيع عرض الروم على التلفزيون');
+      notify('منشئ الغرفة فقط يستطيع عرض الغرفة على التلفزيون');
       clear();
       return;
     }
@@ -68,28 +69,22 @@ export function usePendingTv(s: PublicState | null, notify: Notify) {
   return pending;
 }
 
-/** The host's button (wide in the lobby, round elsewhere) and its sheet. */
-export function TvCastButton({ s, notify, compact = false }: { s: PublicState; notify: Notify; compact?: boolean }) {
+/** The host's wide button in the lobby, and its sheet. In the game it is in the ⚙️ menu (App). */
+export function TvCastButton({ s, notify }: { s: PublicState; notify: Notify }) {
   const [open, setOpen] = useState(false);
   if (s.hostId !== s.you) return null;
   const screens = s.perks?.screens ?? 0;
   return (
     <>
-      {compact ? (
-        <button className="tv-float-btn" onClick={() => setOpen(true)} aria-label="اعرض على التلفزيون" title="اعرض على التلفزيون">
-          📺{screens > 0 && <span className="tv-float-dot" aria-hidden />}
-        </button>
-      ) : (
-        <button className="btn tv-btn tv-cast-btn" onClick={() => setOpen(true)} data-testid="tv-cast">
-          📺 {screens > 0 ? `معروض على ${screens === 1 ? 'شاشة' : `${screens} شاشات`} ✅ · أضف شاشة` : 'اعرض على التلفزيون'}
-        </button>
-      )}
+      <button className="btn tv-btn tv-cast-btn" onClick={() => setOpen(true)} data-testid="tv-cast">
+        📺 {screens > 0 ? `معروض على ${screens === 1 ? 'شاشة' : countLabel(screens, 'شاشة', { oblique: true })} ✅ · أضف شاشة` : 'اعرض على التلفزيون'}
+      </button>
       {open && <TvCastSheet s={s} notify={notify} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function TvCastSheet({ s, notify, onClose }: { s: PublicState; notify: Notify; onClose: () => void }) {
+export function TvCastSheet({ s, notify, onClose }: { s: PublicState; notify: Notify; onClose: () => void }) {
   const [pair, setPair] = useState('');
   const [busy, setBusy] = useState(false);
   const url = tvViewUrl(s.code);
@@ -126,9 +121,9 @@ function TvCastSheet({ s, notify, onClose }: { s: PublicState; notify: Notify; o
         ) : (
           <>
             <section className="tv-way">
-              <strong>١. بالرقم الظاهر على التلفزيون</strong>
+              <strong>1. بالرقم الظاهر على التلفزيون</strong>
               <small>
-                افتح على متصفح التلفزيون: <b dir="ltr">{siteHost()}/tv</b>، سيظهر رقم من ٤ أرقام. اكتبه هنا:
+                افتح على متصفح التلفزيون: <b dir="ltr">{siteHost()}/tv</b>، سيظهر رقم من 4 أرقام. اكتبه هنا:
               </small>
               <form className="pair-form" onSubmit={(e) => { e.preventDefault(); if (pair.length === 4) link(); }}>
                 <input
@@ -149,14 +144,14 @@ function TvCastSheet({ s, notify, onClose }: { s: PublicState; notify: Notify; o
 
             {cast && (
               <section className="tv-way">
-                <strong>٢. عبر Chromecast</strong>
+                <strong>2. عبر Chromecast</strong>
                 <small>إذا كان التلفزيون فيه Chromecast وعلى نفس شبكة الواي فاي.</small>
                 <button className="btn" onClick={startCast}>إرسال إلى التلفزيون</button>
               </section>
             )}
 
             <section className="tv-way">
-              <strong>{cast ? '٣' : '٢'}. هذا الجهاز موصول بالتلفزيون؟</strong>
+              <strong>{cast ? '3' : '2'}. هذا الجهاز موصول بالتلفزيون؟</strong>
               <small>مثل لابتوب موصول بالتلفزيون بكيبل HDMI: افتح شاشة العرض هنا والعب من جوالك.</small>
               <a className="btn" href={url} target="_blank" rel="noreferrer" onClick={onClose}>افتح شاشة العرض هنا</a>
             </section>

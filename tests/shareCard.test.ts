@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_H, CARD_W, cardImages, countOf, drawShareCard, fitText, shareCardData, type Ctx, type ShareCardData } from '../client/src/shareCard';
+import { CARD_H, CARD_W, cardImages, drawShareCard, fitText, shareCardData, type Ctx, type ShareCardData } from '../client/src/shareCard';
 import type { PublicState } from '../src/shared/types';
 
 /** A 2D context that records the text it draws. Each character is half the font size wide. */
@@ -65,7 +65,7 @@ describe('share card (صورة النتيجة)', () => {
     const d = shareCardData(s, thing);
     expect(d.heroes.map((h) => h.name)).toEqual(['نورة']);
     expect(d.heroes[0].chest).toBe(1);
-    expect(d.line1).toBe('خبّى «ملعقة»');
+    expect(d.line1).toBe('المخبّأ: «ملعقة»');
     expect(d.line2).toBe('وما أحد كشف صندوقه في 9 أدوار');
     expect(d.others.map((o) => [o.name, o.place])).toEqual([['خالد', 'الثاني'], ['سارة', 'الثالث'], ['فهد', 'الرابع']]);
     expect(d.dare).toBe('تقدرون تهزمونه؟');
@@ -107,7 +107,7 @@ describe('share card (صورة النتيجة)', () => {
     });
     const d = shareCardData(s, thing);
     expect(d.heroes.map((h) => h.name)).toEqual(['نورة', 'فهد']);
-    expect(d.line1).toBe('خبّوا «ملعقة» و«قلم»');
+    expect(d.line1).toBe('المخبّأ: «ملعقة» و«قلم»');
     expect(d.line2).toBe('وما أحد كشف صناديقهم في 12 دوراً');
     expect(d.dare).toBe('تقدرون تهزمونهم؟');
     expect(d.others.map((o) => o.name)).toEqual(['سارة']);
@@ -144,15 +144,9 @@ describe('share card (صورة النتيجة)', () => {
     const d = shareCardData(s, thing, { icon: '🐱', name: 'قطة' });
     expect(d.heroes).toEqual([]);
     expect(d.line1).toBe('كان فيه «قطة»');
-    expect(d.line2).toBe('وما أحد خمّنه في دورين');
+    expect(d.line2).toBe('وما أحد خمّنه في دورَين');
     expect(cardImages(d)).toContain('/chests/o08.webp');
     expect(inside(draw(d).texts)).toBe(true);
-  });
-
-  it('counts in Arabic', () => {
-    expect(countOf(1, 'دور', 'دورين', 'أدوار', 'دوراً')).toBe('دور واحد');
-    expect(countOf(7, 'صندوق', 'صندوقين', 'صناديق', 'صندوقاً')).toBe('7 صناديق');
-    expect(countOf(15, 'صندوق', 'صندوقين', 'صناديق', 'صندوقاً')).toBe('15 صندوقاً');
   });
 
   it('only pictures from this site', () => {

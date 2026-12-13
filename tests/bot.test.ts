@@ -19,11 +19,11 @@ function soloWithBot(item = 'cat', rng = seq(0)): GameState {
 }
 
 describe('adding the computer player', () => {
-  it('the host adds up to two, named «الروبوت» and «الروبوت ٢», always ready and online', () => {
+  it('the host adds up to two, named «الروبوت» and «الروبوت 2», always ready and online', () => {
     let s = addBot(createGame('X', P('a')), 'a', 'r1');
     s = addBot(s, 'a', 'r2');
     const bots = s.players.filter((p) => p.bot);
-    expect(bots.map((p) => p.name)).toEqual(['الروبوت', 'الروبوت ٢']);
+    expect(bots.map((p) => p.name)).toEqual(['الروبوت', 'الروبوت 2']);
     expect(bots.every((p) => p.avatar === BOT_AVATAR && p.ready && p.connected)).toBe(true);
     expect(() => addBot(s, 'a', 'r3')).toThrow(/لا يزيد/);
   });

@@ -8,6 +8,7 @@ import { loadAccountToken, storeKey } from './account';
 import { platform } from './platform';
 import { call } from './socket';
 import type { StoreProducts } from './purchases';
+import { countLabel } from '../../src/shared/countLabel';
 
 /** Apple's standard terms of use (the App Store's EULA), linked from the iPhone's purchase screen. */
 const APPLE_EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
@@ -30,7 +31,7 @@ export function storeOptions(config: AppConfig | null, owned: string[] = []): Op
   const f = field();
   const plans: Option[] = (config?.offer?.plans ?? [])
     .filter((p) => p.store?.[f])
-    .map((p) => ({ kind: 'plan', item: p.id, title: `اشتراك ${p.name}`, note: p.days > 1 ? `${p.days} يوماً، لا يتجدد تلقائياً` : 'لجمعة الليلة، لا يتجدد تلقائياً', productId: p.store![f] }));
+    .map((p) => ({ kind: 'plan', item: p.id, title: `اشتراك ${p.name}`, note: p.days > 1 ? `${countLabel(p.days, 'يوم')}، لا يتجدد تلقائياً` : 'لجمعة الليلة، لا يتجدد تلقائياً', productId: p.store![f] }));
   const packs: Option[] = (config?.offer?.packs ?? [])
     .filter((p) => p.store?.[f] && !owned.includes(p.section))
     .map((p) => {
@@ -137,7 +138,7 @@ export function StorePaywall({ config, onClose, exhausted = true, pack, signedIn
       <div className="logo small">⭐</div>
       <h3>{exhausted ? (config?.freeGames ? 'انتهت ألعابك المجانية' : 'اشترك لتبدأ اللعب') : 'اشترك في الصندوق'}</h3>
       <p className="muted">
-        اشترك لتنشئ رومات بلا حدود، بـ ١٢ لاعباً، مع كل الأقسام والمزايا. <b>أنت فقط تدفع، وأصدقاؤك يلعبون مجاناً.</b>
+        اشترك لتنشئ غرف بلا حدود، بـ 12 لاعباً، مع كل الأقسام والمزايا. <b>أنت فقط تدفع، وأصدقاؤك يلعبون مجاناً.</b>
       </p>
 
       {!signedIn ? (

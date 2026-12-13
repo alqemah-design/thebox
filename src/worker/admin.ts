@@ -81,7 +81,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
   if ((await d.auth.mode()) === 'none') return reply({ ok: false, error: 'اللعبة لم تُثبَّت بعد: افتح صفحة التثبيت /setup', setup: true }, 404);
 
   if (path === '/login' && req.method === 'POST') {
-    if (!(await d.limits.take(`admin-login:${d.ip}`, 5, 10 * 60_000))) return reply({ ok: false, error: 'محاولات كثيرة، انتظر ١٠ دقائق' }, 429);
+    if (!(await d.limits.take(`admin-login:${d.ip}`, 5, 10 * 60_000))) return reply({ ok: false, error: 'محاولات كثيرة، انتظر 10 دقائق' }, 429);
     const b = await body(req);
     if (!b) return reply({ ok: false, error: 'طلب غير صالح' }, 400);
     if (!(await d.auth.verify(String(b.password ?? '')))) return reply({ ok: false, error: 'كلمة المرور غير صحيحة' }, 401);
@@ -155,9 +155,9 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
     if (path === '/coupons' && req.method === 'PUT') {
       const b = (await body(req)) ?? {};
       const code = String(b.code ?? '').trim().toUpperCase();
-      if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return reply({ ok: false, error: 'الكود: من ٣ إلى ٣٠ حرفاً إنجليزياً أو رقماً' }, 400);
+      if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return reply({ ok: false, error: 'الكود: من 3 إلى 30 حرفاً إنجليزياً أو رقماً' }, 400);
       const percent = Number(b.percent);
-      if (!Number.isInteger(percent) || percent < 1 || percent > 90) return reply({ ok: false, error: 'نسبة الخصم: من ١ إلى ٩٠' }, 400);
+      if (!Number.isInteger(percent) || percent < 1 || percent > 90) return reply({ ok: false, error: 'نسبة الخصم: من 1 إلى 90' }, 400);
       const maxUses = Number(b.maxUses ?? 0);
       if (!Number.isInteger(maxUses) || maxUses < 0 || maxUses > 100000) return reply({ ok: false, error: 'عدد مرات الاستخدام غير صحيح' }, 400);
       const expiresAt = b.expiresAt === null || b.expiresAt === '' || b.expiresAt === undefined ? null : Number(b.expiresAt);
@@ -177,7 +177,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       const plan = String(b.planId ?? '') as PlanId;
       if (!(PLAN_IDS as readonly string[]).includes(plan)) return reply({ ok: false, error: 'اختر الخطة' }, 400);
       const count = Number(b.count ?? 1);
-      if (!Number.isInteger(count) || count < 1 || count > 50) return reply({ ok: false, error: 'العدد: من ١ إلى ٥٠' }, 400);
+      if (!Number.isInteger(count) || count < 1 || count > 50) return reply({ ok: false, error: 'العدد: من 1 إلى 50' }, 400);
       const codes: string[] = [];
       for (let i = 0; i < count; i++) codes.push(await d.gifts.create(plan, PLAN_DAYS[plan], null, null));
       return reply({ ok: true, codes, gifts: await d.gifts.list(100) });
@@ -415,7 +415,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       return reply({ ok: true, file: exportPack(pack, new Date(), await new ReviewStore(d.db).snapshot(pack, Date.now())) });
     }
     if (path === '/review/import' && req.method === 'POST') {
-      if (Number(req.headers.get('content-length') ?? 0) > IMPORT_MAX_CHARS * 4) return reply({ ok: false, error: 'الملف أكبر من المسموح (١ ميجابايت)' }, 413);
+      if (Number(req.headers.get('content-length') ?? 0) > IMPORT_MAX_CHARS * 4) return reply({ ok: false, error: 'الملف أكبر من المسموح (1 ميجابايت)' }, 413);
       let text: unknown;
       let section: unknown;
       try {
@@ -617,7 +617,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
       const b = (await body(req)) ?? {};
       const kind = (['update', 'rollback', 'redeploy'] as const).find((k) => k === b.kind) ?? (path === '/system/deploy' ? 'redeploy' : 'update');
       const row = await d.updates.start({ kind, when: b.when === 'tonight' ? 'tonight' : 'now', forceDevices: b.forceDevices !== false, target: String(b.target ?? '') });
-      return reply({ ok: true, update: row, message: row.status === 'scheduled' ? 'جُدول التحديث الليلة الساعة ٣ فجراً بتوقيت السعودية' : 'بدأ التحديث. يستغرق عادة دقيقتين إلى خمس.' });
+      return reply({ ok: true, update: row, message: row.status === 'scheduled' ? 'جُدول التحديث الليلة الساعة 3 فجراً بتوقيت السعودية' : 'بدأ التحديث. يستغرق عادة دقيقتين إلى خمس.' });
     }
     if (path === '/updates/init-release' && req.method === 'POST') {
       return reply({ ok: true, ...(await d.updates.initRelease()) });

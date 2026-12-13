@@ -35,7 +35,7 @@ export function ContactPage() {
     e.preventDefault();
     if (busy) return;
     setError('');
-    if (length < CONTACT_LIMITS.messageMin) return setError('اكتب رسالتك (١٠ أحرف على الأقل)');
+    if (length < CONTACT_LIMITS.messageMin) return setError('اكتب رسالتك (10 أحرف على الأقل)');
     setBusy(true);
     const res = await call('contact:send', { topic, name, email, message, website });
     setBusy(false);
@@ -77,7 +77,7 @@ export function ContactPage() {
           <label className="field">
             <span>رسالتك</span>
             <textarea name="message" rows={6} value={message} maxLength={CONTACT_LIMITS.messageMax} onChange={(e) => setMessage(e.target.value)} required />
-            <small className="muted">{length} / {CONTACT_LIMITS.messageMax}</small>
+            <small className="muted"><span dir="ltr" data-testid="contact-count">{length} / {CONTACT_LIMITS.messageMax}</span></small>
           </label>
           {/* Hidden from people (and screen readers); a robot filling every field gives itself away. */}
           <div className="contact-trap" aria-hidden="true">

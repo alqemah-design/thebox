@@ -10,6 +10,7 @@ import { Avatar } from './Avatar';
 import { GiftBox } from './GiftBox';
 import { sounds } from './feedback';
 import { call } from './socket';
+import { countLabel } from '../../src/shared/countLabel';
 
 type Notify = (msg: string) => void;
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -33,7 +34,7 @@ function HarmonyTimer({ deadline, offset, tick = false }: { deadline: number | n
   useEffect(() => {
     if (tick && secs > 0 && secs <= 5) sounds.tick();
   }, [secs, tick]);
-  return <div className={`timer ${secs <= 5 ? 'urgent' : ''}`} role="timer" aria-label={`${secs} ثانية`}>⏱ {secs}</div>;
+  return <div className={`timer ${secs <= 5 ? 'urgent' : ''}`} role="timer" aria-label={countLabel(secs, 'ثانية')}>⏱ {secs}</div>;
 }
 
 /** «● ● ○ ○»: which box this is. */
@@ -69,13 +70,13 @@ export function HarmonyLobby({ s, notify }: { s: PublicState; notify: Notify }) 
     <section className="harmony-setup" data-testid="harmony-setup">
       <h3>🤝 صناديق التناغم</h3>
       <p className="muted small center">
-        في كل صندوق فئة، والكل يكتب أول ما يجي في باله خلال {s.perks?.harmonySeconds ?? 30} ثانية. إذا كتبت نفس كلام غيرك، تأخذون نقطة لكل واحد طابقك.
+        في كل صندوق فئة، والكل يكتب أول ما يجي في باله خلال {countLabel(s.perks?.harmonySeconds ?? 30, 'ثانية')}. إذا كتبت نفس كلام غيرك، تأخذون نقطة لكل واحد طابقك.
       </p>
       <div className="harmony-count" role="radiogroup" aria-label="عدد الصناديق">
         {HARMONY_COUNTS.map((n) => (
           <button key={n} role="radio" aria-checked={h.categories.length === n} className={`pick-chip ${h.categories.length === n ? 'on' : ''}`}
             disabled={!isHost} onClick={() => h.categories.length !== n && send('harmony:count', { count: n })} data-testid={`harmony-count-${n}`}>
-            {n} صناديق
+            {countLabel(n, 'صندوق')}
           </button>
         ))}
       </div>
@@ -112,7 +113,7 @@ export function HarmonyLobby({ s, notify }: { s: PublicState; notify: Notify }) 
 
 /* ---------------- Writing ---------------- */
 
-export function HarmonyWriting({ s, offset, notify }: { s: PublicState; offset: number; notify: Notify }) {
+export function HarmonyWriting({ s, offset, notify, onLeave }: { s: PublicState; offset: number; notify: Notify; onLeave: () => void }) {
   const h = s.harmony!;
   const players = playersOf(s, h);
   const mine = h.answers[s.you];
@@ -144,8 +145,14 @@ export function HarmonyWriting({ s, offset, notify }: { s: PublicState; offset: 
           );
         })}
       </ul>
+      <LeaveRound onLeave={onLeave} />
     </main>
   );
+}
+
+/** «خروج من الجولة», with the same question as in the other modes. */
+function LeaveRound({ onLeave }: { onLeave: () => void }) {
+  return <button className="btn ghost" onClick={() => confirm('تبي تطلع من الجولة؟') && onLeave()} data-testid="harmony-leave">خروج من الجولة</button>;
 }
 
 function WriteBox({ sent: fromServer, notify }: { sent: string; notify: Notify }) {
@@ -218,7 +225,7 @@ export function BoxAnswers({ s, h, box, tv = false, onMerge }: { s: PublicState;
       {groups.map((g) => (
         <div key={g.key || 'blank'} className={`harmony-group ${g.color ? 'matched' : ''} ${g.key ? '' : 'blank'}`}
           style={g.color ? ({ ['--g' as string]: g.color }) : undefined} data-testid={g.color ? 'harmony-match' : undefined}>
-          {g.color && <div className="harmony-group-head">👯 {g.ids.length} متطابقين <span dir="ltr">+{g.ids.length - 1}</span></div>}
+          {g.color && <div className="harmony-group-head">👯 تطابق {countLabel(g.ids.length, 'لاعب')} <span dir="ltr">+{g.ids.length - 1}</span></div>}
           <ul>
             {g.ids.map((id) => {
               const p = byId.get(id);
@@ -258,7 +265,7 @@ function RunningScores({ s, h, upTo, tv = false }: { s: PublicState; h: Harmony;
   );
 }
 
-export function HarmonyReveal({ s, offset, notify }: { s: PublicState; offset: number; notify: Notify }) {
+export function HarmonyReveal({ s, offset, notify, onLeave }: { s: PublicState; offset: number; notify: Notify; onLeave: () => void }) {
   const h = s.harmony!;
   const isHost = s.hostId === s.you;
   const last = h.box + 1 >= h.categories.length;
@@ -293,6 +300,7 @@ export function HarmonyReveal({ s, offset, notify }: { s: PublicState; offset: n
       ) : (
         <p className="muted center">المضيف يفتح الصندوق التالي، أو يُفتح وحده بعد قليل</p>
       )}
+      <LeaveRound onLeave={onLeave} />
     </main>
   );
 }
@@ -339,7 +347,7 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
             ? <>الأكثر تناغماً: <Avatar a={winners[0].avatar} size={tv ? 56 : 34} /> {winners[0].name}</>
             : `الأكثر تناغماً: ${names(s, winners.map((w) => w.id))}`}
       </h2>
-      <p className="muted center small">{boxes} صناديق · {total ? `${total} نقطة تطابق بينكم` : 'لا نقاط هذه المرة'}</p>
+      <p className="muted center small">{countLabel(boxes, 'صندوق')} · {total ? `${countLabel(total, 'نقطة')} تطابق بينكم` : 'لا نقاط هذه المرة'}</p>
 
       <div className="harmony-titles" data-testid="harmony-titles">
         {titles.twins.map(([a, b]) => (
@@ -463,7 +471,7 @@ export function TvHarmonyLobby({ s }: { s: PublicState }) {
   if (s.mode !== 'harmony' || !h) return null;
   return (
     <div className="tv-harmony-cats">
-      <strong>🤝 صناديق التناغم · {h.categories.length} صناديق</strong>
+      <strong>🤝 صناديق التناغم · {countLabel(h.categories.length, 'صندوق')}</strong>
       <ol>{h.categories.map((c, i) => <li key={i}>{c}</li>)}</ol>
     </div>
   );

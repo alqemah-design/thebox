@@ -19,7 +19,7 @@ const step = (m) => console.log('✓', m);
 
   await a1.goto(URL);
   await a1.getByLabel('اسمك').fill('سارة');
-  await a1.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await a1.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   const code = (await a1.getByTestId('room-code').textContent()).trim();
   for (const [p, n] of [[b, 'فهد'], [c, 'نورة']]) {
     await p.goto(`${URL}/?room=${code}`);

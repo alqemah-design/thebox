@@ -15,7 +15,7 @@ const SHOTS = process.env.E2E_SHOTS;
   // Lobby
   await a.goto(URL);
   await a.getByLabel('اسمك').fill('سارة');
-  await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await a.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   const code = (await a.getByTestId('room-code').textContent()).trim();
   step(`room created: ${code}`);
   for (const [p, name] of [[b, 'فهد'], [c, 'نورة']]) {
@@ -26,6 +26,10 @@ const SHOTS = process.env.E2E_SHOTS;
   }
   await b.getByRole('button', { name: /أنا جاهز/ }).click();
   await a.getByTestId('ready-count').getByText('جاهز 2 من 3').waitFor();
+  for (const p of [a, c]) { // «ابدأ» and «أنا جاهز» stay on screen, in the bar at the bottom
+    const bar = await p.getByTestId('lobby-actions').boundingBox();
+    if (!bar || bar.y < 0 || bar.y + bar.height > p.viewportSize().height + 1) throw new Error('lobby buttons off screen: ' + JSON.stringify(bar));
+  }
   await a.getByRole('button', { name: /ابدأ الآن/ }).click(); // host chooses not to wait for نورة
   step('3 players joined, host started before everyone was ready');
 
@@ -67,7 +71,9 @@ const SHOTS = process.env.E2E_SHOTS;
   await c.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
 
   for (const p of all) await p.getByTestId('winner').getByText(/نورة/).waitFor();
-  await a.getByTestId('game-stats').getByText('كشفه سارة في الدور 1').waitFor();
+  await a.getByTestId('game-stats').getByText('كشفه: سارة (الدور 1)').waitFor();
+  await a.waitForTimeout(1600);
+  if (await a.locator('.toast').count()) throw new Error('a floating message covers the results: ' + (await a.locator('.toast').allTextContents()).join(' | '));
   step('نورة wins: last closed box; per-game stats shown');
 
   // Full-screen box viewer: open, swipe, back

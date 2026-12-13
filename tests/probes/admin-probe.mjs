@@ -31,11 +31,11 @@ check('non-https payment link rejected', (await api('/settings', { method: 'PUT'
 // --- Settings take effect immediately ---
 const saved = await api('/settings', { method: 'PUT', token, body: {
   requireAccount: true, freeGames: 2, freeMaxPlayers: 2, hardItemsPaidOnly: true, presenterPaidOnly: true,
-  priceLabel: '١٩ ريال شهرياً', paymentUrl: 'https://pay.example.com/box', announcement: 'عرض العيد 🎉' } });
+  priceLabel: '19 ريال شهرياً', paymentUrl: 'https://pay.example.com/box', announcement: 'عرض العيد 🎉' } });
 check('settings saved', saved.ok && saved.settings.freeGames === 2);
 const host = await client();
 const cfg = await call(host, 'app:config');
-check('players see the new price, payment link and announcement', cfg.config.priceLabel === '١٩ ريال شهرياً' && cfg.config.announcement === 'عرض العيد 🎉' && cfg.config.freeGames === 2);
+check('players see the new price, payment link and announcement', cfg.config.priceLabel === '19 ريال شهرياً' && cfg.config.announcement === 'عرض العيد 🎉' && cfg.config.freeGames === 2);
 
 // Sign in (code from the server log)
 await call(host, 'auth:request-code', { email: 'owner@example.com' });
@@ -50,7 +50,7 @@ check('free room perks: 2 players, hard items and TV locked', st.perks.maxPlayer
 
 const p2 = await client(); await call(p2, 'room:join', { code: room.code, name: 'p2', avatar: '🐼' });
 const p3 = await client(); const third = await call(p3, 'room:join', { code: room.code, name: 'p3', avatar: '🐸' });
-check('third player blocked in a free 2-player room', !third.ok && third.error.includes('2'));
+check('third player blocked in a free 2-player room', !third.ok && third.error.includes('تتسع لـ لاعبَين'), third);
 const tv = await client();
 const watchLocked = await call(tv, 'screen:watch', { code: room.code });
 check('TV screen blocked for a free room', !watchLocked.ok && watchLocked.code === 'payment_required');

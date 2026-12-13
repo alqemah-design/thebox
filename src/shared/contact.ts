@@ -34,8 +34,8 @@ export function readContact(p: Record<string, unknown>): ContactMessage {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new ContactError('البريد غير صحيح. اكتبه كاملاً أو اتركه فارغاً');
   // Keep line breaks, drop other control characters.
   const message = String(p.message ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
-  if ([...message].length < CONTACT_LIMITS.messageMin) throw new ContactError('اكتب رسالتك (١٠ أحرف على الأقل)');
-  if ([...message].length > CONTACT_LIMITS.messageMax) throw new ContactError('الرسالة طويلة: ٢٠٠٠ حرف كحد أقصى');
+  if ([...message].length < CONTACT_LIMITS.messageMin) throw new ContactError('اكتب رسالتك (10 أحرف على الأقل)');
+  if ([...message].length > CONTACT_LIMITS.messageMax) throw new ContactError('الرسالة طويلة: 2000 حرف كحد أقصى');
   return { topic, name, email, message };
 }
 

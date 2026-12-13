@@ -60,12 +60,12 @@ const spy = () => {
 
   // ---- Room + TV screen ----
   await a.getByLabel('اسمك').fill('سارة');
-  await a.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+  await a.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
   const code = (await a.getByTestId('room-code').textContent()).trim();
   const tv = await open({ viewport: { width: 1280, height: 720 } });
   await tv.goto(`${URL}/tv`);
-  await tv.getByText('أو اكتب كود الروم بنفسك').click(); // typing the code is the fallback to the pairing number
-  await tv.getByLabel('كود الروم').fill(code);
+  await tv.getByText('أو اكتب كود الغرفة بنفسك').click(); // typing the code is the fallback to the pairing number
+  await tv.getByLabel('كود الغرفة').fill(code);
   await tv.getByRole('button', { name: 'اعرض' }).click();
   await tv.getByText('انضموا للعبة!').waitFor();
   await tv.locator('.qr-card img').waitFor();
@@ -110,7 +110,7 @@ const spy = () => {
   await a.getByRole('region', { name: 'صندوق فهد' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
   await a.getByLabel('اكتب تخمينك…').fill('خلخال');
   await a.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
-  await tv.getByText('سارة كشف صندوق فهد!').waitFor();
+  await tv.getByText('انكشف صندوق فهد! كشفه: سارة').waitFor();
   await tv.locator('.tv-box.opened').getByText('خلخال').waitFor();
   await shot(tv, '18-tv-reveal');
   await b.waitForFunction(() => window.__spy.vibrate.includes(400), null, { timeout: 3000 }).catch(() => {});
@@ -127,12 +127,14 @@ const spy = () => {
   await c.getByRole('region', { name: 'صندوق سارة' }).getByRole('button', { name: /خمّن هذا الصندوق/ }).click();
   await c.getByLabel('اكتب تخمينك…').fill('ملعقة');
   await c.locator('.picker').getByRole('button', { name: /خمّن/ }).click();
-  await tv.getByText('نورة فاز!').waitFor();
+  await tv.getByText(/الفائز:.*نورة/).waitFor();
   await shot(tv, '19-tv-results');
   step('TV shows the winner, every box opened, and the stats');
 
-  // Mute button stops sound and vibration
-  await c.getByRole('button', { name: 'كتم الصوت والاهتزاز' }).click();
+  // Mute (in the ⚙️ menu) stops sound and vibration
+  await c.getByTestId('settings-btn').click();
+  await c.getByRole('menuitem', { name: 'كتم الصوت والاهتزاز' }).click();
+  await c.keyboard.press('Escape');
   // Let sounds scheduled before the click (the win jingle plays ~0.7 s after the round ends) finish first.
   await c.waitForTimeout(1500);
   const before = (await spyOf(c)).notes;
@@ -150,12 +152,12 @@ const spy = () => {
   await adm.getByText('كلمة المرور غير صحيحة').waitFor();
   await adm.getByLabel('كلمة المرور').fill('test-pass');
   await adm.getByRole('button', { name: 'دخول' }).click();
-  await adm.getByText('رومات مفتوحة').waitFor();
+  await adm.getByText('غرف مفتوحة').waitFor();
   await shot(adm, '20-admin-overview');
   await adm.getByRole('tab', { name: 'الربح والاشتراك' }).click();
-  await adm.getByRole('switch', { name: /إنشاء الروم يحتاج حساباً/ }).check();
+  await adm.getByRole('switch', { name: /إنشاء الغرفة يحتاج حساباً/ }).check();
   await adm.getByLabel(/عدد الألعاب المجانية/).fill('5');
-  await adm.getByLabel(/نص السعر/).fill('١٩ ريال شهرياً');
+  await adm.getByLabel(/نص السعر/).fill('19 ريال شهرياً');
   await adm.getByLabel(/أقصى عدد لاعبين/).selectOption('4');
   await adm.getByLabel(/إعلان في الصفحة الرئيسية/).fill('جديد: شاشة العرض على التلفزيون 📺');
   await shot(adm, '21-admin-money');

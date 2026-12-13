@@ -50,7 +50,7 @@ check('footer links to «راسلنا»', home.includes('<a href="/contact">را
 
 // --- The server checks what it gets ---
 const short = await rpc('contact:send', { message: 'قصير' });
-check('too short a message is refused with a reason', !short.ok && /١٠ أحرف/.test(short.error), short);
+check('too short a message is refused with a reason', !short.ok && /10 أحرف/.test(short.error), short);
 const badEmail = await rpc('contact:send', { email: 'nope', message: 'رسالة طويلة بما يكفي' });
 check('a wrong email is refused', !badEmail.ok && /البريد/.test(badEmail.error), badEmail);
 const robot = await rpc('contact:send', { message: 'Buy cheap things now!!!', website: 'http://spam.example' });
@@ -67,7 +67,7 @@ await page.goto(URL_BASE + '/contact?topic=payment');
 await page.waitForSelector('button[type="submit"]:not([disabled])');
 check('the topic comes from the link', (await page.locator('select[name="topic"]').inputValue()) === 'payment');
 await page.locator('button[type="submit"]').click();
-check('an empty message shows a reason on the page', /١٠ أحرف/.test((await page.locator('[role="alert"]').textContent({ timeout: 3000 })) ?? ''));
+check('an empty message shows a reason on the page', /10 أحرف/.test((await page.locator('[role="alert"]').textContent({ timeout: 3000 })) ?? ''));
 await page.fill('input[name="name"]', 'سارة');
 await page.fill('input[name="email"]', 'sara@example.com');
 await page.fill('textarea[name="message"]', 'كيف أجدد اشتراكي الشهري؟\nشكراً لكم');

@@ -97,20 +97,20 @@ const MODE_LABEL: Record<Mode, { icon: string; text: string }> = {
   dark: { icon: '🌙', text: 'الوضع الليلي' },
 };
 
-/** Round button that cycles: follow the device → light → dark. */
+/** Settings-menu item that cycles: follow the device → light → dark. */
 export function ModeButton() {
   useLookVersion();
   const next = MODES[(MODES.indexOf(playerMode) + 1) % MODES.length];
   const now = MODE_LABEL[playerMode];
   return (
     <button
-      className="mode-btn"
+      className="menu-item"
+      role="menuitem"
       data-testid="mode-btn"
       onClick={() => setPlayerMode(next)}
       aria-label={`${now.text}. اضغط للتبديل إلى: ${MODE_LABEL[next].text}`}
-      title={now.text}
     >
-      {now.icon}
+      <span aria-hidden>{now.icon}</span> {now.text}
     </button>
   );
 }

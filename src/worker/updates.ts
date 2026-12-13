@@ -342,7 +342,7 @@ export class Updates {
     if (row.started_at && this.now() - row.started_at > BUILD_TIMEOUT_MS) {
       await this.d.db
         .prepare("UPDATE update_log SET status = 'timeout', note = ?, finished_at = ? WHERE id = ? AND status = 'building'")
-        .bind('لم تظهر النسخة الجديدة خلال ٣٠ دقيقة. افحص سجل البناء في Cloudflare (Workers ← thebox ← Deployments)', this.now(), row.id)
+        .bind('لم تظهر النسخة الجديدة خلال 30 دقيقة. افحص سجل البناء في Cloudflare (Workers ← thebox ← Deployments)', this.now(), row.id)
         .run();
     }
   }

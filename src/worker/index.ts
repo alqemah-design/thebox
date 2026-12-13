@@ -27,7 +27,7 @@ export { GameRoom } from './room';
 
 // Letters that are hard to confuse when read aloud or typed (no I or O). Same as the Node server.
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-const NOT_FOUND = 'الروم غير موجود، تأكد من الكود';
+const NOT_FOUND = 'الغرفة غير موجودة، تأكد من الكود';
 const ROOMS_WINDOW_MS = 10 * 60_000;
 
 /** Global (not room) events the client sends over HTTP: same names and replies as the old socket events. */
@@ -166,13 +166,21 @@ function sameText(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/** On the staging copy (NOINDEX=1), tell search engines to skip every reply, pages and files alike. */
+function noindex(env: Env, res: Response): Response {
+  if (env.NOINDEX !== '1' || res.status === 101) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return out;
+}
+
 const worker = {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     // The phone app's pages are on another origin: it asks first (OPTIONS), and may read the answers.
     const asked = preflight(req);
     if (asked) return asked;
     try {
-      return withCors(req, await worker.handle(req, env, ctx));
+      return noindex(env, withCors(req, await worker.handle(req, env, ctx)));
     } catch (err) {
       // Anything not handled below (the database busy, say): a JSON reply the pages can show, and a log line.
       console.error('request failed', new URL(req.url).pathname, err);
@@ -186,6 +194,10 @@ const worker = {
     const ip = clientIp(req);
 
     if (path === '/health') return json({ ok: true });
+    // The staging copy is for the owner's tests only: nothing on it is for search engines.
+    if (env.NOINDEX === '1' && path === '/robots.txt') {
+      return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' } });
+    }
 
     // ---- Invite links open the phone app when it is installed ----
     if (path === '/.well-known/apple-app-site-association') return appleAppSiteAssociation(env);
@@ -240,12 +252,12 @@ const worker = {
         const settings = await s.settings.get();
         if (settings.maintenance) return json({ ok: false, error: 'اللعبة في صيانة قصيرة، جرّب بعد قليل' });
         const perIp = Number(env.ROOMS_PER_IP ?? 20);
-        if (!(await s.limits.take(`rooms:${ip}`, perIp, ROOMS_WINDOW_MS))) return json({ ok: false, error: 'أنشأت رومات كثيرة، انتظر قليلاً' });
+        if (!(await s.limits.take(`rooms:${ip}`, perIp, ROOMS_WINDOW_MS))) return json({ ok: false, error: 'أنشأت غرف كثيرة، انتظر قليلاً' });
         let ownerEmail: string | undefined;
         if (settings.requireAccount) {
           const b = await readBody(req);
           const account = await s.accounts.fromToken(str(b.accountToken, 100));
-          if (!account) throw new AccountError('سجّل دخولك بالبريد لإنشاء روم', 'unauthorized');
+          if (!account) throw new AccountError('سجّل دخولك بالبريد لإنشاء غرفة', 'unauthorized');
           await s.accounts.assertCanPlay(account.email);
           ownerEmail = account.email;
         }

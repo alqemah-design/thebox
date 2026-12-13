@@ -117,7 +117,7 @@ await until('the address cleaned', async () => new URL(guest.url()).search === '
 await until('the guest to leave the room', () => A.st.players.find((p) => p.id === keep)?.left === true || !A.st.players.some((p) => p.id === keep));
 check('guest: back home without the tour, address cleaned', (await guest.getByTestId('tour').count()) === 0 && new URL(guest.url()).search === '');
 await guest.getByPlaceholder('مثلاً: أبو فهد').fill('بدر');
-await guest.getByRole('button', { name: 'إنشاء روم جديد' }).click();
+await guest.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
 await guest.getByText('غرفة الانتظار').waitFor();
 await until('the room in the address', async () => /\?room=[A-Z]{4}/.test(guest.url())).catch(() => {});
 check('guest: opened a room of their own', /\?room=[A-Z]{4}/.test(guest.url()), guest.url());

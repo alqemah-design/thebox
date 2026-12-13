@@ -108,7 +108,7 @@ const aasa = await fetch(`${URL_BASE}/.well-known/apple-app-site-association`);
 const aasaBody = await aasa.json();
 check('apple-app-site-association is JSON with the invite path only', aasa.status === 200 && /application\/json/.test(aasa.headers.get('content-type') ?? '')
   && aasaBody.applinks.details[0].appIDs[0] === 'ABCDE12345.fun.albox.app'
-  && JSON.stringify(aasaBody.applinks.details[0].components) === JSON.stringify([{ '/': '/', '?': { room: '????' }, comment: 'دعوة إلى روم' }]), aasaBody);
+  && JSON.stringify(aasaBody.applinks.details[0].components) === JSON.stringify([{ '/': '/', '?': { room: '????' }, comment: 'دعوة إلى غرفة' }]), aasaBody);
 const links = await fetch(`${URL_BASE}/.well-known/assetlinks.json`);
 const linksBody = await links.json();
 check('assetlinks.json names the app and its certificate', links.status === 200 && /application\/json/.test(links.headers.get('content-type') ?? '')

@@ -54,5 +54,39 @@
     }
   },
 
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+
+  // The staging copy for the owner's tests (README → «البيئة التجريبية»): its own Worker
+  // (thebox-staging), its own D1 database and rooms, on staging.albox.fun, hidden from search
+  // engines (NOINDEX). Deployed only by hand: `npm run deploy:staging`. Bindings and vars are not
+  // inherited from the top level, so they are all listed again here.
+  "env": {
+    "staging": {
+      "name": "thebox-staging",
+      "routes": [{ "pattern": "staging.albox.fun", "custom_domain": true }],
+      // Every request reaches the Worker first, so pages and files get the noindex header too.
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "not_found_handling": "404-page",
+        "run_worker_first": true
+      },
+      "durable_objects": {
+        "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }]
+      },
+      // No database_id: the first staging deploy creates "thebox-staging", apart from the real data.
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "thebox-staging",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": {
+        "ROOMS_PER_IP": "20",
+        "MAILER": "console",
+        "NOINDEX": "1"
+      }
+    }
+  }
 }

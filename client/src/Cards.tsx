@@ -6,6 +6,7 @@ import { CARDS_BY_ID, CARD_BACK, cardAnnouncement, cardImage, usableCard } from 
 import type { CardId, PublicPlayer, PublicState } from '../../src/shared/types';
 import { Avatar } from './Avatar';
 import { call } from './socket';
+import { countLabel } from '../../src/shared/countLabel';
 
 type Notify = (msg: string) => void;
 type QuestionMatch = { understood: boolean; candidates: { id: string; text: string }[] };
@@ -50,7 +51,7 @@ export function CardsToggle({ s, notify }: { s: PublicState; notify: Notify }) {
         <strong>كروت المساعدة {locked && '🔒'}</strong>
         <small>
           {locked
-            ? 'متاحة عندما يكون صاحب الروم مشتركاً'
+            ? 'متاحة عندما يكون صاحب الغرفة مشتركاً'
             : on ? 'كل لاعب يسحب كرتاً سرياً قبل الجولة ويستخدمه مرة في دوره' : 'الجولة بدون كروت'}
         </small>
       </span>
@@ -106,7 +107,7 @@ export function CardDraw({ s, notify }: { s: PublicState; notify: Notify }) {
   };
   return (
     <div className="card-draw">
-      <p className="small">{me.card ? '🃏 كرتك لهذه الجولة (سري، تستخدمه مرة في دورك):' : `🃏 اختر كرتاً من ${deck.length} كروت مقلوبة:`}</p>
+      <p className="small">{me.card ? '🃏 كرتك لهذه الجولة (سري، تستخدمه مرة في دورك):' : `🃏 اختر كرتاً من ${countLabel(deck.length, 'كرت', { oblique: true })} مقلوبة:`}</p>
       <div className="card-grid">
         {deck.map((_, slot) => {
           const face = faceOf(slot);

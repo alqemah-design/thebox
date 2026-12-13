@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AVATARS, NAME_MAX } from '../../src/shared/sanitize';
 import { avatarLabel } from '../../src/shared/avatars';
 import { AvatarChoice } from './Avatar';
-import { TvCastButton, usePendingTv } from './TvCast';
+import { TvCastSheet, usePendingTv } from './TvCast';
 import type { PublicState, SectionId } from '../../src/shared/types';
 import { AccountBar, loadAccountToken, useAccount } from './account';
 import { sounds, useMuted, useWakeLock } from './feedback';
@@ -16,6 +16,7 @@ import { syncSection, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
 import { ModeButton, SeasonDecor, SeasonRibbon, setLook } from './look';
 import { SECTION_LABELS } from '../../src/shared/sectionLabels';
+import { countLabel } from '../../src/shared/countLabel';
 
 type State = PublicState & { serverNow: number };
 
@@ -52,10 +53,21 @@ export function App() {
   useWakeLock(true);
   useGameFeedback(state);
 
+  // Messages show at the top for 3 seconds. Entering the results clears them, and the game's own
+  // last messages (e.g. «صح! انكشف الصندوق», which arrives with the results) are dropped: nothing
+  // floats over the results. A message from a button on the results is shown under the buttons.
+  const quietUntil = useRef(0);
   const notify = (msg: string) => {
+    if (Date.now() < quietUntil.current) return;
     setToast(msg);
     setTimeout(() => setToast((t) => (t === msg ? null : t)), 3000);
   };
+  const finished = state?.phase === 'finished';
+  useEffect(() => {
+    if (!finished) return;
+    setToast(null);
+    quietUntil.current = Date.now() + 1500;
+  }, [finished]);
   // Opened by scanning a TV's QR code: the room goes to that TV once this player hosts one.
   const pendingTv = usePendingTv(state, notify);
 
@@ -81,7 +93,7 @@ export function App() {
         if (!res.ok && res.code !== 'rate_limited' && res.error !== 'انقطع الاتصال، حاول مرة أخرى') {
           saveSession(null);
           setState(null);
-          notify(`${res.error}. ابدأ من جديد أو ادخل بكود الروم`);
+          notify(`${res.error}. ابدأ من جديد أو ادخل بكود الغرفة`);
         }
       }
     };
@@ -99,14 +111,14 @@ export function App() {
       saveSession(null);
       setState(null);
       history.replaceState(null, '', '/');
-      notify('أخرجك المضيف من الروم');
+      notify('أخرجك المضيف من الغرفة');
     };
     socket.on('kicked', onKicked);
     const onClosed = () => {
       saveSession(null);
       setState(null);
       history.replaceState(null, '', '/');
-      notify('أغلق المشرف هذا الروم');
+      notify('أغلق المشرف هذه الغرفة');
     };
     socket.on('room:closed', onClosed);
     if (socket.connected) onConnect();
@@ -138,20 +150,18 @@ export function App() {
   return (
     <div className="app">
       {/* One main heading for screen readers (each screen's visible title is an h2). */}
-      {state && <header><h1 className="sr-only">لعبة الصندوق، روم {state.code}</h1></header>}
+      {state && <header><h1 className="sr-only">لعبة الصندوق، غرفة {state.code}</h1></header>}
       {!connected && <div className="banner">جارٍ إعادة الاتصال…</div>}
       <UpdateBanner inGame={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
       <SeasonDecor />
-      <ModeButton />
-      <button className="mute-btn" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'} title={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
-        {muted ? '🔇' : '🔊'}
-      </button>
+      <SettingsBar state={state} notify={notify} muted={muted} setMuted={setMuted} />
       {pendingTv && !state && (
-        <div className="announcement tv-pending" role="status">📺 التلفزيون جاهز: أنشئ روماً وسيُعرض عليه تلقائياً</div>
+        <div className="announcement tv-pending" role="status">📺 التلفزيون جاهز: أنشئ غرفة وسيُعرض عليه تلقائياً</div>
       )}
-      {state && state.phase !== 'lobby' && <TvCastButton s={state} notify={notify} compact />}
       {screen}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && (finished
+        ? <p className="result-note" role="status" data-testid="result-note">{toast}</p>
+        : <div className="toast" role="status">{toast}</div>)}
       <div className="reactions" aria-hidden>
         {reactions.map((r) => (
           <span key={r.key} className="float" style={{ insetInlineStart: `${(r.key * 80 + 10).toFixed(0)}%` }}>{r.emoji}</span>
@@ -237,7 +247,7 @@ function Home({ notify }: { notify: Notify }) {
 
   const go = async (event: 'room:create' | 'room:join') => {
     if (!name.trim()) return notify('اكتب اسمك أولاً');
-    if (event === 'room:join' && code.trim().length < 4) return notify('اكتب كود الروم');
+    if (event === 'room:join' && code.trim().length < 4) return notify('اكتب كود الغرفة');
     if (event === 'room:create' && needsAccount) {
       if (!account) return setShowSignIn(true);
       if (!account.paid && account.freeLeft <= 0) return setPaywall(true);
@@ -279,8 +289,8 @@ function Home({ notify }: { notify: Notify }) {
       )}
       <section id="start" className="start-card" aria-label="ابدأ اللعب">
       {config?.announcement && <div className="announcement" role="note">📣 {config.announcement}</div>}
-      {play && !initialCode && <p className="play-note" role="note">ستبدأ الروم على «{PLAY_CHOICES[play]}»: اكتب اسمك وأنشئ الروم.</p>}
-      {config?.maintenance && <div className="announcement warn" role="note">🛠️ اللعبة في صيانة قصيرة: لا يمكن إنشاء رومات جديدة الآن</div>}
+      {play && !initialCode && <p className="play-note" role="note">ستبدأ الغرفة على «{PLAY_CHOICES[play]}»: اكتب اسمك وأنشئ الغرفة.</p>}
+      {config?.maintenance && <div className="announcement warn" role="note">🛠️ اللعبة في صيانة قصيرة: لا يمكن إنشاء غرف جديدة الآن</div>}
 
       <label className="field">
         <span>اسمك</span>
@@ -323,7 +333,7 @@ function Home({ notify }: { notify: Notify }) {
           <Suspense fallback={<p className="muted center">جارٍ التحميل…</p>}>
           {paywall ? (
             <Paywall config={config} exhausted={!subscribeOnly} signedIn={!!account} owned={account?.packs}
-              onRedeemed={(a, days) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(`🎁 تم تفعيل الهدية: ${days} يوماً من الاشتراك`); }}
+              onRedeemed={(a, days) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(`🎁 تم تفعيل الهدية: ${countLabel(days, 'يوم')} من الاشتراك`); }}
               onBought={(a, msg) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(msg); }}
               onClose={() => { setPaywall(false); setSubscribeOnly(false); }} />
           ) : showSignIn ? (
@@ -333,7 +343,7 @@ function Home({ notify }: { notify: Notify }) {
               onDone={(token, a) => { signedIn(token, a); setShowSignIn(false); notify('تم تسجيل الدخول ✅'); }}
             />
           ) : (
-            <button className="btn primary" disabled={busy} onClick={() => go('room:create')}>إنشاء روم جديد</button>
+            <button className="btn primary" disabled={busy} onClick={() => go('room:create')}>إنشاء غرفة جديدة</button>
           )}
           </Suspense>
           <div className="divider">أو</div>
@@ -348,7 +358,7 @@ function Home({ notify }: { notify: Notify }) {
           onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
           onKeyDown={(e) => e.key === 'Enter' && go('room:join')}
           placeholder="ABCD"
-          aria-label="كود الروم"
+          aria-label="كود الغرفة"
           onFocus={preloadRoom}
           autoCapitalize="characters"
           autoComplete="off"
@@ -357,7 +367,7 @@ function Home({ notify }: { notify: Notify }) {
         />
         <button className={`btn ${initialCode ? 'primary' : ''}`} disabled={busy} onClick={() => go('room:join')}>دخول</button>
       </div>
-      <p className="muted small center">الكود ٤ أحرف إنجليزية، تجده عند صاحب الروم</p>
+      <p className="muted small center">الكود من 4 أحرف إنجليزية، تجده عند صاحب الغرفة</p>
       {!initialCode && !isApp && (
         <a className="btn tv-btn start-tv" href="/tv">
           📺 شاشة التلفزيون
@@ -367,7 +377,7 @@ function Home({ notify }: { notify: Notify }) {
       {!isApp && <InstallButton />}
       {initialCode && (
         <button className="link center-link" onClick={() => { setInitialCode(''); setCode(''); history.replaceState(null, '', '/'); }}>
-          أو أنشئ روماً خاصاً بك
+          أو أنشئ غرفة خاصة بك
         </button>
       )}
       </section>
@@ -379,3 +389,48 @@ function Home({ notify }: { notify: Notify }) {
 
 /* ---------------- Lobby ---------------- */
 
+
+/**
+ * One small ⚙️ button in its own row at the top of every screen (in the page's flow, so it never
+ * covers a button or a card). Its menu: light/dark, sound, and for the host in a game, the TV.
+ */
+function SettingsBar({ state, notify, muted, setMuted }: {
+  state: State | null; notify: (msg: string) => void; muted: boolean; setMuted: (m: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [tv, setTv] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (!bar.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const hostInGame = !!state && state.hostId === state.you && state.phase !== 'lobby' && !state.perks?.presenterLocked;
+  const screens = state?.perks?.screens ?? 0;
+  return (
+    <div className="app-bar" ref={bar}>
+      <button className="settings-btn" data-testid="settings-btn" aria-haspopup="menu" aria-expanded={open}
+        aria-label="الإعدادات: المظهر والصوت والتلفزيون" onClick={() => setOpen(!open)}>
+        ⚙️{hostInGame && screens > 0 && <span className="tv-float-dot" aria-hidden />}
+      </button>
+      {open && (
+        <div className="settings-menu" role="menu">
+          <ModeButton />
+          <button className="menu-item" role="menuitem" onClick={() => setMuted(!muted)}
+            aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'}>
+            <span aria-hidden>{muted ? '🔇' : '🔊'}</span> {muted ? 'الصوت مكتوم' : 'الصوت يعمل'}
+          </button>
+          {hostInGame && (
+            <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); setTv(true); }}>
+              <span aria-hidden>📺</span> {screens > 0 ? `معروض على التلفزيون ✅ · أضف شاشة` : 'اعرض على التلفزيون'}
+            </button>
+          )}
+        </div>
+      )}
+      {tv && state && <TvCastSheet s={state} notify={notify} onClose={() => setTv(false)} />}
+    </div>
+  );
+}

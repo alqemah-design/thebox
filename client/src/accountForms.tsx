@@ -5,6 +5,7 @@ import { packLabel } from '../../src/shared/sectionLabels';
 import { type AccountView, type AppConfig, loadAccountToken } from './account';
 import { isApp } from './platform';
 import { StorePaywall } from './StorePaywall';
+import { countLabel } from '../../src/shared/countLabel';
 
 export function SignIn({ onDone, onCancel, notify }: {
   onDone: (token: string, a: AccountView) => void; onCancel: () => void; notify: (m: string) => void;
@@ -33,8 +34,8 @@ export function SignIn({ onDone, onCancel, notify }: {
 
   return (
     <div className="panel signin" data-testid="signin">
-      <h3>تسجيل الدخول لإنشاء روم</h3>
-      <p className="muted small">إنشاء الروم يحتاج حساباً بالبريد. الانضمام لروم صديق لا يحتاج تسجيل.</p>
+      <h3>تسجيل الدخول لإنشاء غرفة</h3>
+      <p className="muted small">إنشاء الغرفة يحتاج حساباً بالبريد. الانضمام لغرفة صديق لا يحتاج تسجيل.</p>
       {!sent ? (
         <form onSubmit={send} className="stack">
           <input type="email" dir="ltr" autoFocus required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-label="البريد الإلكتروني" />
@@ -42,7 +43,7 @@ export function SignIn({ onDone, onCancel, notify }: {
         </form>
       ) : (
         <form onSubmit={verify} className="stack">
-          <p className="hint">أرسلنا رمزاً من ٦ أرقام إلى <span dir="ltr">{email}</span></p>
+          <p className="hint">أرسلنا رمزاً من 6 أرقام إلى <span dir="ltr">{email}</span></p>
           <input inputMode="numeric" autoComplete="one-time-code" dir="ltr" className="code-input" autoFocus maxLength={6} value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" aria-label="رمز الدخول" />
           <button className="btn primary" disabled={busy || code.length !== 6}>دخول</button>
@@ -151,7 +152,7 @@ function WebPaywall({ config, onClose, exhausted = true, pack, signedIn = true, 
       <div className="logo small">⭐</div>
       <h3>{exhausted ? (config?.freeGames ? 'انتهت ألعابك المجانية' : 'اشترك لتبدأ اللعب') : 'اشترك في الصندوق'}</h3>
       <p className="muted">
-        {exhausted && config?.freeGames ? `استمتعت بـ ${config.freeGames} ألعاب مجانية. ` : ''}اشترك لتنشئ رومات بلا حدود، بـ ١٢ لاعباً، مع كل الأقسام والمزايا. <b>أنت فقط تدفع، وأصدقاؤك يلعبون مجاناً.</b>
+        {exhausted && config?.freeGames ? `استمتعت بـ ${countLabel(config.freeGames, 'لعبة', { oblique: true })} مجانية. ` : ''}اشترك لتنشئ غرف بلا حدود، بـ 12 لاعباً، مع كل الأقسام والمزايا. <b>أنت فقط تدفع، وأصدقاؤك يلعبون مجاناً.</b>
       </p>
 
       {config?.checkout && plans.length > 0 && (
