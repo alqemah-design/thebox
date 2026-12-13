@@ -5,6 +5,8 @@ import { packLabel } from '../../src/shared/sectionLabels';
 import type { SectionId } from '../../src/shared/types';
 import type { Look } from '../../src/shared/look';
 import { setLook } from './look';
+import { backup, isApp, isNative } from './platform';
+import { StorePaywall, storeKey } from './StorePaywall';
 
 export interface AppConfig {
   requireAccount: boolean;
@@ -19,11 +21,17 @@ export interface AppConfig {
   offer?: Offer;
   /** The owner's seasonal theme and the TV's mode. */
   look?: Look;
+  /** The phone app's in-app purchases: RevenueCat's public key for each store ('' = not set up). */
+  store?: StoreIds;
+}
+export interface StoreIds {
+  apple: string;
+  google: string;
 }
 export interface Offer {
   currency: string;
-  plans: { id: string; name: string; days: number; priceMinor: number; price: string; perDay: string }[];
-  packs: { section: string; priceMinor: number; price: string }[];
+  plans: { id: string; name: string; days: number; priceMinor: number; price: string; perDay: string; store?: StoreIds }[];
+  packs: { section: string; priceMinor: number; price: string; store?: StoreIds }[];
   gifts: boolean;
   vatNote: string;
 }
@@ -47,6 +55,7 @@ const saveAccountToken = (t: string | null) => {
     if (t) localStorage.setItem(TOKEN_KEY, t);
     else localStorage.removeItem(TOKEN_KEY);
   } catch { /* storage unavailable */ }
+  backup(TOKEN_KEY, t);
 };
 
 /** Server settings plus the signed-in account, if any. */
@@ -71,6 +80,7 @@ export function useAccount() {
     if (token) await call('auth:logout', { accountToken: token });
     saveAccountToken(null);
     setAccount(null);
+    if (isNative) import('./purchases').then((p) => p.signOutPurchases()).catch(() => {});
   };
   return { config, account, signedIn, logout, refresh };
 }
@@ -124,6 +134,9 @@ export function SignIn({ onDone, onCancel, notify }: {
 }
 
 export function AccountBar({ account, config, onLogout, onSubscribe }: { account: AccountView; config: AppConfig; onLogout: () => void; onSubscribe?: () => void }) {
+  const [deleting, setDeleting] = useState(false);
+  // The app sells through its store (when set up); the website through its payment page.
+  const canSubscribe = isApp ? !!storeKey(config) : !!(config.checkout || config.paymentUrl);
   const until = account.paid && account.paidUntil ? new Date(account.paidUntil).toLocaleDateString('ar-SA', { day: 'numeric', month: 'long' }) : '';
   return (
     <div className="account-bar" data-testid="account-bar">
@@ -131,10 +144,48 @@ export function AccountBar({ account, config, onLogout, onSubscribe }: { account
       <span className={`quota ${account.paid ? 'paid' : account.freeLeft === 0 ? 'empty' : ''}`}>
         {account.paid ? `⭐ مشترك${until ? ` حتى ${until}` : ''}` : `متبقي ${account.freeLeft} من ${config.freeGames} ألعاب مجانية`}
       </span>
-      {onSubscribe && (config.checkout || config.paymentUrl) && (
+      {onSubscribe && canSubscribe && (
         <button className="btn small primary" onClick={onSubscribe}>{account.paid ? '⭐ جدّد' : '⭐ اشترك'}</button>
       )}
       <button className="link" onClick={onLogout}>خروج</button>
+      {isApp && (
+        <span className="account-links">
+          <a href="/privacy">الخصوصية</a> · <button className="link danger" onClick={() => setDeleting(true)} data-testid="delete-account">حذف الحساب</button>
+        </span>
+      )}
+      {deleting && <DeleteAccount email={account.email} onClose={() => setDeleting(false)} onDeleted={() => { setDeleting(false); onLogout(); }} />}
+    </div>
+  );
+}
+
+/** Deleting the account from inside the app (an App Store rule): explained, then confirmed by typing «حذف». */
+function DeleteAccount({ email, onClose, onDeleted }: { email: string; onClose: () => void; onDeleted: () => void }) {
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const remove = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const res = await call('account:delete', { accountToken: loadAccountToken(), confirm: typed.trim() });
+    setBusy(false);
+    if (!res.ok) return setError(res.error);
+    onDeleted();
+  };
+  return (
+    <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-title" data-testid="delete-dialog">
+      <form className="sheet-card delete-account" onSubmit={remove}>
+        <h3 id="delete-title">حذف الحساب نهائياً</h3>
+        <p>سيُحذف حسابك <span dir="ltr">{email}</span> من خوادمنا الآن: اشتراكك وما بقي منه، والأقسام التي اشتريتها، وتسجيل دخولك. لا يمكن التراجع.</p>
+        <p className="muted small">نحتفظ بسجل المدفوعات بلا بريدك لأن القانون يطلبه. الاشتراكات المتجددة في المتجر (إن وُجدت) تُلغى من إعدادات حسابك في المتجر.</p>
+        <label className="stack">
+          <span>اكتب <b>حذف</b> للتأكيد</span>
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus aria-label="اكتب حذف للتأكيد" data-testid="delete-confirm" />
+        </label>
+        {error && <p className="error-text" role="alert">{error}</p>}
+        <button className="btn danger" disabled={busy || typed.trim() !== 'حذف'} data-testid="delete-go">{busy ? 'جارٍ الحذف…' : 'احذف حسابي نهائياً'}</button>
+        <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>إلغاء</button>
+      </form>
     </div>
   );
 }
@@ -150,7 +201,17 @@ type Choice = { kind: 'plan' | 'pack'; item: string };
  * Subscribe: pick a plan (or one section for good), optionally as a gift or with a discount code,
  * then pay on the provider's page. Also where a gift code is redeemed.
  */
-export function Paywall({ config, onClose, exhausted = true, pack, signedIn = true, onRedeemed, owned = [] }: {
+type PaywallProps = Parameters<typeof WebPaywall>[0] & {
+  /** The app: a store purchase reached the account. */
+  onBought?: (a: AccountView, message: string) => void;
+};
+
+/** The website pays on the provider's page; the phone app through its store (./StorePaywall). */
+export function Paywall({ onBought, ...props }: PaywallProps) {
+  return isApp ? <StorePaywall {...props} onBought={onBought} /> : <WebPaywall {...props} />;
+}
+
+function WebPaywall({ config, onClose, exhausted = true, pack, signedIn = true, onRedeemed, owned = [] }: {
   config: AppConfig | null;
   onClose?: () => void;
   exhausted?: boolean;

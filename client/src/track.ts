@@ -1,10 +1,12 @@
 // Counts for the owner's statistics (sharing the result picture, guests opening a room). Only the
 // event's name is sent: nothing personal, no cookie. Never affects the game if it fails.
+import { apiUrl } from './platform';
+
 export type TrackEvent = 'share_opened' | 'share_done' | 'guest_seen' | 'guest_cta' | 'room_created_from';
 
 export function track(name: TrackEvent, source?: string) {
   try {
-    fetch('/api/event', {
+    fetch(apiUrl('/api/event'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, ...(source ? { source } : {}) }),

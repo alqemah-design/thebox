@@ -16,6 +16,7 @@ import { useGameFeedback } from './useGameFeedback';
 import { syncSection, useContentVersion } from './contentSync';
 import { SeasonDecor, SeasonRibbon, setLook } from './look';
 import { HarmonyResults, TvHarmony, TvHarmonyLobby } from './Harmony';
+import { apiUrl, SITE_ORIGIN, siteHost } from './platform';
 
 type ScreenState = PublicState & { perks: Perks; serverNow: number };
 
@@ -210,7 +211,7 @@ function TvTimer({ deadline, readUntil, offset }: { deadline: number; readUntil:
 
 function JoinQr({ code }: { code: string }) {
   const [src, setSrc] = useState('');
-  const link = `${location.origin}/?room=${code}`;
+  const link = `${SITE_ORIGIN}/?room=${code}`;
   useEffect(() => {
     QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: '#1d1438', light: '#fff8ec' } }).then(setSrc).catch(() => {});
   }, [link]);
@@ -219,7 +220,7 @@ function JoinQr({ code }: { code: string }) {
       {src && <img src={src} alt={`رمز QR للانضمام إلى الروم ${code}`} width={260} height={260} />}
       <div className="qr-text">
         <span>امسح الرمز بكاميرا الجوال</span>
-        <span className="muted">أو افتح <strong dir="ltr">{location.host}</strong> واكتب الكود</span>
+        <span className="muted">أو افتح <strong dir="ltr">{siteHost()}</strong> واكتب الكود</span>
         <strong className="big-code" dir="ltr">{code}</strong>
       </div>
     </div>
@@ -465,13 +466,13 @@ function Pairing({ onLinked }: { onLinked: (room: string) => void }) {
 
     const fresh = async () => {
       try {
-        const res = await fetch('/api/screens', { method: 'POST' }).then((r) => r.json());
+        const res = await fetch(apiUrl('/api/screens'), { method: 'POST' }).then((r) => r.json());
         if (stopped) return;
         if (!res.ok) throw new Error(res.error);
         current = res;
         setPair(res);
         setFailed('');
-        const link = `${location.origin}/?tv=${res.code}`;
+        const link = `${SITE_ORIGIN}/?tv=${res.code}`;
         QRCode.toDataURL(link, { margin: 1, width: 320, color: { dark: '#1d1438', light: '#fff8ec' } }).then(setQr).catch(() => {});
       } catch (err) {
         if (stopped) return;
@@ -485,7 +486,7 @@ function Pairing({ onLinked }: { onLinked: (room: string) => void }) {
       if (stopped) return;
       if (!current || Date.now() > current.expiresAt - 5000) return fresh();
       try {
-        const res = await fetch(`/api/screens/${current.code}?key=${encodeURIComponent(current.key)}`, { cache: 'no-store' });
+        const res = await fetch(apiUrl(`/api/screens/${current.code}?key=${encodeURIComponent(current.key)}`), { cache: 'no-store' });
         if (res.status === 410) return fresh();
         const body = await res.json();
         if (body.ok && body.room) {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Invite links (https://albox.fun/?room=ABCD) open the app: the site serves
+	     /.well-known/apple-app-site-association once APPLE_TEAM_ID is set (docs/IOS.md). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:albox.fun</string>
+	</array>
+</dict>
+</plist>

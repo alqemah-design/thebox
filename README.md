@@ -87,6 +87,40 @@ npm run dev
 
 تقرير الفحص الشامل في `docs/AUDIT.md`.
 
+## تطبيق الجوال (iPhone وAndroid)
+
+نفس اللعبة داخل تطبيق مبني بـ **Capacitor**. ملفات الواجهة مضمّنة في التطبيق، وهو يتصل بـ `https://albox.fun` للعب. الموقع لا يتغير: ما يخص التطبيق لا يعمل إلا داخله.
+
+- **في التطبيق فقط:**
+  - الاهتزاز عند دورك ووصول الإجابات وفتح الصندوق.
+  - نافذة المشاركة في الجوال.
+  - الشاشة لا تنطفئ.
+  - شاشة «ما فيه اتصال».
+  - روابط الدعوة `albox.fun/?room=XXXX` تفتح التطبيق.
+  - حذف الحساب من داخله.
+  - الشراء من App Store أو Google Play عبر RevenueCat، مع «استعادة المشتريات». لا بوابة دفع ولا هدايا ولا أكواد.
+- **ليست في التطبيق:** `/admin` و`/setup` وشاشة التلفزيون والتثبيت من المتصفح.
+
+**الأوامر** (تحتاج Node 24):
+
+- `npm run app:sync`: يبني اللعبة وينسخها للتطبيقين.
+- `npm run app:ios`: يفتح المشروع في Xcode.
+- `npm run app:android`: يفتحه في Android Studio.
+
+**التوقيع وTestFlight والمنتجات وملاحظات المراجع ولقطات المتجر:** كلها في `docs/IOS.md`.
+
+**متغيرات الخادم الخاصة بالتطبيق:**
+
+| الاسم | الوظيفة |
+|---|---|
+| `APPLE_TEAM_ID` | يفعّل ملف `/.well-known/apple-app-site-association`، لروابط الدعوة في الآيفون |
+| `ANDROID_CERT_SHA256` | يفعّل ملف `/.well-known/assetlinks.json` (البصمة، أو أكثر من بصمة بينها فاصلة) |
+| `REVENUECAT_WEBHOOK_SECRET` (سر) | يتحقق من إشعارات `POST /api/app/revenuecat`. الشراء يُعطى بنفس منطق الدفع، ويظهر في المبيعات برقم `ios_…` أو `gp_…` |
+| `REVENUECAT_API_KEY` (سر) | لـ«استعادة المشتريات»، ولحذف العميل من RevenueCat عند حذف الحساب |
+| `REVIEW_LOGIN` (سر) | حساب مراجع المتجر بالصيغة `email:code`: يدخل بالرمز الثابت بلا بريد. احذفه بعد القبول |
+
+**من لوحة التحكم:** المفتاحان العامان لـ RevenueCat، ومعرّف كل خطة وقسم في كل متجر، في «💳 الخطط والأسعار» ← «تطبيق الجوال».
+
 ### الخادم القديم (Node.js) — مُهمل
 
 الكود في `src/server/` (Express + Socket.IO) باقٍ كمرجع فقط، وسيُحذف بعد التأكد من النسخة الجديدة على الإنترنت. **لم يعد متوافقاً مع الواجهة الحالية** لأن الواجهة صارت تستخدم بروتوكول WebSocket الجديد. دليله القديم في `docs/DEPLOY.md`. الأوامر: `npm run dev:node` و`npm run start:node`.
@@ -191,6 +225,7 @@ npm run dev
 | `node tests/e2e-cards.mjs` — كروت المساعدة: اللوبي، السحب في المتصفح، السؤال السري، الحجب، القفل، شاشة التلفزيون، وتبويب «الكروت» | `--var ADMIN_PASSWORD:test-pass --var ROOMS_PER_IP:10000` على قاعدة جديدة |
 | `node tests/e2e-stats.mjs` — الإحصائيات: الزيارات، روم بثلاثة لاعبين وجولة ومدتها، الأسئلة غير المفهومة وإضافتها كصياغة، وصفحتا اللوحة على الجوال | `--var ADMIN_PASSWORD:test-pass` على قاعدة جديدة |
 | `node tests/e2e-share.mjs` — صورة النتيجة وزر الضيوف: المعاينة ١٠٨٠×١٩٢٠، الأزرار لكل دور (المضيف والضيف)، المشاركة بملف ورابط، الحفظ عند عدم دعم المشاركة، «افتح غرفتك الخاصة» ثم إنشاء غرفة، جولة تناغم، عدّ الأحداث، وبطاقة اللوحة | `--var ADMIN_PASSWORD:test-pass --var ROOMS_PER_IP:10000` على قاعدة جديدة |
+| `node tests/e2e-app.mjs` — التطبيق: CORS والـ WebSocket، وروابط الدعوة، وإشعارات RevenueCat والاستعادة، وحساب المراجع، وشاشات التطبيق (الشراء من المتجر، وبلا إنترنت، وحذف الحساب)، والموقع كما هو | قاعدة جديدة، و`--var ADMIN_PASSWORD:test-pass --var REQUIRE_ACCOUNT:true --var FREE_GAMES:1 --var ROOMS_PER_IP:10000 --var ALLOW_TEST_HOOKS:1 --var REVENUECAT_WEBHOOK_SECRET:rc-test-secret --var REVENUECAT_API_KEY:sk_test_key --var REVENUECAT_API_BASE:http://localhost:3799 --var APPLE_TEAM_ID:ABCDE12345 --var ANDROID_CERT_SHA256:<البصمة في رأس الملف> --var REVIEW_LOGIN:review@albox.fun:246810`، و`SERVER_LOG` = سجل wrangler |
 | `node tests/e2e-invite.mjs` — رابط دعوة لروم آخر يتقدّم على الروم السابق | بدون متغيرات |
 | `node tests/e2e-setup.cjs` — معالج التثبيت على قاعدة فارغة، وبطاقة طريقة اللعب، والبريد، وتغيير كلمة المرور | بدون `ADMIN_PASSWORD` وبدون تشغيل الترحيلات |
 | `node tests/e2e-admin-content.cjs` — المحتوى والمؤقتات والرومات والسجل والتحديثات من لوحة التحكم، ثم استخدامها في اللعب | `--var ADMIN_PASSWORD:test-pass`، مع `DIST_VERSION_FILE=dist/version.json` و`RESTART_CMD` |

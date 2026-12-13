@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SeasonRibbon } from './look';
 import { GiftBox } from './GiftBox';
+import { isApp } from './platform';
 
 /** Big hero at the top of the home page. */
 export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: () => void }) {
@@ -20,7 +21,7 @@ export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: 
       <div className="hero-actions">
         <button className="btn primary hero-cta" onClick={onStart}>ابدأ اللعب الآن 🚀</button>
         <div className="hero-secondary">
-          <a className="btn tv-btn" href="/tv">📺 شاشة التلفزيون</a>
+          {!isApp && <a className="btn tv-btn" href="/tv">📺 شاشة التلفزيون</a>}
           <button className="btn" onClick={onTour}>🎬 جولة تعريفية</button>
         </div>
       </div>
@@ -44,6 +45,9 @@ const FEATURES = [
   { icon: '🔊', title: 'أصوات وحماس', text: 'نغمة واهتزاز عند دورك، وصوت لفتح الصناديق والفوز.' },
   { icon: '🏆', title: 'إحصائيات الجولات', text: 'ترتيب ونقاط لكل جولة، ومجموع لكل السهرة.' },
 ];
+
+/** Lines about installing from the browser: not shown inside the store app. */
+const WEB_ONLY = new Set(['تطبيق على جوالك', 'هل أحتاج تحميل تطبيق؟']);
 
 /**
  * Common questions: shown on the page and, word for word, as FAQ structured data for search engines
@@ -96,7 +100,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
       <section className="landing-section" aria-labelledby="features">
         <h2 id="features">ليش الصندوق؟</h2>
         <div className="feature-grid">
-          {FEATURES.map((f) => (
+          {FEATURES.filter((f) => !isApp || !WEB_ONLY.has(f.title)).map((f) => (
             <div key={f.title} className="feature">
               <span className="feature-icon" aria-hidden>{f.icon}</span>
               <strong>{f.title}</strong>
@@ -109,7 +113,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
       <section className="landing-section" aria-labelledby="faq">
         <h2 id="faq">أسئلة شائعة</h2>
         <div className="faq">
-          {FAQ.map((f) => (
+          {FAQ.filter((f) => !isApp || !WEB_ONLY.has(f.q)).map((f) => (
             <details key={f.q} className="faq-item">
               <summary>{f.q}</summary>
               <p>{f.a}</p>
@@ -124,7 +128,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
         <div className="hero-actions">
           <button className="btn primary hero-cta" onClick={onStart}>ابدأ اللعب الآن 🚀</button>
           <div className="hero-secondary">
-            <a className="btn tv-btn" href="/tv">📺 شاشة التلفزيون</a>
+            {!isApp && <a className="btn tv-btn" href="/tv">📺 شاشة التلفزيون</a>}
             <button className="btn" onClick={onTour}>🎬 جولة تعريفية</button>
           </div>
         </div>
