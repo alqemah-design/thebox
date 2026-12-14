@@ -313,7 +313,7 @@ export function SiteFooter() {
         </ul>
       </nav>
       <SocialRow />
-      <p>📦 الصندوق · لعبة عائلية عربية</p>
+      <p>📦 الصندوق · لعبة عائلية جماعية</p>
     </footer>
   );
 }
