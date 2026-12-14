@@ -10,6 +10,7 @@ import artistsJson from '../../content/artists/artists.json';
 import citiesJson from '../../content/cities/cities.json';
 import carsJson from '../../content/cars/cars.json';
 import brandsJson from '../../content/brands/brands.json';
+import addedAliasesJson from '../../content/added-aliases.json';
 import { artistItem, artistsContent, type ArtistFacts } from './artists';
 import { cityItem, citiesContent, type CityFacts } from './cities';
 import { carItem, carsContent, type CarFacts } from './cars';
@@ -32,8 +33,12 @@ import type { Attribute, Item, Question, SectionId } from './types';
  * 6: the football section: footballers, and questions about nationality, clubs, leagues, position,
  *    age and trophies.
  * 9: «مغرفة» is no longer another name for the spoon (the ladle is its own thing).
+ * 10: other names (dialect words, misspellings) for 102 everyday things (content/added-aliases.json).
  */
-export const CONTENT_REVISION = 9;
+export const CONTENT_REVISION = 10;
+
+/** Other names added to built-in items, by revision: added to saved content by «apply the fixes». */
+const ADDED_ALIASES: Record<string, string[]> = Object.assign({}, ...Object.entries(addedAliasesJson).filter(([k]) => /^\d+$/.test(k)).map(([, v]) => v));
 
 /** Other names that now belong to their own built-in item (e.g. «فنجان» is no longer the cup). */
 const RETIRED_ALIASES: Record<string, string[]> = {
@@ -91,6 +96,7 @@ export const DEFAULT_CONTENT: ContentPack = Object.freeze({
   items: [...(itemsJson as Item[]), ...(playersJson as PlayerJson[]).map((p) => playerItem(p)), ...(artistsJson as ArtistJson[]).map((p) => artistItem(p)), ...(citiesJson as CityJson[]).map((p) => cityItem(p)), ...(carsJson as CarJson[]).map((p) => carItem(p)), ...(brandsJson as BrandJson[]).map((p) => brandItem(p))],
   questions: [...(questionsJson as Question[]), ...FOOTBALL_CONTENT.questions, ...ARTISTS_CONTENT.questions, ...CITIES_CONTENT.questions, ...CARS_CONTENT.questions, ...BRANDS_CONTENT.questions],
   avatars: DEFAULT_AVATARS,
+  knownAvatars: DEFAULT_AVATARS,
   baseRevision: CONTENT_REVISION,
 }) as ContentPack;
 
@@ -101,7 +107,26 @@ export const DEFAULT_CONTENT: ContentPack = Object.freeze({
  * keep the owner's own edits.
  */
 export function withBuiltInSections(pack: ContentPack): ContentPack {
-  return FACT_SECTION_IDS.reduce((p, id) => withBuiltInSection(p, id), pack);
+  return FACT_SECTION_IDS.reduce((p, id) => withBuiltInSection(p, id), withNewAvatars(pack));
+}
+
+/** The characters every pack saved before `knownAvatars` existed had. */
+const FIRST_AVATARS = ['box01', 'box02', 'box03', 'box04', 'box05', 'box06', 'box07', 'box08', 'box09', 'box10', 'box11', 'box12'];
+
+/**
+ * Characters added to the game after the pack was saved join it, in the game's order (men and
+ * women in turn), with the owner's own emoji avatars after them. Ones the owner removed stay out.
+ */
+export function withNewAvatars(pack: ContentPack): ContentPack {
+  const known = new Set(pack.knownAvatars ?? FIRST_AVATARS);
+  const added = DEFAULT_AVATARS.filter((a) => !known.has(a) && !pack.avatars.includes(a));
+  if (!added.length) return pack;
+  const keep = new Set([...pack.avatars, ...added]);
+  return {
+    ...pack,
+    avatars: [...DEFAULT_AVATARS.filter((a) => keep.has(a)), ...pack.avatars.filter((a) => !DEFAULT_AVATARS.includes(a))],
+    knownAvatars: [...new Set([...known, ...DEFAULT_AVATARS])],
+  };
 }
 
 function withBuiltInSection(pack: ContentPack, id: SectionId): ContentPack {
@@ -142,6 +167,14 @@ export function mergeBuiltInFixes(pack: ContentPack): {
   const builtIn = new Map(DEFAULT_CONTENT.items.map((i) => [i.id, i]));
   const builtInAttrs = new Set(DEFAULT_CONTENT.attributes.map((a) => a.id));
   const changed: string[] = [];
+  // Every name in use, to add a built-in other name only where it points to one thing.
+  const nameOwners = new Map<string, Set<string>>();
+  for (const i of pack.items) {
+    for (const n of [i.name, ...i.aliases]) {
+      const k = `${sectionOf(i)}|${normalizeArabic(n)}`;
+      nameOwners.set(k, (nameOwners.get(k) ?? new Set()).add(i.id));
+    }
+  }
   const items = pack.items.map((item) => {
     const def = builtIn.get(item.id);
     // Footballers: their answers come from their facts, which the owner keeps up to date.
@@ -152,9 +185,13 @@ export function mergeBuiltInFixes(pack: ContentPack): {
     const yes = [...def.yes, ...own(item.yes)];
     const sometimes = [...def.sometimes, ...own(item.sometimes)];
     const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
-    if (same(yes, item.yes) && same(sometimes, item.sometimes)) return item;
+    // New built-in other names (dialect words, common misspellings) join the owner's.
+    const free = (n: string) => [...(nameOwners.get(`${sectionOf(item)}|${normalizeArabic(n)}`) ?? [])].every((id) => id === item.id);
+    const have = new Set([item.name, ...item.aliases].map(normalizeArabic));
+    const newNames = (ADDED_ALIASES[item.id] ?? []).filter((a) => def.aliases.includes(a) && !have.has(normalizeArabic(a)) && free(a));
+    if (same(yes, item.yes) && same(sometimes, item.sometimes) && !newNames.length) return item;
     changed.push(item.name);
-    return { ...item, yes, sometimes };
+    return { ...item, aliases: [...item.aliases, ...newNames], yes, sometimes };
   });
   // Built-in questions gain the new ways of asking them (the owner's own wordings stay), lose the
   // wordings that moved to a more precise question, and new built-in questions are added.

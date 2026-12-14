@@ -4,7 +4,7 @@ import { normalizeArabic } from './arabicNormalize';
 import { sectionOf, type ContentPack } from './content';
 import { CONTENT_SECTIONS, factSection } from './sections';
 import type { Item, SectionId } from './types';
-import { truncate } from './sanitize';
+import { DEFAULT_AVATARS, truncate } from './sanitize';
 import { countLabel } from './countLabel';
 
 export interface ContentReport {
@@ -51,6 +51,8 @@ export function tidyContent(pack: ContentPack, tidied?: ContentPack): ContentPac
       ...section(q),
     })),
     avatars: list(pack.avatars, 40, 8),
+    // Saved from the panel, which showed every built-in character: the ones left out were removed.
+    knownAvatars: [...new Set([...list(pack.knownAvatars ?? [], 40, 8), ...DEFAULT_AVATARS])],
     ...(Number(pack.baseRevision) > 0 ? { baseRevision: Math.floor(Number(pack.baseRevision)) } : {}),
   };
 }

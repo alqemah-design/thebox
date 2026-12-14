@@ -381,7 +381,8 @@ export function Tour({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className="tour-nav">
-          {i > 0 && <button className="btn ghost" onClick={() => setI(i - 1)}>السابق</button>}
+          {/* Always there (hidden on the first step), so «التالي» keeps its place and size on every step. */}
+          <button className={`btn ghost ${i === 0 ? 'tour-hidden' : ''}`} onClick={() => setI(i - 1)} disabled={i === 0} aria-hidden={i === 0} tabIndex={i === 0 ? -1 : undefined}>السابق</button>
           <button ref={nextRef} className="btn primary" onClick={() => (last ? close() : setI(i + 1))}>
             {last ? 'يلا نلعب! 🚀' : 'التالي'}
           </button>

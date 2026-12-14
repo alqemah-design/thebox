@@ -200,7 +200,7 @@ describe('leaving, hosts and offline players', () => {
     s = addPlayer(s, { id: 'b', name: ' فهد ', avatar: '<b>' });
     s = addPlayer(s, { id: 'c', name: '\u202Eفهد\u0000', avatar: '🐼' });
     expect(s.players.map((p) => p.name)).toEqual(['فهد', 'فهد 2', 'فهد 3']);
-    expect(s.players[1].avatar).toBe('box02'); // unknown → the first free avatar (box01 is the host's)
+    expect(s.players[1].avatar).toBe('box13'); // unknown → the first free avatar in the picker's order (box01 is the host's)
   });
   it('turn limit grows with the number of players', () => {
     let s = createGame('X', P('a'));

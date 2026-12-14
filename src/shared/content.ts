@@ -17,6 +17,11 @@ export interface ContentPack {
   avatars: string[];
   /** Which revision of the built-in content this pack started from (see CONTENT_REVISION). */
   baseRevision?: number;
+  /**
+   * The built-in characters the game had when the pack was saved. One added to the game later is
+   * added to the pack when it loads; one the owner removed stays removed. Missing: the first 12.
+   */
+  knownAvatars?: string[];
 }
 
 /** Which section a property, item or question belongs to. */

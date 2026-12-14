@@ -81,6 +81,21 @@ export function matchItems(input: string, items: Item[], limit = 5): Candidate<I
     .slice(0, limit);
 }
 
+/** «Did you mean» shows only names at least this close to what was typed… */
+export const SUGGEST_MIN_SCORE = 0.65;
+/** …and not far behind the closest one. */
+export const SUGGEST_SPREAD = 0.15;
+
+/**
+ * The «did you mean» list: the closest names, or none when nothing is really close (a list of
+ * unrelated things, as «كفر» used to get, is worse than an empty one).
+ */
+export function suggestItems(results: Candidate<Item>[]): Item[] {
+  const best = results[0]?.score ?? 0;
+  const floor = Math.max(SUGGEST_MIN_SCORE, best - SUGGEST_SPREAD);
+  return results.filter((r) => r.score >= floor).map((r) => r.value);
+}
+
 export interface QuestionMatch {
   understood: boolean;
   candidates: Candidate<Question>[];

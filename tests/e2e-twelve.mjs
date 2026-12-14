@@ -38,16 +38,16 @@ const noOverflow = async (page, where) => {
   if (w > 1) throw new Error(`${where}: page is ${w}px wider than the screen`);
 };
 
-// Home: the logo and the 12 characters to pick from
+// Home: the logo and every character to pick from (20: 12 men and 8 women)
 await p.goto(URL_BASE);
 await p.getByRole('img', { name: 'الصندوق' }).first().waitFor();
 await p.getByLabel('اسمك').fill('المضيف');
 const picks = p.locator('.avatars .avatar img');
-if ((await picks.count()) !== 12) throw new Error(`expected 12 picture avatars, got ${await picks.count()}`);
+if ((await picks.count()) !== 20) throw new Error(`expected 20 picture avatars, got ${await picks.count()}`);
 await p.getByRole('button', { name: 'الشيخ' }).click();
 await noOverflow(p, 'home');
 await shot(p, '70-home-avatars');
-step('home shows the logo and 12 picture avatars');
+step('home shows the logo and 20 picture avatars');
 
 await p.getByRole('button', { name: 'إنشاء غرفة جديدة' }).click();
 const code = (await p.getByTestId('room-code').innerText()).trim();
