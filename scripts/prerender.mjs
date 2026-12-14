@@ -14,12 +14,14 @@
 // The site address comes from SITE_URL (default https://albox.fun).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 const SITE = (process.env.SITE_URL ?? 'https://albox.fun').replace(/\/+$/, '');
-// Public facts about the site: accounts (sameAs), the maker, approved prices (empty = left out).
+// Public facts about the site: the maker, approved prices (empty = left out). The accounts (sameAs)
+// come from src/shared/social.ts, the list the footer uses too.
 const config = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
 const dist = new URL('../dist/', import.meta.url);
 const shell = readFileSync(new URL('index.html', dist), 'utf8');
@@ -32,8 +34,10 @@ console.error = (...args) => (args.join(' ').includes('fetchPriority') ? undefin
 let landing;
 let other;
 let info;
+let social;
 try {
   const { LandingHero, LandingSections, FAQ } = await vite.ssrLoadModule('/src/Landing.tsx');
+  social = (await vite.ssrLoadModule(fileURLToPath(new URL('../src/shared/social.ts', import.meta.url)))).activeSocial().map((a) => a.url);
   // The privacy page and the «not found» page as plain HTML too (search engines read them without the app).
   const { PrivacyPage } = await vite.ssrLoadModule('/src/Privacy.tsx');
   const { NotFoundPage } = await vite.ssrLoadModule('/src/NotFound.tsx');
@@ -74,16 +78,18 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const jsonld = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 const description = shell.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
 
+// The game itself as an Organization, with its accounts. On every indexed page; the other entities
+// point to it by @id (publisher).
 const ORG_ID = `${SITE}/#organization`;
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': ORG_ID,
-  name: config.name,
+  name: 'لعبة الصندوق',
   alternateName: config.alternateName,
-  url: `${SITE}/`,
+  url: SITE,
   logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.webp`, width: 512, height: 512 },
-  ...(config.sameAs.length ? { sameAs: config.sameAs } : {}),
+  ...(social.length ? { sameAs: social } : {}),
 };
 // Prices only once the owner has approved them in site.config.json: a lone «free» offer would be
 // wrong while paid plans exist (src/server/plans.ts), so with none listed there is no offers field.
@@ -148,11 +154,13 @@ write('privacy.html', page(shell, {
   title: 'الخصوصية والشروط · الصندوق',
   desc: 'ما تحفظه لعبة الصندوق وما لا تحفظه، وشروط الاستخدام والاشتراك، وطريقة التواصل.',
   path: '/privacy',
+  ld: jsonld(organization),
 }).replace('<div id="root"></div>', `<div id="root">${other.privacy}</div>`));
 write('contact.html', page(shell, {
   title: 'راسلنا · الصندوق',
   desc: 'راسل فريق لعبة الصندوق: اقتراح لسؤال أو قسم جديد، أو مشكلة في اللعب، أو سؤال عن الاشتراك، أو طلب حذف حسابك وبياناتك.',
   path: '/contact',
+  ld: jsonld(organization),
 }).replace('<div id="root"></div>', `<div id="root">${other.contact}</div>`));
 // Served by Cloudflare (and the Node server) with status 404 for any address that is not a page.
 write('404.html', page(shell, { title: 'الصفحة غير موجودة · الصندوق', noindex: true }).replace('<div id="root"></div>', `<div id="root">${other.notFound}</div>`));
@@ -181,7 +189,7 @@ for (const p of info) {
     isPartOf: { '@type': 'WebSite', name: config.name, url: `${SITE}/` },
     publisher: { '@id': ORG_ID },
   };
-  let html = page(shell, { title: p.title, desc: p.description, path: p.path, ld: [crumbs, webPage].map(jsonld).join('\n    ') });
+  let html = page(shell, { title: p.title, desc: p.description, path: p.path, ld: [organization, crumbs, webPage].map(jsonld).join('\n    ') });
   for (const [attr, key, value] of [
     ['property', 'og:type', 'article'],
     ['property', 'og:title', p.title],
