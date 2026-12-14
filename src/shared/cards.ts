@@ -25,7 +25,7 @@ export const CARDS: CardDef[] = [
   { id: 'lock', icon: '🔒', title: 'اقفل صندوقي', text: 'لا أحد يستطيع تخمين صندوقك حتى يرجع لك الدور', target: false, announce: 'صندوق {p} مقفل حتى يرجع الدور لصاحبه' },
   { id: 'extra', icon: '➕', title: 'سؤال إضافي', text: 'اسأل سؤالين في هذا الدور', target: false, announce: 'سؤالان لـ{p} في هذا الدور' },
   { id: 'safe', icon: '🛟', title: 'تخمين آمن', text: 'إذا خمّنت خطأ في هذا الدور لا تخسر دورك القادم', target: false, announce: 'تخمين آمن لـ{p}: الخطأ في هذا الدور بلا خسارة' },
-  // A blank: it does nothing, but nobody else knows (the 🃏 stays on your box all round).
+  // A blank that did nothing: no longer dealt (DECK_CARD_IDS), kept so a round already holding one still shows it.
   { id: 'luck', icon: '🍀', title: 'حظ أوفر', text: 'كرت فاضي ما يسوي شيء… حظ أوفر في الجولة الجاية! ولا أحد يعرف، فخلّهم يحسبون معك كرت 😉', target: false, announce: '' },
 ];
 
@@ -38,6 +38,10 @@ export const CARD_BACK = '/cards/back.webp';
 
 /** Cards that do something when used (not 🍀). */
 export const usableCard = (card: CardId) => card !== 'luck';
+
+/** The cards that are dealt: every card that does something (🍀 «حظ أوفر» did nothing, so it is left out). */
+export const DECK_CARD_IDS: CardId[] = CARD_IDS.filter(usableCard);
+export const DECK_CARDS = CARDS.filter((c) => usableCard(c.id));
 
 export const isCardId = (v: unknown): v is CardId => typeof v === 'string' && (CARD_IDS as string[]).includes(v);
 

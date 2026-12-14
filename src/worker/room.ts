@@ -7,7 +7,7 @@ import { ITEMS_BY_ID, QUESTIONS_BY_ID, enabledItems, enabledQuestions, refreshDa
 import * as engine from '../shared/gameEngine';
 import { botAct, botDue } from '../shared/bot';
 import { normalizeArabic } from '../shared/arabicNormalize';
-import { CARD_IDS } from '../shared/cards';
+import { DECK_CARD_IDS } from '../shared/cards';
 import { ITEM_EXACT_SCORE, matchItems, matchQuestion } from '../shared/matcher';
 import { REACTIONS, truncate } from '../shared/sanitize';
 import type { GameMode, GameState, Perks, SectionId } from '../shared/types';
@@ -605,7 +605,7 @@ export class GameRoom extends DurableObject<Env> {
   private async cardDeck(perks: Perks) {
     if (!perks.cardsAvailable || perks.cardsLocked) return [];
     const s = await this.settings.get();
-    return CARD_IDS.filter((c) => !s.disabledCards.includes(c));
+    return DECK_CARD_IDS.filter((c) => !s.disabledCards.includes(c));
   }
 
   /** Where the harmony boxes draw their categories from (the owner's list, or the game's own). */
@@ -635,7 +635,7 @@ export class GameRoom extends DurableObject<Env> {
       hideSuggestions: s.hideSuggestions,
       guessSuggestions: s.guessSuggestions,
       challengeSuggestions: s.challengeSuggestions !== false,
-      cardsAvailable: s.cardsEnabled && CARD_IDS.some((c) => !s.disabledCards.includes(c)),
+      cardsAvailable: s.cardsEnabled && DECK_CARD_IDS.some((c) => !s.disabledCards.includes(c)),
       screens: this.screenSockets().length,
       // What phones need for this room's section (its things and the questions): /api/content/<section>.
       contentVersion: sectionContentVersion(engine.sectionOfGame(this.data?.state ?? {})),

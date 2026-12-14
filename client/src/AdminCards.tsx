@@ -1,6 +1,6 @@
 // Admin panel: power cards. On or off, free or for subscribers, which cards are in the deck.
 import { useEffect, useState } from 'react';
-import { CARDS, cardImage } from '../../src/shared/cards';
+import { DECK_CARDS as CARDS, cardImage } from '../../src/shared/cards';
 import type { CardId } from '../../src/shared/types';
 import { api, Toggle, type Settings } from './Admin';
 import { countLabel } from '../../src/shared/countLabel';

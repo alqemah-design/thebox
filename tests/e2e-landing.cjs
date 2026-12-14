@@ -62,7 +62,7 @@ const errors = [];
   step('"جولة تعريفية" replays the tour; arrow keys and Escape work');
 
   // TV buttons (hero and start card) go to the TV screen
-  const tvButtons = p.getByRole('link', { name: /شاشة التلفزيون/ });
+  const tvButtons = p.getByRole('link', { name: /اعرض على التلفزيون/ });
   if ((await tvButtons.count()) < 2) throw new Error('missing TV buttons');
   await tvButtons.first().click();
   await p.waitForURL(/\/tv$/);

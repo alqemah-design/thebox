@@ -16,7 +16,8 @@ export const SOCIAL_ACCOUNTS: readonly SocialAccount[] = [
   { id: 'x', name: 'إكس', url: 'https://x.com/alboxfun', enabled: true },
   { id: 'youtube', name: 'يوتيوب', url: 'https://www.youtube.com/@alboxfun', enabled: true },
   { id: 'snapchat', name: 'سناب شات', url: 'https://www.snapchat.com/add/alboxfun', enabled: true },
-  { id: 'instagram', name: 'إنستغرام', url: 'https://www.instagram.com/alboxfun', enabled: true },
+  // Off while the account is suspended: set back to true once it is active again.
+  { id: 'instagram', name: 'إنستغرام', url: 'https://www.instagram.com/alboxfun', enabled: false },
 ];
 
 /** The accounts shown in the footer and listed in sameAs. */

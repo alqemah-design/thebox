@@ -3,7 +3,7 @@
 // Each round the admin leaves one card in the deck so everyone draws a known card.
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
-const CARD_IDS = ['shield', 'silence', 'secret', 'hint', 'lock', 'extra', 'safe', 'luck'];
+const CARD_IDS = ['shield', 'silence', 'secret', 'hint', 'lock', 'extra', 'safe'];
 import { Client, sleep, URL_BASE } from './probes/wsclient.mjs';
 
 let failures = 0;
@@ -66,21 +66,21 @@ await page.getByText('كل لاعب يسحب كرتاً سرياً').waitFor();
 check('only the host may switch', !(await C.call('room:cards', { on: false })).ok);
 await shot('cards-lobby');
 
-// --- Round 0: all 8 cards lie face down; B picks first and sees them all turn over ---
+// --- Round 0: all 7 cards lie face down; B picks first and sees them all turn over ---
 await admin('/settings', { method: 'PUT', body: { disabledCards: [] } });
 await sleep(3500); // settings are cached for 3 s
 check('round with all cards started', (await A.call('game:start')).ok);
 await page.getByLabel('مثلاً: ملعقة، سيارة، قطة…').fill('مسطرة');
 await page.getByRole('button', { name: /مسطرة.*خبّئه/ }).first().click();
-await page.getByText('اختر كرتاً من 8 كروت مقلوبة').waitFor();
-check('8 face-down cards', (await page.locator('.card-slot').count()) === 8);
+await page.getByText('اختر كرتاً من 7 كروت مقلوبة').waitFor();
+check('7 face-down cards (🍀 «حظ أوفر» is no longer dealt)', (await page.locator('.card-slot').count()) === 7);
 await shot('cards-deck');
 await page.getByTestId('card-slot-5').click();
 await page.getByTestId('my-card').waitFor();
 await page.waitForTimeout(1200); // the others turn over too
 const faces = await page.locator('.card-slot img').evaluateAll((imgs) => imgs.map((i) => i.alt));
-const TITLES = ['احجب صندوقي', 'اسكت لاعباً', 'سؤال سري', 'تلميح', 'اقفل صندوقي', 'سؤال إضافي', 'تخمين آمن', 'حظ أوفر'];
-check('all 8 cards turn over, each once', faces.length === 8 && new Set(faces).size === 8 && faces.every((f) => TITLES.includes(f)), faces);
+const TITLES = ['احجب صندوقي', 'اسكت لاعباً', 'سؤال سري', 'تلميح', 'اقفل صندوقي', 'سؤال إضافي', 'تخمين آمن'];
+check('all 7 cards turn over, each once', faces.length === 7 && new Set(faces).size === 7 && faces.every((f) => TITLES.includes(f)), faces);
 await shot('cards-deck-turned');
 await A.call('item:hide', { itemId: 'cat' });
 await C.call('item:hide', { itemId: 'spoon' });
