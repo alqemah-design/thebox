@@ -8,7 +8,8 @@ import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import { moreThan } from '../../src/shared/arNumbers';
 import { countLabel, nounFor, type Noun } from '../../src/shared/countLabel';
 import type { SectionId } from '../../src/shared/types';
-import site from '../../site.config.json';
+import { activeSocial, socialLabel } from '../../src/shared/social';
+import { SOCIAL_ICONS } from './socialIcons';
 
 const STATS = __SITE_STATS__;
 const TOTAL_ITEMS = moreThan(STATS.totalItems);
@@ -260,27 +261,26 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
 
 /* ---------------- Footer ---------------- */
 
-const SOCIAL_NAMES: [RegExp, string][] = [
-  [/(^|\.)(x|twitter)\.com$/, 'إكس'],
-  [/(^|\.)instagram\.com$/, 'إنستغرام'],
-  [/(^|\.)tiktok\.com$/, 'تيك توك'],
-  [/(^|\.)snapchat\.com$/, 'سناب شات'],
-  [/(^|\.)(youtube\.com|youtu\.be)$/, 'يوتيوب'],
-  [/(^|\.)facebook\.com$/, 'فيسبوك'],
-  [/(^|\.)threads\.net$/, 'ثريدز'],
-  [/(^|\.)whatsapp\.com$/, 'واتساب'],
-  [/(^|\.)t\.me$/, 'تيليجرام'],
-];
-
-/** The game's own accounts (site.config.json sameAs), with a readable name. */
-export const SOCIAL_LINKS: { url: string; name: string }[] = (site.sameAs as string[]).flatMap((url) => {
-  try {
-    const host = new URL(url).hostname.replace(/^www\./, '');
-    return [{ url, name: SOCIAL_NAMES.find(([re]) => re.test(host))?.[1] ?? host }];
-  } catch {
-    return [];
-  }
-});
+/**
+ * The game's accounts (src/shared/social.ts) as a row of icons. They open in a new tab; inside the
+ * phone app Capacitor hands any address outside the app to the system, which opens the platform's
+ * app or the browser (not the app's own web view).
+ */
+function SocialRow() {
+  const accounts = activeSocial();
+  if (!accounts.length) return null;
+  return (
+    <ul className="footer-social" aria-label="حساباتنا">
+      {accounts.map((a) => (
+        <li key={a.id}>
+          <a href={a.url} target="_blank" rel="me noopener noreferrer" aria-label={socialLabel(a)} title={a.name}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d={SOCIAL_ICONS[a.id]} /></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const FOOTER_SECTION_NAMES: Record<SectionId, string> = {
   general: 'عشرين سؤال بالعربي',
@@ -312,11 +312,7 @@ export function SiteFooter() {
           {FOOTER_LINKS.map((l) => <li key={l.href}><a href={l.href}>{l.text}</a></li>)}
         </ul>
       </nav>
-      {SOCIAL_LINKS.length > 0 && (
-        <ul className="footer-social" aria-label="حساباتنا">
-          {SOCIAL_LINKS.map((l) => <li key={l.url}><a href={l.url} rel="me noopener" target="_blank">{l.name}</a></li>)}
-        </ul>
-      )}
+      <SocialRow />
       <p>📦 الصندوق · لعبة عائلية عربية</p>
     </footer>
   );
