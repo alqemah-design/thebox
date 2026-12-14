@@ -144,7 +144,8 @@ export type Ctx = Pick<
 /** Pictures by URL (null or missing: drawn without it). */
 export type Images = Record<string, CanvasImageSource | null | undefined>;
 
-export const LOGO_URL = '/brand/logo-256.webp';
+/** The white logo (box + name): the card is always on the game's purple. */
+export const LOGO_URL = '/brand/logo-horizontal-white-720.webp';
 export const chestUrl = (n: number) => `/chests/o${String(n).padStart(2, '0')}.webp`;
 
 /** Every picture the card may use. */
@@ -246,20 +247,10 @@ export function drawShareCard(ctx: Ctx, d: ShareCardData, images: Images) {
   glow(ctx, mid, 520, 700, '#4b2d8f', 0.8);
   glow(ctx, mid, 1500, 650, '#3a2470', 0.6);
 
-  // 1. Logo and name.
+  // 1. Logo and name: the white logo picture (720×280), or the name alone if it did not load.
   const logo = images[LOGO_URL];
-  const title = 'لعبة الصندوق';
-  ctx.font = `900 54px ${FONT}`;
-  const tw = ctx.measureText(title).width;
-  const logoSize = 96;
-  const groupW = tw + 22 + (logo ? logoSize : 0);
-  const right = mid + groupW / 2;
-  if (logo) ctx.drawImage(logo, right - logoSize, 105 - logoSize / 2, logoSize, logoSize);
-  ctx.fillStyle = C.text;
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.direction = 'rtl';
-  ctx.fillText(title, right - (logo ? logoSize + 22 : 0), 108, CARD_W - 120);
+  if (logo) ctx.drawImage(logo, mid - 200, 22, 400, (400 * 280) / 720);
+  else text(ctx, 'لعبة الصندوق', mid, 108, { size: 54, weight: 900, color: C.text, maxWidth: CARD_W - 120 });
 
   // 2. Gold badge.
   ctx.fillStyle = C.gold;

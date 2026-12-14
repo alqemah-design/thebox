@@ -10,6 +10,7 @@ import { countLabel, nounFor, type Noun } from '../../src/shared/countLabel';
 import type { SectionId } from '../../src/shared/types';
 import { activeSocial, socialLabel } from '../../src/shared/social';
 import { SOCIAL_ICONS } from './socialIcons';
+import { BrandBox } from './Brand';
 
 const STATS = __SITE_STATS__;
 const TOTAL_ITEMS = moreThan(STATS.totalItems);
@@ -35,16 +36,7 @@ export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: 
   return (
     <header className="hero">
       <SeasonRibbon />
-      <img
-        className="hero-logo"
-        src="/brand/logo-512.webp"
-        srcSet="/brand/logo-256.webp 256w, /brand/logo-400.webp 400w, /brand/logo-512.webp 512w"
-        sizes="220px"
-        alt="شعار لعبة الصندوق"
-        width={220}
-        height={220}
-        fetchPriority="high"
-      />
+      <BrandBox className="hero-logo" size={220} alt="شعار لعبة الصندوق" priority />
       <h1 className="hero-title">لعبة الصندوق: لعبة أسئلة وتخمين جماعية للعائلة والأصدقاء</h1>
       <p className="hero-tagline">
         الصندوق لعبة جماعية بالعربي تجمع العائلة والأصدقاء أونلاين: كل لاعب يخبّئ شيئاً في صندوقه، وبالدور تسألون
@@ -323,11 +315,11 @@ export function SiteFooter() {
 const TOUR_KEY = 'alsundooq:tour-seen';
 
 const SLIDES = [
-  { theme: 0, open: false, badge: '👋', title: 'أهلاً في الصندوق!', text: 'لعبة جماعية للعائلة والأصدقاء. كل واحد يلعب من جواله، وتقدرون تعرضونها على التلفزيون.' },
+  { theme: 0, open: false, brand: 'closed', badge: '👋', title: 'أهلاً في الصندوق!', text: 'لعبة جماعية للعائلة والأصدقاء. كل واحد يلعب من جواله، وتقدرون تعرضونها على التلفزيون.' },
   { theme: 1, open: false, badge: '🤫', title: 'خبّئ شيئاً', text: 'أول ما تبدأ الجولة، اكتب أي شيء (ملعقة، جمل، بنادول…) وخبّيه في صندوقك بدون ما يشوفه أحد.' },
   { theme: 2, open: false, badge: '❓', title: 'اسأل بكلامك', text: 'في دورك اكتب سؤالك مثل «هل يؤكل؟»، والإجابة تظهر فوق كل الصناديق: ✅ نعم، ❌ لا، 🤷 أحياناً.' },
   { theme: 3, open: true, badge: '🎯', title: 'خمّن واكشف', text: 'عرفت وش في صندوق أحدهم؟ اضغط على صندوقه وخمّن. الصح يكشف صندوقه، والخطأ يخسّرك دورك القادم.' },
-  { theme: 4, open: false, badge: '🏆', title: 'آخر صندوق يفوز', text: 'آخر لاعب صندوقه ما انكشف هو الفائز. وفي «تحدي الصندوق الواحد» يفوز أول من يخمّن الصندوق!' },
+  { theme: 4, open: false, brand: 'open', badge: '🏆', title: 'آخر صندوق يفوز', text: 'آخر لاعب صندوقه ما انكشف هو الفائز. وفي «تحدي الصندوق الواحد» يفوز أول من يخمّن الصندوق!' },
 ];
 
 export function shouldAutoShowTour(): boolean {
@@ -370,7 +362,7 @@ export function Tour({ onClose }: { onClose: () => void }) {
       <div className="tour-card">
         <button className="tour-skip" onClick={close}>تخطّي</button>
         <div className="tour-art" key={i}>
-          <GiftBox theme={s.theme} size={130} open={s.open} icon="🥄" />
+          {s.brand ? <BrandBox size={150} open={s.brand === 'open'} className="tour-logo" /> : <GiftBox theme={s.theme} size={130} open={s.open} icon="🥄" />}
           <span className="tour-badge" aria-hidden>{s.badge}</span>
         </div>
         <h2 id="tour-title">{s.title}</h2>

@@ -88,7 +88,7 @@ const organization = {
   name: 'لعبة الصندوق',
   alternateName: config.alternateName,
   url: SITE,
-  logo: { '@type': 'ImageObject', url: `${SITE}/brand/logo-512.webp`, width: 512, height: 512 },
+  logo: { '@type': 'ImageObject', url: `${SITE}/brand/box-closed-512.webp`, width: 512, height: 512 },
   ...(social.length ? { sameAs: social } : {}),
 };
 // Prices only once the owner has approved them in site.config.json: a lone «free» offer would be

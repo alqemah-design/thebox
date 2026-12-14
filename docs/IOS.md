@@ -26,11 +26,14 @@
 
 ### الأيقونة وشاشة البداية
 
-- **مصدرهما** `client/public/icons/icon-512.png` و`client/public/brand/logo-512.webp`.
-- **الأيقونة مكبّرة من ٥١٢ إلى ١٠٢٤ بكسل.** يُفضّل أن تضع مكانها أصل الشعار بدقة ١٠٢٤ في `assets/icon-only.png`، ثم تعيد التوليد:
+- **المصدر:** أصول الشعار في `assets/brand/` (الصندوق البنفسجي). الأمر `node scripts/make-brand.cjs` يصنع منها:
+  - `assets/icon-only.png`: أيقونة iOS بدقة ١٠٢٤، الصندوق المغلق على البنفسجي `#1d1438`، بلا شفافية ولا كتابة.
+  - `assets/icon-foreground.png` و`assets/icon-background.png`: أيقونة أندرويد المتكيّفة. الصندوق في الأمام داخل الدائرة الآمنة، والخلفية بنفسجية.
+  - `assets/splash.png`: شاشة البداية، وهي نفسها في الوضع الفاتح والداكن.
+- **ثم تولَّد ملفات التطبيقين** (بعد `npm run build`):
 
 ```bash
-npx @capacitor/assets generate --iconBackgroundColor '#1d1438' --splashBackgroundColor '#1d1438' --ios --android
+npx @capacitor/assets@3 generate --iconBackgroundColor '#1d1438' --splashBackgroundColor '#1d1438' --ios --android
 ```
 
 ## ما يختلف داخل التطبيق

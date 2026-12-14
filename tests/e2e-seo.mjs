@@ -26,7 +26,7 @@ const body = home.text.split('<body>')[1] ?? '';
 const h1s = [...body.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]);
 // The heading the owner chose: «لعبة الصندوق: لعبة أسئلة وتخمين جماعية للعائلة والأصدقاء» (text, not the logo).
 check('home: one text H1 about a group game (no picture inside)', h1s.length === 1 && !h1s[0].includes('<img') && h1s[0].includes('لعبة الصندوق') && h1s[0].includes('لعبة') && h1s[0].includes('جماعية'), h1s);
-check('home: the logo has its own alt text', body.includes('alt="شعار لعبة الصندوق"') && /srcset="\/brand\/logo-256\.webp 256w,[^"]*\/brand\/logo-512\.webp 512w" sizes="220px"/i.test(body));
+check('home: the logo has its own alt text', body.includes('alt="شعار لعبة الصندوق"') && /srcset="\/brand\/box-closed-128\.webp 128w,[^"]*\/brand\/box-closed-512\.webp 512w" sizes="220px"/i.test(body));
 const desc = home.text.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
 check(`home: description starts with the name, ${desc.length} characters (at most 160)`, desc.startsWith('لعبة الصندوق') && desc.length <= 160 && desc.length >= 120 && ['لعبة جماعية', 'العائلة والأصدقاء', 'من الجوال بدون تحميل'].every((t) => desc.includes(t)), desc);
 const visible = body.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ');
@@ -43,7 +43,7 @@ const blocks = [...home.text.matchAll(/<script type="application\/ld\+json">([\s
 const types = blocks.map((b) => b['@type']);
 check('home: structured data WebSite, Organization, WebApplication, FAQPage', ['WebSite', 'Organization', 'WebApplication', 'FAQPage'].every((t) => types.includes(t)), types);
 const org = blocks.find((b) => b['@type'] === 'Organization');
-check('home: Organization has name, alternate name, address and logo', org?.name === 'لعبة الصندوق' && org.alternateName === 'Albox' && org.url === 'https://albox.fun' && org.logo?.url === 'https://albox.fun/brand/logo-512.webp', org);
+check('home: Organization has name, alternate name, address and logo', org?.name === 'لعبة الصندوق' && org.alternateName === 'Albox' && org.url === 'https://albox.fun' && org.logo?.url === 'https://albox.fun/brand/box-closed-512.webp', org);
 // The game's accounts (src/shared/social.ts): in sameAs and as icons in the footer of every indexed page.
 const ACCOUNTS = ['https://www.tiktok.com/@alboxfun', 'https://x.com/alboxfun', 'https://www.youtube.com/@alboxfun', 'https://www.snapchat.com/add/alboxfun', 'https://www.instagram.com/alboxfun'];
 const socialOk = (html, where) => {
@@ -69,6 +69,11 @@ const favicon = await raw('/favicon.ico');
 check('/favicon.ico is there', favicon.status === 200, favicon.status);
 const font = await raw('/fonts/cairo-arabic.woff2');
 check('the Cairo font is served by the site', font.status === 200 && /font\/woff2|octet-stream/.test(font.type), [font.status, font.type]);
+const heading = await raw('/fonts/baloo-bhaijaan-2-arabic-700.woff2');
+check('the heading font (Baloo Bhaijaan 2, bold) is served by the site', heading.status === 200 && /font\/woff2|octet-stream/.test(heading.type), [heading.status, heading.type]);
+check('home: only the bold Arabic heading font is preloaded from Baloo Bhaijaan 2', (home.text.match(/rel="preload" as="font" href="\/fonts\/baloo[^"]*"/g) || []).join() === 'rel="preload" as="font" href="/fonts/baloo-bhaijaan-2-arabic-700.woff2"');
+const ofl = await raw('/fonts/OFL-Baloo-Bhaijaan-2.txt');
+check('the font licence (OFL) is next to the font', ofl.status === 200 && /SIL OPEN FONT LICENSE/i.test(ofl.text), ofl.status);
 const sitemap = await raw('/sitemap.xml');
 check('sitemap.xml: lists / and /privacy', sitemap.status === 200 && sitemap.text.includes('<loc>https://albox.fun/</loc>') && sitemap.text.includes('<loc>https://albox.fun/privacy</loc>'), sitemap.status);
 check('sitemap.xml: each page has a real date', [...sitemap.text.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].every((m) => /^20\d\d-\d\d-\d\d$/.test(m[1])));

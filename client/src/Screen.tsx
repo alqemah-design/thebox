@@ -17,6 +17,7 @@ import { syncSection, useContentVersion } from './contentSync';
 import { SeasonDecor, SeasonRibbon, setLook } from './look';
 import { HarmonyResults, TvHarmony, TvHarmonyLobby } from './Harmony';
 import { apiUrl, SITE_ORIGIN, siteHost } from './platform';
+import { BrandBox, ResultBox } from './Brand';
 
 type ScreenState = PublicState & { perks: Perks; serverNow: number };
 
@@ -102,7 +103,7 @@ export function PresenterScreen() {
       <main className="tv tv-start">
         <SeasonDecor />
         <SeasonRibbon />
-        <img className="tv-start-logo" src="/brand/logo-256.webp" alt="الصندوق" width={120} height={120} />
+        <BrandBox className="tv-start-logo" size={120} alt="الصندوق" priority />
         <h1>شاشة العرض</h1>
         <Pairing onLinked={watch} />
         {error && <p className="error-text" role="alert">{error}</p>}
@@ -134,7 +135,7 @@ export function PresenterScreen() {
       <SeasonDecor />
       <h1 className="sr-only">شاشة العرض، لعبة الصندوق</h1>
       <header className="tv-bar">
-        <div className="tv-brand"><img src="/brand/logo-256.webp" alt="" width={52} height={52} /> <strong>الصندوق</strong></div>
+        <div className="tv-brand"><BrandBox size={64} priority /> <strong>الصندوق</strong></div>
         <div className="tv-code">الكود <strong dir="ltr">{s.code}</strong></div>
         <div className="tv-tools">
           {s.deadline && <TvTimer deadline={s.deadline} readUntil={s.phase === 'guessing' ? s.guessFrom ?? null : null} offset={offset} />}
@@ -342,7 +343,7 @@ function TvResults({ s }: { s: ScreenState }) {
   return (
     <section className="tv-results">
       <div className="tv-winner">
-        <div className="logo">{winners.length ? '🏆' : '📦'}</div>
+        <ResultBox joy={winners.length > 0} />
         <h2 className="tv-title">
           {s.mode === 'challenge'
             ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={64} /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'

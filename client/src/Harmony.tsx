@@ -11,6 +11,7 @@ import { GiftBox } from './GiftBox';
 import { sounds } from './feedback';
 import { call } from './socket';
 import { countLabel } from '../../src/shared/countLabel';
+import { ResultBox } from './Brand';
 
 type Notify = (msg: string) => void;
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -339,7 +340,7 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
 
   return (
     <div className={`harmony-results ${tv ? 'on-tv' : ''}`}>
-      <div className="logo">{winners.length ? '🤝' : '📦'}</div>
+      <ResultBox joy={winners.length > 0} />
       <h2 className="center" data-testid="winner">
         {winners.length === 0
           ? 'ولا تطابق! كل واحد في عالم 😅'

@@ -2,6 +2,10 @@
    (Arabic, Latin) holding every weight from 400 to 800, so a page loads two font files at most. */
 @font-face { font-family: 'Cairo'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('/fonts/cairo-arabic.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
 @font-face { font-family: 'Cairo'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('/fonts/cairo-latin.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Headings and big buttons: Baloo Bhaijaan 2 (bold only; SIL Open Font License, see /fonts/OFL-Baloo-Bhaijaan-2.txt). Long text stays in Cairo.
+   Its Latin file covers only digits and Latin letters, so a space or a «:» in an Arabic heading does not download it (Cairo draws those). */
+@font-face { font-family: 'Baloo Bhaijaan 2'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/baloo-bhaijaan-2-arabic-700.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: 'Baloo Bhaijaan 2'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/baloo-bhaijaan-2-latin-700.woff2') format('woff2'); unicode-range: U+0030-0039,U+0041-005A,U+0061-007A; }
 
 :root {
   --bg: #1d1438;
@@ -113,6 +117,9 @@ button:disabled { cursor: default; }
 .muted { color: var(--muted); margin: 0; }
 .small { font-size: 0.85rem; }
 h1, h2, h3, h4 { margin: 0; }
+h1, h2, h3, .btn.primary, .btn.gold, .btn.big, .hero-cta, .brand-name, .tv-brand strong {
+  font-family: 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif; font-weight: 700;
+}
 h1 { font-size: 2.6rem; font-weight: 800; text-align: center; }
 h2 { font-size: 1.35rem; }
 h4 { margin: 10px 0 6px; color: var(--muted); font-weight: 600; }
@@ -345,6 +352,11 @@ input:focus { border-color: var(--accent); }
 .account-bar .quota.paid { background: var(--accent); color: #2a1600; }
 .account-bar .quota.empty { background: var(--no); }
 .logo.small { font-size: 2.6rem; animation: none; }
+/* The box picture at the top of the results: open when someone won, closed when nobody did. */
+.logo.logo-box { display: grid; place-items: center; font-size: 0; }
+.logo.logo-box img { width: 120px; height: auto; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.4)); }
+.logo.logo-box.joy img { animation: pop 0.45s ease-out; }
+@media (prefers-reduced-motion: reduce) { .logo.logo-box, .logo.logo-box img { animation: none; } }
 
 /* ---------- Audit fixes ---------- */
 .kick { border: 0; background: var(--bg2); color: var(--muted); width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; }
@@ -583,6 +595,7 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .tour-card p { margin: 0; line-height: 1.9; color: var(--text); min-height: 5.7em; }
 .tour-skip { position: absolute; top: 12px; inset-inline-end: 14px; background: none; border: 0; color: var(--muted); font-size: 0.9rem; }
 .tour-art { position: relative; animation: pop 0.35s ease-out; }
+.tour-logo { display: block; width: 150px; height: auto; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45)); }
 .tour-badge { position: absolute; bottom: 4px; inset-inline-start: -8px; font-size: 2.2rem; filter: drop-shadow(0 4px 8px #0008); animation: bob 2.4s ease-in-out infinite; }
 .tour-dots { display: flex; gap: 6px; }
 /* Each dot is a 28×28 touch target; the small dot is drawn inside it. */
@@ -810,7 +823,7 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .setup-logo { width: 56px; height: auto; }
 @media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } }
 .box-name .avatar-img, .tv-name .avatar-img { margin-inline-end: 2px; }
-.tv-brand img { border-radius: 12px; width: calc(52px * var(--fit, 1)); height: auto; }
+.tv-brand img { width: calc(64px * var(--fit, 1)); height: auto; }
 
 /* Lobby: change your character; taken ones are greyed out */
 .avatar-switch { background: var(--card); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
@@ -1201,7 +1214,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 }
 .offline-screen h2 { margin: 6px 0 0; font-size: 1.5rem; }
 .offline-screen p { margin: 0; max-width: 22rem; line-height: 1.8; opacity: .85; }
-.offline-screen img { border-radius: 28px; animation: pulse 2.4s ease-in-out infinite; }
+.offline-screen img { animation: pulse 2.4s ease-in-out infinite; }
 .offline-screen .btn { min-width: 220px; margin-top: 8px; }
 .account-links { flex-basis: 100%; font-size: 0.85rem; color: var(--muted); }
 .account-links a { color: inherit; }

@@ -23,6 +23,7 @@ import { call } from './socket';
 import { sectionLoaded, useContentVersion } from './contentSync';
 import { PLAYABLE_SECTIONS, SECTION_LABELS, sectionAccess } from '../../src/shared/sectionLabels';
 import { countLabel } from '../../src/shared/countLabel';
+import { ResultBox } from './Brand';
 
 export type State = PublicState & { serverNow: number };
 
@@ -985,7 +986,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
 
   return (
     <main className="screen">
-      <div className="logo">{winners.length ? '🏆' : '📦'}</div>
+      <ResultBox joy={winners.length > 0} />
       <h2 className="center" data-testid="winner">
         {s.mode === 'challenge'
           ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={34} /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'
