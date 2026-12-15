@@ -11,6 +11,9 @@
 // The players' chests (client/public/chests/c01–c12 closed, o01–o12 open) come from the masters in
 // assets/brand/chests/ (chest-<colour>-<closed|open>.webp, 512 px), in the order of CHESTS below: the
 // first players get the colours that are easiest to tell apart.
+//
+// The game modes' pictures (client/public/modes/<mode>-144/-288.webp, on the home page's «طرق اللعب»
+// cards and the lobby's mode choice) come from assets/brand/modes/<mode>.webp (768 px, already square).
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -189,6 +192,10 @@ const OG = [
 
   // The players' chests.
   for (const [i, colour] of CHESTS.entries()) await chestPair(page, colour, i + 1, path.join(PUB, 'chests'));
+
+  // The game modes' pictures.
+  fs.mkdirSync(path.join(PUB, 'modes'), { recursive: true });
+  for (const id of ['classic', 'challenge', 'harmony']) for (const s of [144, 288]) await squareWebp(page, `modes/${id}`, s, path.join(PUB, 'modes', `${id}-${s}.webp`), 0.8);
 
   // Browser and home-screen icons: the closed box, no text, on the game's purple.
   const icons = path.join(PUB, 'icons');

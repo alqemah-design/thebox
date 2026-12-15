@@ -23,7 +23,7 @@ import { call } from './socket';
 import { sectionLoaded, useContentVersion } from './contentSync';
 import { PLAYABLE_SECTIONS, SECTION_LABELS, sectionAccess } from '../../src/shared/sectionLabels';
 import { countLabel } from '../../src/shared/countLabel';
-import { ResultBox } from './Brand';
+import { ResultBox, modePic, modeSrcSet } from './Brand';
 
 export type State = PublicState & { serverNow: number };
 
@@ -1148,10 +1148,10 @@ function AvatarSwitcher({ s, notify }: { s: PublicState; notify: Notify }) {
 
 /* ---------------- Game mode picker (lobby) ---------------- */
 
-const MODES: { id: GameMode; icon: string; title: string; text: string }[] = [
-  { id: 'classic', icon: '🎁', title: 'الكلاسيكي', text: 'كل لاعب يخبّي شيئاً في صندوقه، وآخر صندوق ما انكشف يفوز' },
-  { id: 'challenge', icon: '📦', title: 'تحدي الصندوق الواحد', text: 'اللعبة تخبّي شيئاً عشوائياً في صندوق واحد، الكل يسأل بالدور، وأول من يخمّن صح يفوز. التخمين الخاطئ يخسّرك دورك القادم' },
-  { id: 'harmony', icon: '🤝', title: 'صناديق التناغم', text: 'صناديق بفئات (وجبة، لاعب، مدينة…) والكل يكتب أول ما يجي في باله. كم مرة بتتطابقون؟' },
+const MODES: { id: GameMode; title: string; text: string }[] = [
+  { id: 'classic', title: 'الكلاسيكي', text: 'كل لاعب يخبّي شيئاً في صندوقه، وآخر صندوق ما انكشف يفوز' },
+  { id: 'challenge', title: 'تحدي الصندوق الواحد', text: 'اللعبة تخبّي شيئاً عشوائياً في صندوق واحد، الكل يسأل بالدور، وأول من يخمّن صح يفوز. التخمين الخاطئ يخسّرك دورك القادم' },
+  { id: 'harmony', title: 'صناديق التناغم', text: 'صناديق بفئات (وجبة، لاعب، مدينة…) والكل يكتب أول ما يجي في باله. كم مرة بتتطابقون؟' },
 ];
 
 function ModePicker({ s, notify, packs = [], onLocked }: { s: PublicState; notify: Notify; packs?: string[]; onLocked?: (pack?: string) => void }) {
@@ -1181,7 +1181,10 @@ function ModePicker({ s, notify, packs = [], onLocked }: { s: PublicState; notif
             onClick={() => pick(m.id)}
             data-testid={`mode-${m.id}`}
           >
-            <span className="mode-icon">{m.icon}{locked && <span className="mode-lock" aria-hidden="true">🔒</span>}</span>
+            <span className="section-art mode-art">
+              <img src={modePic(m.id, 288)} srcSet={modeSrcSet(m.id)} sizes="104px" alt="" width={104} height={104} decoding="async" />
+              {locked && <span className="section-lock" aria-hidden="true">🔒</span>}
+            </span>
             <strong>{m.title}{locked && <span className="sr-only"> (مقفل)</span>}</strong>
             <small>{locked ? 'للمشتركين 🔒' : m.text}</small>
           </button>

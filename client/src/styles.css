@@ -488,7 +488,6 @@ input:focus { border-color: var(--accent); }
 .mode.on { border-color: var(--accent); background: var(--card2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
 .mode:disabled { opacity: 1; }
 .mode:disabled:not(.on) { opacity: 0.55; }
-.mode-icon { font-size: 1.8rem; }
 .modes .muted { grid-column: 1 / -1; }
 .sections .mode { padding: 8px 8px 12px; }
 .sections .mode:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
@@ -571,6 +570,8 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .section-card a { height: 100%; box-sizing: border-box; background: var(--card); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: inherit; text-decoration: none; border: 1px solid transparent; transition: border-color 0.2s, transform 0.2s; }
 .section-card a:hover { border-color: var(--accent); transform: translateY(-2px); }
 .section-card img { width: 72px; height: 72px; border-radius: 16px; }
+/* «طرق اللعب»: each mode's picture (its name is on the ribbon, and again in the heading below). */
+.mode-card .mode-pic { display: block; width: 140px; height: 140px; margin-inline: auto; align-self: center; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.2)); }
 .section-card h3 { font-size: 1.05rem; margin: 4px 0 0; }
 .section-count { color: var(--accent-ink); font-size: 0.85rem; font-weight: 600; }
 .section-card p { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
@@ -1124,8 +1125,6 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 
 /* ---------------- «🤝 صناديق التناغم» ---------------- */
 .modes.three .mode:last-of-type { grid-column: 1 / -1; }
-.mode.locked .mode-icon { position: relative; }
-.mode-lock { position: absolute; inset-inline-end: -14px; top: -6px; font-size: 0.9rem; }
 .harmony-setup { background: var(--card); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .harmony-setup h3 { text-align: center; font-size: 1.05rem; }
 .harmony-count { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }

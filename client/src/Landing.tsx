@@ -10,7 +10,7 @@ import type { SectionId } from '../../src/shared/types';
 import { MAX_PLAYERS } from '../../src/shared/gameEngine';
 import { activeSocial, socialLabel } from '../../src/shared/social';
 import { SOCIAL_ICONS } from './socialIcons';
-import { BrandBox } from './Brand';
+import { BrandBox, modePic, modeSrcSet } from './Brand';
 
 const STATS = __SITE_STATS__;
 /** «أكثر من 1300 شيء»، «أكثر من 900 سؤال». */
@@ -85,15 +85,15 @@ const STEPS = [
 
 const MODES = [
   {
-    icon: '🎁', title: 'الكلاسيكي', link: PAGES.howToPlay, linkText: 'طريقة لعب الكلاسيكي بالتفصيل',
+    id: 'classic', title: 'الكلاسيكي', link: PAGES.howToPlay, linkText: 'طريقة لعب الكلاسيكي بالتفصيل',
     text: 'كل واحد يخبّي شيئاً في صندوقه، والكل يحاول يكشف صناديق الباقين بالأسئلة والتخمين. الصندوق اللي ينكشف يطلع صاحبه، وآخر صندوق ما انكشف يفوز. الأنسب للجمعات الكبيرة.',
   },
   {
-    icon: '📦', title: 'تحدي الصندوق الواحد', link: `${PAGES.howToPlay}#challenge`, linkText: 'قواعد تحدي الصندوق الواحد',
+    id: 'challenge', title: 'تحدي الصندوق الواحد', link: `${PAGES.howToPlay}#challenge`, linkText: 'قواعد تحدي الصندوق الواحد',
     text: 'اللعبة تخبّي شيئاً عشوائياً في صندوق واحد، والكل يسأل بالدور. أول من يخمّن صح يفوز، والتخمين الغلط يخسّرك دورك الجاي. سريع وممتع حتى للاعبَين فقط.',
   },
   {
-    icon: '🤝', title: 'صناديق التناغم', link: PAGES.harmony, linkText: 'تعرّف على صناديق التناغم',
+    id: 'harmony', title: 'صناديق التناغم', link: PAGES.harmony, linkText: 'تعرّف على صناديق التناغم',
     text: `صناديق بفئات مثل «وجبة» و«لاعب» و«مدينة»، والكل يكتب أول شيء يجي في باله بنفس الوقت. كل ما تطابقت إجاباتكم زادت نقاطكم، وفي النهاية تعرفون مين أكثر اثنين أفكارهم متشابهة. فيها ${countLabel(STATS.harmonyCategories, 'فئة')}.`,
   },
 ];
@@ -172,7 +172,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
         <div className="mode-cards">
           {MODES.map((m) => (
             <div key={m.title} className="mode-card">
-              <span className="mode-icon" aria-hidden>{m.icon}</span>
+              <img className="mode-pic" src={modePic(m.id, 288)} srcSet={modeSrcSet(m.id)} sizes="140px" alt="" width={140} height={140} loading="lazy" decoding="async" />
               <h3>{m.title}</h3>
               <p>{m.text}</p>
               <a href={m.link}>{m.linkText} ←</a>

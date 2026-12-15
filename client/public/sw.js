@@ -48,8 +48,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Logo, avatar and section pictures: from cache at once, refreshed in the background (so a new design arrives).
-  if (url.pathname.startsWith('/avatars/') || url.pathname.startsWith('/brand/') || url.pathname.startsWith('/chests/') || url.pathname.startsWith('/sections/')) {
+  // Logo, avatar, section and game-mode pictures: from cache at once, refreshed in the background (so a new design arrives).
+  if (url.pathname.startsWith('/avatars/') || url.pathname.startsWith('/brand/') || url.pathname.startsWith('/chests/') || url.pathname.startsWith('/sections/') || url.pathname.startsWith('/modes/')) {
     event.respondWith(
       caches.open(CACHE).then((c) => c.match(req).then((hit) => {
         const fresh = fetch(req).then((res) => {
