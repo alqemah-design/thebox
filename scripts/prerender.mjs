@@ -6,6 +6,8 @@
 //   /admin), marked noindex, so they neither show the landing page for a moment nor get indexed.
 // - /privacy and /contact get their own title and description (their text is in the HTML; the
 //   contact form's button waits for the app, which sends the message).
+// - /pricing (the subscription page) is written with the default settings; in the browser it is
+//   redrawn with the owner's current ones (client/src/Pricing.tsx).
 // - The guide pages (client/src/InfoPages.tsx: /how-to-play, /sections/…, /free-play, /harmony,
 //   /tv-guide, /about) are written as plain pages with their own title, description, preview
 //   picture and breadcrumb, without the game's script.
@@ -35,6 +37,7 @@ let landing;
 let other;
 let info;
 let social;
+let pricing;
 try {
   const { LandingHero, LandingSections, FAQ } = await vite.ssrLoadModule('/src/Landing.tsx');
   social = (await vite.ssrLoadModule(fileURLToPath(new URL('../src/shared/social.ts', import.meta.url)))).activeSocial().map((a) => a.url);
@@ -42,6 +45,18 @@ try {
   const { PrivacyPage } = await vite.ssrLoadModule('/src/Privacy.tsx');
   const { NotFoundPage } = await vite.ssrLoadModule('/src/NotFound.tsx');
   const { ContactPage } = await vite.ssrLoadModule('/src/Contact.tsx');
+  // The subscription page with the default settings; the browser redraws it with the owner's own.
+  const { PricingView, PRICING_TITLE, PRICING_DESC } = await vite.ssrLoadModule('/src/Pricing.tsx');
+  const { DEFAULTS, publicTiers, packOnSale } = await vite.ssrLoadModule(fileURLToPath(new URL('../src/server/settingsCore.ts', import.meta.url)));
+  const { publicOffer } = await vite.ssrLoadModule(fileURLToPath(new URL('../src/server/plans.ts', import.meta.url)));
+  const { sectionPlayable } = await vite.ssrLoadModule(fileURLToPath(new URL('../src/shared/content.ts', import.meta.url)));
+  const { MAX_PLAYERS } = await vite.ssrLoadModule(fileURLToPath(new URL('../src/shared/gameEngine.ts', import.meta.url)));
+  const offer = publicOffer(DEFAULTS);
+  pricing = {
+    title: PRICING_TITLE,
+    desc: PRICING_DESC,
+    markup: renderToStaticMarkup(h(PricingView, { tiers: publicTiers(DEFAULTS, sectionPlayable, MAX_PLAYERS), offer: { ...offer, packs: offer.packs.filter((x) => packOnSale(DEFAULTS, x.section)) } })),
+  };
   other = {
     privacy: renderToStaticMarkup(h(PrivacyPage)),
     notFound: renderToStaticMarkup(h(NotFoundPage)),
@@ -169,6 +184,24 @@ write('404.html', page(shell, { title: 'الصفحة غير موجودة · ال
 // without the game's script (their links lead into the game), so nothing replaces them and the
 // browser downloads only the stylesheet, the font and the pictures.
 const setMeta = (html, attr, key, value) => html.replace(new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`), `$1${esc(value)}$2`);
+let pricingHtml = page(shell, {
+  title: pricing.title,
+  desc: pricing.desc,
+  path: '/pricing',
+  ld: [organization, {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'الاشتراك', item: `${SITE}/pricing` },
+    ],
+  }].map(jsonld).join('\n    '),
+}).replace('<div id="root"></div>', `<div id="root">${pricing.markup}</div>`);
+// Its own link preview text (the home page's picture).
+for (const [attr, key, value] of [['property', 'og:title', pricing.title], ['property', 'og:description', pricing.desc], ['name', 'twitter:title', pricing.title], ['name', 'twitter:description', pricing.desc]]) {
+  pricingHtml = setMeta(pricingHtml, attr, key, value);
+}
+write('pricing.html', pricingHtml);
 for (const p of info) {
   const crumbs = {
     '@context': 'https://schema.org',
@@ -225,6 +258,7 @@ const lastChange = (files) => {
 const sitemap = [
   { path: '/', files: ['client/src/Landing.tsx', 'client/index.html', 'content'], freq: 'weekly', priority: '1.0' },
   ...info.map((p) => ({ path: p.path, files: p.files, freq: 'monthly', priority: p.path.startsWith('/sections/') ? '0.7' : '0.8' })),
+  { path: '/pricing', files: ['client/src/Pricing.tsx', 'src/shared/pricing.ts'], freq: 'monthly', priority: '0.6' },
   { path: '/contact', files: ['client/src/Contact.tsx'], freq: 'yearly', priority: '0.3' },
   { path: '/privacy', files: ['client/src/Privacy.tsx'], freq: 'monthly', priority: '0.3' },
 ];
@@ -233,4 +267,4 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${sitemap.map((u) => `  <url><loc>${SITE}${u.path}</loc><lastmod>${lastChange(u.files)}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`).join('\n')}
 </urlset>
 `);
-console.log(`prerender: / (${Math.round(landing.markup.length / 1024)} KB of landing HTML, ${landing.faq.length} FAQ), /admin /setup /tv /privacy /contact, ${info.length} guide pages, sitemap.xml`);
+console.log(`prerender: / (${Math.round(landing.markup.length / 1024)} KB of landing HTML, ${landing.faq.length} FAQ), /admin /setup /tv /privacy /contact /pricing, ${info.length} guide pages, sitemap.xml`);

@@ -43,11 +43,13 @@ export function storeOptions(config: AppConfig | null, owned: string[] = []): Op
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function StorePaywall({ config, onClose, exhausted = true, pack, signedIn = true, owned = [], onBought }: {
+export function StorePaywall({ config, onClose, exhausted = true, pack, plan, signedIn = true, owned = [], onBought }: {
   config: AppConfig | null;
   onClose?: () => void;
   exhausted?: boolean;
   pack?: string;
+  /** Opened from the subscription page: that plan first. */
+  plan?: string;
   signedIn?: boolean;
   owned?: string[];
   onBought?: (a: AccountView, message: string) => void;
@@ -55,7 +57,7 @@ export function StorePaywall({ config, onClose, exhausted = true, pack, signedIn
   const key = storeKey(config);
   const options = storeOptions(config, owned);
   const [products, setProducts] = useState<StoreProducts | null>(null);
-  const [choice, setChoice] = useState<string>(() => (options.find((o) => o.kind === 'pack' && o.item === pack) ?? options.find((o) => o.item === 'month') ?? options[0])?.productId ?? '');
+  const [choice, setChoice] = useState<string>(() => (options.find((o) => o.kind === 'pack' && o.item === pack) ?? options.find((o) => o.kind === 'plan' && o.item === plan) ?? options.find((o) => o.item === 'month') ?? options[0])?.productId ?? '');
   const [busy, setBusy] = useState<'' | 'loading' | 'buying' | 'restoring'>('');
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');

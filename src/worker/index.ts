@@ -4,7 +4,10 @@ import { activeSeason } from '../shared/look';
 import { AccountError, type AccountView } from '../server/accountsCore';
 import { discounted, priceText } from '../server/plans';
 import { PaymentError } from '../server/payments/providers';
-import { SettingsError, packOnSale, validate } from '../server/settingsCore';
+import { SettingsError, packOnSale, publicTiers, validate } from '../server/settingsCore';
+import { sectionPlayable } from '../shared/content';
+import { MAX_PLAYERS } from '../shared/gameEngine';
+import type { SectionId } from '../shared/types';
 import { Payments } from '../server/payments/service';
 import { createSession, handleAdmin } from './admin';
 import { appleAppSiteAssociation, assetLinks, forgetAtRevenueCat, isAppOrigin, onRevenueCatWebhook, preflight, syncPurchases, withCors } from './app';
@@ -306,6 +309,8 @@ const worker = {
                 maintenance: st.maintenance,
                 checkout: pay.enabled(),
                 offer: (({ packs, ...o }) => ({ ...o, packs: packs.filter((x) => packOnSale(st, x.section)) }))(publicOffer(st)),
+                /** Free against subscriber, for the subscription page (/pricing). */
+                tiers: publicTiers(st, (id) => sectionPlayable(id as SectionId), MAX_PLAYERS),
                 look: { season: activeSeason(st), tvMode: st.tvMode ?? 'dark' },
                 /** The phone app's in-app purchases (RevenueCat public keys; empty until set in the panel). */
                 store: { apple: st.iapAppleKey ?? '', google: st.iapGoogleKey ?? '' },

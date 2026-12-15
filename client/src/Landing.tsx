@@ -29,6 +29,7 @@ export const PAGES = {
   about: '/about',
   privacy: '/privacy',
   contact: '/contact',
+  pricing: '/pricing',
 } as const;
 
 /** The TV links, the same words on every page: the action opens /tv, the guide explains how. */
@@ -298,6 +299,7 @@ const FOOTER_LINKS: { href: string; text: string }[] = [
   ...SECTION_ORDER.map((id) => ({ href: sectionPage(id), text: FOOTER_SECTION_NAMES[id] })),
   { href: PAGES.harmony, text: 'صناديق التناغم' },
   { href: PAGES.tvGuide, text: TV_GUIDE },
+  { href: PAGES.pricing, text: 'الاشتراك' },
   { href: PAGES.about, text: 'عن الصندوق' },
   { href: PAGES.contact, text: 'راسلنا' },
   { href: PAGES.privacy, text: 'الخصوصية والشروط' },

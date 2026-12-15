@@ -36,6 +36,9 @@
 /contact
   Cache-Control: no-cache
 
+/pricing
+  Cache-Control: no-cache
+
 /how-to-play
   Cache-Control: no-cache
 

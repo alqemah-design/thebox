@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './socket';
 import type { Look } from '../../src/shared/look';
+import type { PublicTiers } from '../../src/shared/pricing';
 import { setLook } from './look';
 import { backup, isApp, isNative, platform } from './platform';
 
@@ -20,6 +21,8 @@ export interface AppConfig {
   look?: Look;
   /** The phone app's in-app purchases: RevenueCat's public key for each store ('' = not set up). */
   store?: StoreIds;
+  /** Free against subscriber, for the subscription page (/pricing). */
+  tiers?: PublicTiers;
 }
 /** The RevenueCat key of this phone's store, or '' (in-app purchases not set up yet). */
 export const storeKey = (config: AppConfig | null) => config?.store?.[platform === 'ios' ? 'apple' : 'google'] ?? '';

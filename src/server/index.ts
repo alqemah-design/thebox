@@ -26,6 +26,7 @@ import { PaymentError } from './payments/providers';
 import { OrderStore } from './payments/fileStore';
 import { Payments } from './payments/service';
 import { SettingsStore, harmonyPool } from './settings';
+import { publicTiers } from './settingsCore';
 import { getRoom, newCode, newId, newToken, rooms, sweepRooms, type Room } from './rooms';
 import { GUIDE_PATHS } from '../shared/guidePages';
 import { countLabel } from '../shared/countLabel';
@@ -69,6 +70,8 @@ const publicConfig = () => {
     /** Online checkout is ready (provider, key and price set). */
     checkout: payments.enabled(),
     look: { season: activeSeason(s), tvMode: s.tvMode },
+    /** Free against subscriber for /pricing: this server has the general section, free play and no power cards. */
+    tiers: { ...publicTiers(s, () => false, engine.MAX_PLAYERS), cards: null },
   };
 };
 const mailer = createMailer(config.mailer);
@@ -165,7 +168,7 @@ if (PROD) {
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
   // The pages (as Cloudflare serves them: /admin → admin.html), and a real 404 for anything else.
   const pages: Record<string, string> = {
-    '/': 'index.html', '/admin': 'admin.html', '/setup': 'setup.html', '/tv': 'tv.html', '/privacy': 'privacy.html', '/contact': 'contact.html',
+    '/': 'index.html', '/admin': 'admin.html', '/setup': 'setup.html', '/tv': 'tv.html', '/privacy': 'privacy.html', '/contact': 'contact.html', '/pricing': 'pricing.html',
     ...Object.fromEntries(GUIDE_PATHS.map((p) => [p, `${p.slice(1)}.html`])),
   };
   app.get('*', (req, res) => {
