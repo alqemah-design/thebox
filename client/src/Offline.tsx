@@ -2,6 +2,7 @@
 // (The website never shows it: a browser with no internet cannot open the site in the first place.)
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { apiUrl, isNative } from './platform';
+import { BOX_CLOSED_URL } from './Brand';
 
 const CHECK_MS = 6000;
 
@@ -55,7 +56,7 @@ export function Offline({ children }: { children: ReactNode }) {
       {children}
       {state !== 'ok' && (
         <div className="offline-screen" role="alertdialog" aria-labelledby="offline-title" data-testid="offline">
-          <img src="/brand/logo-256.webp" alt="" width={120} height={120} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+          <img src={BOX_CLOSED_URL} alt="" width={120} height={120} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
           <h2 id="offline-title">ما فيه اتصال بالإنترنت</h2>
           <p>الصندوق يحتاج الإنترنت ليجمعك بأصدقائك. تأكد من الواي فاي أو بيانات الجوال، ثم حاول مرة أخرى.</p>
           <button className="btn primary" onClick={() => check()} disabled={state === 'checking'} data-testid="offline-retry">

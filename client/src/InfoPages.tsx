@@ -21,6 +21,7 @@ import { countLabel, roundCountLabel, type Noun } from '../../src/shared/countLa
 import type { SectionId } from '../../src/shared/types';
 import { PAGES, SiteFooter, TV_ACTION, TV_GUIDE, sectionPage } from './Landing';
 import site from '../../site.config.json';
+import { BrandBox } from './Brand';
 
 export { GUIDE_PATHS } from '../../src/shared/guidePages';
 
@@ -922,8 +923,8 @@ export function InfoPageView({ page }: { page: InfoPage }) {
       <main className="info-page">
         <header className="info-head">
           <a className="info-brand" href="/">
-            <img src="/brand/logo-256.webp" alt="شعار لعبة الصندوق" width={56} height={56} />
-            <span>الصندوق</span>
+            <BrandBox size={56} alt="شعار لعبة الصندوق" priority />
+            <span>لعبة الصندوق</span>
           </a>
         </header>
         <nav className="crumbs" aria-label="مسار الصفحة">

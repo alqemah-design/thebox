@@ -17,6 +17,7 @@ import { UpdateBanner } from './update';
 import { ModeButton, SeasonDecor, SeasonRibbon, setLook } from './look';
 import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import { countLabel } from '../../src/shared/countLabel';
+import { BrandBox } from './Brand';
 
 type State = PublicState & { serverNow: number };
 
@@ -281,7 +282,7 @@ function Home({ notify }: { notify: Notify }) {
         <header className="invite-head">
           <h1 className="sr-only">دعوة للعب في الصندوق</h1>
           <SeasonRibbon />
-          <img className="brand-logo" src="/brand/logo-256.webp" alt="الصندوق" width={150} height={150} />
+          <BrandBox className="brand-logo" size={150} alt="الصندوق" priority />
           <p className="muted">أنت مدعو للعب! اكتب اسمك واضغط «دخول».</p>
         </header>
       ) : (

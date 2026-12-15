@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { TOKEN_KEY } from './adminToken';
 import { countLabel } from '../../src/shared/countLabel';
+import { BrandBox } from './Brand';
 
 interface Status {
   ok: boolean;
@@ -242,7 +243,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="setup" dir="rtl">
       <header className="setup-head">
-        <img className="setup-logo" src="/brand/logo-256.webp" alt="" width={56} height={56} />
+        <BrandBox className="setup-logo" size={56} priority />
         <h1>تثبيت الصندوق</h1>
       </header>
       <div className="panel">{children}</div>

@@ -1,8 +1,8 @@
 // Service worker: makes the game installable and opens instantly from the home screen.
 // Pages are fetched fresh when online (so updates arrive at once) and from cache when offline.
 // Game traffic (socket.io) and the admin API are never cached.
-const CACHE = 'alsundooq-v4';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/brand/logo-512.webp'];
+const CACHE = 'alsundooq-v5';
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/brand/box-closed-512.webp'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
