@@ -77,9 +77,9 @@ check('after the question, «guess» and «pass» are right there at the top (no
 check('both buttons are there', (await actions.getByRole('button', { name: '🎯 خمّن صندوق' }).count()) === 1 && (await actions.getByRole('button', { name: '⏭️ مرّر الدور' }).count()) === 1);
 await shot(page, 'turn-actions');
 
-// «Guess a box»: pick the box, then type (no suggestions).
+// «Guess a box»: only one box left, so it is picked straight away; then type (no suggestions).
 await actions.getByRole('button', { name: '🎯 خمّن صندوق' }).click();
-await page.getByRole('group', { name: 'أي صندوق تخمّن؟' }).getByRole('button', { name: /أحمد/ }).click();
+check('one box to guess: picked straight away', (await page.getByRole('group', { name: 'أي صندوق تخمّن؟' }).count()) === 0 && /أحمد/.test(await page.getByTestId('guess-target').textContent()));
 await page.getByText('ماذا يوجد في صندوق').waitFor();
 await page.getByLabel('اكتب تخمينك…').fill('جسر');
 await page.getByText('لم نجده بهذا الاسم').waitFor();

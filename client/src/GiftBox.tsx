@@ -64,11 +64,11 @@ export function GiftBox({ theme, open = false, icon, shake = false, tag, size = 
 
       {tag && (
         <g className="gift-tag">
-          {avatarUrl(tag) ? (
+          {avatarUrl(tag) ? ( // the small still copy: the tag is a few dozen pixels, on the TV too
             <>
               <clipPath id={`tag-${id}`}><circle cx="26" cy="92" r="17" /></clipPath>
               <circle cx="26" cy="92" r="19" fill="#fff8ec" />
-              <image href={avatarUrl(tag)} x="9" y="75" width="34" height="34" clipPath={`url(#tag-${id})`}>
+              <image href={avatarUrl(tag, { small: true })} x="9" y="75" width="34" height="34" clipPath={`url(#tag-${id})`}>
                 <title>{avatarLabel(tag)}</title>
               </image>
             </>

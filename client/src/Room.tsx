@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel, enabledItems, enabledQuestions } from '../../src/shared/content';
 import { BOT_HUMANS_LIMIT, BOT_MAX, FREE_ITEM_MAX, FREE_QUESTION_MAX, MAX_PLAYERS, MIN_PLAYERS, MYSTERY_ID, askedAttrs } from '../../src/shared/gameEngine';
-import { ITEM_EXACT_SCORE, matchItems } from '../../src/shared/matcher';
+import { ITEM_EXACT_SCORE, matchItems, suggestItems } from '../../src/shared/matcher';
 import { AVATARS, REACTIONS } from '../../src/shared/sanitize';
 import { avatarLabel, avatarText } from '../../src/shared/avatars';
 import { Avatar, AvatarChoice } from './Avatar';
@@ -84,6 +84,7 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
   const online = s.players.filter((p) => p.connected);
   const readyCount = online.filter((p) => p.ready).length;
   const allReady = readyCount === online.length;
+  const botCount = s.players.filter((p) => p.bot).length;
   const enough = online.length >= MIN_PLAYERS;
   const kick = async (id: string, name: string, bot?: boolean) => {
     if (!bot && !confirm(`إخراج ${name} من الغرفة؟`)) return;
@@ -141,14 +142,15 @@ function Lobby({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLeave
       </div>
 
       <div className="lobby-head">
-        <span>اللاعبون ({s.players.filter((p) => !p.bot).length}/{s.perks?.maxPlayers ?? MAX_PLAYERS})</span>
+        {/* Everyone in the room, the computer players too (one leaves when a person needs the seat). */}
+        <span data-testid="player-count">اللاعبون ({s.players.length}/{s.perks?.maxPlayers ?? MAX_PLAYERS}){botCount > 0 && `، منهم ${botCount === 1 ? 'روبوت' : countLabel(botCount, 'روبوت')}`}</span>
         <span className={`ready-count ${allReady ? 'all' : ''}`} data-testid="ready-count">جاهز {readyCount} من {online.length}</span>
       </div>
       <ul className="player-list">
         {s.players.map((p, i) => (
           <li key={p.id} className={`${p.connected ? '' : 'offline'} ${p.bot ? 'bot' : ''}`} data-testid={p.bot ? 'bot-player' : undefined}>
             <GiftBox theme={i} size={40} />
-            <span className="avatar-sm"><Avatar a={p.avatar} size={42} /></span>
+            <span className="avatar-sm"><Avatar a={p.avatar} size={42} moving /></span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.id === s.hostId && <span className="tag">المضيف</span>}
             <span className={`status ${p.ready && p.connected ? 'ready' : ''}`}>
@@ -259,6 +261,7 @@ function ItemPicker({ onPick, placeholder, actionLabel, section, suggest = true 
   const cv = useContentVersion();
   const results = useMemo(() => matchItems(text, enabledItems(section)), [text, cv, section]);
   const exact = results[0] && results[0].score >= ITEM_EXACT_SCORE ? results[0].value : null;
+  const close = useMemo(() => (exact || !suggest ? [] : suggestItems(results)), [results, exact, suggest]);
   const categories = useMemo(() => [...new Set(enabledItems(section).map((i) => i.category))], [cv, section]);
 
   return (
@@ -268,13 +271,15 @@ function ItemPicker({ onPick, placeholder, actionLabel, section, suggest = true 
         <>
           {exact ? (
             <p className="hint">وجدناه 👇</p>
-          ) : suggest ? (
+          ) : close.length ? (
             <p className="hint">ليس في القائمة بهذا الاسم. هل تقصد أحد هذه؟</p>
+          ) : suggest ? (
+            <p className="hint" data-testid="no-match">لم نجده بهذا الاسم: اكتبه بطريقة أخرى، أو تصفّح القائمة</p>
           ) : (
             <p className="hint">لم نجده بهذا الاسم: اكتبه كاملاً أو بطريقة أخرى</p>
           )}
           <div className="choices">
-            {(exact ? [exact] : suggest ? results.map((r) => r.value) : []).map((item) => (
+            {(exact ? [exact] : close).map((item) => (
               <button key={item.id} className={`choice ${exact ? 'big' : ''}`} onClick={() => onPick(item, text)}>
                 <span className="icon">{item.icon}</span> {item.name}
                 {exact && <span className="action">{actionLabel}</span>}
@@ -852,6 +857,14 @@ function GuessPanel({ s, target, setTarget, canGuess, notify }: {
   const [choosing, setChoosing] = useState(false);
   const targetPlayer = s.players.find((p) => p.id === target);
   const boxes = s.players.filter(canGuess);
+  // «Guess»: with one box left to guess, it is that one (no «which box?» step).
+  const onGuess = () => {
+    if (choosing || targetPlayer) {
+      setChoosing(false);
+      setTarget(null);
+    } else if (boxes.length === 1) setTarget(boxes[0].id);
+    else setChoosing(true);
+  };
   const submit = async (item: Item, typed: string) => {
     if (!target) return;
     const res = await call<{ correct: boolean }>('guess:submit', { targetId: target, itemId: item.id, typed });
@@ -867,7 +880,7 @@ function GuessPanel({ s, target, setTarget, canGuess, notify }: {
 
   return (
     <div className="panel turn-panel">
-      <TurnActions guessLabel="🎯 خمّن صندوق" guessing={choosing || !!targetPlayer} onGuess={() => { setChoosing((c) => !c); setTarget(null); }} notify={notify} />
+      <TurnActions guessLabel="🎯 خمّن صندوق" guessing={choosing || !!targetPlayer} onGuess={onGuess} notify={notify} />
       {choosing && !targetPlayer && (
         <div className="guess-targets" role="group" aria-label="أي صندوق تخمّن؟">
           <span className="small muted">أي صندوق؟</span>
@@ -881,7 +894,7 @@ function GuessPanel({ s, target, setTarget, canGuess, notify }: {
       )}
       {targetPlayer && (
         <>
-          <p className="hint">ماذا يوجد في صندوق <Avatar a={targetPlayer.avatar} /> {targetPlayer.name}؟ <button className="link" onClick={() => { setTarget(null); setChoosing(true); }}>غيّر الصندوق</button></p>
+          <p className="hint" data-testid="guess-target">ماذا يوجد في صندوق <Avatar a={targetPlayer.avatar} /> {targetPlayer.name}؟ {boxes.length > 1 && <button className="link" onClick={() => { setTarget(null); setChoosing(true); }}>غيّر الصندوق</button>}</p>
           {s.section === 'free' ? (
             <FreeGuessField onGuess={submitFree} key={target} />
           ) : (
@@ -988,8 +1001,8 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
       <div className="logo">{winners.length ? '🏆' : '📦'}</div>
       <h2 className="center" data-testid="winner">
         {s.mode === 'challenge'
-          ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={34} /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'
-          : winners.length === 1 ? <>الفائز: <Avatar a={winners[0].avatar} size={34} /> {winners[0].name}</> : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
+          ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={34} moving /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'
+          : winners.length === 1 ? <>الفائز: <Avatar a={winners[0].avatar} size={34} moving /> {winners[0].name}</> : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
       </h2>
       <p className="muted center small">الجولة رقم {s.series.gamesPlayed} في هذه الغرفة · {s.mode === 'challenge' ? 'تحدي الصندوق الواحد' : s.section === 'free' ? 'اللعب الحر ✍️' : 'الكلاسيكي'}</p>
 
@@ -1108,7 +1121,7 @@ function AvatarSwitcher({ s, notify }: { s: PublicState; notify: Notify }) {
   return (
     <details className="avatar-switch" data-testid="avatar-switch">
       <summary>
-        <Avatar a={me.avatar} size={40} alive /> شخصيتك: <strong>{avatarLabel(me.avatar)}</strong> <span className="muted small">(غيّرها)</span>
+        <Avatar a={me.avatar} size={40} alive moving /> شخصيتك: <strong>{avatarLabel(me.avatar)}</strong> <span className="muted small">(غيّرها)</span>
       </summary>
       <div className="avatars">
         {AVATARS.map((a) => {
@@ -1282,7 +1295,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
       <ol className="turn-order" aria-label="ترتيب الأدوار">
         {order.map((p, i) => (
           <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
-            <span className="avatar-sm"><Avatar a={p.avatar} size={42} /></span>
+            <span className="avatar-sm"><Avatar a={p.avatar} size={42} moving /></span>
             <span>{p.name}{p.id === s.you && ' (أنت)'}</span>
             {p.skipNext && <small>يخسر دوره</small>}
           </li>

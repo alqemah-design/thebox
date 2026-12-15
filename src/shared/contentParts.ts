@@ -75,7 +75,7 @@ export const packSections = (pack: Pick<ContentPack, 'items'>): string[] => [...
 export function packToParts(pack: ContentPack, maxBytes = CHUNK_BYTES): Map<string, string[]> {
   const sections = packSections(pack);
   const parts = new Map<string, string[]>();
-  parts.set(META_PART, chunkPart({}, { avatars: pack.avatars ?? [], ...(pack.baseRevision !== undefined ? { baseRevision: pack.baseRevision } : {}), sections }, maxBytes));
+  parts.set(META_PART, chunkPart({}, { avatars: pack.avatars ?? [], ...(pack.knownAvatars ? { knownAvatars: pack.knownAvatars } : {}), ...(pack.baseRevision !== undefined ? { baseRevision: pack.baseRevision } : {}), sections }, maxBytes));
   parts.set(QUESTIONS_PART, chunkPart({ attributes: pack.attributes, questions: pack.questions }, {}, maxBytes));
   for (const section of sections) {
     parts.set(itemsPart(section), chunkPart({ items: pack.items.filter((i) => sectionOf(i) === section) }, {}, maxBytes));
@@ -85,6 +85,7 @@ export function packToParts(pack: ContentPack, maxBytes = CHUNK_BYTES): Map<stri
 
 interface MetaJson {
   avatars?: string[];
+  knownAvatars?: string[];
   baseRevision?: number;
   sections?: string[];
 }
@@ -131,6 +132,7 @@ export function partsToPack(rows: PartRow[]): ContentPack {
     items,
     questions: q.questions ?? [],
     avatars: meta.avatars ?? [],
+    ...(meta.knownAvatars ? { knownAvatars: meta.knownAvatars } : {}),
     ...(meta.baseRevision !== undefined ? { baseRevision: meta.baseRevision } : {}),
   };
 }
