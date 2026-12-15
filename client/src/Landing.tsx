@@ -7,7 +7,7 @@ import { isApp } from './platform';
 import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import { countLabel, roundCountLabel, type Noun } from '../../src/shared/countLabel';
 import type { SectionId } from '../../src/shared/types';
-import { MAX_PLAYERS } from '../../src/shared/gameEngine';
+import { MAX_PLAYERS } from '../../src/shared/limits';
 import { activeSocial, socialLabel } from '../../src/shared/social';
 import { SOCIAL_ICONS } from './socialIcons';
 import { BrandBox } from './Brand';

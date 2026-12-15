@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AVATARS, NAME_MAX } from '../../src/shared/sanitize';
 import { avatarLabel } from '../../src/shared/avatars';
-import { AvatarChoice } from './Avatar';
+import { Avatar, AvatarChoice } from './Avatar';
 import { TvCastSheet, usePendingTv } from './TvCast';
 import type { PublicState, SectionId } from '../../src/shared/types';
 import { AccountBar, loadAccountToken, useAccount } from './account';
@@ -197,6 +197,7 @@ function Home({ notify }: { notify: Notify }) {
     return AVATARS[Math.floor(Math.random() * AVATARS.length)];
   });
   const [code, setCode] = useState(initialCode);
+  const [avatarsOpen, setAvatarsOpen] = useState(false);
   // Opened from an invite: the player is about to join, so fetch the room screens now.
   useEffect(() => { if (initialCode) preloadRoom(); }, []);
   const [busy, setBusy] = useState(false);
@@ -309,11 +310,19 @@ function Home({ notify }: { notify: Notify }) {
           placeholder="مثلاً: أبو فهد"
         />
       </label>
-      <div className="avatars">
-        {AVATARS.map((a) => (
-          <button key={a} className={`avatar ${a === avatar ? 'selected' : ''}`} onClick={() => setAvatar(a)} aria-label={avatarLabel(a)} aria-pressed={a === avatar}><AvatarChoice a={a} lazy={!initialCode} /></button>
-        ))}
-      </div>
+      {/* The characters fold away: their pictures are fetched only when the list is opened. */}
+      <details className="avatar-switch home-avatars" data-testid="home-avatars" open={avatarsOpen} onToggle={(e) => setAvatarsOpen(e.currentTarget.open)}>
+        <summary>
+          <Avatar a={avatar} size={40} alive moving lazy={false} /> شخصيتك: <strong>{avatarLabel(avatar)}</strong> <span className="muted small">(غيّرها)</span>
+        </summary>
+        {avatarsOpen && (
+          <div className="avatars">
+            {AVATARS.map((a) => (
+              <button key={a} className={`avatar ${a === avatar ? 'selected' : ''}`} onClick={() => setAvatar(a)} aria-label={avatarLabel(a)} aria-pressed={a === avatar}><AvatarChoice a={a} lazy={false} moving={a === avatar} /></button>
+            ))}
+          </div>
+        )}
+      </details>
 
       {!initialCode && (
         <>

@@ -42,6 +42,7 @@ const noOverflow = async (page, where) => {
 await p.goto(URL_BASE);
 await p.getByRole('img', { name: 'الصندوق' }).first().waitFor();
 await p.getByLabel('اسمك').fill('المضيف');
+await p.getByTestId('home-avatars').locator('summary').click();
 const picks = p.locator('.avatars .avatar img');
 if ((await picks.count()) !== 20) throw new Error(`expected 20 picture avatars, got ${await picks.count()}`);
 await p.getByRole('button', { name: 'الشيخ' }).click();
