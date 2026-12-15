@@ -1137,7 +1137,7 @@ function AvatarSwitcher({ s, notify }: { s: PublicState; notify: Notify }) {
               aria-label={takenBy ? `${avatarLabel(a)}، مأخوذة من ${takenBy}` : avatarLabel(a)}
               title={takenBy ? `مأخوذة من ${takenBy}` : avatarLabel(a)}
             >
-              <AvatarChoice a={a} />
+              <AvatarChoice a={a} moving={a === me.avatar} />
             </button>
           );
         })}

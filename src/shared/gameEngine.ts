@@ -16,8 +16,8 @@ export const FREE_QUESTION_MAX = 120;
 /** Key used for the shared box in challenge mode (in answers and guesses). */
 export const MYSTERY_ID = '__box';
 
-export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 12;
+import { MAX_PLAYERS, MIN_PLAYERS } from './limits';
+export { MAX_PLAYERS, MIN_PLAYERS };
 /** «🤖 الروبوت»: at most this many computer players, and only while the people are fewer than BOT_HUMANS_LIMIT. */
 export const BOT_MAX = 2;
 export const BOT_HUMANS_LIMIT = 4;

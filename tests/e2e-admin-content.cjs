@@ -140,6 +140,7 @@ const errors = [];
   // ---- The game uses all of it ----
   const a = await open(), b = await open();
   await a.goto(URL);
+  await a.getByTestId('home-avatars').locator('summary').click(); // the characters fold away until opened
   await a.getByRole('button', { name: '🐫' }).waitFor();
   if (await a.getByRole('button', { name: 'أبو عضلات', exact: true }).count()) throw new Error('removed avatar still offered');
   await a.getByLabel('اسمك').fill('سارة');
