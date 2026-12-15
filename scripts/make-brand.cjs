@@ -7,6 +7,10 @@
 //
 // The closed box is the logo; the open box is only for happy moments (the win screen, a box opening).
 // White versions go on purple, the normal ones on light backgrounds.
+//
+// The players' chests (client/public/chests/c01–c12 closed, o01–o12 open) come from the masters in
+// assets/brand/chests/ (chest-<colour>-<closed|open>.webp, 512 px), in the order of CHESTS below: the
+// first players get the colours that are easiest to tell apart.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -104,6 +108,50 @@ async function ogImage(page, { title, sub, badge }, out) {
   await page.screenshot({ path: out, type: 'jpeg', quality: 86 });
 }
 
+// The chest colours, in player order (theme 0 is c01/o01).
+const CHESTS = ['purple', 'red', 'blue', 'green', 'yellow', 'orange', 'pink', 'teal', 'lime', 'navy', 'brown', 'black'];
+
+/**
+ * One chest colour, closed and open, each on a 256×240 transparent canvas (the shape the game draws
+ * it in). Both are cut to the same box (the area either one covers), so the chest does not move or
+ * change size when it opens. The art fits in the middle 206×204 and stands 16 px above the bottom
+ * edge, like the first chests, so the shadow, the avatar tag and the revealed item stay in place.
+ */
+async function chestPair(page, colour, n, out, quality = 0.85) {
+  const src = (state) => dataUrl(path.join(MASTER, 'chests', `chest-${colour}-${state}.webp`), 'image/webp');
+  const urls = await page.evaluate(async ({ closed, open, quality }) => {
+    const load = async (s) => { const i = new Image(); i.src = s; await i.decode(); return i; };
+    const imgs = [await load(closed), await load(open)];
+    // The area with any visible pixel in either picture.
+    let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+    for (const img of imgs) {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+        if (d[(y * c.width + x) * 4 + 3] > 8) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+    }
+    const W = 256, H = 240, FIT_W = 206, FIT_H = 204, FLOOR = 224, bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const s = Math.min(FIT_W / bw, FIT_H / bh), w = Math.round(bw * s), h = Math.round(bh * s);
+    return imgs.map((img) => {
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, x0, y0, bw, bh, Math.round((W - w) / 2), FLOOR - h, w, h);
+      return c.toDataURL('image/webp', quality);
+    });
+  }, { closed: src('closed'), open: src('open'), quality });
+  const nn = String(n).padStart(2, '0');
+  fs.writeFileSync(path.join(out, `c${nn}.webp`), Buffer.from(urls[0].split(',')[1], 'base64'));
+  fs.writeFileSync(path.join(out, `o${nn}.webp`), Buffer.from(urls[1].split(',')[1], 'base64'));
+}
+
 /** A page's H1 from the built site. */
 function h1Of(route) {
   const file = [path.join(DIST, route, 'index.html'), path.join(DIST, `${route}.html`)].find((f) => fs.existsSync(f));
@@ -138,6 +186,9 @@ const OG = [
   // The white logo with the name, for the result picture (always on purple). On the pages the name
   // next to the box is live text, so it takes the colour of the light or dark look by itself.
   await widthWebp(page, 'albox-logo-horizontal-white', 720, path.join(brand, 'logo-horizontal-white-720.webp'));
+
+  // The players' chests.
+  for (const [i, colour] of CHESTS.entries()) await chestPair(page, colour, i + 1, path.join(PUB, 'chests'));
 
   // Browser and home-screen icons: the closed box, no text, on the game's purple.
   const icons = path.join(PUB, 'icons');
