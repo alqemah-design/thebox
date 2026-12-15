@@ -16,7 +16,7 @@ import { loadAccountToken, useAccount } from './account';
 import { Paywall } from './accountForms';
 import { sounds } from './feedback';
 import { GiftBox } from './GiftBox';
-import { HarmonyLobby, HarmonyResults, HarmonyReveal, HarmonyWriting } from './Harmony';
+import { HarmonyLobby, HarmonyResults, HarmonyReveal, HarmonyWriting, isHarmonyDuo } from './Harmony';
 import { GuestCta, ShareResult } from './ShareResult';
 import { SITE_ORIGIN, isNative } from './platform';
 import { call } from './socket';
@@ -985,7 +985,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
               {board.map((t, i) => (
                 <li key={t.id} className={i === 0 ? 'win' : ''}>
                   <span className="rank">{MEDALS[i] ?? i + 1}</span>
-                  <span className="who"><strong><Avatar a={t.avatar} size={28} /> {t.name}</strong><small>الأكثر تناغماً {t.wins} من {t.games}</small></span>
+                  <span className="who"><strong><Avatar a={t.avatar} size={28} /> {t.name}</strong>{!isHarmonyDuo(s) && <small>الأكثر تناغماً {t.wins} من {t.games}</small>}</span>
                   <span className="points">{t.points}</span>
                 </li>
               ))}

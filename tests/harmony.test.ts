@@ -3,7 +3,7 @@ import {
   GameError, TIMINGS, addBot, addPlayer, botBlocked, createGame, leave, mergeHarmony, nextHarmonyBox, resetToLobby, setConnected, setHarmonyCategory,
   setHarmonyCount, setMode, setSection, shuffleHarmony, spectatorView, startGame, timeout, viewFor, writeHarmony,
 } from '../src/shared/gameEngine';
-import { HARMONY_CATEGORIES, drawCategories, harmonyGroups, harmonyKey, harmonyNorm, harmonyScores, harmonyTitles, pairPercent } from '../src/shared/harmony';
+import { HARMONY_CATEGORIES, drawCategories, duoRating, harmonyGroups, harmonyKey, harmonyNorm, harmonyScores, harmonyTitles, pairPercent } from '../src/shared/harmony';
 import { gameStats } from '../src/shared/stats';
 import type { GameState } from '../src/shared/types';
 
@@ -224,5 +224,16 @@ describe('the harmony pack name', () => {
     expect(packLabel('harmony')).toEqual({ icon: '🤝', title: 'صناديق التناغم' });
     expect(packLabel('artists')?.title).toBe('فنانين');
     expect(packLabel('nope')).toBeNull();
+  });
+});
+
+describe('two players: a rating instead of titles', () => {
+  it('a line for each share of matched boxes', () => {
+    expect(duoRating(0).line).toBe('ولا تطابق! كل واحد في عالم');
+    expect(duoRating(20).emoji).toBe('🌱');
+    expect(duoRating(40).line).toContain('لا بأس به');
+    expect(duoRating(50).emoji).toBe('😊');
+    expect(duoRating(80).emoji).toBe('🔥');
+    expect(duoRating(100).line).toContain('توأم روح');
   });
 });

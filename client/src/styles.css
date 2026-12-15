@@ -1232,3 +1232,17 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .link.danger { color: var(--no-strong); }
 .delete-account p { margin: 0; line-height: 1.8; }
 .store-links a { color: inherit; }
+
+/* «صناديق التناغم» with two players: their harmony instead of titles */
+.harmony-duo { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.harmony-duo .duo-pair { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-weight: 700; }
+.harmony-duo h2 { margin: 0; }
+.harmony-duo .duo-meter { display: block; width: min(320px, 90%); height: 14px; border-radius: 999px; background: var(--card2); overflow: hidden; }
+.harmony-duo .duo-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--yes)); }
+.harmony-duo .duo-line { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.harmony-results.on-tv .harmony-duo { grid-column: 1 / -1; gap: 2.5vh; padding-top: 8vh; }
+.harmony-results.on-tv .harmony-duo .duo-pair { font-size: 2rem; gap: 1vw; }
+.harmony-results.on-tv .harmony-duo h2 { font-size: 4rem; }
+.harmony-results.on-tv .harmony-duo .duo-line { font-size: 2.4rem; }
+.harmony-results.on-tv .harmony-duo .duo-meter { height: 26px; width: min(760px, 70%); }
+.harmony-results.on-tv .harmony-duo p.small { font-size: 1.4rem; }

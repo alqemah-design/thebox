@@ -133,6 +133,19 @@ export function harmonyTitles(sc: HarmonyScores, players: string[]): HarmonyTitl
 export const pairPercent = (sc: HarmonyScores, a: string, b: string, boxes: number) =>
   boxes ? Math.round(((sc.pairs[pairKey(a, b)] ?? 0) * 100) / boxes) : 0;
 
+/**
+ * Two players only: titles and «the most in tune» mean nothing (both get the same points), so the
+ * round ends with how alike the pair was and a short line for that share of the boxes.
+ */
+export function duoRating(percent: number): { emoji: string; line: string } {
+  if (percent <= 0) return { emoji: '😅', line: 'ولا تطابق! كل واحد في عالم' };
+  if (percent < 30) return { emoji: '🌱', line: 'بداية تناغم، تحتاجون جلسات أكثر مع بعض' };
+  if (percent < 50) return { emoji: '🙂', line: 'تناغم لا بأس به، تفهمون على بعض أحياناً' };
+  if (percent < 70) return { emoji: '😊', line: 'تناغم حلو! أفكاركم قريبة من بعض' };
+  if (percent < 90) return { emoji: '🔥', line: 'تناغم عالي! تفكرون بنفس الطريقة' };
+  return { emoji: '👯', line: 'توأم روح! كأنكم عقل واحد' };
+}
+
 /** `count` categories at random from the pool (no repeats while the pool lasts). */
 export function drawCategories(pool: string[], count: number, rng: () => number = Math.random, keep: string[] = []): string[] {
   const list = pool.length ? pool : HARMONY_CATEGORIES;
