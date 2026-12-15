@@ -595,7 +595,8 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .tour-card h2 { font-size: 1.5rem; }
 .tour-card p { margin: 0; line-height: 1.9; color: var(--text); min-height: 5.7em; }
 .tour-skip { position: absolute; top: 12px; inset-inline-end: 14px; background: none; border: 0; color: var(--muted); font-size: 0.9rem; }
-.tour-art { position: relative; animation: pop 0.35s ease-out; }
+/* The same height on every step (the chest is 130px, the logo 150px), so the buttons below never move. */
+.tour-art { position: relative; height: 150px; display: grid; place-items: center; animation: pop 0.35s ease-out; }
 .tour-logo { display: block; width: 150px; height: auto; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45)); }
 .tour-badge { position: absolute; bottom: 4px; inset-inline-start: -8px; font-size: 2.2rem; filter: drop-shadow(0 4px 8px #0008); animation: bob 2.4s ease-in-out infinite; }
 .tour-dots { display: flex; gap: 6px; }
