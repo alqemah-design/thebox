@@ -172,6 +172,36 @@ await host.getByTestId('harmony-setup').waitFor();
 await until('lobby', () => B.state.phase === 'lobby');
 check('a new round keeps harmony and 5 boxes', B.state.mode === 'harmony' && B.state.harmony.categories.length === 5 && B.state.harmony.answers && Object.keys(B.state.harmony.answers).length === 0, B.state.harmony);
 
+// --- Two players: no winner or titles, their harmony with a line ---
+await C.call('room:leave');
+await until('2 players', () => B.state.players.length === 2);
+await host.getByRole('button', { name: /ابدأ/ }).click();
+for (let box = 0; box < 5; box++) {
+  await until(`duo box ${box + 1}`, () => B.state.phase === 'writing' && B.state.harmony.box === box);
+  await until(`duo box ${box + 1} on the host's phone`, async () => (await host.getByTestId('harmony-category').textContent()) === B.state.harmony.categories[box]);
+  await host.getByTestId('harmony-input').fill(box < 2 ? `نفس ${box}` : `هذا ${box}`);
+  await host.getByTestId('harmony-send').click();
+  await B.call('harmony:write', { text: box < 2 ? `نفس ${box}` : `ذاك ${box}` });
+}
+await until('duo reveal', () => B.state.phase === 'revealing');
+for (let i = 0; i < 5; i++) {
+  await host.getByTestId('harmony-next').click();
+  await sleep(400);
+}
+await until('duo results', () => B.state.phase === 'finished');
+await host.getByTestId('harmony-duo').waitFor();
+const duoHead = (await host.getByTestId('winner').textContent()) ?? '';
+check('two players: their harmony, not «the most in tune» (2 of 5 = 40%)', duoHead.includes('40%') && !duoHead.includes('الأكثر تناغماً'), duoHead);
+check('…with a line for that score', (await host.getByTestId('duo-line').textContent()).includes('تناغم لا بأس به'));
+check('no titles, ranking or «who is like you» for a pair', (await host.getByTestId('harmony-titles').count()) === 0 && (await host.getByTestId('harmony-ranking').count()) === 0 && (await host.getByTestId('harmony-alike').count()) === 0);
+check('the series card does not count «the most in tune» for a pair', (await host.getByText(/الأكثر تناغماً \d+ من/).count()) === 0);
+await tv.getByTestId('harmony-duo').waitFor();
+check('the TV shows the pair\'s harmony too', ((await tv.getByTestId('winner').textContent()) ?? '').includes('40%'));
+if (shots) await host.screenshot({ path: `${shots}/harmony-duo.png`, fullPage: true });
+if (shots) await tv.screenshot({ path: `${shots}/harmony-tv-duo.png` });
+await host.getByRole('button', { name: 'جولة جديدة 🔁' }).click();
+await until('lobby again', () => B.state.phase === 'lobby');
+
 // --- The owner turns it off ---
 await settings({ harmonyEnabled: false });
 const D = mk();

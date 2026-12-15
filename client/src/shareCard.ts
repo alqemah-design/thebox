@@ -5,7 +5,7 @@
 //   exportable), draws, and returns a PNG Blob.
 // The room code is never part of the data, so it can never appear on the picture.
 import { avatarUrl } from '../../src/shared/avatars';
-import { harmonyScores } from '../../src/shared/harmony';
+import { duoRating, harmonyScores, pairPercent } from '../../src/shared/harmony';
 import { gameStats } from '../../src/shared/stats';
 import type { PublicState } from '../../src/shared/types';
 import { countLabel } from '../../src/shared/countLabel';
@@ -41,6 +41,8 @@ export interface ShareCardData {
   others: (CardPerson & { place: string })[];
   /** «تقدرون تهزمونه؟» or «تهزمونهم؟» on a draw. */
   dare: string;
+  /** The gold badge at the top (default «⭐ نجم السهرة»). */
+  badge?: string;
 }
 
 const PLACES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
@@ -69,6 +71,21 @@ export function shareCardData(s: PublicState, thingOf: (p: PublicState['players'
     const h = s.harmony;
     const ids = s.players.filter((p) => h.answers[p.id] !== undefined).map((p) => p.id);
     const sc = harmonyScores(h, ids);
+    if (ids.length === 2) {
+      // A pair: their harmony, not a winner.
+      const pct = pairPercent(sc, ids[0], ids[1], h.categories.length);
+      const pair = ids.map(person).filter((p): p is CardPerson => !!p);
+      return {
+        mode: 'harmony',
+        heroes: pct > 0 ? pair : [],
+        boxChest: pct > 0 ? undefined : 8,
+        line1: `تناغمنا ${pct}%`,
+        line2: duoRating(pct).line,
+        others: [],
+        dare: 'تقدرون تتناغمون أكثر؟',
+        badge: '🤝 ثنائي متناغم',
+      };
+    }
     const ranked = [...ids].sort((a, b) => (sc.points[b] ?? 0) - (sc.points[a] ?? 0));
     const top = sc.points[ranked[0]] ?? 0;
     const heroIds = top > 0 ? ranked.filter((id) => (sc.points[id] ?? 0) === top) : [];
@@ -256,7 +273,7 @@ export function drawShareCard(ctx: Ctx, d: ShareCardData, images: Images) {
   ctx.fillStyle = C.gold;
   roundRect(ctx, mid - 190, 186, 380, 82, 41);
   ctx.fill();
-  text(ctx, '⭐ نجم السهرة', mid, 229, { size: 46, weight: 900, color: C.ink, maxWidth: 340 });
+  text(ctx, d.badge ?? '⭐ نجم السهرة', mid, 229, { size: 46, weight: 900, color: C.ink, maxWidth: 340 });
 
   // 3. The star(s): picture in a gold ring and the name, very large.
   const heroes = d.heroes.slice(0, 3);

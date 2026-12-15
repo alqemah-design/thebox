@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   HARMONY_CATEGORIES, HARMONY_CATEGORY_MAX, HARMONY_COUNTS, HARMONY_TEXT_MAX,
-  harmonyGroups, harmonyScores, harmonyTitles, pairPercent,
+  duoRating, harmonyGroups, harmonyScores, harmonyTitles, pairKey, pairPercent,
 } from '../../src/shared/harmony';
 import type { Harmony, PublicPlayer, PublicState } from '../../src/shared/types';
 import { Avatar } from './Avatar';
@@ -20,6 +20,8 @@ const GROUP_COLORS = ['#2ec27e', '#ffb703', '#4ea8de', '#ff7ab6', '#a78bfa', '#f
 
 /** Players taking part in this round (the ones who had boxes when it started). */
 const playersOf = (s: PublicState, h: Harmony): PublicPlayer[] => s.players.filter((p) => p.id in h.answers);
+/** A round of two: results as the pair's harmony (percent and a line), without titles or a winner. */
+export const isHarmonyDuo = (s: PublicState) => !!s.harmony && playersOf(s, s.harmony).length === 2;
 
 function useSeconds(deadline: number | null, offset: number) {
   const [now, setNow] = useState(Date.now());
@@ -310,7 +312,7 @@ export function HarmonyReveal({ s, offset, notify, onLeave }: { s: PublicState; 
 
 const names = (s: PublicState, ids: string[]) => ids.map((id) => s.players.find((p) => p.id === id)?.name ?? '').filter(Boolean).join(' و');
 
-/** The round's end: who was most in tune, the titles, who is most like you, and every box again. */
+/** The round's end: who was most in tune, the titles, who is most like you, and every box again (two players: their harmony). */
 export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean }) {
   const h = s.harmony!;
   const players = playersOf(s, h);
@@ -331,12 +333,46 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
   }, [sc]);
   const total = (sc.points ? Object.values(sc.points).reduce((n, x) => n + x, 0) : 0);
   const rank = (id: string) => 1 + ranked.filter((p) => (sc.points[p.id] ?? 0) > (sc.points[id] ?? 0)).length;
+  const duo = players.length === 2;
+  const duoPct = duo ? pairPercent(sc, ids[0], ids[1], boxes) : 0;
   const played = useRef(false);
   useEffect(() => {
     if (played.current) return;
     played.current = true;
-    if (s.winnerIds.includes(s.you)) sounds.win();
+    if (duo ? duoPct >= 50 && meIn : s.winnerIds.includes(s.you)) sounds.win();
   }, []);
+
+  if (duo) {
+    const rating = duoRating(duoPct);
+    const matched = sc.pairs[pairKey(ids[0], ids[1])] ?? 0;
+    return (
+      <div className={`harmony-results ${tv ? 'on-tv' : ''}`}>
+        <ResultBox joy={duoPct >= 50} />
+        <section className="harmony-duo" data-testid="harmony-duo">
+          <p className="duo-pair">
+            <Avatar a={players[0].avatar} size={tv ? 56 : 34} tv={tv} moving={!tv} /> {players[0].name}
+            <span aria-hidden="true"> 🤝 </span>
+            <Avatar a={players[1].avatar} size={tv ? 56 : 34} tv={tv} moving={!tv} /> {players[1].name}
+          </p>
+          <h2 className="center" data-testid="winner">تناغمكم: <span dir="ltr">{duoPct}%</span></h2>
+          <span className="duo-meter" aria-hidden="true"><i style={{ width: `${duoPct}%` }} /></span>
+          <p className="duo-line" data-testid="duo-line">{rating.emoji} {rating.line}</p>
+          <p className="muted center small">{matched ? `كتبتم نفس الإجابة في ${countLabel(matched, 'صندوق', { oblique: true })} من ${boxes}` : `${countLabel(boxes, 'صندوق')} وما تطابقتم في أي منها`}</p>
+        </section>
+        {!tv && (
+          <details className="stats-card harmony-recap">
+            <summary>كل الصناديق ({boxes})</summary>
+            {h.categories.map((c, i) => (
+              <div key={i} className="harmony-recap-box">
+                <h4>{i + 1}. {c}</h4>
+                <BoxAnswers s={s} h={h} box={i} />
+              </div>
+            ))}
+          </details>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`harmony-results ${tv ? 'on-tv' : ''}`}>
