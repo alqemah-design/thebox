@@ -90,6 +90,16 @@ const errors = [];
   await shot(q, '35-invite');
   step('invite link: goes straight to joining (no landing, no tour)');
 
+  // ---- The release number in the footer: "version" in package.json, on the home page and in the static pages' HTML ----
+  const release = require('../package.json').version;
+  const shown = (await p.getByTestId('app-release').innerText()).trim();
+  if (shown !== `النسخة ${release}`) throw new Error(`footer release: ${shown}`);
+  for (const path of ['/', '/privacy', '/about']) {
+    const html = await (await fetch(`${URL}${path}`)).text();
+    if (!html.includes(`>${release}</span>`)) throw new Error(`release ${release} missing in the footer of ${path}`);
+  }
+  step(`footer shows «النسخة ${release}» (home page and static pages)`);
+
   if (errors.length) throw new Error('page errors:\n' + errors.join('\n'));
   step('no page errors');
   await browser.close();
