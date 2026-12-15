@@ -314,6 +314,7 @@ export function SiteFooter() {
       </nav>
       <SocialRow />
       <p>📦 الصندوق · لعبة عائلية جماعية</p>
+      <p className="footer-version" data-testid="app-release">النسخة <span dir="ltr">{__APP_RELEASE__}</span></p>
     </footer>
   );
 }
