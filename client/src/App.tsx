@@ -8,7 +8,7 @@ import { AccountBar, loadAccountToken, useAccount } from './account';
 import { sounds, useMuted, useWakeLock } from './feedback';
 import { readRef, roomCreated } from './track';
 import { InstallButton } from './install';
-import { LandingHero, LandingSections, Tour, shouldAutoShowTour } from './Landing';
+import { LandingHero, LandingSections, TV_ACTION, Tour, shouldAutoShowTour } from './Landing';
 import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
 import { isApp } from './platform';
@@ -371,7 +371,7 @@ function Home({ notify }: { notify: Notify }) {
       <p className="muted small center">الكود من 4 أحرف إنجليزية، تجده عند صاحب الغرفة</p>
       {!initialCode && !isApp && (
         <a className="btn tv-btn start-tv" href="/tv">
-          📺 شاشة التلفزيون
+          {TV_ACTION}
           <small>اعرض اللعبة على التلفزيون أو اللابتوب ليتابعها الجميع</small>
         </a>
       )}

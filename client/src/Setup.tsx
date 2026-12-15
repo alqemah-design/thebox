@@ -122,7 +122,7 @@ export function SetupWizard() {
         <div className="setup-links">
           <a className="btn primary" href="/admin">⚙️ لوحة التحكم</a>
           <a className="btn" href="/">🎮 العب الآن</a>
-          <a className="btn ghost" href="/tv">📺 شاشة التلفزيون</a>
+          <a className="btn ghost" href="/tv">📺 اعرض على التلفزيون</a>
         </div>
         <h3>الخطوات التالية (اختيارية)</h3>
         <ul className="setup-next">

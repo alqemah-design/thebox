@@ -36,6 +36,7 @@ export const NOUNS = {
   'براند': { one: 'براند', two: 'براندان', few: 'براندات', many: 'براندا' },
   'موديل': { one: 'موديل', two: 'موديلان', few: 'موديلات', many: 'موديلاً' },
   'اشتراك': { one: 'اشتراك', two: 'اشتراكان', few: 'اشتراكات', many: 'اشتراكاً' },
+  'روبوت': { one: 'روبوت', two: 'روبوتان', few: 'روبوتات', many: 'روبوتاً' },
   'جولة': fem('جولة', 'جولتان', 'جولات'),
   'غرفة': fem('غرفة', 'غرفتان', 'غرف'),
   'نقطة': fem('نقطة', 'نقطتان', 'نقاط'),
@@ -74,4 +75,14 @@ export function countLabel(n: number, noun: Noun | NounForms, opts: { oblique?: 
   if (n === 1) return `${f.one} ${f.feminine ? 'واحدة' : 'واحد'}`;
   if (n === 2) return opts.oblique ? f.two.replace(/ان$/, 'َين') : f.two;
   return `${n} ${nounFor(n, f)}`;
+}
+
+/**
+ * For headlines: «أكثر من 1300 شيء»، «أكثر من 900 سؤال» (rounded down; the noun agrees with the round
+ * number shown, not the exact one), or the exact count when it is already round.
+ */
+export function roundCountLabel(n: number, noun: Noun | NounForms): string {
+  const step = n >= 500 ? 100 : n >= 100 ? 10 : 1;
+  const round = Math.floor(n / step) * step;
+  return round === n ? countLabel(n, noun) : `أكثر من ${countLabel(round, noun)}`;
 }

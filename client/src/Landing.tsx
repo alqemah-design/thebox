@@ -5,16 +5,19 @@ import { SeasonRibbon } from './look';
 import { GiftBox } from './GiftBox';
 import { isApp } from './platform';
 import { SECTION_LABELS } from '../../src/shared/sectionLabels';
-import { moreThan } from '../../src/shared/arNumbers';
-import { countLabel, nounFor, type Noun } from '../../src/shared/countLabel';
+import { countLabel, roundCountLabel, type Noun } from '../../src/shared/countLabel';
 import type { SectionId } from '../../src/shared/types';
+import { MAX_PLAYERS } from '../../src/shared/gameEngine';
 import { activeSocial, socialLabel } from '../../src/shared/social';
 import { SOCIAL_ICONS } from './socialIcons';
 import { BrandBox } from './Brand';
 
 const STATS = __SITE_STATS__;
-const TOTAL_ITEMS = moreThan(STATS.totalItems);
-const TOTAL_QUESTIONS = moreThan(STATS.totalQuestions);
+/** «أكثر من 1300 شيء»، «أكثر من 900 سؤال». */
+const TOTAL_ITEMS = roundCountLabel(STATS.totalItems, 'شيء');
+const TOTAL_QUESTIONS = roundCountLabel(STATS.totalQuestions, 'سؤال');
+/** Plan prices from src/server/plans.ts (see siteStats.ts): «9 ريال». */
+export const PLAN_PRICE = Object.fromEntries(STATS.offer.plans.map((p) => [p.id, p.price])) as Record<string, string>;
 
 /** The public pages (footer and links between pages). */
 export const PAGES = {
@@ -28,6 +31,10 @@ export const PAGES = {
   contact: '/contact',
 } as const;
 
+/** The TV links, the same words on every page: the action opens /tv, the guide explains how. */
+export const TV_ACTION = '📺 اعرض على التلفزيون';
+export const TV_GUIDE = 'كيف تعرضها على التلفزيون';
+
 /** Each section's own page. */
 export const sectionPage = (id: SectionId) => (id === 'free' ? PAGES.freePlay : `/sections/${id}`);
 
@@ -38,21 +45,22 @@ export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: 
       <SeasonRibbon />
       <BrandBox className="hero-logo" size={220} alt="شعار لعبة الصندوق" priority />
       <h1 className="hero-title">لعبة الصندوق: لعبة أسئلة وتخمين جماعية للعائلة والأصدقاء</h1>
+      {PLAN_PRICE.night && <p className="hero-price" data-testid="hero-price">ابدأ مجاناً، والليلة الكاملة لكل الجمعة بـ {PLAN_PRICE.night}، والمضيف بس يدفع</p>}
       <p className="hero-tagline">
         الصندوق لعبة جماعية بالعربي تجمع العائلة والأصدقاء أونلاين: كل لاعب يخبّئ شيئاً في صندوقه، وبالدور تسألون
         أسئلة بكلامكم، والإجابة تظهر فوق كل صندوق، وآخر صندوق ما انكشف يفوز. من أمتع الألعاب الجماعية للعائلة في
-        السهرات والجمعات، وتلعبونها من الجوال بدون تحميل. فيها {TOTAL_ITEMS} {nounFor(STATS.totalItems, 'شيء')} و{TOTAL_QUESTIONS} {nounFor(STATS.totalQuestions, 'سؤال')} جاهز
+        السهرات والجمعات، وتلعبونها من الجوال بدون تحميل. فيها {TOTAL_ITEMS} و{TOTAL_QUESTIONS} جاهز
         في {countLabel(STATS.sections, 'قسم')}، منها اللعب الحر اللي تكتبون فيه أي شيء تبونه.
       </p>
       <ul className="hero-badges" aria-label="مزايا سريعة">
-        <li>👨‍👩‍👧‍👦 من 2 إلى 12 لاعباً</li>
+        <li>👨‍👩‍👧‍👦 من 2 إلى {countLabel(MAX_PLAYERS, 'لاعب')}</li>
         <li>📱 من الجوال بدون تحميل</li>
         <li>🗣️ بالعربي وبلهجتك</li>
       </ul>
       <div className="hero-actions">
         <button className="btn primary hero-cta" onClick={onStart}>ابدأ اللعب الآن 🚀</button>
         <div className="hero-secondary">
-          {!isApp && <a className="btn tv-btn" href="/tv">📺 شاشة التلفزيون</a>}
+          {!isApp && <a className="btn tv-btn" href="/tv">{TV_ACTION}</a>}
           <button className="btn" onClick={onTour}>🎬 جولة تعريفية</button>
         </div>
       </div>
@@ -62,15 +70,15 @@ export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: 
 
 const STEPS = [
   {
-    theme: 3, icon: '🔗', title: 'أنشئ غرفة لعب (روم)',
+    theme: 3, title: 'أنشئ غرفة لعب (روم)',
     text: 'اضغط «إنشاء غرفة جديدة»، واكتب اسمك، واختر شخصيتك. بعدها أرسل الرابط أو الكود (4 أحرف) لأهلك وأصحابك، وكل واحد يدخل من جواله.',
   },
   {
-    theme: 4, icon: '🤫', title: 'خبّئ شيئاً في صندوقك',
+    theme: 4, title: 'خبّئ شيئاً في صندوقك',
     text: 'كل لاعب يختار شيئاً ويخبّيه في صندوقه بدون ما يشوفه أحد. ملعقة، أو جمل، أو لاعب مثل سالم الدوسري، حسب القسم اللي اخترتوه.',
   },
   {
-    theme: 5, icon: '❓', title: 'اسأل وخمّن',
+    theme: 5, title: 'اسأل وخمّن',
     text: 'في دورك اكتب سؤالك بكلامك مثل «ينأكل؟»، والإجابة تظهر فوق كل صندوق: نعم أو لا أو أحياناً. إذا عرفت وش في صندوق أحد خمّنه واكشفه، وآخر صندوق مغلق يفوز.',
   },
 ];
@@ -113,7 +121,7 @@ const FEATURES = [
   { icon: '🃏', title: 'كروت المساعدة', text: 'قبل كل جولة يسحب كل لاعب كرتاً سرياً: يحجب صندوقه، أو يقفله، أو يسكت لاعباً، أو يسأل سؤالاً سرياً.' },
   { icon: '📺', title: 'شاشة التلفزيون', text: 'اعرض اللعبة على التلفزيون أو اللابتوب ليتابعها الجميع، والكل يلعب من جواله.' },
   { icon: '🗣️', title: 'اسأل بلهجتك', text: '«ينأكل؟»، «فيه حديد؟»، «نلقاه في المطبخ؟»: اللعبة تفهم سؤالك وتختار الأقرب.' },
-  { icon: '🔥', title: `${TOTAL_ITEMS} ${nounFor(STATS.totalItems, 'شيء')} و${TOTAL_QUESTIONS} ${nounFor(STATS.totalQuestions, 'سؤال')}`, text: `في القسم العام وحده ${countLabel(STATS.items.general, 'شيء')} و${countLabel(STATS.questions.general, 'سؤال')}، من الملعقة والجمل والكبسة إلى بذور البطيخ لمن يحب التحدي.` },
+  { icon: '🔥', title: `${TOTAL_ITEMS} و${TOTAL_QUESTIONS}`, text: `في القسم العام وحده ${countLabel(STATS.items.general, 'شيء')} و${countLabel(STATS.questions.general, 'سؤال')}، من الملعقة والجمل والكبسة إلى بذور البطيخ لمن يحب التحدي.` },
   { icon: '📲', title: 'تطبيق على جوالك', text: 'ثبّت اللعبة على الشاشة الرئيسية وافتحها بلمسة، بدون متجر.' },
   { icon: '🔊', title: 'أصوات وحماس', text: 'نغمة واهتزاز عند دورك، وصوت لفتح الصناديق والفوز.' },
   { icon: '🏆', title: 'إحصائيات الجولات', text: 'ترتيب ونقاط لكل جولة، ومجموع لكل السهرة.' },
@@ -128,11 +136,11 @@ const WEB_ONLY = new Set(['تطبيق على جوالك', 'هل أحتاج تح�
  */
 export const FAQ: { q: string; a: string }[] = [
   { q: 'ما هي لعبة الصندوق؟', a: 'لعبة أسئلة وتخمين جماعية بالعربي: كل لاعب يخبّئ شيئاً في صندوقه، وبالدور يسأل الجميع أسئلة بكلامهم، والإجابة تظهر فوق كل صندوق. من يُكشف صندوقه يخرج، وآخر صندوق مغلق يفوز.' },
-  { q: 'كم عدد اللاعبين؟', a: 'من لاعبَين إلى 12 لاعباً في الغرفة الواحدة، كل واحد من جواله.' },
+  { q: 'كم عدد اللاعبين؟', a: `من لاعبَين إلى ${countLabel(MAX_PLAYERS, 'لاعب')} في الغرفة الواحدة، كل واحد من جواله.` },
   { q: 'هل أحتاج تحميل تطبيق؟', a: 'لا، اللعبة تعمل في متصفح الجوال مباشرة. ويمكنك تثبيتها على الشاشة الرئيسية لتفتحها بلمسة مثل أي تطبيق.' },
   { q: 'هل تعمل على الآيفون والأندرويد؟', a: 'نعم، تعمل على الآيفون والأندرويد والآيباد واللابتوب، في أي متصفح حديث مثل سفاري وكروم. ولا يحتاج أحد نفس نوع الجوال، فكل لاعب يدخل من جهازه.' },
   { q: 'هل اللعب مجاني؟', a: 'نعم، تقدر تبدأ اللعب مجاناً من المتصفح، ومن تدعوهم يدخلون الغرفة مجاناً دائماً بدون أي تسجيل. وفيه اشتراك اختياري لصاحب الغرفة فقط إذا أراد مزايا أكثر.' },
-  { q: 'ما الفرق بين اللعب المجاني والاشتراك؟', a: 'اللعب المجاني يكفي لسهرة كاملة: تنشئ غرفة وتدعو أهلك وأصحابك. والاشتراك لصاحب الغرفة فقط، ويفتح إنشاء غرف بلا حدود حتى 12 لاعباً، وكل الأقسام والمزايا التي عليها قفل 🔒. مدته ليلة أو أسبوع أو شهر أو سنة، والسعر يظهر قبل الدفع، ومن تدعوهم يلعبون مجاناً.' },
+  { q: 'ما الفرق بين اللعب المجاني والاشتراك؟', a: `اللعب المجاني يكفي لسهرة كاملة: تنشئ غرفة وتدعو أهلك وأصحابك. والاشتراك لصاحب الغرفة فقط، ويفتح إنشاء غرف بلا حدود حتى ${countLabel(MAX_PLAYERS, 'لاعب')}، وكل الأقسام والمزايا التي عليها قفل 🔒، ومن تدعوهم يلعبون مجاناً. الأسعار: ${STATS.offer.plans.map((p) => `${p.name} بـ ${p.price}`).join('، و')}. وإذا تبي قسماً مدفوعاً واحداً بس، تشتريه وحده بـ ${STATS.offer.pack} مرة واحدة ويبقى لك. والسعر النهائي يظهر قبل الدفع.` },
   { q: 'هل نقدر نلعب وكل واحد في بيته؟', a: 'نعم، كل لاعب يدخل الغرفة من جواله أينما كان، والصناديق والأسئلة تظهر للجميع في نفس اللحظة. وللضحك والحماس شغّلوا مكالمة صوتية أو مكالمة فيديو جماعية وأنتم تلعبون.' },
   { q: 'كيف أدعو أصدقائي؟', a: 'بعد ما تنشئ الغرفة يظهر لك كود من 4 أحرف ورابط دعوة. أرسل الرابط في الواتساب أو أي محادثة، ومن يفتحه يكتب اسمه ويدخل مباشرة، أو يكتب الكود في صفحة اللعبة.' },
   { q: 'هل يمكن عرض اللعبة على التلفزيون؟', a: 'نعم، افتح albox.fun/tv على متصفح التلفزيون واكتب الرقم الظاهر من داخل اللعبة، فتظهر الصناديق والأسئلة على الشاشة الكبيرة والكل يلعب من جواله.' },
@@ -150,7 +158,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
           {STEPS.map((s, i) => (
             <li key={s.title} className="step">
               <span className="step-num">{['1', '2', '3'][i]}</span>
-              <GiftBox theme={s.theme} size={58} tag={s.icon} preloadOpen={false} />
+              <GiftBox theme={s.theme} size={58} preloadOpen={false} />
               <h3>{s.title}</h3>
               <p>{s.text}</p>
             </li>
@@ -207,8 +215,8 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
         <h2 id="when">متى تلعبها؟</h2>
         <div className="prose">
           <p>
-            الصندوق يناسب أي جمعة فيها ناس يحبون الضحك والتحدي. في سهرات العائلة بعد العشاء، اعرضوا الغرفة على
-            <a href={PAGES.tvGuide}> شاشة التلفزيون</a> والكل يلعب من جواله، من الجد إلى أصغر واحد يعرف يكتب.
+            الصندوق يناسب أي جمعة فيها ناس يحبون الضحك والتحدي. في سهرات العائلة بعد العشاء، اعرضوا الغرفة على شاشة
+            التلفزيون والكل يلعب من جواله، من الجد إلى أصغر واحد يعرف يكتب (<a href={PAGES.tvGuide}>{TV_GUIDE}</a>).
           </p>
           <p>
             وفي جمعات العيد ورمضان بعد الفطور أو قبل السحور، جولة أو جولتين تكسر الروتين وتجمع الكبار والصغار على شاشة
@@ -240,7 +248,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
         <div className="hero-actions">
           <button className="btn primary hero-cta" onClick={onStart}>ابدأ اللعب الآن 🚀</button>
           <div className="hero-secondary">
-            {!isApp && <a className="btn tv-btn" href="/tv">📺 شاشة التلفزيون</a>}
+            {!isApp && <a className="btn tv-btn" href="/tv">{TV_ACTION}</a>}
             <button className="btn" onClick={onTour}>🎬 جولة تعريفية</button>
           </div>
         </div>
@@ -275,7 +283,7 @@ function SocialRow() {
 }
 
 const FOOTER_SECTION_NAMES: Record<SectionId, string> = {
-  general: 'عشرين سؤال بالعربي',
+  general: 'القسم العام',
   football: 'تخمين لاعبي كرة القدم',
   artists: 'تخمين الفنانين',
   cities: 'الدول والعواصم',
@@ -289,7 +297,7 @@ const FOOTER_LINKS: { href: string; text: string }[] = [
   { href: PAGES.howToPlay, text: 'طريقة اللعب' },
   ...SECTION_ORDER.map((id) => ({ href: sectionPage(id), text: FOOTER_SECTION_NAMES[id] })),
   { href: PAGES.harmony, text: 'صناديق التناغم' },
-  { href: PAGES.tvGuide, text: 'اللعب على التلفزيون' },
+  { href: PAGES.tvGuide, text: TV_GUIDE },
   { href: PAGES.about, text: 'عن الصندوق' },
   { href: PAGES.contact, text: 'راسلنا' },
   { href: PAGES.privacy, text: 'الخصوصية والشروط' },
@@ -373,7 +381,8 @@ export function Tour({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className="tour-nav">
-          {i > 0 && <button className="btn ghost" onClick={() => setI(i - 1)}>السابق</button>}
+          {/* Always there (hidden on the first step), so «التالي» keeps its place and size on every step. */}
+          <button className={`btn ghost ${i === 0 ? 'tour-hidden' : ''}`} onClick={() => setI(i - 1)} disabled={i === 0} aria-hidden={i === 0} tabIndex={i === 0 ? -1 : undefined}>السابق</button>
           <button ref={nextRef} className="btn primary" onClick={() => (last ? close() : setI(i + 1))}>
             {last ? 'يلا نلعب! 🚀' : 'التالي'}
           </button>
