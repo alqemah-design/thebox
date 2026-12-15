@@ -19,6 +19,7 @@ const AVATARS = { سارة: 'الغامض', فهد: 'أبو شماغ', نورة:
   const join = async (p, name, url) => {
     await p.goto(url);
     await p.getByLabel('اسمك').fill(name);
+    await p.getByTestId('home-avatars').locator('summary').click(); // the characters fold away until opened
     await p.getByRole('button', { name: AVATARS[name] }).click();
   };
   const hide = async (p, typed) => {
