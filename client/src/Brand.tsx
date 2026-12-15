@@ -52,3 +52,7 @@ export function ResultBox({ joy }: { joy: boolean }) {
     </div>
   );
 }
+
+/** A game mode's picture (made by scripts/make-brand.cjs): 144 and 288 px. */
+export const modePic = (id: string, size: 144 | 288) => `/modes/${id}-${size}.webp`;
+export const modeSrcSet = (id: string) => `${modePic(id, 144)} 144w, ${modePic(id, 288)} 288w`;
