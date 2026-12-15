@@ -521,6 +521,7 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .hero-boxes .gift:nth-child(2) { animation: bob 3s ease-in-out -1s infinite; }
 .hero-boxes .gift:nth-child(3) { animation: bob 3s ease-in-out -2s infinite; }
 .hero h1 { margin: 0; font-size: clamp(1.3rem, 5.6vw, 1.8rem); font-weight: 800; line-height: 1.5; max-width: 22em; background: linear-gradient(135deg, var(--text), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-price { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--accent2); max-width: 30em; line-height: 1.7; }
 .hero-tagline { margin: 0; font-size: 1.1rem; line-height: 1.8; color: var(--text); max-width: 34em; }
 .hero-badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .hero-badges li { background: var(--card); border: 1px solid var(--card2); border-radius: 99px; padding: 4px 12px; font-size: 0.85rem; color: var(--muted); }
@@ -693,6 +694,13 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .info-page h1 { font-size: clamp(1.35rem, 5vw, 1.85rem); line-height: 1.5; margin: 0; }
 .info-page h2 { font-size: 1.15rem; margin: 18px 0 0; }
 .info-page p { margin: 0; }
+.info-page .info-summary { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; counter-reset: sum; }
+.info-page .info-summary li { counter-increment: sum; background: var(--card); border-radius: 14px; padding: 12px 14px; }
+.info-page .info-summary li::before { content: counter(sum); display: inline-grid; place-items: center; width: 28px; height: 28px; margin-inline-end: 8px; border-radius: 50%; background: var(--accent); color: #2a1600; font-weight: 800; }
+.info-page .video-slot { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.info-page .video-frame { aspect-ratio: 16 / 9; border-radius: 16px; background: var(--card); border: 2px dashed var(--card2); display: grid; place-items: center; font-size: 2.6rem; }
+.info-page .video-slot figcaption { color: var(--muted); font-size: 0.9rem; text-align: center; }
+.info-page .info-price { background: var(--card); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
 .info-page ul, .info-page ol { margin: 0; padding-inline-start: 1.3em; }
 .info-page li { margin-bottom: 6px; }
 .info-page p a, .info-page li a { color: var(--accent-ink); }

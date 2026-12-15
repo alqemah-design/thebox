@@ -3,14 +3,14 @@ import { activeSocial, SOCIAL_ACCOUNTS, socialLabel } from '../src/shared/social
 import { SOCIAL_ICONS } from '../client/src/socialIcons';
 
 describe('social accounts', () => {
-  it('lists the five official accounts, all shown', () => {
+  it('lists the official accounts that are on (Instagram is off while suspended)', () => {
     expect(activeSocial().map((a) => a.url)).toEqual([
       'https://www.tiktok.com/@alboxfun',
       'https://x.com/alboxfun',
       'https://www.youtube.com/@alboxfun',
       'https://www.snapchat.com/add/alboxfun',
-      'https://www.instagram.com/alboxfun',
     ]);
+    expect(SOCIAL_ACCOUNTS.find((a) => a.id === 'instagram')?.enabled).toBe(false);
   });
 
   it('hides an account that is not enabled', () => {

@@ -45,14 +45,14 @@ check('home: structured data WebSite, Organization, WebApplication, FAQPage', ['
 const org = blocks.find((b) => b['@type'] === 'Organization');
 check('home: Organization has name, alternate name, address and logo', org?.name === 'لعبة الصندوق' && org.alternateName === 'Albox' && org.url === 'https://albox.fun' && org.logo?.url === 'https://albox.fun/brand/logo-512.webp', org);
 // The game's accounts (src/shared/social.ts): in sameAs and as icons in the footer of every indexed page.
-const ACCOUNTS = ['https://www.tiktok.com/@alboxfun', 'https://x.com/alboxfun', 'https://www.youtube.com/@alboxfun', 'https://www.snapchat.com/add/alboxfun', 'https://www.instagram.com/alboxfun'];
+const ACCOUNTS = ['https://www.tiktok.com/@alboxfun', 'https://x.com/alboxfun', 'https://www.youtube.com/@alboxfun', 'https://www.snapchat.com/add/alboxfun']; // Instagram is off while suspended
 const socialOk = (html, where) => {
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const o = ld.find((b) => b['@type'] === 'Organization');
-  check(`${where}: Organization with the 5 accounts in sameAs`, o?.['@id'] === 'https://albox.fun/#organization' && JSON.stringify(o.sameAs) === JSON.stringify(ACCOUNTS), o?.sameAs);
+  check(`${where}: Organization with the ${ACCOUNTS.length} accounts in sameAs`, o?.['@id'] === 'https://albox.fun/#organization' && JSON.stringify(o.sameAs) === JSON.stringify(ACCOUNTS), o?.sameAs);
   const footer = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? '';
   const icons = [...footer.matchAll(/<a href="([^"]*)" target="_blank" rel="me noopener noreferrer" aria-label="حساب لعبة الصندوق على [^"]+"[^>]*><svg[^>]*>/g)].map((m) => m[1]);
-  check(`${where}: the footer has the 5 account icons (new tab, rel=me, Arabic label)`, JSON.stringify(icons) === JSON.stringify(ACCOUNTS), icons);
+  check(`${where}: the footer has the ${ACCOUNTS.length} account icons (new tab, rel=me, Arabic label)`, JSON.stringify(icons) === JSON.stringify(ACCOUNTS), icons);
 };
 socialOk(home.text, 'home');
 const app = blocks.find((b) => b['@type'] === 'WebApplication');
@@ -93,7 +93,7 @@ check('invite link: served (canonical points to /)', invite.status === 200 && in
 // --- The guide pages: plain HTML, each with its keyword, its own preview and a way into the game ---
 const GUIDES = [
   // path, the keyword in its H1, words of text [min, max], where «play» goes
-  ['/how-to-play', 'طريقة لعب لعبة الصندوق', [800, 1000], '/#start'],
+  ['/how-to-play', 'طريقة لعب لعبة الصندوق', [650, 1000], '/#start'], // the rules without repeated link lists
   ['/sections/general', 'لعبة عشرين سؤال بالعربي', [500, 700], '/?play=general#start'],
   ['/sections/football', 'لعبة تخمين لاعبين كرة القدم', [500, 700], '/?play=football#start'],
   ['/sections/artists', 'لعبة تخمين المشاهير والفنانين', [500, 700], '/?play=artists#start'],
@@ -172,7 +172,7 @@ check('the app starts on top of the prerendered page', (await page.locator('h1')
 const startHeight = await page.locator('#start').evaluate((el) => el.getBoundingClientRect().height);
 const shift = await page.evaluate(() => window.__shift);
 const targets = await page.locator('.footer-social a').evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
-check('the app keeps the 5 account icons, each at least 44×44', targets.length === 5 && targets.every(([w, h]) => w >= 44 && h >= 44), targets);
+check(`the app keeps the ${ACCOUNTS.length} account icons, each at least 44×44`, targets.length === ACCOUNTS.length && targets.every(([w, h]) => w >= 44 && h >= 44), targets);
 check(`layout shift when the app starts is small (CLS ${shift.toFixed(3)}, start card ${Math.round(startHeight)}px)`, shift < 0.1, shift);
 await page.getByRole('button', { name: 'ابدأ اللعب الآن 🚀' }).first().click();
 check('buttons work once the app runs', await page.getByLabel('اسمك').isVisible());
