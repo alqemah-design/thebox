@@ -718,6 +718,35 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .info-page ul, .info-page ol { margin: 0; padding-inline-start: 1.3em; }
 .info-page li { margin-bottom: 6px; }
 .info-page p a, .info-page li a { color: var(--accent-ink); }
+
+/* The subscription page (/pricing) */
+.pricing-page .launch-free { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, var(--accent), #ffd76a); color: #2a1600; text-align: center; }
+.pricing-page .launch-free strong { font-size: 1.12rem; }
+.pricing-page .pricing-mine { background: var(--card); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+.pricing-page .compare-wrap { overflow-x: auto; }
+.pricing-page .compare { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border-radius: 16px; overflow: hidden; line-height: 1.5; }
+.pricing-page .compare th, .pricing-page .compare td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--card2); }
+.pricing-page .compare tbody th { text-align: start; font-weight: 600; }
+.pricing-page .compare thead th { background: var(--card2); font-size: 0.95rem; }
+.pricing-page .compare thead .paid-col { color: var(--accent-ink); }
+.pricing-page .compare tbody tr:last-child > * { border-bottom: 0; }
+.pricing-page .compare tr.differs > * { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pricing-page .compare .paid-text { color: var(--accent-ink); font-weight: 700; }
+.pricing-page .compare td { width: 28%; }
+.pricing-page .price-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.pricing-page .price-card { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 10px 12px; border-radius: 16px; background: var(--card); border: 2px solid var(--card2); line-height: 1.6; }
+.pricing-page .price-card.best { border-color: var(--accent); }
+.pricing-page .price-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #2a1600; font-size: 0.78rem; font-weight: 800; padding: 1px 10px; border-radius: 999px; white-space: nowrap; }
+.pricing-page .price-name { font-size: 1.05rem; }
+.pricing-page .price-amount { font-size: 1.35rem; font-weight: 800; color: var(--accent-ink); white-space: nowrap; }
+.pricing-page .price-save { color: var(--yes-ink); font-weight: 700; }
+.pricing-page .price-card .btn { margin-top: 6px; align-self: stretch; text-align: center; }
+.pricing-page .pack-links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pricing-page .pack-links li { margin: 0; }
+.pricing-page .pack-links a { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--accent); background: var(--card); color: var(--text); font-weight: 700; text-decoration: none; }
+.pricing-page .pricing-faq { margin: 0; }
+.pricing-page .pricing-faq dt { font-weight: 700; margin-top: 10px; }
+.pricing-page .pricing-faq dd { margin: 2px 0 0; }
 .info-head { display: flex; justify-content: center; }
 .info-brand { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; font-weight: 800; font-size: 1.2rem; }
 .info-brand img { width: 56px; height: 56px; }

@@ -11,7 +11,7 @@ import { Offline } from './Offline';
 import { isApp, isNative } from './platform';
 import './styles.css';
 
-// Pages sharing one build: the game, the TV screen (/tv), the owner's panel (/admin), /setup, /privacy and /contact.
+// Pages sharing one build: the game, the TV screen (/tv), the owner's panel (/admin), /setup, /privacy, /contact and /pricing.
 const path = location.pathname.replace(/\/+$/, '');
 // The owner's panel (with the built-in content it compares against), the TV screen and /setup are
 // separate downloads: the landing page loads only what it shows.
@@ -32,17 +32,23 @@ if (isApp) {
   delete PAGES['/admin'];
   delete PAGES['/setup'];
 }
-const Page = PAGES[path] ?? NotFoundPage;
+// The subscription page keeps its built copy on screen until its own small file and the owner's
+// current settings arrive, then shows them (unchanged if the server cannot be reached).
+const pricing = path === '/pricing';
+const Page = pricing ? null : PAGES[path] ?? NotFoundPage;
 // Light or dark, and the owner's seasonal theme (the panel and /setup stay plain).
-initLook(Page === PresenterScreen ? 'tv' : Page === App || Page === NotFoundPage || Page === PrivacyPage || Page === ContactPage ? 'game' : 'admin');
+initLook(Page === PresenterScreen ? 'tv' : pricing || Page === App || Page === NotFoundPage || Page === PrivacyPage || Page === ContactPage ? 'game' : 'admin');
 const root = createRoot(document.getElementById('root')!);
+const show = (P: () => JSX.Element) => root.render(isApp ? <Offline><P /></Offline> : <P />);
+const ready = pricing ? import('./Pricing').then((m) => m.loadPricingPage()).catch(() => null) : Promise.resolve(Page);
 if (isNative) {
   // The app first puts back the saved account and room (./native), then shows the game.
   import('./native')
     .then((n) => n.startNative())
     .catch(() => { /* the game works without the native extras */ })
-    .finally(() => root.render(<Offline><Page /></Offline>));
-} else root.render(isApp ? <Offline><Page /></Offline> : <Page />);
+    .finally(() => ready.then((P) => P && show(P)));
+} else if (Page) show(Page);
+else ready.then((P) => P && show(P));
 // Count visitors of the game (not the owner's pages).
 if (Page === App || Page === PresenterScreen) countVisit();
 // The avatars the owner chose (each room's section is loaded once the player is in its lobby).

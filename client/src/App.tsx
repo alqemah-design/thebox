@@ -212,7 +212,18 @@ function Home({ notify }: { notify: Notify }) {
   const [play] = useState(playChoice);
   // Straight to the name field (the page may have been scrolled before the app took over).
   useEffect(() => { if (play) document.getElementById('start')?.scrollIntoView({ block: 'start' }); }, []);
-  const [tour, setTour] = useState(() => !initialCode && !play && ref !== 'guest' && shouldAutoShowTour());
+  // From the subscription page (/?subscribe=month or pack:football): sign in if needed, then the
+  // subscribe screen with that choice.
+  const [subscribe, setSubscribe] = useState(() => new URLSearchParams(location.search).get('subscribe')?.slice(0, 30) ?? '');
+  const [tour, setTour] = useState(() => !initialCode && !play && !subscribe && ref !== 'guest' && shouldAutoShowTour());
+  useEffect(() => {
+    if (!subscribe || !config) return;
+    history.replaceState(null, '', '/');
+    // Accounts off: everything is free, nothing to buy.
+    if (!config.requireAccount) return setSubscribe('');
+    setTimeout(() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    if (account) { setPaywall(true); setSubscribeOnly(true); } else setShowSignIn(true);
+  }, [config]);
   useEffect(() => {
     if (ref !== 'guest' || initialCode) return;
     history.replaceState(null, '', '/');
@@ -334,14 +345,21 @@ function Home({ notify }: { notify: Notify }) {
           <Suspense fallback={<p className="muted center">جارٍ التحميل…</p>}>
           {paywall ? (
             <Paywall config={config} exhausted={!subscribeOnly} signedIn={!!account} owned={account?.packs}
-              onRedeemed={(a, days) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(`🎁 تم تفعيل الهدية: ${countLabel(days, 'يوم')} من الاشتراك`); }}
-              onBought={(a, msg) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); notify(msg); }}
-              onClose={() => { setPaywall(false); setSubscribeOnly(false); }} />
+              plan={subscribe.startsWith('pack:') ? undefined : subscribe || undefined} pack={subscribe.startsWith('pack:') ? subscribe.slice(5) : undefined}
+              onRedeemed={(a, days) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); setSubscribe(''); notify(`🎁 تم تفعيل الهدية: ${countLabel(days, 'يوم')} من الاشتراك`); }}
+              onBought={(a, msg) => { signedIn(loadAccountToken() ?? '', a); setPaywall(false); setSubscribeOnly(false); setSubscribe(''); notify(msg); }}
+              onClose={() => { setPaywall(false); setSubscribeOnly(false); setSubscribe(''); }} />
           ) : showSignIn ? (
             <SignIn
               notify={notify}
-              onCancel={() => setShowSignIn(false)}
-              onDone={(token, a) => { signedIn(token, a); setShowSignIn(false); notify('تم تسجيل الدخول ✅'); }}
+              onCancel={() => { setShowSignIn(false); setSubscribe(''); }}
+              onDone={(token, a) => {
+                signedIn(token, a);
+                setShowSignIn(false);
+                notify('تم تسجيل الدخول ✅');
+                // On the way to subscribing (from /pricing): the subscribe screen next.
+                if (subscribe) { setPaywall(true); setSubscribeOnly(true); }
+              }}
             />
           ) : (
             <button className="btn primary" disabled={busy} onClick={() => go('room:create')}>إنشاء غرفة جديدة</button>

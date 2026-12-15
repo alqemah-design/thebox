@@ -77,12 +77,14 @@ export function Paywall({ onBought, ...props }: PaywallProps) {
   return isApp ? <StorePaywall {...props} onBought={onBought} /> : <WebPaywall {...props} />;
 }
 
-function WebPaywall({ config, onClose, exhausted = true, pack, signedIn = true, onRedeemed, owned = [] }: {
+function WebPaywall({ config, onClose, exhausted = true, pack, plan, signedIn = true, onRedeemed, owned = [] }: {
   config: AppConfig | null;
   onClose?: () => void;
   exhausted?: boolean;
   /** Opened from a locked section: show its pack first. */
   pack?: string;
+  /** Opened from the subscription page: that plan chosen. */
+  plan?: string;
   signedIn?: boolean;
   onRedeemed?: (a: AccountView, days: number) => void;
   /** Sections this account already bought: not offered again. */
@@ -93,7 +95,7 @@ function WebPaywall({ config, onClose, exhausted = true, pack, signedIn = true, 
   const packs = (offer?.packs ?? []).filter((p) => !owned.includes(p.section));
   const initial: Choice | null = pack && packs.some((p) => p.section === pack)
     ? { kind: 'pack', item: pack }
-    : plans.length ? { kind: 'plan', item: (plans.find((p) => p.id === 'month') ?? plans[0]).id } : null;
+    : plans.length ? { kind: 'plan', item: (plans.find((p) => p.id === plan) ?? plans.find((p) => p.id === 'month') ?? plans[0]).id } : null;
   const [choice, setChoice] = useState<Choice | null>(initial);
   const [gift, setGift] = useState(false);
   const [couponOpen, setCouponOpen] = useState(false);

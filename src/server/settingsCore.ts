@@ -7,6 +7,7 @@ import type { CardId } from '../shared/types';
 import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
 import { PACK_SECTIONS, PLAN_IDS, packsOf, plansOf, type Packs, type Plans } from './plans';
 import { countLabel } from '../shared/countLabel';
+import type { Access, PublicTiers } from '../shared/pricing';
 
 export interface Settings {
   /** Creating a room needs an email account. When off, everything is free and unlimited. */
@@ -159,6 +160,33 @@ export function packOnSale(s: Pick<Settings, 'requireAccount' | 'footballEnabled
   if (id === 'harmony') return s.harmonyEnabled !== false && s.harmonyPaidOnly === true;
   const set = sectionSetting(s, id);
   return set.enabled && set.paidOnly;
+}
+
+/**
+ * What the subscription page (/pricing) shows: free against subscriber, from these settings. The
+ * paid-only switches are sent as they are, also while accounts are off (the launch period), so the
+ * page can say what the subscription will add. `playable`: the section has enough content to play.
+ */
+export function publicTiers(s: Settings, playable: (id: string) => boolean, maxPlayers: number): PublicTiers {
+  const access = (paidOnly: boolean): Access => (paidOnly ? 'paid' : 'free');
+  const own = OWN_SETTING_SECTIONS.filter((id) => sectionSetting(s, id).enabled && playable(id));
+  return {
+    requireAccount: s.requireAccount,
+    freeGames: s.freeGames,
+    freeMaxPlayers: s.freeMaxPlayers,
+    maxPlayers,
+    sections: [
+      { id: 'general', locked: false },
+      ...(s.footballEnabled && playable('football') ? [{ id: 'football', locked: s.footballPaidOnly }] : []),
+      ...own.map((id) => ({ id, locked: sectionSetting(s, id).paidOnly })),
+      ...(s.freeEnabled !== false ? [{ id: 'free', locked: false }] : []),
+    ],
+    harmony: s.harmonyEnabled !== false ? access(s.harmonyPaidOnly === true) : null,
+    cards: s.cardsEnabled ? access(s.cardsPaidOnly) : null,
+    hardItems: access(s.hardItemsPaidOnly),
+    tv: access(s.presenterPaidOnly),
+    bot: s.botEnabled !== false,
+  };
 }
 
 export const DEFAULTS: Settings = {
