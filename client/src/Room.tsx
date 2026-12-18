@@ -454,7 +454,7 @@ function BoxCard({ p, index, s, selected, onOpen }: {
       )}
       <GiftBox theme={index} open={p.eliminated} icon={item?.icon} shake={!!showLatest} tag={p.avatar} size={92} key={`${p.id}-${s.asked.length}`} />
       <div className="box-name">
-        <Avatar a={p.avatar} size={30} /> {p.name}{p.id === s.you && ' (أنت)'} {!p.connected && '📴'}
+        <Avatar a={p.avatar} size={40} /> {p.name}{p.id === s.you && ' (أنت)'} {!p.connected && '📴'}
       </div>
       {p.eliminated && item && <div className="revealed">{item.name}</div>}
       {p.id === s.you && !p.eliminated && item && <div className="mine">صندوقك: {item.icon} {item.name}</div>}
@@ -547,7 +547,7 @@ function BoxViewer({ s, start, onClose, canGuess, onGuess }: {
             <section className="viewer-page" key={p.id} aria-label={`صندوق ${p.name}`}>
               <div className="viewer-hero">
                 <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} size={150} />
-                <h2><Avatar a={p.avatar} size={34} /> {p.name}{p.id === s.you && ' (أنت)'}</h2>
+                <h2><Avatar a={p.avatar} size={44} /> {p.name}{p.id === s.you && ' (أنت)'}</h2>
                 {p.eliminated && item && <div className="revealed big">{item.icon} {item.name}</div>}
                 {p.id === s.you && !p.eliminated && item && <div className="mine">صندوقك: {item.icon} {item.name}</div>}
                 {s.asked.length > 0 && (
@@ -642,7 +642,7 @@ function Game({ s, offset, notify, onLeave }: { s: PublicState; offset: number; 
       <div className="top">
         <div>
           <div className="muted small">الدور {s.turnNumber}</div>
-          <h2>{myTurn ? 'دورك!' : <>دور <Avatar a={current.avatar} size={30} /> {current.name}</>}</h2>
+          <h2>{myTurn ? 'دورك!' : <>دور <Avatar a={current.avatar} size={40} /> {current.name}</>}</h2>
         </div>
         <Timer deadline={reading ? s.guessFrom ?? null : s.deadline} offset={offset} tick={myTurn && !reading} />
       </div>
@@ -887,7 +887,7 @@ function GuessPanel({ s, target, setTarget, canGuess, notify }: {
           <span className="small muted">أي صندوق؟</span>
           {boxes.map((p) => (
             <button key={p.id} className="btn guess-target" onClick={() => { setTarget(p.id); setChoosing(false); }}>
-              <Avatar a={p.avatar} size={26} /> {p.name}
+              <Avatar a={p.avatar} size={34} /> {p.name}
             </button>
           ))}
           {boxes.length === 0 && <span className="small muted">لا يوجد صندوق يمكن تخمينه الآن</span>}
@@ -985,7 +985,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
               {board.map((t, i) => (
                 <li key={t.id} className={i === 0 ? 'win' : ''}>
                   <span className="rank">{MEDALS[i] ?? i + 1}</span>
-                  <span className="who"><strong><Avatar a={t.avatar} size={28} /> {t.name}</strong>{!isHarmonyDuo(s) && <small>الأكثر تناغماً {t.wins} من {t.games}</small>}</span>
+                  <span className="who"><strong><Avatar a={t.avatar} size={40} /> {t.name}</strong>{!isHarmonyDuo(s) && <small>الأكثر تناغماً {t.wins} من {t.games}</small>}</span>
                   <span className="points">{t.points}</span>
                 </li>
               ))}
@@ -1002,8 +1002,8 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
       <ResultBox joy={winners.length > 0} />
       <h2 className="center" data-testid="winner">
         {s.mode === 'challenge'
-          ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={34} moving /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'
-          : winners.length === 1 ? <>الفائز: <Avatar a={winners[0].avatar} size={34} moving /> {winners[0].name}</> : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
+          ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={56} moving /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'
+          : winners.length === 1 ? <>الفائز: <Avatar a={winners[0].avatar} size={56} moving /> {winners[0].name}</> : `تعادل بين: ${winners.map((w) => w.name).join('، ')}`}
       </h2>
       <p className="muted center small">الجولة رقم {s.series.gamesPlayed} في هذه الغرفة · {s.mode === 'challenge' ? 'تحدي الصندوق الواحد' : s.section === 'free' ? 'اللعب الحر ✍️' : 'الكلاسيكي'}</p>
 
@@ -1043,9 +1043,9 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
             {rows.map((r) => (
               <li key={r.id} className={r.won ? 'win' : ''}>
                 <span className="rank">{MEDALS[r.rank - 1] ?? r.rank}</span>
-                <GiftBox theme={index(r.id)} size={34} />
+                <GiftBox theme={index(r.id)} size={24} />
                 <span className="who">
-                  <strong><Avatar a={r.avatar} size={28} /> {r.name}</strong>
+                  <strong><Avatar a={r.avatar} size={40} /> {r.name}</strong>
                   <small>
                     {s.mode === 'challenge'
                       ? r.won ? 'خمّن الصندوق 🎯' : r.left ? '🚪 خارج الجولة' : `${r.wrongGuesses ? `${r.wrongGuesses} تخمين خاطئ` : 'لم يخمّن'}`
@@ -1070,7 +1070,7 @@ function Results({ s, notify, onLeave }: { s: PublicState; notify: Notify; onLea
               <li key={t.id} className={i === 0 ? 'win' : ''}>
                 <span className="rank">{MEDALS[i] ?? i + 1}</span>
                 <span className="who">
-                  <strong><Avatar a={t.avatar} size={28} /> {t.name}</strong>
+                  <strong><Avatar a={t.avatar} size={40} /> {t.name}</strong>
                   <small>فاز {t.wins} من {t.games} · {t.timesRevealed ? `انكشف ${countLabel(t.timesRevealed, 'مرة')}` : 'ما انكشف أبداً'}</small>
                 </span>
                 <span className="nums">
@@ -1268,7 +1268,7 @@ function ChallengeGame({ s, offset, notify, onLeave }: { s: PublicState; offset:
       <div className="top">
         <div>
           <div className="muted small">تحدي الصندوق الواحد · الدور {s.turnNumber} من {s.maxTurns}</div>
-          <h2>{myTurn ? 'دورك!' : <>دور <Avatar a={current.avatar} size={30} /> {current.name}</>}</h2>
+          <h2>{myTurn ? 'دورك!' : <>دور <Avatar a={current.avatar} size={40} /> {current.name}</>}</h2>
         </div>
         <Timer deadline={reading ? s.guessFrom ?? null : s.deadline} offset={offset} tick={myTurn && !reading} />
       </div>
