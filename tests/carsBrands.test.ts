@@ -197,11 +197,11 @@ describe('adding and importing', () => {
   const pack = (): ContentPack => JSON.parse(JSON.stringify(DEFAULT_CONTENT));
 
   it('the panel adds a model and a brand, and refuses a name already used', () => {
-    const car = upsertSectionItem(pack(), 'cars', { name: 'نيسان كيكس', aliases: ['كيكس'], facts: { make: 'nissan', body: 'suv', cls: 'economy', size: 'small', fuel: 'gas', from: 2016, tags: ['crossover'] } });
+    const car = upsertSectionItem(pack(), 'cars', { name: 'نيسان جوك', aliases: ['جوك'], facts: { make: 'nissan', body: 'suv', cls: 'economy', size: 'small', fuel: 'gas', from: 2010, tags: ['crossover'] } });
     expect(car.item.id).toMatch(/^ca_n/);
     expect(car.item.yes).toEqual(expect.arrayContaining(['ca_m_nissan', 'ca_c_jp', 'ca_t_crossover']));
     expect(checkContent(tidyContent(car.pack)).errors).toEqual([]);
-    expect(() => upsertSectionItem(car.pack, 'cars', { name: 'كيكس', aliases: [], facts: car.item.facts as never })).toThrow(/مستخدم/);
+    expect(() => upsertSectionItem(car.pack, 'cars', { name: 'جوك', aliases: [], facts: car.item.facts as never })).toThrow(/مستخدم/);
     expect(() => upsertSectionItem(pack(), 'cars', { name: 'بلا شركة', aliases: [], facts: { body: 'suv' } })).toThrow(/ناقصة/);
 
     const brand = upsertSectionItem(pack(), 'brands', { name: 'كاريبو كوفي', aliases: [], facts: { country: 'us', fields: ['cafe'], founded: 1992, tier: 'mid', tags: ['apporder'] } });
@@ -216,14 +216,14 @@ describe('adding and importing', () => {
     expect(prompt).toContain('toyota | تويوتا');
     expect(prompt).toContain('لاندكروزر'); // the existing ones, not to repeat
     const { suggestions, skipped } = readFactsImport({ section: 'cars', items: [
-      { name: 'نيسان كيكس', make: 'nissan', body: 'suv', cls: 'economy', size: 'small', from: 2016, tags: ['crossover'] },
+      { name: 'نيسان جوك', make: 'nissan', body: 'suv', cls: 'economy', size: 'small', from: 2010, tags: ['crossover'] },
       { name: 'كامري', make: 'toyota', body: 'sedan', cls: 'mid', size: 'mid', from: 1982 },
       { name: 'سيارة ناقصة', make: 'toyota' },
     ] }, p, 'cars');
     expect(suggestions).toHaveLength(1);
     expect(skipped.map((x) => x.reason)).toEqual([expect.stringContaining('موجود'), expect.stringContaining('الشركة')]);
     expect((suggestions[0].data as NewItemData).yes).toContain('ca_m_nissan');
-    expect(applySuggestion(p, suggestions[0]).items.find((i) => i.name === 'نيسان كيكس')?.section).toBe('cars');
+    expect(applySuggestion(p, suggestions[0]).items.find((i) => i.name === 'نيسان جوك')?.section).toBe('cars');
   });
 
   it('a file of brands becomes suggestions', () => {

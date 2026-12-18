@@ -782,5 +782,77 @@
  {
   "id": "money",
   "label": "له علاقة بالفلوس"
+ },
+ {
+  "id": "citrus",
+  "label": "من الحمضيات"
+ },
+ {
+  "id": "meat_dish",
+  "label": "أكلة فيها لحم أو دجاج"
+ },
+ {
+  "id": "baked",
+  "label": "يُخبز في الفرن"
+ },
+ {
+  "id": "crunchy",
+  "label": "مقرمش"
+ },
+ {
+  "id": "eyes",
+  "label": "له عيون"
+ },
+ {
+  "id": "herd",
+  "label": "يعيش في قطيع أو جماعة"
+ },
+ {
+  "id": "safari",
+  "label": "من حيوانات السفاري"
+ },
+ {
+  "id": "motor",
+  "label": "فيه محرك"
+ },
+ {
+  "id": "makeup",
+  "label": "من المكياج"
+ },
+ {
+  "id": "baby",
+  "label": "للأطفال الرضّع"
+ },
+ {
+  "id": "nuts",
+  "label": "من المكسرات"
+ },
+ {
+  "id": "dessert",
+  "label": "من الحلا"
+ },
+ {
+  "id": "wear_neck",
+  "label": "يُلبس حول الرقبة"
+ },
+ {
+  "id": "cable",
+  "label": "له سلك"
+ },
+ {
+  "id": "poison",
+  "label": "سام"
+ },
+ {
+  "id": "salad",
+  "label": "يوضع في السلطة"
+ },
+ {
+  "id": "ironed",
+  "label": "يُكوى"
+ },
+ {
+  "id": "hair_care",
+  "label": "نستخدمه للشعر"
  }
 ]

@@ -6,8 +6,8 @@ ROOT = Path(__file__).resolve().parent.parent
 q = json.loads((ROOT / "content/questions.json").read_text(encoding="utf-8"))
 items = json.loads((ROOT / "content/items.json").read_text(encoding="utf-8"))
 GROUPS = [
-    ("الكائنات الحية", ["living", "animal", "pet", "dangerous", "fur", "eggs", "legs", "flies", "sea", "desert", "farm", "plant", "grown"]),
-    ("الأكل والشرب", ["fruit", "vegetable", "edible", "drinkable", "cooked", "sweet", "smell", "hot", "fridge", "liquid"]),
+    ("الكائنات الحية", ["living", "animal", "pet", "dangerous", "fur", "eggs", "legs", "flies", "sea", "desert", "farm", "plant", "grown", "mammal", "insect", "reptile", "bird_kind", "herbivore", "nocturnal", "herd", "safari", "eyes", "poison"]),
+    ("الأكل والشرب", ["fruit", "vegetable", "edible", "drinkable", "cooked", "sweet", "smell", "hot", "fridge", "liquid", "citrus", "tree_fruit", "nuts", "salad", "meat_dish", "baked", "crunchy", "dessert", "spice", "spicy", "fast_food", "powder", "gives_food"]),
     ("المادة والصناعة", ["man_made", "metal", "wood", "plastic", "glass", "fabric", "paper", "transparent", "electric", "screen", "buttons", "light_source", "wheels", "vehicle"]),
     ("الحجم والشكل", ["big", "small", "handheld", "light", "heavy", "long", "round", "multi_part", "many_colors", "expensive", "opens", "container"]),
     ("المكان", ["kitchen", "bathroom", "bedroom", "home", "home_only", "every_home", "outdoor"]),
@@ -17,6 +17,8 @@ GROUPS = [
     ("المادة والشكل والحجم", ["rubber", "leather", "ceramic", "battery", "flat", "hollow", "cylinder", "thin", "foldable", "square", "bigger_than_person", "bigger_than_car", "tiny", "pocket", "handle", "lid", "holes", "sticky", "part_of", "pair", "numbers"]),
     ("من يستخدمه وكيف", ["men", "women", "kids_use", "utensil", "for_cooking", "writing", "cuts", "sleep", "sit", "communication", "decoration", "measure", "repair", "music", "photo", "disposable", "washable", "fragrant", "traditional", "furniture"]),
     ("السلوك والحيوانات", ["moves", "vibrates", "melts", "floats", "flammable", "loud", "needs_water", "wings", "tail", "four_legs", "two_legs", "horns", "shell", "scales", "swims", "jumps", "climbs", "carnivore", "wild", "fast"]),
+    ("اللبس والعناية", ["wear_head", "wear_neck", "wear_hand", "wear_feet", "jewelry", "makeup", "hair_care", "ironed", "baby"]),
+    ("أشياء أخرى", ["instrument", "money", "internet", "cable", "motor", "fuel", "ridden", "camping", "winter", "garden", "hospital"]),
     ("أين نجده", ["supermarket", "pharmacy", "mall", "in_car", "office", "mosque", "beach", "party", "sky", "underground"]),
 ]
 by_attr = {x["attr"]: x for x in q}

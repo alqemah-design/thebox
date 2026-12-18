@@ -1,5 +1,5 @@
 // Checks the content files for mistakes. Exits with code 1 on errors; warnings don't fail.
-import { normalizeArabic } from '../src/shared/arabicNormalize';
+import { normalizeArabic, tokenize } from '../src/shared/arabicNormalize';
 import { ATTRIBUTES, ITEMS, QUESTIONS, answerFor, sectionOf } from '../src/shared/content';
 import { useBuiltInContent } from '../src/shared/builtinContent';
 
@@ -31,6 +31,30 @@ for (const item of ITEMS) {
 
 for (const q of QUESTIONS) {
   if (!attrIds.has(q.attr)) errors.push(`السؤال ${q.id} يشير لصفة غير معرّفة: ${q.attr}`);
+}
+
+// No repeats among the questions: a wording (the text or one of its variants) belongs to one question
+// of its section, or the game could not tell which one a player meant. Wordings are compared the way
+// the matcher reads them (tokens without «ال», «لل», «هل هو»…), so «للشعر» and «شعر» are the same.
+const asTyped = (x: string) => tokenize(x).join(' ') || normalizeArabic(x);
+const wordingOwner = new Map<string, string>();
+for (const q of QUESTIONS) {
+  // Saving from the panel drops a repeated variant, which rewrites the whole questions part.
+  if (new Set(q.variants).size !== q.variants.length) errors.push(`السؤال ${q.id} فيه صياغة مكررة`);
+  for (const w of new Set([q.text, ...q.variants].map(asTyped).filter(Boolean))) {
+    const key = `${sectionOf(q)}|${w}`;
+    const owner = wordingOwner.get(key);
+    if (owner && owner !== q.id) errors.push(`الصياغة "${w}" مستخدمة في السؤالين ${owner} و ${q.id}`);
+    wordingOwner.set(key, q.id);
+  }
+}
+// Two attributes with the same name in a section are one question asked twice.
+const labelOwner = new Map<string, string>();
+for (const a of ATTRIBUTES) {
+  const key = `${sectionOf(a)}|${normalizeArabic(a.label)}`;
+  const owner = labelOwner.get(key);
+  if (owner) errors.push(`الصفتان ${owner} و ${a.id} بنفس الاسم «${a.label}»`);
+  labelOwner.set(key, a.id);
 }
 
 // Two items with identical answers on every attribute can never be told apart.

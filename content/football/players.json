@@ -5556,5 +5556,2963 @@
    "qid": "Q27909473",
    "wc": true
   }
+ },
+ {
+  "id": "fb_q129700",
+  "name": "ماريو بالوتيلي",
+  "aliases": [
+   "Mario Balotelli"
+  ],
+  "facts": {
+   "born": 1990,
+   "nation": "it",
+   "pos": [
+    "fw"
+   ],
+   "foot": "L",
+   "club": "الاتفاق (الإمارات)",
+   "clubs": [
+    "لوميتساني",
+    "inter",
+    "man_city",
+    "milan",
+    "liverpool",
+    "نيس",
+    "marseille",
+    "بريشيا",
+    "مونزا",
+    "أضنة دمير سبور",
+    "سيون",
+    "جنوى",
+    "الاتفاق (الإمارات)"
+   ],
+   "leagues": [
+    "fra",
+    "ita",
+    "tur"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "ucl"
+   ],
+   "wc": true,
+   "qid": "Q129700"
+  }
+ },
+ {
+  "id": "fb_q17507",
+  "name": "جيرارد بيكيه",
+  "aliases": [
+   "Gerard Piqué"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "es",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "man_utd",
+    "ريال سرقسطة",
+    "barcelona"
+   ],
+   "leagues": [
+    "esp"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "ucl",
+    "world_cup",
+    "euro"
+   ],
+   "wc": true,
+   "retired": 2022,
+   "qid": "Q17507"
+  }
+ },
+ {
+  "id": "fb_q368441",
+  "name": "خاميس رودريغيز",
+  "aliases": [
+   "James Rodríguez"
+  ],
+  "facts": {
+   "born": 1991,
+   "nation": "co",
+   "pos": [
+    "mid",
+    "fw"
+   ],
+   "foot": "L",
+   "club": "أتلتيكو ناسيونال",
+   "clubs": [
+    "إنفيغادو",
+    "بانفيلد",
+    "porto",
+    "monaco",
+    "real_madrid",
+    "bayern",
+    "everton",
+    "الريان",
+    "أولمبياكوس",
+    "ساو باولو",
+    "رايو فايكانو",
+    "كلوب ليون",
+    "منيسوتا يونايتد",
+    "أتلتيكو ناسيونال"
+   ],
+   "leagues": [
+    "arg",
+    "qat",
+    "bra",
+    "esp",
+    "usa"
+   ],
+   "awards": [
+    "club_wc",
+    "league",
+    "ucl"
+   ],
+   "wc": true,
+   "qid": "Q368441"
+  }
+ },
+ {
+  "id": "fb_q134976",
+  "name": "لوكاس بودولسكي",
+  "aliases": [
+   "بودولسكي",
+   "نيكولاس بيندتنر",
+   "Lukas Podolski"
+  ],
+  "facts": {
+   "born": 1985,
+   "nation": "de",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "كولن",
+    "bayern",
+    "arsenal",
+    "inter",
+    "galatasaray",
+    "فيسيل كوبه",
+    "أنطاليا سبور",
+    "غورنيك زابجه"
+   ],
+   "leagues": [
+    "ger",
+    "tur"
+   ],
+   "awards": [
+    "league",
+    "world_cup"
+   ],
+   "wc": true,
+   "qid": "Q134976"
+  }
+ },
+ {
+  "id": "fb_q172720",
+  "name": "داني ألفيس",
+  "aliases": [
+   "دانييل ألفيز",
+   "Daniel Alves"
+  ],
+  "facts": {
+   "born": 1983,
+   "nation": "br",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "باهيا",
+    "sevilla",
+    "barcelona",
+    "juventus",
+    "psg",
+    "ساو باولو",
+    "يونيفرسيداد ناسيونال"
+   ],
+   "leagues": [
+    "bra"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "ucl",
+    "copa"
+   ],
+   "wc": true,
+   "retired": 2023,
+   "qid": "Q172720"
+  }
+ },
+ {
+  "id": "fb_q1907",
+  "name": "هيغو لوريس",
+  "aliases": [
+   "إيغو لوريس",
+   "Hugo Lloris"
+  ],
+  "facts": {
+   "born": 1986,
+   "nation": "fr",
+   "pos": [
+    "gk"
+   ],
+   "club": "لوس أنجلوس",
+   "league": "usa",
+   "clubs": [
+    "نيس",
+    "lyon",
+    "tottenham",
+    "لوس أنجلوس"
+   ],
+   "leagues": [
+    "fra"
+   ],
+   "awards": [
+    "world_cup"
+   ],
+   "wc": true,
+   "qid": "Q1907"
+  }
+ },
+ {
+  "id": "fb_q11948",
+  "name": "مايكل بالاك",
+  "aliases": [
+   "Michael Ballack"
+  ],
+  "facts": {
+   "born": 1976,
+   "nation": "de",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "كيمنتزر",
+    "كايزرسلاوترن",
+    "leverkusen",
+    "bayern",
+    "chelsea"
+   ],
+   "leagues": [
+    "ger"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2012,
+   "qid": "Q11948"
+  }
+ },
+ {
+  "id": "fb_q131261",
+  "name": "أوليفر كان",
+  "aliases": [
+   "Oliver Kahn"
+  ],
+  "facts": {
+   "born": 1969,
+   "nation": "de",
+   "pos": [
+    "gk"
+   ],
+   "clubs": [
+    "كارلسروه",
+    "bayern"
+   ],
+   "leagues": [
+    "ger"
+   ],
+   "awards": [
+    "league",
+    "ucl",
+    "euro"
+   ],
+   "wc": true,
+   "retired": 2008,
+   "qid": "Q131261"
+  }
+ },
+ {
+  "id": "fb_q150268",
+  "name": "دافيد دي خيا",
+  "aliases": [
+   "ديفيد دي غيا",
+   "David de Gea"
+  ],
+  "facts": {
+   "born": 1990,
+   "nation": "es",
+   "pos": [
+    "gk"
+   ],
+   "club": "فيورنتينا",
+   "league": "ita",
+   "clubs": [
+    "atletico",
+    "man_utd",
+    "فيورنتينا"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q150268"
+  }
+ },
+ {
+  "id": "fb_q170328",
+  "name": "إيريك كانتونا",
+  "aliases": [
+   "Eric Cantona"
+  ],
+  "facts": {
+   "born": 1966,
+   "nation": "fr",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "أوكسير",
+    "مارتيغ",
+    "marseille",
+    "جيروندان بوردو",
+    "مونبلييه",
+    "نيم أولمبيك",
+    "ليدز يونايتد",
+    "man_utd"
+   ],
+   "leagues": [
+    "fra",
+    "eng"
+   ],
+   "awards": [
+    "league"
+   ],
+   "retired": 1997,
+   "qid": "Q170328"
+  }
+ },
+ {
+  "id": "fb_q166317",
+  "name": "باولو ديبالا",
+  "aliases": [
+   "Paulo Dybala"
+  ],
+  "facts": {
+   "born": 1993,
+   "nation": "ar",
+   "pos": [
+    "fw",
+    "mid"
+   ],
+   "club": "roma",
+   "clubs": [
+    "انيستتوتو",
+    "باليرمو",
+    "juventus",
+    "roma"
+   ],
+   "leagues": [
+    "arg",
+    "ita"
+   ],
+   "awards": [
+    "league",
+    "copa",
+    "world_cup"
+   ],
+   "wc": true,
+   "qid": "Q166317"
+  }
+ },
+ {
+  "id": "fb_q115453",
+  "name": "إيفان راكيتيتش",
+  "aliases": [
+   "Ivan Rakitić"
+  ],
+  "facts": {
+   "born": 1988,
+   "nation": "hr",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "بازل",
+    "شالكه 04",
+    "sevilla",
+    "barcelona",
+    "al_shabab",
+    "هايدوك سبليت"
+   ],
+   "leagues": [
+    "ger"
+   ],
+   "awards": [
+    "ucl",
+    "league",
+    "club_wc"
+   ],
+   "wc": true,
+   "retired": 2025,
+   "qid": "Q115453"
+  }
+ },
+ {
+  "id": "fb_q187159",
+  "name": "جوردي ألبا",
+  "aliases": [
+   "خوردي البا",
+   "Jordi Alba"
+  ],
+  "facts": {
+   "born": 1989,
+   "nation": "es",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "فالنسيا ميستايا",
+    "خيمناستيك طركونة",
+    "valencia",
+    "barcelona",
+    "inter_miami"
+   ],
+   "awards": [
+    "league",
+    "ucl",
+    "club_wc",
+    "euro"
+   ],
+   "wc": true,
+   "retired": 2025,
+   "qid": "Q187159"
+  }
+ },
+ {
+  "id": "fb_q180642",
+  "name": "غارينشيا",
+  "aliases": [
+   "جارينشا",
+   "Garrincha"
+  ],
+  "facts": {
+   "born": 1933,
+   "nation": "br",
+   "pos": [
+    "mid",
+    "fw"
+   ],
+   "clubs": [
+    "بوتافوغو",
+    "كورينثيانز",
+    "Associação Atlética Portuguesa",
+    "فاسكو دا غاما",
+    "flamengo",
+    "أتلتيكو جونيور",
+    "أولاريا أتلتيكو"
+   ],
+   "leagues": [
+    "bra"
+   ],
+   "awards": [
+    "world_cup"
+   ],
+   "wc": true,
+   "retired": 1972,
+   "died": 1983,
+   "qid": "Q180642"
+  }
+ },
+ {
+  "id": "fb_q151260",
+  "name": "جيروم بواتينغ",
+  "aliases": [
+   "جيروم بواتنج",
+   "Jérôme Boateng"
+  ],
+  "facts": {
+   "born": 1988,
+   "nation": "de",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "هامبورغ",
+    "هرتا برلين",
+    "man_city",
+    "bayern",
+    "lyon",
+    "ساليرنيتانا",
+    "لاسك لينتس"
+   ],
+   "leagues": [
+    "ger",
+    "ita"
+   ],
+   "awards": [
+    "ucl",
+    "club_wc",
+    "league",
+    "world_cup"
+   ],
+   "wc": true,
+   "retired": 2025,
+   "qid": "Q151260"
+  }
+ },
+ {
+  "id": "fb_q489039",
+  "name": "رافاييل فاران",
+  "aliases": [
+   "رافييل فاران",
+   "Raphaël Varane"
+  ],
+  "facts": {
+   "born": 1993,
+   "nation": "fr",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "لانس",
+    "real_madrid",
+    "man_utd",
+    "كومو"
+   ],
+   "leagues": [
+    "fra",
+    "ita"
+   ],
+   "awards": [
+    "club_wc",
+    "league",
+    "ucl",
+    "world_cup"
+   ],
+   "wc": true,
+   "retired": 2024,
+   "qid": "Q489039"
+  }
+ },
+ {
+  "id": "fb_q152377",
+  "name": "ماركو رويس",
+  "aliases": [
+   "ماركو ريوس",
+   "Marco Reus"
+  ],
+  "facts": {
+   "born": 1989,
+   "nation": "de",
+   "pos": [
+    "mid"
+   ],
+   "club": "la_galaxy",
+   "clubs": [
+    "روت فايس آهلن",
+    "بوروسيا مونشنغلادباخ",
+    "dortmund",
+    "la_galaxy"
+   ],
+   "leagues": [
+    "ger"
+   ],
+   "wc": true,
+   "qid": "Q152377"
+  }
+ },
+ {
+  "id": "fb_q482955",
+  "name": "أدوين فان در سار",
+  "aliases": [
+   "فان دير سار",
+   "Edwin van der Sar"
+  ],
+  "facts": {
+   "born": 1970,
+   "nation": "nl",
+   "pos": [
+    "gk"
+   ],
+   "clubs": [
+    "ajax",
+    "juventus",
+    "فولهام",
+    "man_utd",
+    "VV Noordwijk"
+   ],
+   "leagues": [
+    "eng"
+   ],
+   "awards": [
+    "league",
+    "ucl",
+    "club_wc"
+   ],
+   "wc": true,
+   "retired": 2016,
+   "qid": "Q482955"
+  }
+ },
+ {
+  "id": "fb_q163564",
+  "name": "نيمانيا فيديتش",
+  "aliases": [
+   "Nemanja Vidić"
+  ],
+  "facts": {
+   "born": 1981,
+   "nation": "rs",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "سبارتاك سوبتيتسا",
+    "النجم الأحمر بلغراد",
+    "سبارتاك موسكو",
+    "man_utd",
+    "inter"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "ucl"
+   ],
+   "wc": true,
+   "retired": 2016,
+   "qid": "Q163564"
+  }
+ },
+ {
+  "id": "fb_q104454",
+  "name": "ماريو غوتزه",
+  "aliases": [
+   "Mario Götze"
+  ],
+  "facts": {
+   "born": 1992,
+   "nation": "de",
+   "pos": [
+    "mid"
+   ],
+   "club": "آينتراخت فرانكفورت",
+   "league": "ger",
+   "clubs": [
+    "dortmund",
+    "bayern",
+    "psv",
+    "آينتراخت فرانكفورت"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "world_cup"
+   ],
+   "wc": true,
+   "qid": "Q104454"
+  }
+ },
+ {
+  "id": "fb_q161069",
+  "name": "دافيد سيلفا",
+  "aliases": [
+   "ديفيد سيلفا",
+   "David Silva"
+  ],
+  "facts": {
+   "born": 1986,
+   "nation": "es",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "فالنسيا ميستايا",
+    "valencia",
+    "إيبار",
+    "سيلتا فيغو",
+    "man_city",
+    "ريال سوسيداد"
+   ],
+   "leagues": [
+    "esp"
+   ],
+   "awards": [
+    "league",
+    "world_cup",
+    "euro"
+   ],
+   "wc": true,
+   "retired": 2023,
+   "qid": "Q161069"
+  }
+ },
+ {
+  "id": "fb_q214903",
+  "name": "دييغو غودين",
+  "aliases": [
+   "دييجو جودين",
+   "Diego Godín"
+  ],
+  "facts": {
+   "born": 1986,
+   "nation": "uy",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "سيرو",
+    "ناسيونال مونتيفيديو",
+    "villarreal",
+    "atletico",
+    "inter",
+    "كلياري",
+    "أتلتيكو مينيرو",
+    "فيليز سارسفيلد",
+    "Q8343694"
+   ],
+   "leagues": [
+    "ita",
+    "bra",
+    "arg"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2024,
+   "qid": "Q214903"
+  }
+ },
+ {
+  "id": "fb_q311872",
+  "name": "فيليبي كوتينيو",
+  "aliases": [
+   "Philippe Coutinho"
+  ],
+  "facts": {
+   "born": 1992,
+   "nation": "br",
+   "pos": [
+    "mid",
+    "wing"
+   ],
+   "club": "santos",
+   "clubs": [
+    "inter",
+    "فاسكو دا غاما",
+    "إسبانيول",
+    "liverpool",
+    "barcelona",
+    "bayern",
+    "aston_villa",
+    "al_duhail",
+    "santos"
+   ],
+   "leagues": [
+    "bra",
+    "esp"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "ucl",
+    "copa"
+   ],
+   "wc": true,
+   "qid": "Q311872"
+  }
+ },
+ {
+  "id": "fb_q483846",
+  "name": "غونزالو هيغواين",
+  "aliases": [
+   "جونزالو هيجوين",
+   "غونزالو هيغوين",
+   "Gonzalo Higuaín"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "ar",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "river",
+    "real_madrid",
+    "napoli",
+    "juventus",
+    "milan",
+    "chelsea",
+    "inter_miami"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2022,
+   "qid": "Q483846"
+  }
+ },
+ {
+  "id": "fb_q54094",
+  "name": "سامي خضيرة",
+  "aliases": [
+   "Sami Khedira"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "de",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "شتوتغارت",
+    "real_madrid",
+    "juventus",
+    "هرتا برلين"
+   ],
+   "leagues": [
+    "ger"
+   ],
+   "awards": [
+    "club_wc",
+    "league",
+    "ucl",
+    "world_cup"
+   ],
+   "wc": true,
+   "retired": 2021,
+   "qid": "Q54094"
+  }
+ },
+ {
+  "id": "fb_q192671",
+  "name": "أرتورو فيدال",
+  "aliases": [
+   "Arturo Vidal"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "cl",
+   "pos": [
+    "mid"
+   ],
+   "club": "كولو-كولو",
+   "clubs": [
+    "كولو-كولو",
+    "أونيفرسيداد دي تشيلي",
+    "juventus",
+    "bayern",
+    "barcelona",
+    "inter",
+    "flamengo",
+    "أتلتيكو باراناينسي"
+   ],
+   "leagues": [
+    "bra"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q192671"
+  }
+ },
+ {
+  "id": "fb_q163666",
+  "name": "بيبي رينا",
+  "aliases": [
+   "خوسيه ريينا",
+   "Pepe Reina"
+  ],
+  "facts": {
+   "born": 1982,
+   "nation": "es",
+   "pos": [
+    "gk"
+   ],
+   "clubs": [
+    "برشلونة ج",
+    "برشلونة أتلتيك",
+    "barcelona",
+    "villarreal",
+    "liverpool",
+    "napoli",
+    "bayern",
+    "milan",
+    "aston_villa",
+    "lazio",
+    "كومو"
+   ],
+   "leagues": [
+    "esp",
+    "ita"
+   ],
+   "awards": [
+    "league",
+    "world_cup",
+    "euro"
+   ],
+   "wc": true,
+   "retired": 2025,
+   "qid": "Q163666"
+  }
+ },
+ {
+  "id": "fb_q110053",
+  "name": "ماتس هوملز",
+  "aliases": [
+   "ماتس هوميل",
+   "Mats Hummels"
+  ],
+  "facts": {
+   "born": 1988,
+   "nation": "de",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "bayern",
+    "dortmund",
+    "roma"
+   ],
+   "awards": [
+    "league",
+    "world_cup",
+    "ucl"
+   ],
+   "wc": true,
+   "retired": 2025,
+   "qid": "Q110053"
+  }
+ },
+ {
+  "id": "fb_q483137",
+  "name": "بيتر تشيك",
+  "aliases": [
+   "بيتير تشيخ",
+   "بيتر تشيخ",
+   "Petr Čech"
+  ],
+  "facts": {
+   "born": 1982,
+   "nation": "cz",
+   "pos": [
+    "gk"
+   ],
+   "clubs": [
+    "FK Chmel Blšany",
+    "سبارتا براغ",
+    "ستاد رين",
+    "chelsea",
+    "arsenal"
+   ],
+   "leagues": [
+    "fra"
+   ],
+   "awards": [
+    "ucl",
+    "league"
+   ],
+   "wc": true,
+   "retired": 2019,
+   "qid": "Q483137"
+  }
+ },
+ {
+  "id": "fb_q168740",
+  "name": "خوان ماتا",
+  "aliases": [
+   "خوان ماتا مانويل",
+   "خوان مانويل ماتا",
+   "Juan Mata"
+  ],
+  "facts": {
+   "born": 1988,
+   "nation": "es",
+   "pos": [
+    "mid",
+    "fw"
+   ],
+   "clubs": [
+    "valencia",
+    "chelsea",
+    "man_utd",
+    "galatasaray",
+    "فيسيل كوبه",
+    "وسترن سيدني واندررز",
+    "ملبورن فكتوري"
+   ],
+   "awards": [
+    "ucl",
+    "world_cup",
+    "euro"
+   ],
+   "wc": true,
+   "qid": "Q168740"
+  }
+ },
+ {
+  "id": "fb_q180326",
+  "name": "ليليان تورام",
+  "aliases": [
+   "تورام",
+   "ليليان ثيورام",
+   "Lilian Thuram"
+  ],
+  "facts": {
+   "born": 1972,
+   "nation": "fr",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "monaco",
+    "بارما",
+    "juventus",
+    "barcelona"
+   ],
+   "leagues": [
+    "ita"
+   ],
+   "awards": [
+    "league",
+    "world_cup",
+    "euro"
+   ],
+   "wc": true,
+   "retired": 2008,
+   "qid": "Q180326"
+  }
+ },
+ {
+  "id": "fb_q482947",
+  "name": "ناني",
+  "aliases": [
+   "لويس ناني",
+   "Nani"
+  ],
+  "facts": {
+   "born": 1986,
+   "nation": "pt",
+   "pos": [
+    "mid"
+   ],
+   "club": "آكتوبه",
+   "clubs": [
+    "sporting",
+    "man_utd",
+    "fenerbahce",
+    "valencia",
+    "lazio",
+    "أورلاندو سيتي",
+    "فينيتسيا",
+    "ملبورن فكتوري",
+    "أضنة دمير سبور",
+    "إستريلا دا أمادورا",
+    "آكتوبه"
+   ],
+   "leagues": [
+    "usa",
+    "ita",
+    "tur",
+    "por"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "ucl",
+    "euro"
+   ],
+   "wc": true,
+   "qid": "Q482947"
+  }
+ },
+ {
+  "id": "fb_q180553",
+  "name": "ألكس سانشيز",
+  "aliases": [
+   "أليكسيس سانتشيز",
+   "الكسيس سانشيز",
+   "Alexis Sánchez"
+  ],
+  "facts": {
+   "born": 1988,
+   "nation": "cl",
+   "pos": [
+    "mid"
+   ],
+   "club": "كلوب دو فوت مونتريال",
+   "league": "usa",
+   "clubs": [
+    "كوبريولا",
+    "أودينيزي",
+    "كولو-كولو",
+    "river",
+    "barcelona",
+    "arsenal",
+    "man_utd",
+    "inter",
+    "marseille",
+    "sevilla",
+    "كلوب دو فوت مونتريال"
+   ],
+   "leagues": [
+    "ita"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "copa"
+   ],
+   "wc": true,
+   "qid": "Q180553"
+  }
+ },
+ {
+  "id": "fb_q459707",
+  "name": "دييغو كوستا",
+  "aliases": [
+   "Diego Costa"
+  ],
+  "facts": {
+   "born": 1988,
+   "nation": "es",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "بينفايل",
+    "سبورتينغ براغا",
+    "سيلتا فيغو",
+    "atletico",
+    "ألباسيتي",
+    "ريال بلد الوليد",
+    "رايو فايكانو",
+    "chelsea",
+    "أتلتيكو مينيرو",
+    "وولفرهامبتون واندررز",
+    "بوتافوغو",
+    "غريميو"
+   ],
+   "leagues": [
+    "por",
+    "esp",
+    "bra",
+    "eng"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2024,
+   "qid": "Q459707"
+  }
+ },
+ {
+  "id": "fb_q193706",
+  "name": "دافيد لويز",
+  "aliases": [
+   "ديفيد لويز",
+   "لويزو",
+   "David Luiz"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "br",
+   "pos": [
+    "def"
+   ],
+   "club": "بافوس",
+   "clubs": [
+    "ساو باولو",
+    "فيتوريا",
+    "benfica",
+    "chelsea",
+    "psg",
+    "arsenal",
+    "flamengo",
+    "فورتاليزا",
+    "بافوس"
+   ],
+   "leagues": [
+    "bra"
+   ],
+   "awards": [
+    "ucl",
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q193706"
+  }
+ },
+ {
+  "id": "fb_q19518278",
+  "name": "ديوغو جوتا",
+  "aliases": [
+   "Diogo Jota"
+  ],
+  "facts": {
+   "born": 1996,
+   "nation": "pt",
+   "pos": [
+    "fw",
+    "wing"
+   ],
+   "clubs": [
+    "باسوش دي فيريرا",
+    "atletico",
+    "porto",
+    "وولفرهامبتون واندررز",
+    "liverpool"
+   ],
+   "leagues": [
+    "por",
+    "eng"
+   ],
+   "awards": [
+    "league"
+   ],
+   "retired": 2025,
+   "died": 2025,
+   "qid": "Q19518278"
+  }
+ },
+ {
+  "id": "fb_q52876",
+  "name": "خافيير زانيتي",
+  "aliases": [
+   "Javier Zanetti"
+  ],
+  "facts": {
+   "born": 1973,
+   "nation": "ar",
+   "pos": [
+    "mid",
+    "def"
+   ],
+   "clubs": [
+    "تاليريس",
+    "بانفيلد",
+    "inter"
+   ],
+   "leagues": [
+    "arg"
+   ],
+   "awards": [
+    "league",
+    "club_wc",
+    "ucl"
+   ],
+   "wc": true,
+   "retired": 2014,
+   "qid": "Q52876"
+  }
+ },
+ {
+  "id": "fb_q45766",
+  "name": "ماريو غوميز",
+  "aliases": [
+   "ماريو جوميز",
+   "Mario Gómez"
+  ],
+  "facts": {
+   "born": 1985,
+   "nation": "de",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "شتوتغارت",
+    "bayern",
+    "فيورنتينا",
+    "بشكتاش",
+    "فولفسبورغ"
+   ],
+   "leagues": [
+    "ger",
+    "ita",
+    "tur"
+   ],
+   "awards": [
+    "league",
+    "ucl",
+    "club_wc"
+   ],
+   "wc": true,
+   "retired": 2020,
+   "qid": "Q45766"
+  }
+ },
+ {
+  "id": "fb_q188997",
+  "name": "فويتشيك شتشيسني",
+  "aliases": [
+   "Wojciech Szczęsny"
+  ],
+  "facts": {
+   "born": 1990,
+   "nation": "pl",
+   "pos": [
+    "gk"
+   ],
+   "club": "barcelona",
+   "clubs": [
+    "arsenal",
+    "برينتفورد",
+    "roma",
+    "juventus",
+    "barcelona"
+   ],
+   "leagues": [
+    "eng"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q188997"
+  }
+ },
+ {
+  "id": "fb_q161054",
+  "name": "إيفان بيريشيتش",
+  "aliases": [
+   "Ivan Perišić"
+  ],
+  "facts": {
+   "born": 1989,
+   "nation": "hr",
+   "pos": [
+    "wing"
+   ],
+   "club": "psv",
+   "clubs": [
+    "سوشو",
+    "كلوب بروج",
+    "K.S.V. Roeselare",
+    "dortmund",
+    "فولفسبورغ",
+    "inter",
+    "bayern",
+    "tottenham",
+    "هايدوك سبليت",
+    "psv"
+   ],
+   "leagues": [
+    "fra",
+    "ger"
+   ],
+   "awards": [
+    "league",
+    "ucl"
+   ],
+   "wc": true,
+   "qid": "Q161054"
+  }
+ },
+ {
+  "id": "fb_q128725",
+  "name": "هيديتوشي ناكاتا",
+  "aliases": [
+   "Hidetoshi Nakata"
+  ],
+  "facts": {
+   "born": 1977,
+   "nation": "jp",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "شونان بلمار",
+    "بيروجيا",
+    "roma",
+    "بارما",
+    "فيورنتينا",
+    "بولونيا 1909",
+    "بولتون واندررز"
+   ],
+   "leagues": [
+    "ita",
+    "eng"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q128725",
+   "retired": 2006
+  }
+ },
+ {
+  "id": "fb_q48770",
+  "name": "ألفارو موراتا",
+  "aliases": [
+   "Álvaro Morata"
+  ],
+  "facts": {
+   "born": 1992,
+   "nation": "es",
+   "pos": [
+    "fw"
+   ],
+   "club": "ليغانيس",
+   "league": "esp",
+   "clubs": [
+    "real_madrid",
+    "juventus",
+    "chelsea",
+    "atletico",
+    "milan",
+    "galatasaray",
+    "كومو",
+    "ليغانيس"
+   ],
+   "leagues": [
+    "ita"
+   ],
+   "awards": [
+    "club_wc",
+    "league",
+    "ucl"
+   ],
+   "qid": "Q48770"
+  }
+ },
+ {
+  "id": "fb_q178628",
+  "name": "باولو روسي",
+  "aliases": [
+   "Paolo Rossi"
+  ],
+  "facts": {
+   "born": 1956,
+   "nation": "it",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "juventus",
+    "كومو",
+    "فيتشينزا",
+    "LR Vicenza",
+    "بيروجيا",
+    "milan",
+    "إيلاس فيرونا"
+   ],
+   "leagues": [
+    "ita"
+   ],
+   "awards": [
+    "ballon_dor",
+    "league",
+    "ucl",
+    "world_cup"
+   ],
+   "wc": true,
+   "retired": 1987,
+   "died": 2020,
+   "qid": "Q178628"
+  }
+ },
+ {
+  "id": "fb_q13865408",
+  "name": "يوزوا كيميش",
+  "aliases": [
+   "Joshua Kimmich"
+  ],
+  "facts": {
+   "born": 1995,
+   "nation": "de",
+   "pos": [
+    "mid",
+    "def"
+   ],
+   "club": "bayern",
+   "clubs": [
+    "آر بي لايبزيغ",
+    "bayern"
+   ],
+   "leagues": [
+    "ger"
+   ],
+   "awards": [
+    "league",
+    "ucl",
+    "club_wc"
+   ],
+   "wc": true,
+   "qid": "Q13865408"
+  }
+ },
+ {
+  "id": "fb_q462779",
+  "name": "المهدي بن عطية",
+  "aliases": [
+   "Medhi Benatia"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "ma",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "marseille",
+    "تور",
+    "لوريان",
+    "كليرمون فوت 63",
+    "أودينيزي",
+    "roma",
+    "bayern",
+    "juventus",
+    "al_duhail",
+    "فاتح قرەجمرك"
+   ],
+   "leagues": [
+    "fra",
+    "ita",
+    "tur"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2021,
+   "qid": "Q462779"
+  }
+ },
+ {
+  "id": "fb_q18428483",
+  "name": "سفيان أمرابط",
+  "aliases": [
+   "Sofyan Amrabat"
+  ],
+  "facts": {
+   "born": 1996,
+   "nation": "ma",
+   "pos": [
+    "mid"
+   ],
+   "club": "ajax",
+   "clubs": [
+    "أوترخت",
+    "فاينورد",
+    "كلوب بروج",
+    "إيلاس فيرونا",
+    "فيورنتينا",
+    "man_utd",
+    "fenerbahce",
+    "ريال بيتيس",
+    "ajax"
+   ],
+   "leagues": [
+    "ned",
+    "ita",
+    "esp"
+   ],
+   "wc": true,
+   "qid": "Q18428483"
+  }
+ },
+ {
+  "id": "fb_q334890",
+  "name": "سفيان فيغولي",
+  "aliases": [
+   "سفيان فاغولي",
+   "Sofiane Feghouli"
+  ],
+  "facts": {
+   "born": 1989,
+   "nation": "dz",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "غرونوبل",
+    "valencia",
+    "ألميريا",
+    "west_ham",
+    "galatasaray",
+    "فاتح قرەجمرك",
+    "أمانة بغداد"
+   ],
+   "leagues": [
+    "fra",
+    "esp",
+    "tur"
+   ],
+   "awards": [
+    "league",
+    "afcon"
+   ],
+   "wc": true,
+   "qid": "Q334890"
+  }
+ },
+ {
+  "id": "fb_q523640",
+  "name": "عصام الحضري",
+  "aliases": [
+   "Essam El-Hadary"
+  ],
+  "facts": {
+   "born": 1973,
+   "nation": "eg",
+   "pos": [
+    "gk"
+   ],
+   "clubs": [
+    "دمياط",
+    "al_ahly_eg",
+    "سيون",
+    "النادي الإسماعيلي",
+    "zamalek",
+    "المريخ",
+    "الاتحاد السكندري",
+    "وادي دجلة",
+    "al_taawoun",
+    "نجوم المستقبل"
+   ],
+   "leagues": [
+    "egy"
+   ],
+   "awards": [
+    "caf_cl",
+    "league",
+    "afcon"
+   ],
+   "wc": true,
+   "retired": 2020,
+   "qid": "Q523640"
+  }
+ },
+ {
+  "id": "fb_q42010",
+  "name": "مروان الشماخ",
+  "aliases": [
+   "الشماخ",
+   "Marouane Chamakh"
+  ],
+  "facts": {
+   "born": 1984,
+   "nation": "ma",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "جيروندان بوردو",
+    "arsenal",
+    "west_ham",
+    "كريستال بالاس"
+   ],
+   "leagues": [
+    "fra",
+    "eng"
+   ],
+   "awards": [
+    "league"
+   ],
+   "retired": 2016,
+   "qid": "Q42010"
+  }
+ },
+ {
+  "id": "fb_q27794",
+  "name": "وهبي خزري",
+  "aliases": [
+   "Wahbi Khazri"
+  ],
+  "facts": {
+   "born": 1991,
+   "nation": "tn",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "باستيا",
+    "جيروندان بوردو",
+    "سندرلاند",
+    "ستاد رين",
+    "سانت إتيان",
+    "مونبلييه"
+   ],
+   "leagues": [
+    "fra",
+    "eng"
+   ],
+   "wc": true,
+   "retired": 2025,
+   "qid": "Q27794"
+  }
+ },
+ {
+  "id": "fb_q3440768",
+  "name": "رومان سايس",
+  "aliases": [
+   "Romain Saïss"
+  ],
+  "facts": {
+   "born": 1990,
+   "nation": "ma",
+   "pos": [
+    "def"
+   ],
+   "club": "وولفرهامبتون واندررز",
+   "league": "eng",
+   "clubs": [
+    "وولفرهامبتون واندررز",
+    "al_sadd",
+    "al_shabab",
+    "أسوا فالنس",
+    "كليرمون فوت 63",
+    "لوهافر",
+    "أنجيه"
+   ],
+   "leagues": [
+    "fra"
+   ],
+   "wc": true,
+   "qid": "Q3440768"
+  }
+ },
+ {
+  "id": "fb_q15963931",
+  "name": "منير الحدادي",
+  "aliases": [
+   "منير الحدادي محمد",
+   "Munir El Haddadi"
+  ],
+  "facts": {
+   "born": 1995,
+   "nation": "ma",
+   "pos": [
+    "mid"
+   ],
+   "club": "ألباسيتي",
+   "league": "esp",
+   "clubs": [
+    "برشلونة أتلتيك",
+    "barcelona",
+    "valencia",
+    "ديبورتيفو ألافيس",
+    "sevilla",
+    "خيتافي",
+    "لاس بالماس",
+    "ليغانيس",
+    "استقلال طهران",
+    "ألباسيتي"
+   ],
+   "awards": [
+    "ucl",
+    "league",
+    "club_wc"
+   ],
+   "qid": "Q15963931"
+  }
+ },
+ {
+  "id": "fb_q348266",
+  "name": "يونس بلهندة",
+  "aliases": [
+   "يونس بيلهاندا",
+   "Younès Belhanda"
+  ],
+  "facts": {
+   "born": 1990,
+   "nation": "ma",
+   "pos": [
+    "mid"
+   ],
+   "club": "السيلية",
+   "league": "qat",
+   "clubs": [
+    "مونبلييه",
+    "دينامو كييف",
+    "شالكه 04",
+    "نيس",
+    "galatasaray",
+    "أضنة دمير سبور",
+    "الشمال",
+    "السيلية"
+   ],
+   "leagues": [
+    "fra",
+    "ger",
+    "tur"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q348266"
+  }
+ },
+ {
+  "id": "fb_q98784065",
+  "name": "إسماعيل صيباري",
+  "aliases": [
+   "Ismael Saibari"
+  ],
+  "facts": {
+   "born": 2001,
+   "nation": "ma",
+   "pos": [
+    "mid",
+    "fw"
+   ],
+   "club": "bayern",
+   "clubs": [
+    "psv",
+    "bayern"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q98784065"
+  }
+ },
+ {
+  "id": "fb_q1347269",
+  "name": "إسلام سليماني",
+  "aliases": [
+   "Islam Slimani"
+  ],
+  "facts": {
+   "born": 1988,
+   "nation": "dz",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "شبيبة الشراقة",
+    "شباب بلوزداد",
+    "sporting",
+    "ليستر سيتي",
+    "newcastle",
+    "fenerbahce",
+    "monaco",
+    "lyon",
+    "بريست",
+    "رويال أندرلخت",
+    "كوريتيبا",
+    "كيه في ميخيلين",
+    "فيسترلو",
+    "سي إف آر كلوج"
+   ],
+   "leagues": [
+    "eng",
+    "fra",
+    "bra"
+   ],
+   "awards": [
+    "afcon"
+   ],
+   "wc": true,
+   "qid": "Q1347269"
+  }
+ },
+ {
+  "id": "fb_q19952334",
+  "name": "لوكا زيدان",
+  "aliases": [
+   "Luca Zidane"
+  ],
+  "facts": {
+   "born": 1998,
+   "nation": "dz",
+   "pos": [
+    "gk"
+   ],
+   "club": "ليغانيس",
+   "league": "esp",
+   "clubs": [
+    "real_madrid",
+    "راسينغ سانتاندير",
+    "رايو فايكانو",
+    "إيبار",
+    "غرناطة",
+    "ليغانيس"
+   ],
+   "awards": [
+    "club_wc",
+    "ucl",
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q19952334"
+  }
+ },
+ {
+  "id": "fb_q28872567",
+  "name": "نايف أكرد",
+  "aliases": [
+   "Nayef Aguerd"
+  ],
+  "facts": {
+   "born": 1996,
+   "nation": "ma",
+   "pos": [
+    "def",
+    "mid"
+   ],
+   "club": "marseille",
+   "clubs": [
+    "الفتح الرياضي",
+    "ديجون",
+    "ستاد رين",
+    "west_ham",
+    "ريال سوسيداد",
+    "marseille"
+   ],
+   "leagues": [
+    "mar",
+    "fra",
+    "esp"
+   ],
+   "awards": [
+    "league"
+   ],
+   "qid": "Q28872567"
+  }
+ },
+ {
+  "id": "fb_q6734350",
+  "name": "محمود تريزيجيه",
+  "aliases": [
+   "Trézéguet"
+  ],
+  "facts": {
+   "born": 1994,
+   "nation": "eg",
+   "pos": [
+    "fw"
+   ],
+   "club": "الرياض",
+   "league": "sau",
+   "clubs": [
+    "al_ahly_eg",
+    "رويال أندرلخت",
+    "موسكرون بيروفيلز",
+    "قاسم باشا",
+    "aston_villa",
+    "إسطنبول بشاق شهر",
+    "طرابزون سبور",
+    "الريان",
+    "الرياض"
+   ],
+   "leagues": [
+    "tur",
+    "qat"
+   ],
+   "awards": [
+    "caf_cl",
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q6734350"
+  }
+ },
+ {
+  "id": "fb_q596224",
+  "name": "عبد الجليل هدة",
+  "aliases": [
+   "كمتشو",
+   "كماجو",
+   "Abdeljalil Hadda"
+  ],
+  "facts": {
+   "born": 1972,
+   "nation": "ma",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "النادي المكناسي",
+    "al_ittihad",
+    "النادي الإفريقي",
+    "ريال سبورتينغ خيخون",
+    "يوكوهاما إف مارينوس",
+    "المغرب الفاسي"
+   ],
+   "leagues": [
+    "mar",
+    "esp"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2004,
+   "qid": "Q596224"
+  }
+ },
+ {
+  "id": "fb_q108109586",
+  "name": "عز الدين أوناحي",
+  "aliases": [
+   "Azzedine Ounahi"
+  ],
+  "facts": {
+   "born": 2000,
+   "nation": "ma",
+   "pos": [
+    "mid"
+   ],
+   "club": "باناثينايكوس",
+   "clubs": [
+    "Training Center of Racing Club of Strasb",
+    "يو أس أفرانش",
+    "أنجيه",
+    "marseille",
+    "باناثينايكوس",
+    "جيرونا"
+   ],
+   "leagues": [
+    "fra",
+    "esp"
+   ],
+   "wc": true,
+   "qid": "Q108109586"
+  }
+ },
+ {
+  "id": "fb_q374523",
+  "name": "نور الدين أمرابط",
+  "aliases": [
+   "نوردين أمرابط",
+   "Nordin Amrabat"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "ma",
+   "pos": [
+    "mid"
+   ],
+   "club": "أوترخت",
+   "league": "ned",
+   "clubs": [
+    "المير سيتي",
+    "في في في فينلو",
+    "psv",
+    "قيصرية سبور",
+    "galatasaray",
+    "ملقا",
+    "واتفورد",
+    "ليغانيس",
+    "al_nassr",
+    "أيك أثينا",
+    "هال سيتي",
+    "wydad",
+    "أوترخت"
+   ],
+   "leagues": [
+    "tur",
+    "esp",
+    "eng"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q374523"
+  }
+ },
+ {
+  "id": "fb_q456647",
+  "name": "أحمد المحمدي",
+  "aliases": [
+   "Ahmed Elmohamady"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "eg",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "غزل المحلة",
+    "إنبي",
+    "سندرلاند",
+    "هال سيتي",
+    "aston_villa"
+   ],
+   "leagues": [
+    "egy",
+    "eng"
+   ],
+   "awards": [
+    "afcon"
+   ],
+   "wc": true,
+   "retired": 2021,
+   "qid": "Q456647"
+  }
+ },
+ {
+  "id": "fb_q311344",
+  "name": "مصطفى حجي",
+  "aliases": [
+   "Mustapha Hadji"
+  ],
+  "facts": {
+   "born": 1971,
+   "nation": "ma",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "إي أس نانسي",
+    "sporting",
+    "ديبورتيفو لاكورونيا",
+    "كوفنتري سيتي",
+    "aston_villa",
+    "al_ain",
+    "إسبانيول",
+    "الإمارات",
+    "ساربروكن",
+    "فولا إيش"
+   ],
+   "leagues": [
+    "fra",
+    "esp",
+    "eng",
+    "uae"
+   ],
+   "wc": true,
+   "retired": 2010,
+   "qid": "Q311344"
+  }
+ },
+ {
+  "id": "fb_q15410320",
+  "name": "نبيل بن طالب",
+  "aliases": [
+   "Nabil Bentaleb"
+  ],
+  "facts": {
+   "born": 1994,
+   "nation": "dz",
+   "pos": [
+    "mid"
+   ],
+   "club": "ليل",
+   "league": "fra",
+   "clubs": [
+    "tottenham",
+    "شالكه 04",
+    "newcastle",
+    "أنجيه",
+    "ليل"
+   ],
+   "leagues": [
+    "ger"
+   ],
+   "wc": true,
+   "qid": "Q15410320"
+  }
+ },
+ {
+  "id": "fb_q20740627",
+  "name": "إسماعيل بن ناصر",
+  "aliases": [
+   "Ismaël Bennacer"
+  ],
+  "facts": {
+   "born": 1997,
+   "nation": "dz",
+   "pos": [
+    "mid"
+   ],
+   "club": "الغرافة",
+   "league": "qat",
+   "clubs": [
+    "أرليه أفينيون",
+    "arsenal",
+    "تور",
+    "إمبولي",
+    "milan",
+    "marseille",
+    "دينامو زغرب",
+    "الغرافة"
+   ],
+   "leagues": [
+    "ita"
+   ],
+   "awards": [
+    "league",
+    "afcon"
+   ],
+   "qid": "Q20740627"
+  }
+ },
+ {
+  "id": "fb_q5679556",
+  "name": "حسن الهيدوس",
+  "aliases": [
+   "حسن خالد الهيدوس",
+   "Hassan Al Haidos"
+  ],
+  "facts": {
+   "born": 1990,
+   "nation": "qa",
+   "pos": [
+    "mid"
+   ],
+   "club": "al_sadd",
+   "clubs": [
+    "al_sadd"
+   ],
+   "awards": [
+    "acl",
+    "league",
+    "asian_cup"
+   ],
+   "wc": true,
+   "qid": "Q5679556"
+  }
+ },
+ {
+  "id": "fb_q18705783",
+  "name": "محمد مونتاري",
+  "aliases": [
+   "Mohammed Muntari"
+  ],
+  "facts": {
+   "born": 1993,
+   "nation": "qa",
+   "pos": [
+    "fw"
+   ],
+   "club": "al_sadd",
+   "clubs": [
+    "الجيش القطري",
+    "al_duhail",
+    "الاهلي القطري",
+    "الغرافة",
+    "al_sadd"
+   ],
+   "leagues": [
+    "qat"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q18705783"
+  }
+ },
+ {
+  "id": "fb_q2876432",
+  "name": "عيسى ماندي",
+  "aliases": [
+   "Aïssa Mandi"
+  ],
+  "facts": {
+   "born": 1991,
+   "nation": "dz",
+   "pos": [
+    "def"
+   ],
+   "club": "ليفانتي",
+   "league": "esp",
+   "clubs": [
+    "ستاد ريمس",
+    "ريال بيتيس",
+    "villarreal",
+    "ليل",
+    "ليفانتي"
+   ],
+   "leagues": [
+    "fra"
+   ],
+   "awards": [
+    "afcon"
+   ],
+   "wc": true,
+   "qid": "Q2876432"
+  }
+ },
+ {
+  "id": "fb_q18062338",
+  "name": "منير مهند محمدي",
+  "aliases": [
+   "Munir Mohand Mohamedi"
+  ],
+  "facts": {
+   "born": 1989,
+   "nation": "ma",
+   "pos": [
+    "gk"
+   ],
+   "club": "النهضة البركانية",
+   "league": "mar",
+   "clubs": [
+    "سبتة",
+    "مليلية",
+    "نومانسيا",
+    "ملقا",
+    "حطاي سبور",
+    "الوحدة السعودي",
+    "النهضة البركانية"
+   ],
+   "leagues": [
+    "esp",
+    "tur",
+    "sau"
+   ],
+   "wc": true,
+   "qid": "Q18062338"
+  }
+ },
+ {
+  "id": "fb_q3248924",
+  "name": "عمر هوساوي",
+  "aliases": [
+   "Omar Hawsawi"
+  ],
+  "facts": {
+   "born": 1985,
+   "nation": "sa",
+   "pos": [
+    "def"
+   ],
+   "club": "al_ittihad",
+   "clubs": [
+    "الشعلة السعودي",
+    "al_nassr",
+    "al_qadsiah",
+    "al_ittihad"
+   ],
+   "leagues": [
+    "sau"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q3248924"
+  }
+ },
+ {
+  "id": "fb_q6891737",
+  "name": "محمد السهلاوي",
+  "aliases": [
+   "Mohammad Al-Sahlawi"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "sa",
+   "pos": [
+    "fw"
+   ],
+   "club": "معيذر",
+   "league": "qat",
+   "clubs": [
+    "al_qadsiah",
+    "al_fateh",
+    "al_nassr",
+    "al_shabab",
+    "al_taawoun",
+    "معيذر"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q6891737"
+  }
+ },
+ {
+  "id": "fb_q8046913",
+  "name": "يحيى الشهري",
+  "aliases": [
+   "Yahya Al-Shehri"
+  ],
+  "facts": {
+   "born": 1990,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "club": "al_nassr",
+   "clubs": [
+    "al_ettifaq",
+    "al_nassr"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q8046913"
+  }
+ },
+ {
+  "id": "fb_q22245519",
+  "name": "عبد الله المعيوف",
+  "aliases": [
+   "عبدالله المعيوف",
+   "Abdullah Al-Mayouf"
+  ],
+  "facts": {
+   "born": 1987,
+   "nation": "sa",
+   "pos": [
+    "gk"
+   ],
+   "club": "al_ittihad",
+   "clubs": [
+    "al_ahli",
+    "al_hilal",
+    "al_ittihad"
+   ],
+   "awards": [
+    "league",
+    "acl"
+   ],
+   "wc": true,
+   "qid": "Q22245519"
+  }
+ },
+ {
+  "id": "fb_q944118",
+  "name": "نواف العابد",
+  "aliases": [
+   "Nawaf Al Abed"
+  ],
+  "facts": {
+   "born": 1990,
+   "nation": "sa",
+   "pos": [
+    "fw"
+   ],
+   "club": "al_shabab",
+   "clubs": [
+    "al_hilal",
+    "al_shabab"
+   ],
+   "awards": [
+    "league"
+   ],
+   "qid": "Q944118"
+  }
+ },
+ {
+  "id": "fb_q10557884",
+  "name": "عبد الله عطيف",
+  "aliases": [
+   "عبدالله عطيف",
+   "Abdullah Otayf"
+  ],
+  "facts": {
+   "born": 1992,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "club": "al_ahli",
+   "clubs": [
+    "al_shabab",
+    "لوليتيانو",
+    "al_hilal",
+    "al_ahli"
+   ],
+   "awards": [
+    "league",
+    "acl"
+   ],
+   "wc": true,
+   "qid": "Q10557884"
+  }
+ },
+ {
+  "id": "fb_q21344522",
+  "name": "محمد البريك",
+  "aliases": [
+   "Mohammed Al-Breik"
+  ],
+  "facts": {
+   "born": 1992,
+   "nation": "sa",
+   "pos": [
+    "def"
+   ],
+   "club": "al_hilal",
+   "clubs": [
+    "al_hilal",
+    "الرائد"
+   ],
+   "leagues": [
+    "sau"
+   ],
+   "awards": [
+    "league",
+    "acl"
+   ],
+   "wc": true,
+   "qid": "Q21344522"
+  }
+ },
+ {
+  "id": "fb_q2083033",
+  "name": "ياسر المسيليم",
+  "aliases": [
+   "Yasser Al Mosailem"
+  ],
+  "facts": {
+   "born": 1984,
+   "nation": "sa",
+   "pos": [
+    "gk"
+   ],
+   "clubs": [
+    "al_ahli"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2023,
+   "qid": "Q2083033"
+  }
+ },
+ {
+  "id": "fb_q3866205",
+  "name": "معتز هوساوي",
+  "aliases": [
+   "معت هوساوي",
+   "Motaz Hawsawi"
+  ],
+  "facts": {
+   "born": 1992,
+   "nation": "sa",
+   "pos": [
+    "def"
+   ],
+   "club": "al_taawoun",
+   "clubs": [
+    "al_ahli",
+    "al_taawoun"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q3866205"
+  }
+ },
+ {
+  "id": "fb_q10536194",
+  "name": "هتان باهبري",
+  "aliases": [
+   "هتان باهبري‎",
+   "Hattan Bahebri"
+  ],
+  "facts": {
+   "born": 1992,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "club": "al_shabab",
+   "clubs": [
+    "al_ittihad",
+    "الخليج",
+    "al_shabab",
+    "al_hilal"
+   ],
+   "leagues": [
+    "sau"
+   ],
+   "awards": [
+    "acl"
+   ],
+   "wc": true,
+   "qid": "Q10536194"
+  }
+ },
+ {
+  "id": "fb_q22947419",
+  "name": "عبد الإله المالكي",
+  "aliases": [
+   "عبدالإله المالكي",
+   "Abdulellah Al-Malki"
+  ],
+  "facts": {
+   "born": 1994,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "club": "al_hilal",
+   "clubs": [
+    "الوحدة السعودي",
+    "al_ittihad",
+    "al_hilal"
+   ],
+   "leagues": [
+    "sau"
+   ],
+   "awards": [
+    "league"
+   ],
+   "qid": "Q22947419"
+  }
+ },
+ {
+  "id": "fb_q6893662",
+  "name": "مهند العسيري",
+  "aliases": [
+   "Muhannad Assiri"
+  ],
+  "facts": {
+   "born": 1986,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "الوحدة السعودي",
+    "al_shabab",
+    "al_ahli"
+   ],
+   "leagues": [
+    "sau"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2021,
+   "qid": "Q6893662"
+  }
+ },
+ {
+  "id": "fb_q16218584",
+  "name": "عبد الملك الخيبري",
+  "aliases": [
+   "عبدالملك الخيبري",
+   "Abdulmalek Al-Khaibri"
+  ],
+  "facts": {
+   "born": 1986,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "club": "al_shabab",
+   "clubs": [
+    "al_qadsiah",
+    "al_shabab",
+    "al_hilal"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q16218584"
+  }
+ },
+ {
+  "id": "fb_q47499726",
+  "name": "عبد الرحمن غريب",
+  "aliases": [
+   "عبدالرحمن غريب",
+   "Abdulrahman Gharib"
+  ],
+  "facts": {
+   "born": 1997,
+   "nation": "sa",
+   "pos": [
+    "wing"
+   ],
+   "club": "al_nassr",
+   "clubs": [
+    "al_ahli",
+    "al_nassr"
+   ],
+   "awards": [
+    "league"
+   ],
+   "qid": "Q47499726"
+  }
+ },
+ {
+  "id": "fb_q400878",
+  "name": "أحمد الدوخي",
+  "aliases": [
+   "أحمد الدوخي الدوسري",
+   "احمد الدوخي الدوسري",
+   "Ahmed Dokhi"
+  ],
+  "facts": {
+   "born": 1976,
+   "nation": "sa",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "al_hilal",
+    "al_ittihad",
+    "قطر",
+    "al_nassr"
+   ],
+   "leagues": [
+    "qat"
+   ],
+   "awards": [
+    "acl",
+    "league"
+   ],
+   "wc": true,
+   "retired": 2011,
+   "qid": "Q400878"
+  }
+ },
+ {
+  "id": "fb_q533525",
+  "name": "خالد عزيز",
+  "aliases": [
+   "Khaled Aziz"
+  ],
+  "facts": {
+   "born": 1981,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "al_hilal",
+    "al_shabab",
+    "al_nassr"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2012,
+   "qid": "Q533525"
+  }
+ },
+ {
+  "id": "fb_q533567",
+  "name": "سعود كريري",
+  "aliases": [
+   "Saud Kariri"
+  ],
+  "facts": {
+   "born": 1980,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "al_qadsiah",
+    "al_ittihad",
+    "al_hilal",
+    "al_shabab"
+   ],
+   "awards": [
+    "league",
+    "acl"
+   ],
+   "wc": true,
+   "retired": 2016,
+   "qid": "Q533567"
+  }
+ },
+ {
+  "id": "fb_q10558666",
+  "name": "حسين المقهوي",
+  "aliases": [
+   "Housain Al-Mogahwi"
+  ],
+  "facts": {
+   "born": 1988,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "club": "al_fateh",
+   "clubs": [
+    "العدالة السعودي",
+    "al_fateh",
+    "al_ahli"
+   ],
+   "leagues": [
+    "sau"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q10558666"
+  }
+ },
+ {
+  "id": "fb_q16119343",
+  "name": "عبد الله مادو",
+  "aliases": [
+   "عبدالله ماضو",
+   "Abdulla Madou"
+  ],
+  "facts": {
+   "born": 1993,
+   "nation": "sa",
+   "pos": [
+    "def"
+   ],
+   "club": "al_ettifaq",
+   "clubs": [
+    "al_nassr",
+    "al_ettifaq"
+   ],
+   "awards": [
+    "league"
+   ],
+   "qid": "Q16119343"
+  }
+ },
+ {
+  "id": "fb_q24038082",
+  "name": "سامي النجعي",
+  "aliases": [
+   "Sami Al-Najei"
+  ],
+  "facts": {
+   "born": 1997,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "club": "al_nassr",
+   "clubs": [
+    "al_nassr",
+    "al_qadsiah",
+    "ضمك"
+   ],
+   "leagues": [
+    "sau"
+   ],
+   "awards": [
+    "league"
+   ],
+   "qid": "Q24038082"
+  }
+ },
+ {
+  "id": "fb_q60199067",
+  "name": "محمد الربيعي اليامي",
+  "aliases": [
+   "Mohammed Al-Yami"
+  ],
+  "facts": {
+   "born": 1997,
+   "nation": "sa",
+   "pos": [
+    "gk"
+   ],
+   "club": "al_hilal",
+   "clubs": [
+    "al_ahli",
+    "al_hilal"
+   ],
+   "awards": [
+    "league"
+   ],
+   "qid": "Q60199067"
+  }
+ },
+ {
+  "id": "fb_q175196",
+  "name": "محمد مسعد",
+  "aliases": [
+   "Mohammad Massad"
+  ],
+  "facts": {
+   "born": 1983,
+   "nation": "sa",
+   "pos": [
+    "mid"
+   ],
+   "clubs": [
+    "al_ahli",
+    "al_hilal"
+   ],
+   "awards": [
+    "league",
+    "acl"
+   ],
+   "wc": true,
+   "retired": 2014,
+   "qid": "Q175196"
+  }
+ },
+ {
+  "id": "fb_q317495",
+  "name": "عبد العزيز الخثران",
+  "aliases": [
+   "عبدالعزيز الخثران",
+   "عبدالغزيز الخثران",
+   "Abdulaziz Khathran"
+  ],
+  "facts": {
+   "born": 1973,
+   "nation": "sa",
+   "pos": [
+    "def"
+   ],
+   "clubs": [
+    "al_shabab",
+    "al_hilal",
+    "الوحدة السعودي",
+    "الكوكب"
+   ],
+   "leagues": [
+    "sau"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "retired": 2013,
+   "qid": "Q317495"
+  }
+ },
+ {
+  "id": "fb_q531541",
+  "name": "سعد الحارثي",
+  "aliases": [
+   "سعد مشعل الحارثي",
+   "Saad Al-Harthi"
+  ],
+  "facts": {
+   "born": 1984,
+   "nation": "sa",
+   "pos": [
+    "fw"
+   ],
+   "clubs": [
+    "al_nassr",
+    "al_ittihad",
+    "al_hilal"
+   ],
+   "awards": [
+    "league"
+   ],
+   "wc": true,
+   "qid": "Q531541"
+  }
  }
 ]
