@@ -69,6 +69,16 @@ export const MAKES: Record<string, { name: string; also?: string[]; country: str
   changan: { name: 'شانجان', also: ['شانقان'], country: 'cn' },
   haval: { name: 'هافال', country: 'cn' },
   jetour: { name: 'جيتور', country: 'cn' },
+  byd: { name: 'بي واي دي', also: ['بي واي دي', 'BYD', 'بيد'], country: 'cn' },
+  chery: { name: 'شيري', also: ['شيرى', 'تشيري'], country: 'cn' },
+  gac: { name: 'جي إيه سي', also: ['جي ايه سي', 'GAC', 'جاك موتور'], country: 'cn' },
+  tank: { name: 'تانك', also: ['تانك جريت وول', 'TANK'], country: 'cn' },
+  lincoln: { name: 'لينكولن', also: ['لنكولن', 'لنكن', 'لينكون'], country: 'us', luxury: true },
+  maserati: { name: 'مازيراتي', also: ['مازراتي', 'مزراتي'], country: 'it', luxury: true },
+  fiat: { name: 'فيات', also: ['فيات'], country: 'it' },
+  astonmartin: { name: 'أستون مارتن', also: ['استون مارتن', 'أستن مارتن'], country: 'gb', luxury: true },
+  mclaren: { name: 'ماكلارين', also: ['مكلارين', 'ماك لارين'], country: 'gb', luxury: true },
+  jaguar: { name: 'جاكوار', also: ['جاقوار', 'جاغوار', 'جكوار'], country: 'gb', luxury: true },
 };
 
 export const BODIES = {
@@ -200,7 +210,11 @@ export function carsContent(): { attributes: Attribute[]; questions: Question[] 
   add('ca_current', 'لا تزال تُصنع', 'هل لا تزال تُصنع؟', ['لا تزال تصنع', 'موجودة الآن', 'تنباع جديدة', 'موديلها جديد', 'لسا تنتج']);
   add('ca_pre1990', 'ظهرت قبل 1990', 'هل ظهرت أول مرة قبل 1990؟', ['قبل التسعين', 'من الثمانينات', 'قبل 1990', 'ظهرت قديماً']);
   add('ca_pre2000', 'ظهرت قبل 2000', 'هل ظهرت أول مرة قبل 2000؟', ['قبل الألفين', 'قبل 2000', 'من التسعينات']);
+  add('ca_2000s', 'ظهرت بين 2000 و2010', 'هل ظهرت أول مرة بين 2000 و2010؟', ['بين 2000 و 2010', 'من الألفينات', 'ظهرت في الألفينات']);
   add('ca_post2010', 'ظهرت بعد 2010', 'هل ظهرت أول مرة بعد 2010؟', ['بعد 2010', 'حديثة', 'جديدة', 'من الموديلات الجديدة']);
+  add('ca_mid', 'فئة متوسطة', 'هل هي من الفئة المتوسطة (لا رخيصة ولا فخمة)؟', ['فئة متوسطة', 'سعرها متوسط', 'لا رخيصة ولا غالية', 'متوسطة السعر']);
+  add('ca_midsize', 'حجم متوسط', 'هل حجمها متوسط؟', ['حجمها متوسط', 'متوسطة الحجم', 'لا كبيرة ولا صغيرة']);
+  add('ca_luxmake', 'شركتها فخمة', 'هل شركتها المصنعة مشهورة بالفخامة؟', ['شركة فخمة', 'ماركة فخمة', 'ماركة فاخرة', 'شركتها فخمة', 'علامة فاخرة']);
   // Everything else
   for (const [id, t] of Object.entries(CAR_TAGS)) add(`ca_t_${id}`, t.label, t.q, t.variants);
   return { attributes, questions };
@@ -232,6 +246,10 @@ export function deriveCarAnswers(f: CarFacts): { yes: string[]; sometimes: strin
   if (f.from < 1990) a.yes('ca_pre1990');
   if (f.from < 2000) a.yes('ca_pre2000');
   if (f.from > 2010) a.yes('ca_post2010');
+  if (f.from >= 2000 && f.from <= 2010) a.yes('ca_2000s');
+  if (f.cls === 'mid') a.yes('ca_mid');
+  if (f.size === 'mid') a.yes('ca_midsize');
+  if (m?.luxury) a.yes('ca_luxmake');
   for (const t of f.tags) a.yes(`ca_t_${t}`);
   for (const t of f.some ?? []) {
     if (t === 'twodoor' && f.body === 'coupe') continue;

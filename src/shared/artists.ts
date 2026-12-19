@@ -15,9 +15,9 @@ export const ART_CONTINENTS: Record<Continent, { name: string; adj: string; vari
   as: { name: 'آسيا', adj: 'آسيوي', variants: ['من آسيا', 'فنان آسيوي', 'من القارة الآسيوية'] },
   af: { name: 'أفريقيا', adj: 'أفريقي', variants: ['من أفريقيا', 'فنان أفريقي', 'من القارة الأفريقية'] },
   eu: { name: 'أوروبا', adj: 'أوروبي', variants: ['من أوروبا', 'فنان أوروبي', 'من القارة الأوروبية'] },
-  na: { name: 'أمريكا الشمالية', adj: 'من أمريكا الشمالية', variants: ['من أمريكا الشمالية', 'من امريكا', 'أمريكي الشمالية'] },
+  na: { name: 'أمريكا الشمالية', adj: 'من أمريكا الشمالية', variants: ['من أمريكا الشمالية', 'من قارة أمريكا الشمالية', 'أمريكي الشمالية'] },
   sa: { name: 'أمريكا الجنوبية', adj: 'من أمريكا الجنوبية', variants: ['لاتيني', 'من أمريكا اللاتينية', 'من امريكا الجنوبيه'] },
-  oc: { name: 'أستراليا وأوقيانوسيا', adj: 'من أستراليا وأوقيانوسيا', variants: ['من أستراليا', 'من أوقيانوسيا'] },
+  oc: { name: 'أستراليا وأوقيانوسيا', adj: 'من أستراليا وأوقيانوسيا', variants: ['من قارة أستراليا', 'من أوقيانوسيا'] },
 };
 
 /** Arab regions (each has its question: «هل هو خليجي؟»…). */
@@ -208,6 +208,9 @@ export function artistsContent(): { attributes: Attribute[]; questions: Question
   add('ar_start_1980_99', 'بدأ بين 1980 و1999', 'هل بدأ مسيرته بين 1980 و1999؟', ['بدأ في الثمانينات', 'بدأ في التسعينات', 'من جيل التسعينات']);
   add('ar_start_2000s', 'بدأ بين 2000 و2009', 'هل بدأ مسيرته بين 2000 و2009؟', ['بدأ بعد الألفين', 'بدأ في الألفينات', 'من جيل الألفينات']);
   add('ar_start_2010', 'بدأ في 2010 أو بعدها', 'هل بدأ مسيرته في 2010 أو بعدها؟', ['فنان جديد', 'بدأ بعد 2010', 'من الجيل الجديد', 'مشهور حديثاً', 'نجم جديد']);
+  add('ar_start_young', 'بدأ قبل العشرين', 'هل بدأ مسيرته قبل أن يبلغ 20 سنة؟', ['بدأ صغيراً', 'بدأ وهو صغير', 'اشتهر وهو طفل', 'بدأ قبل العشرين', 'بدأ في سن صغيرة']);
+  add('ar_long_career', 'مسيرة أكثر من 40 سنة', 'هل استمرت مسيرته أكثر من 40 سنة؟', ['مسيرة طويلة', 'أكثر من 40 سنة فن', 'مسيرته طويلة', 'تاريخ فني طويل']);
+  add('ar_died_pre2000', 'توفي قبل 2000', 'هل توفي قبل سنة 2000؟', ['مات قبل 2000', 'توفي في القرن العشرين', 'مات من زمان', 'توفي قبل الألفين']);
   // Where from
   add('ar_arab', 'عربي', 'هل هو عربي؟', ['عربي', 'عربية', 'فنان عربي', 'من دولة عربية', 'يتكلم عربي']);
   add('ar_foreign', 'أجنبي', 'هل هو أجنبي؟', ['أجنبي', 'أجنبية', 'غير عربي', 'فنان عالمي', 'من الغرب', 'خواجة']);
@@ -266,6 +269,18 @@ export function deriveArtistAnswers(f: ArtistFacts, now = today()): { yes: strin
     const hits = startBrackets.filter(([, a, b]) => a <= to && b >= from);
     for (const [attr] of hits) (hits.length === 1 ? yes : sometimes).add(attr);
   }
+
+  // Started young / a long career: known from the start year, or (unknown) from every start between 10 and 35.
+  const end = Math.min(f.died ?? year, year);
+  const starts = f.start ? [f.start] : [f.born + 10, f.born + 35];
+  const test = (attr: string, ok: (st: number) => boolean) => {
+    const hits = starts.filter(ok).length;
+    if (hits === starts.length) yes.add(attr);
+    else if (hits) sometimes.add(attr);
+  };
+  test('ar_start_young', (st) => st - f.born < 20);
+  test('ar_long_career', (st) => end - st > 40);
+  if (f.died && f.died < 2000) yes.add('ar_died_pre2000');
 
   const c = COUNTRIES[f.country];
   if (c) {

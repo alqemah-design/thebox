@@ -25,7 +25,7 @@ const answer = (body) => {
     const lst = lines(user);
     const pick = (part) => lst.filter((l) => l.text.includes(part)).map((l) => l.n);
     if (body.system.includes('You review THINGS')) {
-      if (pick('بسبوس').length) groups.push({ texts: pick('بسبوس'), decision: 'merge', target_id: 'cat', clean: 'بسبوسة', reason: 'اسم دلع للقطة' });
+      if (pick('بسوس').length) groups.push({ texts: pick('بسوس'), decision: 'merge', target_id: 'cat', clean: 'بسوسة', reason: 'اسم دلع للقطة' });
       const fan = [...pick('مهف'), ...pick('مروحة خوص')];
       if (fan.length) groups.push({ texts: fan, decision: 'new', target_id: '', clean: 'مهفة', reason: 'مروحة يد من الخوص' });
       const rest = lst.map((l) => l.n).filter((n) => !groups.some((g) => g.texts.includes(n)));
@@ -67,7 +67,7 @@ await new Promise((r) => claude.listen(3699, r));
   await B.call('room:join', { code, name: 'بدر', avatar: 'box02' });
   await C.call('room:join', { code, name: 'سارة', avatar: 'box03' });
   await A.call('game:start');
-  await A.call('item:hide', { itemId: 'cat', typed: 'بسبوسه' });
+  await A.call('item:hide', { itemId: 'cat', typed: 'بسوسه' });
   await B.call('item:hide', { itemId: 'spoon', typed: 'مهفه' });
   await C.call('item:hide', { itemId: 'cat', typed: 'قط' }); // the start of a known name: not collected
   await sleep(500);
@@ -109,7 +109,7 @@ check('Claude sorted, then filled in the answers', calls.includes('save_sorting'
 const newCards = page.getByTestId('review-new').getByTestId('review-card');
 const mergeCards = page.getByTestId('review-merge').getByTestId('review-card');
 check('a new thing and a new question are listed under «جديد»', (await newCards.count()) === 2, (await newCards.allInnerTexts()).map((t) => t.split('\n').slice(0, 2).join(' | ')));
-check('another name of the cat is listed under «دمج»', (await mergeCards.count()) === 1 && /بسبوسة/.test(await mergeCards.first().innerText()) && /القطة|قطة/.test(await mergeCards.first().innerText()), await mergeCards.allInnerTexts());
+check('another name of the cat is listed under «دمج»', (await mergeCards.count()) === 1 && /بسوسة/.test(await mergeCards.first().innerText()) && /القطة|قطة/.test(await mergeCards.first().innerText()), await mergeCards.allInnerTexts());
 check('personal / unknown text is left out', !(await page.getByTestId('review').innerText()).includes('برج خليفة'));
 
 // Edit the new thing's name, then approve it.
@@ -123,7 +123,7 @@ await fan2.getByRole('button', { name: '✅ موافقة' }).click();
 await page.getByText('أُضيف «مهفّة خوص» للعبة ✅').waitFor();
 // Approve the other name, reject the question.
 await mergeCards.first().getByRole('button', { name: '✅ موافقة' }).click();
-await page.getByText('أُضيف «بسبوسة» للعبة ✅').waitFor();
+await page.getByText('أُضيف «بسوسة» للعبة ✅').waitFor();
 await newCards.filter({ hasText: 'المريخ' }).getByRole('button', { name: '❌ رفض' }).click();
 await page.getByText('رُفض «هل يذكرك بكوكب المريخ؟»').waitFor();
 await page.getByText(/لا توجد اقتراحات للمراجعة/).waitFor({ timeout: 5000 }).catch(() => {});
@@ -132,7 +132,7 @@ check('nothing left to review', (await page.getByTestId('review-card').count()) 
 const content = await (await fetch(`${URL_BASE}/api/content`)).json();
 const added = content.items.find((i) => i.name === 'مهفّة خوص');
 check('the approved thing is in the game with its answers', !!added && added.yes.includes('handheld') && !added.section, added);
-check('the other name is added to the cat', content.items.find((i) => i.id === 'cat').aliases.includes('بسبوسة'));
+check('the other name is added to the cat', content.items.find((i) => i.id === 'cat').aliases.includes('بسوسة'));
 check('the rejected question is not added', !content.questions.some((q) => q.text.includes('المريخ')));
 const bundle = await (await fetch(`${URL_BASE}/api/content/general`)).json();
 const slim = bundle.items?.find((i) => i.name === 'مهفّة خوص');

@@ -46,8 +46,12 @@ export function tokenize(input: string): string[] {
   return normalizeArabic(input)
     .split(' ')
     .filter((t) => t && !STOPWORDS.has(t))
-    .map(stripPrefix)
-    .filter((t) => t && !STOPWORDS.has(t));
+    // A word is kept whole when its «prefix» leaves only a filler word: «بالاو» (Palau) is not «او».
+    .map((t) => {
+      const s = stripPrefix(t);
+      return STOPWORDS.has(s) ? t : s;
+    })
+    .filter(Boolean);
 }
 
 // Rows reused between calls (this runs thousands of times for each typed question).
