@@ -193,6 +193,18 @@ function useFitScreen(dep: unknown) {
       fit = Math.max(0.3, fit / over * 0.98);
       el.style.setProperty('--fit', fit.toFixed(3));
     }
+    // A part marked data-fit-part (the results tables) keeps to its own space and shrinks alone, so a long
+    // table does not make the whole screen small (the winner, the boxes, the pictures).
+    el.querySelectorAll<HTMLElement>('[data-fit-part]').forEach((part) => {
+      let own = 1;
+      part.style.setProperty('--part', '1');
+      for (let i = 0; i < 6 && part.clientHeight > 0; i++) {
+        const over = part.scrollHeight / part.clientHeight;
+        if (over <= 1.005) break;
+        own = Math.max(0.35, own / over * 0.98);
+        part.style.setProperty('--part', own.toFixed(3));
+      }
+    });
   }, [dep, tick]);
   return ref;
 }
@@ -241,8 +253,8 @@ function TvLobby({ s }: { s: ScreenState }) {
         <ul className="tv-players">
           {s.players.map((p, i) => (
             <li key={p.id} className={`${p.ready ? 'ready' : ''} ${p.connected ? '' : 'offline'}`}>
-              <GiftBox theme={i} size={70} tag={p.avatar} />
-              <span><Avatar a={p.avatar} size={30} tv /> {p.name}</span>
+              <GiftBox theme={i} size={60} tag={p.avatar} />
+              <span className="tv-who"><Avatar a={p.avatar} size={72} tv /> {p.name}</span>
               <small>{!p.connected ? '📴' : p.ready ? '✅ جاهز' : '⏳'}{p.id === s.hostId && ' · المضيف'}</small>
             </li>
           ))}
@@ -262,8 +274,8 @@ function TvHiding({ s }: { s: ScreenState }) {
       <ul className="tv-players">
         {s.players.map((p, i) => (
           <li key={p.id} className={p.hasHidden && (!cards || p.hasCard) ? 'ready' : ''}>
-            <GiftBox theme={i} size={90} tag={p.avatar} shake={p.hasHidden} />
-            <span><Avatar a={p.avatar} size={34} tv /> {p.name}</span>
+            <GiftBox theme={i} size={72} tag={p.avatar} shake={p.hasHidden} />
+            <span className="tv-who"><Avatar a={p.avatar} size={80} tv /> {p.name}</span>
             <small>{p.hasHidden ? '✅ خبّأ' : '… يفكّر'}{cards && p.hasCard ? ' · 🃏' : ''}</small>
           </li>
         ))}
@@ -282,8 +294,8 @@ function TvBox({ p, i, s }: { p: PublicPlayer; i: number; s: ScreenState }) {
   return (
     <div className={`tv-box ${p.eliminated ? 'opened' : ''} ${isTurn ? 'turn' : ''}`}>
       {latest && <div className={`answer-bubble ${latest}`} key={last.questionId}>{STATE_ICON[latest]} {STATE_TEXT[latest]}</div>}
-      <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} shake={!!showLatest} size={120} key={`${p.id}-${s.asked.length}`} />
-      <strong className="tv-name"><Avatar a={p.avatar} size={40} tv /> {p.name}{!p.connected && ' 📴'}</strong>
+      <GiftBox theme={i} open={p.eliminated} icon={item?.icon} tag={p.avatar} shake={!!showLatest} size={100} key={`${p.id}-${s.asked.length}`} />
+      <strong className="tv-name"><Avatar a={p.avatar} size={72} tv /> {p.name}{!p.connected && ' 📴'}</strong>
       {p.eliminated && item && <span className="revealed">{p.left ? '🚪 خارج · ' : ''}{item.name}</span>}
       <BoxBadges p={p} />
       <div className="chips">
@@ -310,7 +322,7 @@ function TvPlay({ s }: { s: ScreenState }) {
     <section className="tv-play">
       <div className="tv-turn">
         <span className="muted">الدور {s.turnNumber}</span>
-        <h2>دور <Avatar a={current.avatar} size={56} tv /> {current.name}</h2>
+        <h2>دور <Avatar a={current.avatar} size={88} tv /> {current.name}</h2>
         {s.phase === 'asking' && <span className="muted">يكتب سؤاله…</span>}
         {s.phase === 'answering' && <span className="muted">اللاعبون يجاوبون عن صناديقهم…</span>}
         {s.phase === 'guessing' && <span className="muted">يقرر هل يخمّن صندوقاً…</span>}
@@ -344,10 +356,10 @@ function TvResults({ s }: { s: ScreenState }) {
     <section className="tv-results">
       <div className="tv-winner">
         <ResultBox joy={winners.length > 0} />
-        <h2 className="tv-title">
+        <h2 className="tv-title tv-winner-line">
           {s.mode === 'challenge'
-            ? winners.length ? <>🎯 الفائز بتخمين الصندوق: <Avatar a={winners[0].avatar} size={64} tv /> {winners[0].name}</> : 'الصندوق انتصر! لم يخمّنه أحد'
-            : winners.length === 1 ? <>🏆 الفائز: <Avatar a={winners[0].avatar} size={64} tv /> {winners[0].name}</> : `تعادل: ${winners.map((w) => w.name).join('، ')}`}
+            ? winners.length ? <><span>🎯 الفائز بتخمين الصندوق:</span><span className="tv-winner-who"><Avatar a={winners[0].avatar} size={130} tv /> {winners[0].name}</span></> : 'الصندوق انتصر! لم يخمّنه أحد'
+            : winners.length === 1 ? <><span>🏆 الفائز:</span><span className="tv-winner-who"><Avatar a={winners[0].avatar} size={130} tv /> {winners[0].name}</span></> : `تعادل: ${winners.map((w) => w.name).join('، ')}`}
         </h2>
         {s.mode === 'challenge' && s.mysteryItemId ? (
           <div className="mystery-reveal">
@@ -359,23 +371,22 @@ function TvResults({ s }: { s: ScreenState }) {
           {s.players.map((p, i) => (
             <div key={p.id} className={s.winnerIds.includes(p.id) ? 'win' : ''}>
               <GiftBox theme={i} open icon={thingOf(p)?.icon ?? ''} size={80} />
-              <span>{p.name}</span>
+              <span className="tv-who"><Avatar a={p.avatar} size={56} tv /> {p.name}</span>
               <small>{thingOf(p)?.name ?? ''}</small>
             </div>
           ))}
         </div>
         )}
       </div>
-      <div className="tv-tables">
+      <div className="tv-tables" data-fit-part>
         <div className="stats-card">
           <h3>هذه الجولة</h3>
-          <ol className="stat-rows">
+          <ol className={`stat-rows ${rows.length > 5 ? 'two-cols' : ''}`}>
             {rows.map((r) => (
               <li key={r.id} className={r.won ? 'win' : ''}>
                 <span className="rank">{MEDALS[r.rank - 1] ?? r.rank}</span>
                 <GiftBox theme={index(r.id)} size={30} />
-                <span className="who"><strong><Avatar a={r.avatar} size={44} tv /> {r.name}</strong></span>
-                <span className="nums"><span>❓ {r.questionsAsked}</span><span>🎯 {r.correctGuesses}</span></span>
+                <span className="who"><strong><Avatar a={r.avatar} size={72} tv /> <span className="nm">{r.name}</span></strong><small className="nums"><span>❓ {r.questionsAsked}</span><span>🎯 {r.correctGuesses}</span></small></span>
                 <span className="points" dir="ltr">+{r.points}</span>
               </li>
             ))}
@@ -384,11 +395,11 @@ function TvResults({ s }: { s: ScreenState }) {
         {s.series.gamesPlayed > 1 && (
           <div className="stats-card">
             <h3>كل الجولات ({s.series.gamesPlayed})</h3>
-            <ol className="stat-rows">
+            <ol className={`stat-rows ${board.length > 5 ? 'two-cols' : ''}`}>
               {board.map((t, i) => (
                 <li key={t.id} className={i === 0 ? 'win' : ''}>
                   <span className="rank">{MEDALS[i] ?? i + 1}</span>
-                  <span className="who"><strong><Avatar a={t.avatar} size={44} tv /> {t.name}</strong><small>فاز {t.wins} من {t.games}</small></span>
+                  <span className="who"><strong><Avatar a={t.avatar} size={72} tv /> <span className="nm">{t.name}</span></strong><small>فاز {t.wins} من {t.games}</small></span>
                   <span className="points">{t.points}</span>
                 </li>
               ))}
@@ -411,7 +422,7 @@ function TvChallenge({ s }: { s: ScreenState }) {
       <div className="tv-challenge-box">
         <div className="tv-turn">
           <span className="muted">تحدي الصندوق الواحد · الدور {s.turnNumber} من {s.maxTurns}</span>
-          <h2>دور <Avatar a={current.avatar} size={56} tv /> {current.name}</h2>
+          <h2>دور <Avatar a={current.avatar} size={88} tv /> {current.name}</h2>
         </div>
         <div className="mystery">
           {s.phase === 'guessing' && last && (
@@ -429,7 +440,7 @@ function TvChallenge({ s }: { s: ScreenState }) {
         <ol className="turn-order tv-order">
           {order.map((p, i) => (
             <li key={p.id} className={`${i === 0 ? 'now' : ''} ${p.skipNext ? 'skip' : ''}`}>
-              <span><Avatar a={p.avatar} size={40} tv /></span> <span>{p.name}</span> {p.skipNext && <small>⏭️ الدور القادم يفوته</small>}
+              <span><Avatar a={p.avatar} size={64} tv /></span> <span>{p.name}</span> {p.skipNext && <small>⏭️ الدور القادم يفوته</small>}
             </li>
           ))}
         </ol>

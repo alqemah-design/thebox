@@ -141,7 +141,7 @@ export function HarmonyWriting({ s, offset, notify, onLeave }: { s: PublicState;
           const done = h.sent.includes(p.id);
           return (
             <li key={p.id} className={`${done ? 'done' : ''} ${p.connected ? '' : 'offline'}`}>
-              <Avatar a={p.avatar} size={36} />
+              <Avatar a={p.avatar} size={44} />
               <span>{p.name}</span>
               <span aria-label={done ? 'أرسل' : 'يكتب'}>{done ? '✅' : p.connected ? '✍️' : '📴'}</span>
             </li>
@@ -238,7 +238,7 @@ export function BoxAnswers({ s, h, box, tv = false, onMerge }: { s: PublicState;
                 <li key={id}>
                   <button className={`harmony-answer ${picked === id ? 'picked' : ''}`} disabled={!tappable} onClick={() => tap(id)}
                     aria-pressed={tappable ? picked === id : undefined}>
-                    {p && <Avatar a={p.avatar} size={tv ? 52 : 30} tv={tv} />}
+                    {p && <Avatar a={p.avatar} size={tv ? 72 : 30} tv={tv} />}
                     <span className="who">{p?.name}</span>
                     <strong>{text || '—'}</strong>
                   </button>
@@ -261,7 +261,7 @@ function RunningScores({ s, h, upTo, tv = false }: { s: PublicState; h: Harmony;
     <ol className={`harmony-scores ${tv ? 'on-tv' : ''}`} aria-label="النقاط حتى الآن">
       {rows.map((p) => (
         <li key={p.id} className={p.id === s.you ? 'me' : ''}>
-          <Avatar a={p.avatar} size={tv ? 40 : 24} tv={tv} /> <span>{p.name}</span> <strong>{points[p.id] ?? 0}</strong>
+          <Avatar a={p.avatar} size={tv ? 56 : 24} tv={tv} /> <span>{p.name}</span> <strong>{points[p.id] ?? 0}</strong>
         </li>
       ))}
     </ol>
@@ -350,9 +350,9 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
         <ResultBox joy={duoPct >= 50} />
         <section className="harmony-duo" data-testid="harmony-duo">
           <p className="duo-pair">
-            <Avatar a={players[0].avatar} size={tv ? 56 : 34} tv={tv} moving={!tv} /> {players[0].name}
+            <Avatar a={players[0].avatar} size={tv ? 110 : 34} tv={tv} moving={!tv} /> {players[0].name}
             <span aria-hidden="true"> 🤝 </span>
-            <Avatar a={players[1].avatar} size={tv ? 56 : 34} tv={tv} moving={!tv} /> {players[1].name}
+            <Avatar a={players[1].avatar} size={tv ? 110 : 34} tv={tv} moving={!tv} /> {players[1].name}
           </p>
           <h2 className="center" data-testid="winner">تناغمكم: <span dir="ltr">{duoPct}%</span></h2>
           <span className="duo-meter" aria-hidden="true"><i style={{ width: `${duoPct}%` }} /></span>
@@ -381,7 +381,7 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
         {winners.length === 0
           ? 'ولا تطابق! كل واحد في عالم 😅'
           : winners.length === 1
-            ? <>الأكثر تناغماً: <Avatar a={winners[0].avatar} size={tv ? 56 : 34} tv={tv} moving={!tv} /> {winners[0].name}</>
+            ? <>الأكثر تناغماً: <Avatar a={winners[0].avatar} size={tv ? 110 : 34} tv={tv} moving={!tv} /> {winners[0].name}</>
             : `الأكثر تناغماً: ${names(s, winners.map((w) => w.id))}`}
       </h2>
       <p className="muted center small">{countLabel(boxes, 'صندوق')} · {total ? `${countLabel(total, 'نقطة')} تطابق بينكم` : 'لا نقاط هذه المرة'}</p>
@@ -404,7 +404,7 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
           {ranked.map((p) => (
             <li key={p.id} className={s.winnerIds.includes(p.id) ? 'win' : ''}>
               <span className="rank">{MEDALS[rank(p.id) - 1] ?? rank(p.id)}</span>
-              <span className="who"><strong><Avatar a={p.avatar} size={tv ? 44 : 28} tv={tv} /> {p.name}</strong></span>
+              <span className="who"><strong><Avatar a={p.avatar} size={tv ? 72 : 28} tv={tv} /> {p.name}</strong></span>
               <span className="points" dir="ltr">+{sc.points[p.id] ?? 0}</span>
             </li>
           ))}
@@ -418,7 +418,7 @@ export function HarmonyResults({ s, tv = false }: { s: PublicState; tv?: boolean
           <ul className="harmony-bars">
             {alike.map(({ p, pct }) => (
               <li key={p.id}>
-                <Avatar a={p.avatar} size={26} /> <span>{p.name}</span>
+                <Avatar a={p.avatar} size={34} /> <span>{p.name}</span>
                 <span className="bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
                 <strong dir="ltr">{pct}%</strong>
               </li>
@@ -477,7 +477,7 @@ export function TvHarmony({ s }: { s: PublicState }) {
         <ul className="harmony-who on-tv">
           {players.map((p) => (
             <li key={p.id} className={h.sent.includes(p.id) ? 'done' : ''}>
-              <Avatar a={p.avatar} size={64} tv /> <span>{p.name}</span> <span>{h.sent.includes(p.id) ? '✅' : '✍️'}</span>
+              <Avatar a={p.avatar} size={88} tv /> <span>{p.name}</span> <span>{h.sent.includes(p.id) ? '✅' : '✍️'}</span>
             </li>
           ))}
         </ul>
