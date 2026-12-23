@@ -433,7 +433,7 @@ input:focus { border-color: var(--accent); }
 .tv-box .chip { font-size: 0.7em; }
 .tv-name { font-size: 1.2em; }
 .tv-float { font-size: 4em; }
-.tv-results { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 3vw; align-items: start; }
+.tv-results { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); gap: 2vw; align-items: start; }
 .tv-winner-line { display: flex; flex-direction: column; align-items: center; gap: 0.25em; font-size: 2.6em; }
 .tv-winner-who { display: inline-flex; align-items: center; gap: 0.3em; color: var(--accent-ink); font-size: 1.3em; }
 .tv-winner { text-align: center; }
@@ -450,6 +450,24 @@ input:focus { border-color: var(--accent); }
 .tv .stat-rows .points { font-size: 1.3em; min-width: 2.2em; }
 .tv .stats-card h3 { font-size: 1.25em; }
 .tv .stat-rows.two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tv .tv-tables .stat-rows { font-size: 1.3em; gap: 0.35em; }
+.tv .tv-tables .stat-rows .nm { min-width: 5em; }
+.tv .tv-tables .stat-rows .who { overflow: hidden; }
+/* Any upright screen: the winner on top, the tables under it (side by side the rows get too narrow). */
+@media (orientation: portrait) { .tv-results { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } }
+/* The player's small box sits on the corner of the picture, so it takes no width from the name. */
+.av-badge { position: relative; display: inline-flex; flex-shrink: 0; }
+.av-badge > svg.gift { position: absolute; inset-inline-start: -0.2em; bottom: -0.15em; }
+/* The two results tables take turns in one place (TvTables). */
+.tv-tabs { display: flex; gap: 0.5em; justify-content: center; }
+.tv-tabs span { position: relative; overflow: hidden; padding: 0.3em 1em; border-radius: 999px; background: var(--card); color: var(--muted); font-weight: 800; font-size: 1.25em; }
+.tv-tabs span.on { background: var(--accent); color: #2a1600; }
+.tv-tab-time { position: absolute; inset-inline-start: 0; bottom: 0; height: 0.18em; width: 100%; background: currentColor; opacity: 0.45; transform-origin: right; animation: tv-tab-time linear forwards; }
+@keyframes tv-tab-time { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tv-swap { display: grid; min-height: 0; }
+.tv-swap > .stats-card { grid-area: 1 / 1; transition: opacity 0.5s ease, visibility 0.5s; }
+.tv-swap > .stats-card:not(.on) { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .tv-tab-time { display: none; } .tv-swap > .stats-card { transition: none; } }
 @media (max-width: 900px) and (orientation: portrait) {
   .tv-lobby, .tv-results { grid-template-columns: 1fr; }
   .tv-results { grid-template-rows: auto minmax(0, 1fr); }

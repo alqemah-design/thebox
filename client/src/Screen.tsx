@@ -2,7 +2,7 @@
 // It is not a player: it never sees hidden items, and phones stay the controllers.
 import QRCode from 'qrcode';
 import { Avatar } from './Avatar';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ITEMS_BY_ID, QUESTIONS_BY_ID, attrLabel } from '../../src/shared/content';
 import { STATE_ICON, STATE_TEXT, answerOf, shortQuestion, thingOf } from './things';
 import { MYSTERY_ID } from '../../src/shared/gameEngine';
@@ -194,12 +194,17 @@ function useFitScreen(dep: unknown) {
       el.style.setProperty('--fit', fit.toFixed(3));
     }
     // A part marked data-fit-part (the results tables) keeps to its own space and shrinks alone, so a long
-    // table does not make the whole screen small (the winner, the boxes, the pictures).
+    // table does not make the whole screen small (the winner, the boxes, the pictures). Too tall or too wide
+    // (names have a least width there) both count.
     el.querySelectorAll<HTMLElement>('[data-fit-part]').forEach((part) => {
       let own = 1;
       part.style.setProperty('--part', '1');
       for (let i = 0; i < 6 && part.clientHeight > 0; i++) {
-        const over = part.scrollHeight / part.clientHeight;
+        let over = Math.max(part.scrollHeight / part.clientHeight, part.scrollWidth / part.clientWidth);
+        // A name cut too short in its row counts as too wide (the row keeps its width, its contents shrink).
+        part.querySelectorAll<HTMLElement>('.who').forEach((w) => {
+          if (w.clientWidth > 0) over = Math.max(over, w.scrollWidth / w.clientWidth);
+        });
         if (over <= 1.005) break;
         own = Math.max(0.35, own / over * 0.98);
         part.style.setProperty('--part', own.toFixed(3));
@@ -370,44 +375,83 @@ function TvResults({ s }: { s: ScreenState }) {
         <div className="tv-reveal">
           {s.players.map((p, i) => (
             <div key={p.id} className={s.winnerIds.includes(p.id) ? 'win' : ''}>
-              <GiftBox theme={i} open icon={thingOf(p)?.icon ?? ''} size={80} />
-              <span className="tv-who"><Avatar a={p.avatar} size={56} tv /> {p.name}</span>
+              <GiftBox theme={i} open icon={thingOf(p)?.icon ?? ''} size={52} />
+              <span className="tv-who"><Avatar a={p.avatar} size={64} tv /> {p.name}</span>
               <small>{thingOf(p)?.name ?? ''}</small>
             </div>
           ))}
         </div>
         )}
       </div>
-      <div className="tv-tables" data-fit-part>
-        <div className="stats-card">
-          <h3>هذه الجولة</h3>
+      <TvTables
+        games={s.series.gamesPlayed}
+        round={
           <ol className={`stat-rows ${rows.length > 5 ? 'two-cols' : ''}`}>
             {rows.map((r) => (
               <li key={r.id} className={r.won ? 'win' : ''}>
                 <span className="rank">{MEDALS[r.rank - 1] ?? r.rank}</span>
-                <GiftBox theme={index(r.id)} size={30} />
-                <span className="who"><strong><Avatar a={r.avatar} size={72} tv /> <span className="nm">{r.name}</span></strong><small className="nums"><span>❓ {r.questionsAsked}</span><span>🎯 {r.correctGuesses}</span></small></span>
+                <span className="who"><strong><span className="av-badge"><Avatar a={r.avatar} size={88} tv /><GiftBox theme={index(r.id)} size={34} /></span> <span className="nm">{r.name}</span></strong><small className="nums"><span>❓ {r.questionsAsked}</span><span>🎯 {r.correctGuesses}</span></small></span>
                 <span className="points" dir="ltr">+{r.points}</span>
               </li>
             ))}
           </ol>
-        </div>
-        {s.series.gamesPlayed > 1 && (
-          <div className="stats-card">
-            <h3>كل الجولات ({s.series.gamesPlayed})</h3>
-            <ol className={`stat-rows ${board.length > 5 ? 'two-cols' : ''}`}>
-              {board.map((t, i) => (
-                <li key={t.id} className={i === 0 ? 'win' : ''}>
-                  <span className="rank">{MEDALS[i] ?? i + 1}</span>
-                  <span className="who"><strong><Avatar a={t.avatar} size={72} tv /> <span className="nm">{t.name}</span></strong><small>فاز {t.wins} من {t.games}</small></span>
-                  <span className="points">{t.points}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-      </div>
+        }
+        all={
+          <ol className={`stat-rows ${board.length > 5 ? 'two-cols' : ''}`}>
+            {board.map((t, i) => (
+              <li key={t.id} className={i === 0 ? 'win' : ''}>
+                <span className="rank">{MEDALS[i] ?? i + 1}</span>
+                <span className="who"><strong><Avatar a={t.avatar} size={88} tv /> <span className="nm">{t.name}</span></strong><small>فاز {t.wins} من {t.games}</small></span>
+                <span className="points">{t.points}</span>
+              </li>
+            ))}
+          </ol>
+        }
+      />
     </section>
+  );
+}
+
+/** How long each results table stays on the TV before the other one takes its place. */
+const TABLE_SWAP_MS = 8000;
+
+/**
+ * The two results tables take turns in one place, each shown alone and large, instead of both squeezed
+ * together. Both stay laid out (the hidden one invisible), so the space never jumps when they swap. After
+ * the first game there is only «this round», shown alone with nothing to swap.
+ */
+function TvTables({ games, round, all }: { games: number; round: ReactNode; all: ReactNode }) {
+  const both = games > 1;
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    setShown(0);
+    if (!both) return;
+    const t = setInterval(() => setShown((v) => 1 - v), TABLE_SWAP_MS);
+    return () => clearInterval(t);
+  }, [both, games]);
+  const titles = ['هذه الجولة', `كل الجولات (${games})`];
+  if (!both) {
+    return (
+      <div className="tv-tables" data-fit-part>
+        <div className="stats-card"><h3>{titles[0]}</h3>{round}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="tv-tables" data-fit-part>
+      <div className="tv-tabs">
+        {titles.map((t, i) => (
+          <span key={i} className={shown === i ? 'on' : ''}>
+            {t}
+            {shown === i && <i key={`${games}-${shown}`} className="tv-tab-time" style={{ animationDuration: `${TABLE_SWAP_MS}ms` }} />}
+          </span>
+        ))}
+      </div>
+      <div className="tv-swap">
+        <div className={`stats-card ${shown === 0 ? 'on' : ''}`} aria-hidden={shown !== 0}>{round}</div>
+        <div className={`stats-card ${shown === 1 ? 'on' : ''}`} aria-hidden={shown !== 1}>{all}</div>
+      </div>
+    </div>
   );
 }
 
