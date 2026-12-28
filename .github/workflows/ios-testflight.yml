@@ -38,7 +38,9 @@ env:
 jobs:
   ios:
     if: github.repository == 'alqemah-design/thebox'
-    runs-on: macos-26
+    # macos-latest: the bigger pool of Macs (a run on macos-26 waited 15 minutes for one and was cancelled);
+    # setup-xcode then picks the newest Xcode on it, which Apple requires for uploads.
+    runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - name: التحقق من المفاتيح
@@ -58,6 +60,10 @@ jobs:
             echo "::error::رقم النسخة يكون أرقاماً ونقاطاً فقط، مثل 1.0 أو 1.2.3"
             exit 1
           fi
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
 
       - uses: actions/checkout@v4
 
