@@ -139,6 +139,16 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive
 
+      # The unsigned archive carries no entitlements, and the signing at export keeps only what the app
+      # already has: applinks:albox.fun (invite links open the app) was dropped in run 7. A local ad-hoc
+      # signature with App.entitlements puts it back; the export then replaces it with the real signature.
+      - name: صلاحيات التطبيق في الأرشيف (روابط الدعوة)
+        run: |
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          codesign --force --deep --sign - "$APP"
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements --generate-entitlement-der "$APP"
+          codesign -d --entitlements :- "$APP" | grep -q 'applinks:albox.fun'
+
       - name: الرفع إلى TestFlight
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
