@@ -15,6 +15,7 @@
 | `capacitor.config.ts` | معرّف التطبيق `fun.albox.app`، والاسم «لعبة الصندوق»، و`webDir: dist`، ولون البداية `#1d1438` |
 | `ios/` | مشروع Xcode، وتُدار مكتباته بـ Swift Package Manager فلا يحتاج CocoaPods |
 | `android/` | مشروع Android Studio |
+| `.github/workflows/ios-testflight.yml` | بناء نسخة الآيفون في GitHub ورفعها إلى TestFlight بلا Mac (القسم ٢ب) |
 | `assets/` | مصدر الأيقونة وشاشة البداية (1024 و2732 بكسل) |
 | `client/src/platform.ts` | يعرف هل اللعبة في التطبيق، وعنوان الخادم `API_ORIGIN` |
 | `client/src/native.ts` | ميزات الجوال: الاهتزاز، والمشاركة، وإبقاء الشاشة، وشريط الحالة، وروابط الدعوة، والنسخ الاحتياطي للدخول. لا يُحمَّل إلا في التطبيق |
@@ -115,6 +116,33 @@ npm run app:ios
    - التشفير مُجاب عنه مسبقاً في `Info.plist` (`ITSAppUsesNonExemptEncryption = NO`).
    - أضف نفسك ومن تريد في **Internal Testing**، فيصلهم تطبيق TestFlight.
 4. **رقم النسخة:** ارفعه مع كل رفع جديد. في Xcode، الهدف App ← General: **Version** مثل 1.0، و**Build** 1 ثم 2 ثم 3…
+
+## ٢ب) بلا Mac: البناء في GitHub والتجربة من الجوال
+
+البناء يتم على جهاز Mac سحابي في GitHub، والرفع إلى TestFlight تلقائي. **لا يعمل إلا حين تشغّله أنت.** الملف: `.github/workflows/ios-testflight.yml`.
+
+**أ) مفتاح App Store Connect (مرة واحدة):**
+1. في موقع App Store Connect: **Users and Access ← Integrations ← App Store Connect API ← Team Keys ← +**.
+2. اكتب اسماً مثل «GitHub»، واختر الصلاحية **Admin**، فهي تسمح بإنشاء الشهادات وملفات التوقيع.
+3. **نزّل ملف `.p8` فوراً، فلا يُنزَّل إلا مرة واحدة.** واحفظ معه رقمين من الصفحة نفسها: **Issuer ID** فوق الجدول، و**Key ID** بجانب المفتاح.
+
+**ب) المفاتيح في GitHub (مرة واحدة):** في المستودع **Settings ← Secrets and variables ← Actions ← New repository secret**، أضف ثلاثة:
+
+| الاسم | القيمة |
+|---|---|
+| `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID |
+| `APP_STORE_CONNECT_KEY_IDENTIFIER` | Key ID |
+| `APP_STORE_CONNECT_PRIVATE_KEY` | نص ملف `.p8` كاملاً، من `-----BEGIN PRIVATE KEY-----` إلى `-----END PRIVATE KEY-----`. افتحه من تطبيق «الملفات» وانسخ نصه |
+
+**ج) التشغيل:** في المستودع **Actions ← «تطبيق الآيفون ← TestFlight» ← Run workflow**، واكتب رقم النسخة (مثل 1.0)، ثم **Run workflow**. يستغرق البناء نحو ١٥ إلى ٢٥ دقيقة.
+
+- **أول تشغيل** يسجّل المعرّف `fun.albox.app` في حسابك ويتوقف برسالة أن التطبيق غير موجود. حينها أنشئ التطبيق في App Store Connect كما في الخطوة ١ من القسم ٢ أعلاه، ثم شغّل البناء مرة أخرى.
+- **رقم البناء يزيد وحده** (1 ثم 2…). ارفع رقم النسخة أنت متى أردت (1.0 ثم 1.1…).
+- **في آخر صفحة التشغيل ملخص** فيه رقم الفريق (Team ID)، وهو قيمة `APPLE_TEAM_ID` في Cloudflare (القسم ٣)، وبه تفتح روابط الدعوة التطبيقَ.
+- **التوقيع:** كل تشغيل يطلب من Apple شهادة توزيع جديدة، ثم يلغيها في آخره، لأن Apple لا تسمح إلا بعدد قليل منها. إلغاؤها لا يمس النسخ المرفوعة، فـ Apple توقّعها من جديد بنفسها. **قد تصلك رسائل بريد من Apple عن إنشاء الشهادة وإلغائها، وهذا متوقع.**
+- **إن فشل التشغيل:** افتح الخطوة الحمراء وصوّر رسالتها.
+
+**د) التجربة على الجوال:** في App Store Connect ← التطبيق ← **TestFlight ← Internal Testing**، أضف نفسك. بعد أن تنتهي Apple من معالجة النسخة (دقائق عادة)، ثبّتها من تطبيق **TestFlight** في الآيفون.
 
 ## ٣) متغيرات الخادم (Cloudflare)
 

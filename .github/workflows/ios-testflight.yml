@@ -1,0 +1,149 @@
+# Builds the iPhone app on a Mac in GitHub and uploads it to TestFlight, so no Mac of your own is needed.
+# It runs only when the owner starts it (Actions → «تطبيق الآيفون ← TestFlight» → Run workflow).
+# Before the first run, add three secrets (Settings → Secrets and variables → Actions); steps in docs/IOS.md:
+#   APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_PRIVATE_KEY (the .p8 file's text).
+#
+# Signing without a Mac: each run makes a new private key, asks Apple for a distribution certificate and a
+# profile for it, signs the app, and at the end revokes that certificate (Apple allows only a few at a time).
+# Revoking it does not touch builds already uploaded: Apple signs those again itself.
+name: تطبيق الآيفون ← TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'رقم النسخة الظاهر للناس (مثل 1.0). رقم البناء يزيد وحده.'
+        required: true
+        default: '1.0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: fun.albox.app
+  APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+  APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+  APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+
+jobs:
+  ios:
+    if: github.repository == 'alqemah-design/thebox'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: التحقق من المفاتيح
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          missing=""
+          [ -n "$APP_STORE_CONNECT_ISSUER_ID" ] || missing="$missing APP_STORE_CONNECT_ISSUER_ID"
+          [ -n "$APP_STORE_CONNECT_KEY_IDENTIFIER" ] || missing="$missing APP_STORE_CONNECT_KEY_IDENTIFIER"
+          [ -n "$APP_STORE_CONNECT_PRIVATE_KEY" ] || missing="$missing APP_STORE_CONNECT_PRIVATE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::أضف هذه المفاتيح في إعدادات المستودع (Settings → Secrets and variables → Actions):$missing"
+            exit 1
+          fi
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+(\.[0-9]+){0,2}$'; then
+            echo "::error::رقم النسخة يكون أرقاماً ونقاطاً فقط، مثل 1.0 أو 1.2.3"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: أدوات التوقيع
+        run: pip install 'codemagic-cli-tools==0.73.4'
+
+      - name: المعرّف والتطبيق في حساب Apple
+        id: apple
+        run: |
+          json() { python3 -c 'import json,sys; d=json.load(sys.stdin); d=d[0] if isinstance(d,list) and d else d; print(d.get("id","") if isinstance(d,dict) else "")'; }
+          bid=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --platform IOS --json | json)
+          if [ -z "$bid" ]; then
+            echo "تسجيل المعرّف $BUNDLE_ID"
+            bid=$(app-store-connect bundle-ids create "$BUNDLE_ID" --name "Albox" --platform IOS --json | json)
+          fi
+          # Invite links (applinks:albox.fun) and store purchases need these on the identifier.
+          app-store-connect bundle-ids enable-capabilities "$bid" --capability "Associated Domains" || echo "::warning::تعذّر تفعيل Associated Domains، وقد تكون مفعّلة مسبقاً"
+          app-store-connect bundle-ids enable-capabilities "$bid" --capability "In-App Purchase" || echo "::warning::تعذّر تفعيل In-App Purchase، وقد تكون مفعّلة مسبقاً"
+          app=$( (app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json || echo '[]') | json)
+          if [ -z "$app" ]; then
+            echo "::error::المعرّف $BUNDLE_ID جاهز، لكن التطبيق غير موجود في App Store Connect بعد. أنشئه من Apps ← + ← New App (الخطوات في docs/IOS.md)، ثم شغّل البناء مرة أخرى."
+            exit 1
+          fi
+          # No earlier build gives nothing here, and the first build is then 1.
+          last=$( (app-store-connect get-latest-build-number "$app" 2>/dev/null || true) | tail -n 1 | tr -dc '0-9')
+          build=$(( ${last:-0} + 1 ))
+          echo "آخر رقم بناء: ${last:-لا يوجد}، والجديد: $build"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+      - name: بناء اللعبة ونسخها إلى مشروع الآيفون
+        env:
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ steps.apple.outputs.build }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npx cap sync ios
+          pbx=ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' -E "s/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = $VERSION;/g; s/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = $BUILD;/g" "$pbx"
+          grep -E "MARKETING_VERSION|CURRENT_PROJECT_VERSION" "$pbx" | sort -u
+
+      - name: شهادة التوزيع وملف التوقيع
+        id: sign
+        run: |
+          key="$RUNNER_TEMP/cert_key.pem"
+          openssl genrsa -out "$key" 2048 2>/dev/null
+          cert=$(app-store-connect certificates create --type DISTRIBUTION --certificate-key "@file:$key" --json \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); d=d[0] if isinstance(d,list) else d; print(d["id"])')
+          echo "cert=$cert" >> "$GITHUB_OUTPUT"
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --strict-match-identifier \
+            --certificate-key "@file:$key" --create
+          keychain initialize
+          keychain add-certificates
+          xcode-project use-profiles --project ios/App/App.xcodeproj
+          # The team number, for APPLE_TEAM_ID in Cloudflare (invite links open the app).
+          team=$(for p in ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision; do security cms -D -i "$p" 2>/dev/null | plutil -extract TeamIdentifier.0 raw -o - - 2>/dev/null && break; done || true)
+          echo "team=$team" >> "$GITHUB_OUTPUT"
+
+      - name: بناء التطبيق (ipa)
+        run: |
+          xcodebuild -version
+          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App --config Release --disable-xcpretty
+
+      - name: الرفع إلى TestFlight
+        run: |
+          ipa=$(ls build/ios/ipa/*.ipa | head -n 1)
+          app-store-connect publish --path "$ipa"
+
+      - name: ملخص
+        if: success()
+        env:
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ steps.apple.outputs.build }}
+          TEAM: ${{ steps.sign.outputs.team }}
+        run: |
+          {
+            echo "### ✅ رُفعت النسخة $VERSION (بناء $BUILD) إلى App Store Connect"
+            echo "تظهر في TestFlight بعد أن تنتهي Apple من معالجتها، عادة خلال دقائق."
+            [ -n "$TEAM" ] && echo "رقم الفريق (APPLE_TEAM_ID في Cloudflare): \`$TEAM\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: إلغاء شهادة هذا البناء
+        if: always() && steps.sign.outputs.cert != ''
+        env:
+          CERT: ${{ steps.sign.outputs.cert }}
+        run: app-store-connect certificates delete "$CERT" --ignore-not-found
