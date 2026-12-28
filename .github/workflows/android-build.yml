@@ -1,0 +1,130 @@
+# Builds the Android app in GitHub, so no computer is needed.
+#  - Started by the owner (Actions → «تطبيق الأندرويد» → Run workflow): makes an AAB for Google Play and an APK
+#    to install straight on an Android phone, both signed with the upload key, and keeps them on the run's page.
+#  - On a pull request that touches the app: only checks that it builds (no key, nothing kept).
+# Two secrets hold the upload key (Settings → Secrets and variables → Actions); steps in docs/IOS.md section 5:
+#   ANDROID_KEYSTORE_BASE64 (the key file as text), ANDROID_KEYSTORE_PASSWORD.
+name: تطبيق الأندرويد
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'رقم النسخة الظاهر للناس (مثل 1.0). رقم البناء يزيد وحده.'
+        required: true
+        default: '1.0'
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    if: github.repository == 'alqemah-design/thebox'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: رقم النسخة
+        id: ver
+        env:
+          VERSION: ${{ inputs.version || '1.0' }}
+        run: |
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+(\.[0-9]+){0,2}$'; then
+            echo "::error::رقم النسخة يكون أرقاماً ونقاطاً فقط، مثل 1.0 أو 1.2.3"
+            exit 1
+          fi
+          # Google Play needs a bigger build number each upload; this workflow's run number always grows.
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: بناء اللعبة ونسخها إلى مشروع الأندرويد
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npx cap sync android
+
+      - name: مفتاح الرفع
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEY_B64" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::أضف ANDROID_KEYSTORE_BASE64 وANDROID_KEYSTORE_PASSWORD في إعدادات المستودع (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/key"
+          printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/key/upload.p12"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/key/upload.p12" >> "$GITHUB_ENV"
+
+      - name: بناء التطبيق
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          CODE: ${{ steps.ver.outputs.code }}
+        working-directory: android
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tasks="bundleRelease assembleRelease"
+          else
+            tasks="assembleDebug"
+          fi
+          ./gradlew --no-daemon -PappVersionCode="$CODE" -PappVersionName="$VERSION" $tasks
+
+      - name: تجهيز الملفات
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          CODE: ${{ steps.ver.outputs.code }}
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/albox-$VERSION-$CODE.aab"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/albox-$VERSION-$CODE.apk"
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: albox-android-${{ steps.ver.outputs.version }}-${{ steps.ver.outputs.code }}
+          path: out/
+          retention-days: 14
+
+      - name: ملخص
+        if: success() && github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          CODE: ${{ steps.ver.outputs.code }}
+        run: |
+          {
+            echo "### ✅ النسخة $VERSION (بناء $CODE) جاهزة"
+            echo "نزّل الملفات من «Artifacts» أسفل هذه الصفحة:"
+            echo "- ملف \`.aab\`: يُرفع إلى Google Play Console."
+            echo "- ملف \`.apk\`: يُثبَّت مباشرة على جوال أندرويد للتجربة."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: حذف المفتاح من جهاز البناء
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/key"

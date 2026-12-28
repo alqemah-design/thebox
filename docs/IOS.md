@@ -16,6 +16,7 @@
 | `ios/` | مشروع Xcode، وتُدار مكتباته بـ Swift Package Manager فلا يحتاج CocoaPods |
 | `android/` | مشروع Android Studio |
 | `.github/workflows/ios-testflight.yml` | بناء نسخة الآيفون في GitHub ورفعها إلى TestFlight بلا Mac (القسم ٢ب) |
+| `.github/workflows/android-build.yml` | بناء نسخة الأندرويد في GitHub بلا حاسوب: ملف AAB لـ Google Play وملف APK للتجربة (القسم ٥) |
 | `assets/` | مصدر الأيقونة وشاشة البداية (1024 و2732 بكسل) |
 | `client/src/platform.ts` | يعرف هل اللعبة في التطبيق، وعنوان الخادم `API_ORIGIN` |
 | `client/src/native.ts` | ميزات الجوال: الاهتزاز، والمشاركة، وإبقاء الشاشة، وشريط الحالة، وروابط الدعوة، والنسخ الاحتياطي للدخول. لا يُحمَّل إلا في التطبيق |
@@ -223,16 +224,38 @@ https://albox.fun/.well-known/assetlinks.json
 
 ## ٥) الأندرويد
 
+### أ) بلا حاسوب: البناء في GitHub
+
+الملف: `.github/workflows/android-build.yml`. **لا يبني نسخة للمتجر إلا حين تشغّله أنت.** وفي كل طلب دمج يمس التطبيق يتأكد فقط أن البناء ينجح.
+
+1. **مفتاح الرفع (مرة واحدة):** في المستودع **Settings ← Secrets and variables ← Actions ← New repository secret**، أضف:
+
+   | الاسم | القيمة |
+   |---|---|
+   | `ANDROID_KEYSTORE_BASE64` | ملف المفتاح مكتوباً نصاً (base64) |
+   | `ANDROID_KEYSTORE_PASSWORD` | كلمة سر المفتاح |
+
+   اسم المفتاح داخل الملف `upload`. **احفظ نسخة من الملف وكلمة سره خارج GitHub،** لأن GitHub لا يعرضهما بعد الحفظ. وإن ضاع المفتاح، يمكن طلب مفتاح رفع جديد من Play Console ← App signing.
+2. **التشغيل:** **Actions ← «تطبيق الأندرويد» ← Run workflow**، واكتب رقم النسخة (مثل 1.0). يستغرق نحو ١٠ دقائق.
+3. **الملفات:** أسفل صفحة التشغيل في **Artifacts**، ملف مضغوط فيه:
+   - `albox-….aab`: يُرفع إلى Google Play.
+   - `albox-….apk`: يُثبَّت مباشرة على جوال أندرويد للتجربة.
+   - يبقى الملف ١٤ يوماً. ورقم البناء يزيد وحده مع كل تشغيل.
+
+### ب) Google Play Console
+
+1. أنشئ التطبيق باسم «لعبة الصندوق». الحزمة `fun.albox.app` تُحدَّد تلقائياً من أول ملف ترفعه.
+2. ارفع ملف `.aab` إلى **Testing ← Internal testing**. الرفع الأول يكون يدوياً من الموقع، فـ Google لا تقبل الرفع الآلي قبله.
+3. اقبل **Play App Signing**، فتحفظ Google مفتاح توقيع التطبيق، ويبقى مفتاحك للرفع فقط.
+4. **بعد الرفع الأول:** انسخ بصمة SHA-256 من App signing إلى `ANDROID_CERT_SHA256`.
+
+### ج) بحاسوب (Android Studio)
+
 ```bash
 npm run app:android
 ```
 
-1. **في Android Studio:** Build ← Generate Signed App Bundle.
-   - أنشئ مفتاح رفع (upload key) واحفظه جيداً.
-2. **في Play Console:**
-   - أنشئ التطبيق باسم «لعبة الصندوق» وحزمة `fun.albox.app`.
-   - ارفع ملف `.aab` إلى **Testing ← Internal testing**.
-3. **بعد الرفع الأول:** انسخ بصمة SHA-256 من App signing إلى `ANDROID_CERT_SHA256`.
+ثم Build ← Generate Signed App Bundle بمفتاح الرفع نفسه.
 
 ## ٦) ملاحظات المراجع (App Review Notes)
 
