@@ -28,10 +28,31 @@ export const TV_MODES = ['dark', 'light', 'auto'] as const;
 export type TvMode = (typeof TV_MODES)[number];
 export const isTvMode = (v: unknown): v is TvMode => typeof v === 'string' && (TV_MODES as readonly string[]).includes(v);
 
+/**
+ * Background music (client/public/music/): the owner turns it on or off for everyone and sets how
+ * loud it is. On top of that each device has its own switch: the TV starts with it on, phones off
+ * (players in one room would hear several phones out of step, and many play on a voice call).
+ */
+export const MUSIC_VOLUME_MIN = 5;
+export const MUSIC_VOLUME_MAX = 100;
+export const MUSIC_VOLUME_DEFAULT = 40;
+
 /** What every device needs to dress itself (in app:config and in each room's perks). */
 export interface Look {
   season: Season;
   tvMode: TvMode;
+  /** The owner allows the background music. */
+  music: boolean;
+  /** Its loudness, MUSIC_VOLUME_MIN–MUSIC_VOLUME_MAX (percent). */
+  musicVolume: number;
+}
+
+export const musicVolumeOf = (v: unknown): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(MUSIC_VOLUME_MAX, Math.max(MUSIC_VOLUME_MIN, Math.round(v))) : MUSIC_VOLUME_DEFAULT;
+
+/** The look the server sends, from its settings. */
+export function lookOf(s: { season?: Season; seasonAuto?: boolean; tvMode?: TvMode; music?: boolean; musicVolume?: number }, now: number = Date.now()): Look {
+  return { season: activeSeason(s, now), tvMode: isTvMode(s.tvMode) ? s.tvMode : 'dark', music: s.music !== false, musicVolume: musicVolumeOf(s.musicVolume) };
 }
 
 /* ---------------- Automatic themes by date ---------------- */

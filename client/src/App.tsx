@@ -15,7 +15,7 @@ import { useGameFeedback } from './useGameFeedback';
 import { isApp } from './platform';
 import { syncSection, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
-import { ModeButton, SeasonDecor, SeasonRibbon, setLook } from './look';
+import { ModeButton, MusicButton, SeasonDecor, SeasonRibbon, setLook } from './look';
 import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import { countLabel } from '../../src/shared/countLabel';
 import { BrandBox } from './Brand';
@@ -141,7 +141,7 @@ export function App() {
   };
 
   // The owner may switch the season on or off while a room is open.
-  useEffect(() => setLook(state?.perks?.look), [state?.perks?.look?.season, state?.perks?.look?.tvMode]);
+  useEffect(() => setLook(state?.perks?.look), [state?.perks?.look?.season, state?.perks?.look?.tvMode, state?.perks?.look?.music, state?.perks?.look?.musicVolume]);
 
   const screen = !state ? <Home notify={notify} /> : (
     <Suspense fallback={<p className="muted center room-loading">جارٍ التحميل…</p>}>
@@ -438,7 +438,7 @@ function Home({ notify }: { notify: Notify }) {
 
 /**
  * One small ⚙️ button in its own row at the top of every screen (in the page's flow, so it never
- * covers a button or a card). Its menu: light/dark, sound, and for the host in a game, the TV.
+ * covers a button or a card). Its menu: light/dark, sound, music, and for the host in a game, the TV.
  */
 function SettingsBar({ state, notify, muted, setMuted }: {
   state: State | null; notify: (msg: string) => void; muted: boolean; setMuted: (m: boolean) => void;
@@ -459,7 +459,7 @@ function SettingsBar({ state, notify, muted, setMuted }: {
   return (
     <div className="app-bar" ref={bar}>
       <button className="settings-btn" data-testid="settings-btn" aria-haspopup="menu" aria-expanded={open}
-        aria-label="الإعدادات: المظهر والصوت والتلفزيون" onClick={() => setOpen(!open)}>
+        aria-label="الإعدادات: المظهر والصوت والموسيقى والتلفزيون" onClick={() => setOpen(!open)}>
         ⚙️{hostInGame && screens > 0 && <span className="tv-float-dot" aria-hidden />}
       </button>
       {open && (
@@ -469,6 +469,7 @@ function SettingsBar({ state, notify, muted, setMuted }: {
             aria-label={muted ? 'تشغيل الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'}>
             <span aria-hidden>{muted ? '🔇' : '🔊'}</span> {muted ? 'الصوت مكتوم' : 'الصوت يعمل'}
           </button>
+          <MusicButton />
           {hostInGame && (
             <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); setTv(true); }}>
               <span aria-hidden>📺</span> {screens > 0 ? `معروض على التلفزيون ✅ · أضف شاشة` : 'اعرض على التلفزيون'}

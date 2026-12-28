@@ -2,7 +2,7 @@
 // Pure part (types, defaults, validation): shared by the Node server and the Cloudflare Worker.
 import { CARD_IDS } from '../shared/cards';
 import { HARMONY_CATEGORY_MAX, HARMONY_POOL_MAX, HARMONY_POOL_MIN } from '../shared/harmony';
-import { SEASONS, TV_MODES, isSeason, isTvMode, type Season, type TvMode } from '../shared/look';
+import { MUSIC_VOLUME_DEFAULT, MUSIC_VOLUME_MAX, MUSIC_VOLUME_MIN, SEASONS, TV_MODES, isSeason, isTvMode, type Season, type TvMode } from '../shared/look';
 import type { CardId } from '../shared/types';
 import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
 import { PACK_SECTIONS, PLAN_IDS, packsOf, plansOf, type Packs, type Plans } from './plans';
@@ -127,6 +127,10 @@ export interface Settings {
   seasonAuto: boolean;
   /** The TV screen's mode: dark (as before), light, or following the TV's own setting. */
   tvMode: TvMode;
+  /** Background music allowed (each device still has its own switch: TV on, phones off at first). */
+  music: boolean;
+  /** Its loudness in percent (MUSIC_VOLUME_MIN–MUSIC_VOLUME_MAX). */
+  musicVolume: number;
   /** «🤖 الروبوت»: a computer player the host can add to small rooms (fewer than 4 people). */
   botEnabled: boolean;
   /** «صناديق التناغم» can be chosen in the lobby. */
@@ -250,6 +254,8 @@ export const DEFAULTS: Settings = {
   season: 'none',
   seasonAuto: false,
   tvMode: 'dark',
+  music: true,
+  musicVolume: MUSIC_VOLUME_DEFAULT,
   botEnabled: true,
   harmonyEnabled: true,
   harmonyPaidOnly: false,
@@ -458,6 +464,8 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
     if (!isTvMode(patch.tvMode)) throw new SettingsError(`مظهر التلفاز غير معروف (${TV_MODES.join('، ')})`);
     next.tvMode = patch.tvMode;
   }
+  if ('music' in patch) next.music = patch.music !== false;
+  if ('musicVolume' in patch) next.musicVolume = int(patch.musicVolume, MUSIC_VOLUME_MIN, MUSIC_VOLUME_MAX, 'مستوى صوت الموسيقى');
   if ('botEnabled' in patch) next.botEnabled = patch.botEnabled !== false;
   if ('harmonyEnabled' in patch) next.harmonyEnabled = patch.harmonyEnabled !== false;
   if ('harmonyPaidOnly' in patch) next.harmonyPaidOnly = patch.harmonyPaidOnly === true;

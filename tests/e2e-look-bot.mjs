@@ -39,7 +39,7 @@ const adminPage = await phone('dark');
 await adminPage.goto(`${URL_BASE}/admin`);
 await adminPage.getByLabel('كلمة المرور').fill('test-pass');
 await adminPage.getByRole('button', { name: /دخول/ }).click();
-await adminPage.getByRole('tab', { name: '🎨 المظهر والروبوت' }).click();
+await adminPage.getByRole('tab', { name: '🎨 المظهر والموسيقى والروبوت' }).click();
 await adminPage.getByTestId('season-ramadan').click();
 await adminPage.getByText('✅ تفعّل ثيم رمضان 🌙').waitFor();
 await adminPage.getByTestId('tv-mode-light').click();
@@ -194,7 +194,7 @@ await settings({ tvMode: 'dark' });
 // --- Automatic by date: the calendar wins over the owner's pick (an ordinary day here unless the test runs on an occasion) ---
 await settings({ season: 'festive' });
 await adminPage.reload();
-await adminPage.getByRole('tab', { name: '🎨 المظهر والروبوت' }).click();
+await adminPage.getByRole('tab', { name: '🎨 المظهر والموسيقى والروبوت' }).click();
 await adminPage.getByRole('switch', { name: /تلقائي حسب التاريخ/ }).click();
 await adminPage.getByText(/صار الثيم تلقائياً/).waitFor();
 st = (await admin('/overview')).settings;
