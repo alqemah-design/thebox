@@ -1,5 +1,5 @@
 import express from 'express';
-import { activeSeason } from '../shared/look';
+import { lookOf } from '../shared/look';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { createServer, type IncomingMessage } from 'node:http';
 import path from 'node:path';
@@ -69,7 +69,7 @@ const publicConfig = () => {
     maintenance: s.maintenance,
     /** Online checkout is ready (provider, key and price set). */
     checkout: payments.enabled(),
-    look: { season: activeSeason(s), tvMode: s.tvMode },
+    look: lookOf(s),
     /** Free against subscriber for /pricing: this server has the general section, free play and no power cards. */
     tiers: { ...publicTiers(s, () => false, engine.MAX_PLAYERS), cards: null },
   };
@@ -261,7 +261,7 @@ function perks(room: Room): Perks {
     harmonyAvailable: s.harmonyEnabled !== false,
     harmonyLocked: !paid && s.harmonyPaidOnly === true,
     harmonySeconds: s.harmonySeconds ?? 30,
-    look: { season: activeSeason(s), tvMode: s.tvMode },
+    look: lookOf(s),
   };
 }
 

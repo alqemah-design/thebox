@@ -9,6 +9,7 @@ import { MYSTERY_ID } from '../../src/shared/gameEngine';
 import { gameStats, leaderboard } from '../../src/shared/stats';
 import type { Answer, Perks, PublicPlayer, PublicState, ShownAnswer } from '../../src/shared/types';
 import { sounds, useMuted, useWakeLock } from './feedback';
+import { setMusicChosen, useMusic } from './music';
 import { GiftBox } from './GiftBox';
 import { BoxBadges, CardBanner } from './Cards';
 import { call, socket } from './socket';
@@ -33,6 +34,7 @@ export function PresenterScreen() {
   const [error, setError] = useState('');
   const [reactions, setReactions] = useState<{ key: number; emoji: string }[]>([]);
   const [muted, setMuted] = useMuted();
+  const music = useMusic();
 
   useWakeLock(true);
   const fitRef = useFitScreen(s);
@@ -96,7 +98,7 @@ export function PresenterScreen() {
   useEffect(() => {
     call<{ config?: { look?: Parameters<typeof setLook>[0] } }>('app:config', {}).then((r) => r.ok && setLook(r.config?.look)).catch(() => {});
   }, []);
-  useEffect(() => setLook(s?.perks?.look), [s?.perks?.look?.season, s?.perks?.look?.tvMode]);
+  useEffect(() => setLook(s?.perks?.look), [s?.perks?.look?.season, s?.perks?.look?.tvMode, s?.perks?.look?.music, s?.perks?.look?.musicVolume]);
 
   if (!s) {
     return (
@@ -140,6 +142,10 @@ export function PresenterScreen() {
         <div className="tv-tools">
           {s.deadline && <TvTimer deadline={s.deadline} readUntil={s.phase === 'guessing' ? s.guessFrom ?? null : null} offset={offset} />}
           <button className="tv-icon" onClick={() => setMuted(!muted)} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>{muted ? '🔇' : '🔊'}</button>
+          {music.allowed && (
+            <button className="tv-icon" data-testid="tv-music" data-playing={music.playing} aria-pressed={music.on} onClick={() => setMusicChosen(!music.on)}
+              aria-label={music.on ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى'}>{music.on ? '🎵' : '🔕'}</button>
+          )}
           <button
             className="tv-icon"
             onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}

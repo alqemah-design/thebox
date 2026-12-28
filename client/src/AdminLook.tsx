@@ -1,6 +1,8 @@
-// Admin panel: the game's look (seasonal theme, the TV's light or dark mode) and «🤖 الروبوت».
+// Admin panel: the game's look (seasonal theme, the TV's light or dark mode), the background music
+// and «🤖 الروبوت».
 import { useState } from 'react';
-import { SEASONS, SEASON_INFO, SEASON_TIME_ZONE, activeSeason, upcomingSeasons, type Season, type TvMode } from '../../src/shared/look';
+import { MUSIC_VOLUME_MAX, MUSIC_VOLUME_MIN, SEASONS, SEASON_INFO, SEASON_TIME_ZONE, activeSeason, musicVolumeOf, upcomingSeasons, type Season, type TvMode } from '../../src/shared/look';
+import { MUSIC_URL } from './music';
 import { BOT_HUMANS_LIMIT, BOT_MAX } from '../../src/shared/gameEngine';
 import { api, Toggle, type Settings } from './Admin';
 
@@ -18,6 +20,10 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
   const next = upcomingSeasons(Date.now()).slice(0, 4);
   const day = (t: number) => new Date(t).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { timeZone: SEASON_TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' });
   const tvMode: TvMode = settings.tvMode ?? 'dark';
+  const music = settings.music !== false;
+  const savedVolume = musicVolumeOf(settings.musicVolume);
+  const [volume, setVolume] = useState(savedVolume);
+  const saveVolume = () => volume !== savedVolume && save({ musicVolume: volume }, `مستوى الموسيقى: ${volume}٪`);
   const save = async (patch: Partial<Settings>, done: string) => {
     const res = await api<{ settings: Settings }>('/settings', { method: 'PUT', body: JSON.stringify(patch) });
     setMsg(res.ok ? `✅ ${done}` : `❌ ${res.error}`);
@@ -89,6 +95,24 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
           </button>
         ))}
       </div>
+
+      <h2>🎵 الموسيقى</h2>
+      <p className="hint">
+        موسيقى هادئة تتكرر بلا انقطاع. تعمل تلقائياً على شاشة التلفزيون، أما الجوالات فتبدأ بلا موسيقى ويشغّلها من يريد من ⚙️
+        (حتى لا تتداخل أصوات الجوالات في نفس الغرفة، ولا تزعج من يلعب مع مكالمة). وكل جهاز يستطيع إيقافها لنفسه.
+      </p>
+      <Toggle
+        label="الموسيقى في اللعبة"
+        help="عند الإطفاء تتوقف عند الجميع خلال ثوانٍ (ومن في غرفة مع أول حركة)، ويختفي زرها من ⚙️ ومن التلفزيون"
+        checked={music}
+        onChange={(v) => save({ music: v }, v ? 'الموسيقى متاحة 🎵' : 'أُطفئت الموسيقى عند الجميع')}
+      />
+      <label className="setting">
+        <span className="setting-text"><strong>مستوى الصوت: {volume}٪</strong><small>أخفض من أصوات اللعبة دائماً. يصل للأجهزة مثل الإطفاء والتشغيل</small></span>
+        <input type="range" min={MUSIC_VOLUME_MIN} max={MUSIC_VOLUME_MAX} step={5} value={volume} disabled={!music} data-testid="music-volume"
+          aria-label="مستوى صوت الموسيقى" onChange={(e) => setVolume(Number(e.target.value))} onPointerUp={saveVolume} onKeyUp={saveVolume} onBlur={saveVolume} />
+      </label>
+      <p className="hint">استمع للمقطع: <audio controls loop preload="none" src={MUSIC_URL} data-testid="music-preview" /></p>
 
       <h2>🤖 الروبوت</h2>
       <p className="hint">

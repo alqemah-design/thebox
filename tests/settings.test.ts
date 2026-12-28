@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AccountStore } from '../src/server/accounts';
 import { DEFAULTS, SettingsError, SettingsStore, envDefaults, harmonyPool, timingsFrom, validate } from '../src/server/settings';
+import { lookOf } from '../src/shared/look';
 
 const dirs: string[] = [];
 const tmp = () => {
@@ -132,6 +133,26 @@ describe('the look and the computer player', () => {
     const { season, tvMode, botEnabled, ...old } = DEFAULTS;
     const loaded = validate(old as Record<string, unknown>, DEFAULTS);
     expect([loaded.season, loaded.tvMode, loaded.botEnabled]).toEqual([season, tvMode, botEnabled]);
+  });
+});
+
+describe('the background music', () => {
+  it('starts allowed at 40%', () => {
+    expect([DEFAULTS.music, DEFAULTS.musicVolume]).toEqual([true, 40]);
+  });
+  it('can be turned off, and its volume stays within 5–100', () => {
+    expect(validate({ music: false }, DEFAULTS).music).toBe(false);
+    expect(validate({ musicVolume: 75 }, DEFAULTS).musicVolume).toBe(75);
+    expect(() => validate({ musicVolume: 0 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ musicVolume: 120 }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ musicVolume: 33.5 }, DEFAULTS)).toThrow(SettingsError);
+  });
+  it('is sent with the look, with the defaults for settings saved before it existed', () => {
+    const { music, musicVolume, ...old } = DEFAULTS;
+    expect(lookOf(old)).toMatchObject({ music: true, musicVolume: 40 });
+    expect(lookOf({ ...DEFAULTS, music: false, musicVolume: 70 })).toMatchObject({ season: 'none', tvMode: 'dark', music: false, musicVolume: 70 });
+    expect(lookOf({ musicVolume: 999 }).musicVolume).toBe(100);
+    void music; void musicVolume;
   });
 });
 

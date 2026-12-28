@@ -91,6 +91,9 @@ export interface Settings {
   season?: Season;
   seasonAuto?: boolean;
   tvMode?: TvMode;
+  /** Background music for everyone, and its loudness in percent. */
+  music?: boolean;
+  musicVolume?: number;
   botEnabled?: boolean;
   /** «🤝 صناديق التناغم» (AdminHarmony.tsx). */
   harmonyEnabled?: boolean;
@@ -156,7 +159,7 @@ const TABS: [Tab, string][] = [
   ['brands', '🏷️ براندات'],
   ['cards', 'الكروت'],
   ['harmony', '🤝 التناغم'],
-  ['look', '🎨 المظهر والروبوت'],
+  ['look', '🎨 المظهر والموسيقى والروبوت'],
   ['timers', 'المؤقتات والاقتراحات'],
   ['rooms', 'الغرف'],
   ['messages', '✉️ الرسائل'],

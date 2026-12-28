@@ -7,6 +7,7 @@ import { PrivacyPage } from './Privacy';
 import { ContactPage } from './Contact';
 import { countVisit } from './visit';
 import { initLook } from './look';
+import { initMusic } from './music';
 import { Offline } from './Offline';
 import { isApp, isNative } from './platform';
 import './styles.css';
@@ -38,6 +39,8 @@ const pricing = path === '/pricing';
 const Page = pricing ? null : PAGES[path] ?? NotFoundPage;
 // Light or dark, and the owner's seasonal theme (the panel and /setup stay plain).
 initLook(Page === PresenterScreen ? 'tv' : pricing || Page === App || Page === NotFoundPage || Page === PrivacyPage || Page === ContactPage ? 'game' : 'admin');
+// Background music, if the owner allows it and this device's switch is on (not on the owner's pages).
+initMusic();
 const root = createRoot(document.getElementById('root')!);
 const show = (P: () => JSX.Element) => root.render(isApp ? <Offline><P /></Offline> : <P />);
 const ready = pricing ? import('./Pricing').then((m) => m.loadPricingPage()).catch(() => null) : Promise.resolve(Page);

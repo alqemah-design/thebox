@@ -11,13 +11,20 @@ let muted = (() => {
 })();
 const listeners = new Set<(m: boolean) => void>();
 
+/** The page's one audio context (sounds and the background music share it), once a tap unlocked it. */
+export const audioContext = () => ctx;
+
 /** Browsers only allow sound after the user has touched the page: unlock on the first tap. */
 function unlock() {
   try {
     ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
   } catch { /* no audio support */ }
+  unlocked.forEach((f) => f());
 }
+const unlocked = new Set<() => void>();
+/** Called after each tap (the music starts on the first one). */
+export const onAudioUnlock = (f: () => void) => unlocked.add(f);
 if (typeof window !== 'undefined') {
   for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, unlock, { passive: true });
 }

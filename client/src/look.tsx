@@ -3,7 +3,8 @@
 // the TV's mode come from the server (app:config, then each room update) and are remembered so the
 // next visit opens in the right look before the server answers.
 import { useEffect, useState } from 'react';
-import { SEASON_INFO, isSeason, isTvMode, type Look, type Season, type TvMode } from '../../src/shared/look';
+import { setMusicChosen, useMusic } from './music';
+import { SEASON_INFO, isSeason, isTvMode, musicVolumeOf, type Look, type Season, type TvMode } from '../../src/shared/look';
 
 export type Mode = 'auto' | 'light' | 'dark';
 const MODE_KEY = 'alsundooq:mode';
@@ -22,9 +23,9 @@ let playerMode: Mode = MODES.includes(read(MODE_KEY) as Mode) ? (read(MODE_KEY) 
 let look: Look = (() => {
   try {
     const v = JSON.parse(read(LOOK_KEY) ?? '{}');
-    return { season: isSeason(v.season) ? v.season : 'none', tvMode: isTvMode(v.tvMode) ? v.tvMode : 'dark' };
+    return { season: isSeason(v.season) ? v.season : 'none', tvMode: isTvMode(v.tvMode) ? v.tvMode : 'dark', music: v.music !== false, musicVolume: musicVolumeOf(v.musicVolume) };
   } catch {
-    return { season: 'none', tvMode: 'dark' };
+    return { season: 'none', tvMode: 'dark', music: true, musicVolume: musicVolumeOf(undefined) };
   }
 })();
 const listeners = new Set<() => void>();
@@ -50,6 +51,14 @@ function apply() {
   listeners.forEach((f) => f());
 }
 
+/** The look in use now, and a callback on every change (the music follows the owner's switch). */
+export const currentLook = (): Look => look;
+export const lookPage = () => page;
+export function onLookChange(f: () => void) {
+  listeners.add(f);
+  return () => { listeners.delete(f); };
+}
+
 /** Call once at start, with the page being shown. */
 export function initLook(p: typeof page) {
   page = p;
@@ -63,8 +72,11 @@ export function setLook(next: Partial<Look> | undefined | null) {
   const merged: Look = {
     season: isSeason(next.season) ? next.season : look.season,
     tvMode: isTvMode(next.tvMode) ? next.tvMode : look.tvMode,
+    // An older server sends no music fields: keep what we had.
+    music: typeof next.music === 'boolean' ? next.music : look.music,
+    musicVolume: next.musicVolume === undefined ? look.musicVolume : musicVolumeOf(next.musicVolume),
   };
-  if (merged.season === look.season && merged.tvMode === look.tvMode) return;
+  if (merged.season === look.season && merged.tvMode === look.tvMode && merged.music === look.music && merged.musicVolume === look.musicVolume) return;
   look = merged;
   write(LOOK_KEY, JSON.stringify(look));
   apply();
@@ -111,6 +123,18 @@ export function ModeButton() {
       aria-label={`${now.text}. اضغط للتبديل إلى: ${MODE_LABEL[next].text}`}
     >
       <span aria-hidden>{now.icon}</span> {now.text}
+    </button>
+  );
+}
+
+/** Settings-menu item: this device's background music (shown only when the owner allows it). */
+export function MusicButton() {
+  const { allowed, on, playing } = useMusic();
+  if (!allowed) return null;
+  return (
+    <button className="menu-item" role="menuitem" data-testid="music-btn" data-playing={playing} aria-pressed={on} onClick={() => setMusicChosen(!on)}
+      aria-label={on ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى'}>
+      <span aria-hidden>{on ? '🎵' : '🔕'}</span> {on ? 'الموسيقى تعمل' : 'الموسيقى متوقفة'}
     </button>
   );
 }
