@@ -1,11 +1,12 @@
 # Builds the iPhone app on a Mac in GitHub and uploads it to TestFlight, so no Mac of your own is needed.
 # It runs only when the owner starts it (Actions → «تطبيق الآيفون ← TestFlight» → Run workflow).
-# Before the first run, add three secrets (Settings → Secrets and variables → Actions); steps in docs/IOS.md:
-#   APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_PRIVATE_KEY (the .p8 file's text).
+# Before the first run, add four secrets (Settings → Secrets and variables → Actions); steps in docs/IOS.md.
+# They are the same four used for the owner's other apps on the same Apple team:
+#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the .p8 file's whole text).
 #
-# Signing without a Mac: each run makes a new private key, asks Apple for a distribution certificate and a
-# profile for it, signs the app, and at the end revokes that certificate (Apple allows only a few at a time).
-# Revoking it does not touch builds already uploaded: Apple signs those again itself.
+# Signing: Xcode signs by itself through the App Store Connect key (automatic signing with
+# -allowProvisioningUpdates), the same way that already worked for the owner's other apps.
+# No certificate is made or revoked by this file.
 name: تطبيق الآيفون ← TestFlight
 
 on:
@@ -25,9 +26,14 @@ concurrency:
 
 env:
   BUNDLE_ID: fun.albox.app
-  APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-  APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
-  APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+  APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+  ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+  ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+  ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+  # The same key, under the names the codemagic tools read (used only to look up the app and its last build).
+  APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+  APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
+  APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.ASC_KEY_P8 }}
 
 jobs:
   ios:
@@ -40,9 +46,10 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           missing=""
-          [ -n "$APP_STORE_CONNECT_ISSUER_ID" ] || missing="$missing APP_STORE_CONNECT_ISSUER_ID"
-          [ -n "$APP_STORE_CONNECT_KEY_IDENTIFIER" ] || missing="$missing APP_STORE_CONNECT_KEY_IDENTIFIER"
-          [ -n "$APP_STORE_CONNECT_PRIVATE_KEY" ] || missing="$missing APP_STORE_CONNECT_PRIVATE_KEY"
+          [ -n "$APPLE_TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8"
           if [ -n "$missing" ]; then
             echo "::error::أضف هذه المفاتيح في إعدادات المستودع (Settings → Secrets and variables → Actions):$missing"
             exit 1
@@ -63,7 +70,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: أدوات التوقيع
+      - name: أدوات App Store Connect
         run: pip install 'codemagic-cli-tools==0.73.4'
 
       - name: المعرّف والتطبيق في حساب Apple
@@ -102,48 +109,56 @@ jobs:
           sed -i '' -E "s/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = $VERSION;/g; s/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = $BUILD;/g" "$pbx"
           grep -E "MARKETING_VERSION|CURRENT_PROJECT_VERSION" "$pbx" | sort -u
 
-      - name: شهادة التوزيع وملف التوقيع
-        id: sign
+      - name: مفتاح App Store Connect
         run: |
-          key="$RUNNER_TEMP/cert_key.pem"
-          openssl genrsa -out "$key" 2048 2>/dev/null
-          cert=$(app-store-connect certificates create --type DISTRIBUTION --certificate-key "@file:$key" --json \
-            | python3 -c 'import json,sys; d=json.load(sys.stdin); d=d[0] if isinstance(d,list) else d; print(d["id"])')
-          echo "cert=$cert" >> "$GITHUB_OUTPUT"
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --strict-match-identifier \
-            --certificate-key "@file:$key" --create
-          keychain initialize
-          keychain add-certificates
-          xcode-project use-profiles --project ios/App/App.xcodeproj
-          # The team number, for APPLE_TEAM_ID in Cloudflare (invite links open the app).
-          team=$(for p in ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision; do security cms -D -i "$p" 2>/dev/null | plutil -extract TeamIdentifier.0 raw -o - - 2>/dev/null && break; done || true)
-          echo "team=$team" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
 
-      - name: بناء التطبيق (ipa)
+      - name: بناء التطبيق (أرشيف بتوقيع تلقائي)
         run: |
           xcodebuild -version
-          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App --config Release --disable-xcpretty
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            archive
 
       - name: الرفع إلى TestFlight
         run: |
-          ipa=$(ls build/ios/ipa/*.ipa | head -n 1)
-          app-store-connect publish --path "$ipa"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
       - name: ملخص
         if: success()
         env:
           VERSION: ${{ inputs.version }}
           BUILD: ${{ steps.apple.outputs.build }}
-          TEAM: ${{ steps.sign.outputs.team }}
         run: |
           {
             echo "### ✅ رُفعت النسخة $VERSION (بناء $BUILD) إلى App Store Connect"
             echo "تظهر في TestFlight بعد أن تنتهي Apple من معالجتها، عادة خلال دقائق."
-            [ -n "$TEAM" ] && echo "رقم الفريق (APPLE_TEAM_ID في Cloudflare): \`$TEAM\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: إلغاء شهادة هذا البناء
-        if: always() && steps.sign.outputs.cert != ''
-        env:
-          CERT: ${{ steps.sign.outputs.cert }}
-        run: app-store-connect certificates delete "$CERT" --ignore-not-found
+      - name: حذف المفتاح من جهاز البناء
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
