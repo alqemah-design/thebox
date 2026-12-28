@@ -111,7 +111,13 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 
-.app { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+.app { max-width: 720px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+/* In the phone app the page reaches under the clock and the camera: start below them, and keep a strip of the
+   page colour there so nothing scrolls under the clock. In a browser the inset is 0 and neither shows. */
+body::before {
+  content: ''; position: fixed; top: 0; inset-inline: 0; height: env(safe-area-inset-top); z-index: 19;
+  background: var(--bg); pointer-events: none;
+}
 .screen { display: flex; flex-direction: column; gap: 14px; }
 .center { text-align: center; }
 .muted { color: var(--muted); margin: 0; }
