@@ -8,7 +8,8 @@ import { AccountBar, loadAccountToken, useAccount } from './account';
 import { sounds, useMuted, useWakeLock } from './feedback';
 import { readRef, roomCreated } from './track';
 import { InstallButton } from './install';
-import { LandingHero, LandingSections, TV_ACTION, Tour, shouldAutoShowTour } from './Landing';
+import { AppFooter, AppHero, LandingHero, LandingSections, TV_ACTION, Tour, shouldAutoShowTour } from './Landing';
+import { WithHelp } from './HelpTip';
 import { call, leaveRoomQuietly, loadSession, saveSession, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
 import { isApp } from './platform';
@@ -288,6 +289,28 @@ function Home({ notify }: { notify: Notify }) {
     }
   };
 
+  // The code box and «دخول» (the app adds «؟» beside them).
+  const joinRow = (
+    <div className="join">
+      <input
+        value={code}
+        maxLength={4}
+        dir="ltr"
+        className="code-input"
+        onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
+        onKeyDown={(e) => e.key === 'Enter' && go('room:join')}
+        placeholder="ABCD"
+        aria-label="كود الغرفة"
+        onFocus={preloadRoom}
+        autoCapitalize="characters"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+      />
+      <button className={`btn ${initialCode ? 'primary' : ''}`} disabled={busy} onClick={() => go('room:join')}>دخول</button>
+    </div>
+  );
+
   return (
     <main className={`screen home ${initialCode ? 'invite' : 'landing'}`}>
       {initialCode ? (
@@ -297,6 +320,8 @@ function Home({ notify }: { notify: Notify }) {
           <BrandBox className="brand-logo" size={150} alt="الصندوق" priority />
           <p className="muted">أنت مدعو للعب! اكتب اسمك واضغط «دخول».</p>
         </header>
+      ) : isApp ? (
+        <AppHero onTour={() => setTour(true)} />
       ) : (
         <LandingHero onStart={toStart} onTour={() => setTour(true)} />
       )}
@@ -370,6 +395,10 @@ function Home({ notify }: { notify: Notify }) {
                 if (subscribe) { setPaywall(true); setSubscribeOnly(true); }
               }}
             />
+          ) : isApp ? (
+            <WithHelp label="إنشاء غرفة" help="تنشئ غرفة لك ولأصحابك، وتختار القسم وطريقة اللعب. بعدها يظهر لك رابط دعوة وكود من 4 أحرف ترسلهم لهم، وكل واحد يلعب من جواله.">
+              <button className="btn primary" disabled={busy} onClick={() => go('room:create')}>إنشاء غرفة جديدة</button>
+            </WithHelp>
           ) : (
             <button className="btn primary" disabled={busy} onClick={() => go('room:create')}>إنشاء غرفة جديدة</button>
           )}
@@ -377,25 +406,14 @@ function Home({ notify }: { notify: Notify }) {
           <div className="divider">أو</div>
         </>
       )}
-      <div className="join">
-        <input
-          value={code}
-          maxLength={4}
-          dir="ltr"
-          className="code-input"
-          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
-          onKeyDown={(e) => e.key === 'Enter' && go('room:join')}
-          placeholder="ABCD"
-          aria-label="كود الغرفة"
-          onFocus={preloadRoom}
-          autoCapitalize="characters"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-        />
-        <button className={`btn ${initialCode ? 'primary' : ''}`} disabled={busy} onClick={() => go('room:join')}>دخول</button>
-      </div>
-      <p className="muted small center">الكود من 4 أحرف إنجليزية، تجده عند صاحب الغرفة</p>
+      {isApp && !initialCode ? (
+        <WithHelp label="دخول بكود" help="الكود 4 أحرف إنجليزية تجده عند صاحب الغرفة. وإذا وصلك رابط دعوة افتحه، فيدخلك الغرفة مباشرة.">{joinRow}</WithHelp>
+      ) : (
+        <>
+          {joinRow}
+          <p className="muted small center">الكود من 4 أحرف إنجليزية، تجده عند صاحب الغرفة</p>
+        </>
+      )}
       {!initialCode && !isApp && (
         <a className="btn tv-btn start-tv" href="/tv">
           {TV_ACTION}
@@ -409,7 +427,7 @@ function Home({ notify }: { notify: Notify }) {
         </button>
       )}
       </section>
-      {!initialCode && <LandingSections onStart={toStart} onTour={() => setTour(true)} />}
+      {!initialCode && (isApp ? <AppFooter /> : <LandingSections onStart={toStart} onTour={() => setTour(true)} />)}
       {tour && <Tour onClose={() => { setTour(false); toStart(); }} />}
     </main>
   );

@@ -580,6 +580,20 @@ code.copy { display: block; background: var(--bg2); padding: 10px; border-radius
 .hero-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hero-secondary .btn { font-size: 0.95rem; padding: 12px 8px; }
 @media (min-width: 360px) { .hero-secondary .btn { white-space: nowrap; } }
+/* The phone app's home: a short top and clear buttons, each with «؟» that opens its explanation. */
+.app-hero { gap: 6px; padding-top: 12px; }
+.app-hero .hero-logo { width: min(40vw, 160px); }
+.app-hero-sub { margin: 0; color: var(--muted); font-size: 1rem; }
+.app-how { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; }
+.help-btn { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid var(--accent2); background: transparent; color: var(--accent2); font: inherit; font-weight: 800; font-size: 1.05rem; line-height: 1; display: inline-grid; place-items: center; cursor: pointer; }
+.help-btn.on { background: var(--accent2); color: var(--bg); }
+.app-how .help-btn { width: 26px; height: 26px; font-size: 0.9rem; }
+.with-help { display: flex; flex-direction: column; gap: 8px; }
+.with-help-row { display: flex; align-items: center; gap: 8px; }
+.with-help-row > :first-child { flex: 1; min-width: 0; }
+.help-text { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--card2); font-size: 0.92rem; line-height: 1.7; }
+.app-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 18px 0 6px; }
+.app-footer a { color: inherit; }
 .btn.tv-btn { background: linear-gradient(135deg, #3a86ff, #1d5fd1); color: #fff; }
 
 .start-card { background: var(--card); border-radius: 24px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; box-shadow: 0 12px 40px #0005; border: 1px solid var(--card2); }

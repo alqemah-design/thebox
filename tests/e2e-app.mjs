@@ -185,6 +185,11 @@ check('RevenueCat was asked with the secret key', rcCalls.some((c) => c.startsWi
 // ---- The app's screens (iPhone), in the browser ----
 const browser = await chromium.launch();
 const errors = [];
+const newerServer = (page) => page.route('**/api/rpc/app:config', async (route) => {
+  const res = await route.fetch();
+  const body = await res.json();
+  await route.fulfill({ response: res, json: { ...body, version: 'newer-test-version' } });
+});
 const appPage = async (tok, platform = 'ios') => {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ar' });
   await ctx.addInitScript(([t, p]) => {
@@ -201,6 +206,30 @@ const appPage = async (tok, platform = 'ios') => {
 const app = await appPage(token);
 await app.getByTestId('account-bar').waitFor();
 check('app: no TV-screen button and no «install» button', (await app.locator('a[href="/tv"]').count()) === 0 && (await app.getByText('ثبّت اللعبة').count()) === 0);
+// The app's home is short: logo, title, buttons with «؟»; the long text and questions stay on the website.
+check('app: short home (no long text, prices, questions or site links)', await app.getByTestId('app-hero').isVisible()
+  && (await app.locator('#faq').count()) === 0 && (await app.getByTestId('hero-price').count()) === 0
+  && (await app.locator('.hero-tagline').count()) === 0 && (await app.locator('.landing-footer').count()) === 0);
+check('app: the footer has privacy and «راسلنا»', await app.getByTestId('app-footer').getByRole('link', { name: 'الخصوصية والشروط' }).isVisible()
+  && await app.getByTestId('app-footer').getByRole('link', { name: 'راسلنا' }).isVisible());
+const helps = app.getByTestId('help-btn');
+check('app: «؟» beside «إنشاء غرفة جديدة» and beside «دخول»', (await helps.count()) === 2);
+await helps.first().click();
+check('app: «؟» opens its explanation', /رابط دعوة/.test(await app.getByTestId('help-text').innerText()) && (await helps.first().getAttribute('aria-expanded')) === 'true');
+await helps.first().click();
+check('app: pressing «؟» again closes it', (await app.getByTestId('help-text').count()) === 0);
+await app.getByTestId('app-how').click();
+check('app: «كيف نلعب» opens the short tour', await app.getByTestId('tour').isVisible());
+await app.getByTestId('tour').getByRole('button', { name: 'تخطّي' }).click();
+await app.getByTestId('tour').waitFor({ state: 'detached' });
+// A new version on the server never shows «حدّث الآن» in the app: reloading shows the same files.
+const appNewer = await appPage(token);
+await newerServer(appNewer);
+await appNewer.reload();
+await appNewer.getByTestId('account-bar').waitFor();
+await sleep(1500);
+check('app: no «نسخة جديدة» banner when the server is newer', (await appNewer.getByTestId('update-banner').count()) === 0);
+await appNewer.context().close();
 check('app: privacy link and «حذف الحساب» in the account bar', await app.getByTestId('account-bar').getByRole('link', { name: 'الخصوصية' }).isVisible() && await app.getByTestId('delete-account').isVisible());
 await app.getByTestId('account-bar').getByRole('button', { name: /جدّد|اشترك/ }).click();
 const wall = app.getByTestId('paywall');
@@ -219,6 +248,18 @@ await wall.getByTestId('store-restore').click();
 await until('restore answered', async () => (await wall.getByRole('status').count()) > 0);
 check('app: «استعادة المشتريات» says the purchases are on the account', /مفعّلة/.test(await wall.getByRole('status').innerText()));
 await wall.getByRole('button', { name: 'رجوع' }).click();
+
+// The website keeps everything (search engines read it).
+const site = await (await browser.newContext({ ...devices['iPhone 13'], locale: 'ar' })).newPage();
+await site.addInitScript(() => localStorage.setItem('alsundooq:tour-seen', '1'));
+await newerServer(site);
+await site.goto(URL_BASE);
+await site.locator('#faq').waitFor();
+await site.getByTestId('update-banner').waitFor();
+check('website: a newer server still shows «حدّث الآن»', await site.getByTestId('update-banner').isVisible());
+check('website: full home with questions and footer, no «؟» buttons', (await site.locator('.landing-footer').count()) === 1 && (await site.getByTestId('app-hero').count()) === 0
+  && (await site.getByTestId('help-btn').count()) === 0);
+await site.context().close();
 
 // The owner's pages are not in the app.
 const adminInApp = await appPage(null);
