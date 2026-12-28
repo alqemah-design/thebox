@@ -125,7 +125,10 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
           chmod 600 "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
 
-      - name: بناء التطبيق (أرشيف بتوقيع تلقائي)
+      # Archived unsigned, then signed once at export with a distribution certificate Apple keeps (cloud
+      # signing). GitHub's Macs are new each run, and a signed archive asks for a development certificate
+      # for "this machine" every time, which Apple refuses ("Revoke certificate"). The Abnaat app does the same.
+      - name: بناء التطبيق (أرشيف بلا توقيع)
         run: |
           xcodebuild -version
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
@@ -133,7 +136,7 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive
 
       - name: الرفع إلى TestFlight
@@ -152,11 +155,23 @@ jobs:
           </dict>
           </plist>
           PLIST
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # First a local copy, only to read what the signed app is allowed to do: invite links need
+          # applinks:albox.fun, which an unsigned archive might lose. Then the same signing, uploaded.
+          sed 's#<string>upload</string>#<string>export</string>#' "$RUNNER_TEMP/ExportOptions.plist" > "$RUNNER_TEMP/ExportLocal.plist"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -exportOptionsPlist "$RUNNER_TEMP/ExportLocal.plist" -exportPath "$RUNNER_TEMP/local" "${AUTH[@]}"
+          mkdir -p "$RUNNER_TEMP/ipa" && unzip -q "$RUNNER_TEMP"/local/*.ipa -d "$RUNNER_TEMP/ipa"
+          ENT=$(codesign -d --entitlements :- "$RUNNER_TEMP"/ipa/Payload/*.app 2>/dev/null || true)
+          if printf '%s' "$ENT" | grep -q 'applinks:albox.fun'; then
+            echo "LINKS=✅ روابط الدعوة تفتح التطبيق (applinks:albox.fun موجود في التوقيع)" >> "$GITHUB_ENV"
+          else
+            echo "::warning::التوقيع بلا applinks:albox.fun: روابط الدعوة ستفتح المتصفح لا التطبيق. النسخة تُرفع رغم ذلك."
+            echo "LINKS=⚠️ روابط الدعوة لن تفتح التطبيق في هذه النسخة (applinks مفقود من التوقيع)" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
 
       - name: ملخص
         if: success()
@@ -167,6 +182,7 @@ jobs:
           {
             echo "### ✅ رُفعت النسخة $VERSION (بناء $BUILD) إلى App Store Connect"
             echo "تظهر في TestFlight بعد أن تنتهي Apple من معالجتها، عادة خلال دقائق."
+            echo "$LINKS"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: حذف المفتاح من جهاز البناء
