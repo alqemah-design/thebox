@@ -7,14 +7,19 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Release signing: the build in GitHub (.github/workflows/android-build.yml) puts the upload key in a file and
+// passes its path and password here. Without them (a build on a computer) release stays unsigned, as before.
+def uploadKeyFile = System.getenv('ANDROID_KEYSTORE_FILE')
+
 android {
     namespace = "fun.albox.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "fun.albox.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // The build in GitHub passes these (-PappVersionCode / -PappVersionName); 1 and 1.0 otherwise.
+        versionCode((project.findProperty('appVersionCode') ?: '1') as int)
+        versionName((project.findProperty('appVersionName') ?: '1.0') as String)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +27,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKeyFile) {
+            release {
+                storeFile file(uploadKeyFile)
+                storeType 'pkcs12'
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (uploadKeyFile) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
