@@ -29,13 +29,13 @@
 ### الأيقونة وشاشة البداية
 
 - **المصدر:** أصول الشعار في `assets/brand/` (الصندوق البنفسجي). الأمر `node scripts/make-brand.cjs` يصنع منها:
-  - `assets/icon-only.png`: أيقونة iOS بدقة ١٠٢٤، الصندوق المغلق على البنفسجي `#1d1438`، بلا شفافية ولا كتابة.
-  - `assets/icon-foreground.png` و`assets/icon-background.png`: أيقونة أندرويد المتكيّفة. الصندوق في الأمام داخل الدائرة الآمنة، والخلفية بنفسجية.
+  - `assets/icon-only.png`: أيقونة iOS بدقة ١٠٢٤، الصندوق المغلق على الكريمي `#f8eedc`، بلا شفافية ولا كتابة (Apple لا تقبل الشفافية في الأيقونة).
+  - `assets/icon-foreground.png` و`assets/icon-background.png`: أيقونة أندرويد المتكيّفة. الصندوق في الأمام داخل الدائرة الآمنة، والخلفية كريمية `#f8eedc`.
   - `assets/splash.png`: شاشة البداية، وهي نفسها في الوضع الفاتح والداكن.
 - **ثم تولَّد ملفات التطبيقين** (بعد `npm run build`):
 
 ```bash
-npx @capacitor/assets@3 generate --iconBackgroundColor '#1d1438' --splashBackgroundColor '#1d1438' --ios --android
+npx @capacitor/assets@3 generate --iconBackgroundColor '#f8eedc' --splashBackgroundColor '#1d1438' --ios --android
 ```
 
 ## ما يختلف داخل التطبيق
