@@ -69,6 +69,34 @@ export function LandingHero({ onStart, onTour }: { onStart: () => void; onTour: 
   );
 }
 
+/**
+ * The phone app's top: the logo, a short title and «؟ كيف نلعب» (the short tour). No long text,
+ * prices or questions: those stay on the website for search engines.
+ */
+export function AppHero({ onTour }: { onTour: () => void }) {
+  return (
+    <header className="hero app-hero" data-testid="app-hero">
+      <SeasonRibbon />
+      <BrandBox className="hero-logo" size={160} alt="شعار لعبة الصندوق" priority />
+      <h1 className="hero-title">لعبة الصندوق</h1>
+      <p className="app-hero-sub">أسئلة وتخمين جماعية للعائلة والأصدقاء</p>
+      <button type="button" className="btn small ghost app-how" onClick={onTour} data-testid="app-how">
+        <span className="help-btn" aria-hidden="true">؟</span> كيف نلعب
+      </button>
+    </header>
+  );
+}
+
+/** The phone app's foot: the privacy page (a store rule), «راسلنا» and the version. */
+export function AppFooter() {
+  return (
+    <footer className="app-footer" data-testid="app-footer">
+      <a href={PAGES.privacy}>الخصوصية والشروط</a> · <a href={PAGES.contact}>راسلنا</a>
+      <p className="footer-version" data-testid="app-release">النسخة <span dir="ltr">{__APP_RELEASE__}</span></p>
+    </footer>
+  );
+}
+
 const STEPS = [
   {
     theme: 3, title: 'أنشئ غرفة لعب (روم)',

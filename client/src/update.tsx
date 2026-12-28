@@ -1,8 +1,12 @@
 // "New version available" banner. Installed apps keep running the version they loaded, so they
 // ask the server which version is deployed. If the owner pressed "force update" in the admin
 // panel, devices reload by themselves, but never in the middle of a round.
+// The phone app is different: its pages are files inside the app, so reloading shows the same version
+// again (the banner came back after every «حدّث الآن»). A new app version comes from the App Store or
+// Google Play, so the app shows no banner and never reloads for it; it still gets new content.
 import { useEffect, useState } from 'react';
 import { syncContent } from './contentSync';
+import { isApp } from './platform';
 import { call } from './socket';
 
 const CHECK_MS = 5 * 60 * 1000;
@@ -28,6 +32,7 @@ export function UpdateBanner({ inGame }: { inGame: boolean }) {
       const res = await call<{ version?: string; forceUpdateVersion?: string; contentVersion?: number }>('app:config', {});
       if (!res.ok) return;
       if (res.contentVersion !== undefined) syncContent(res.contentVersion);
+      if (isApp) return; // the app's pages change only with a store update
       const newer = !!res.version && res.version !== 'dev' && res.version !== __APP_VERSION__;
       setAvailable(newer);
       setTarget(res.version ?? '');
