@@ -2,7 +2,7 @@
 // with «؟»). Run after `npm run build` (the link previews take each page's H1 from dist/):
 //   node scripts/make-brand.cjs
 // Then, for the phone apps' own icons and splash screens:
-//   npx @capacitor/assets@3 generate --iconBackgroundColor '#1d1438' --splashBackgroundColor '#1d1438' --ios --android
+//   npx @capacitor/assets@3 generate --iconBackgroundColor '#f8eedc' --splashBackgroundColor '#1d1438' --ios --android
 // (One splash for light and dark: both are the purple, so no «-dark» copies are made.)
 //
 // The closed box is the logo; the open box is only for happy moments (the win screen, a box opening).
@@ -23,6 +23,8 @@ const MASTER = path.join(ROOT, 'assets', 'brand');
 const PUB = path.join(ROOT, 'client', 'public');
 const DIST = path.join(ROOT, 'dist');
 const PURPLE = '#1d1438';
+// The phone apps' icons sit on cream: the dark purple read as black on the home screen.
+const CREAM = '#f8eedc';
 
 const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
 const master = (name) => dataUrl(path.join(MASTER, `${name}.webp`), 'image/webp');
@@ -210,14 +212,14 @@ const OG = [
   await iconPng(page, 512, 0.2, PURPLE, path.join(icons, 'maskable-512.png'));
 
   // The phone apps' sources (@capacitor/assets): iOS 1024 with no transparency; Android adaptive
-  // (the box as foreground inside the 66/108 safe zone, purple background); splash screens.
+  // (the box as foreground inside the 66/108 safe zone, cream background); splash screens (purple).
   const assets = path.join(ROOT, 'assets');
-  await iconPng(page, 1024, 0.14, PURPLE, path.join(assets, 'icon-only.png'));
+  await iconPng(page, 1024, 0.14, CREAM, path.join(assets, 'icon-only.png'));
   // Android shows the middle 72 of the icon's 108 units, cut to a circle (or another shape): the box
   // fills 64% of that middle and stays inside the 66-unit safe circle.
   await iconPng(page, 1024, 0.18, null, path.join(assets, 'icon-foreground.png'));
   await page.setViewportSize({ width: 1024, height: 1024 });
-  await page.setContent(`<html><body style="margin:0;background:${PURPLE}"></body></html>`);
+  await page.setContent(`<html><body style="margin:0;background:${CREAM}"></body></html>`);
   await page.screenshot({ path: path.join(assets, 'icon-background.png') });
   await iconPng(page, 2732, 0.39, PURPLE, path.join(assets, 'splash.png'));
 
