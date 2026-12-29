@@ -338,6 +338,9 @@ function OverviewTab({ d, onSaved, goTo }: { d: Overview; onSaved: () => void; g
   );
 }
 
+/** Shown where sign-up is turned on: the stores must be told reviewers need an account. */
+const STORE_SIGNIN_HINT = 'تطبيق الجوال في المتاجر: قبل تفعيله احفظ حساب المراجعين في «📱 التطبيق»، وغيّر «تفاصيل تسجيل الدخول» في Play Console إلى «نعم» بالبريد والرمز، واكتبهما في App Store Connect ← App Review Information. وإلا قد ترفض المتاجر التحديث.';
+
 /** Open to everyone (free, no sign-up) or sign-up with free games then a subscription. One switch. */
 function GameModeCard({ d, onSaved, goTo }: { d: Overview; onSaved: () => void; goTo: (t: Tab) => void }) {
   const [busy, setBusy] = useState(false);
@@ -349,7 +352,7 @@ function GameModeCard({ d, onSaved, goTo }: { d: Overview; onSaved: () => void; 
       setMsg('اربط البريد أولاً من «البريد والأمان»، وإلا لن تصل رموز الدخول للاعبين ولن يستطيعوا إنشاء غرف.');
       return;
     }
-    if (requireAccount && !confirm(`سيحتاج منشئ الغرفة حساباً بالبريد، وله ${countLabel(d.settings.freeGames, 'لعبة')} مجانية ثم الاشتراك. المدعوون لا يحتاجون حساباً. متابعة؟`)) return;
+    if (requireAccount && !confirm(`سيحتاج منشئ الغرفة حساباً بالبريد، وله ${countLabel(d.settings.freeGames, 'لعبة')} مجانية ثم الاشتراك. المدعوون لا يحتاجون حساباً.\n\n📱 ${STORE_SIGNIN_HINT}\n\nمتابعة؟`)) return;
     setBusy(true);
     const res = await api('/settings', { method: 'PUT', body: JSON.stringify({ requireAccount }) });
     setBusy(false);
@@ -453,6 +456,7 @@ function MoneyTab({ settings, onSaved, mailerReady }: { settings: Settings; onSa
     <section className="admin-section">
       <h2>الحساب والألعاب المجانية</h2>
       <Toggle label="إنشاء الغرفة يحتاج حساباً بالبريد" help="عند الإيقاف: اللعبة مجانية وبلا حدود للجميع. المدعوون لا يحتاجون حساباً أبداً." checked={form.requireAccount} onChange={(v) => set('requireAccount', v)} />
+      <p className="hint" data-testid="store-signin-hint">📱 {STORE_SIGNIN_HINT}</p>
       <Field label="عدد الألعاب المجانية قبل الاشتراك" help="كل جولة يبدأها صاحب الغرفة تُحسب. 0 = الاشتراك مطلوب من البداية.">
         <input type="number" inputMode="numeric" min={0} max={1000} value={form.freeGames} onChange={(e) => set('freeGames', Number(e.target.value))} />
       </Field>
