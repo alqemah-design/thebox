@@ -36,8 +36,16 @@ export function Offline({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     check(true);
-    const offline = () => { setState('offline'); wasOffline.current = true; };
-    const online = () => { check(); };
+    // «Offline» is shown only once the server really cannot be reached: iOS can report a brief
+    // disconnection when the app starts or comes back to the front. With no internet the check fails at once.
+    const offline = async () => {
+      if (await reachable()) return;
+      setState('offline');
+      wasOffline.current = true;
+    };
+    // «Connected» matters only after being offline: iOS also reports it when the app starts, and
+    // checking then would flash the screen («نحاول الاتصال…») over a game that works.
+    const online = () => { if (wasOffline.current) check(); };
     window.addEventListener('offline', offline);
     window.addEventListener('online', online);
     let stop = false;
