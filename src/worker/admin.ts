@@ -63,6 +63,8 @@ export interface AdminDeps {
   /** Tests only: a local stand-in for the Wikidata API. */
   wikidataApiBase?: string;
   ip: string;
+  /** Which of the phone app's values are also set as server variables (the panel's value wins when both are). */
+  appVars?: { reviewLogin: boolean; appleTeamId: boolean; androidCert: boolean };
 }
 
 async function body(req: Request, max = 8192): Promise<Record<string, unknown> | null> {
@@ -106,7 +108,7 @@ export async function handleAdmin(req: Request, path: string, d: AdminDeps): Pro
         d.settings.get(), d.live.stats(), d.accounts.summary(), d.orders.summary(), d.content.hasTable(), d.payments(), d.mailer(),
       ]);
       // Launch checklist: what still blocks a real launch.
-      const checks = { contentTable, mailer: mailer.ready, mailerKind: mailer.kind, siteUrl: !!settings.siteUrl, checkout: pay.enabled() };
+      const checks = { contentTable, mailer: mailer.ready, mailerKind: mailer.kind, siteUrl: !!settings.siteUrl, checkout: pay.enabled(), appVars: d.appVars };
       return reply({ ok: true, settings: masked(settings), live, accounts, payments, checks });
     }
     if (path === '/settings' && req.method === 'PUT') {

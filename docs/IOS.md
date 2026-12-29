@@ -154,15 +154,17 @@ npm run app:ios
 
 ## ٣) متغيرات الخادم (Cloudflare)
 
+**الأسهل: تبويب «📱 التطبيق» في لوحة التحكم.** فيه حساب المراجعين، ورقم فريق Apple، وبصمة الأندرويد. تعمل فور الحفظ، دون Cloudflare ودون تحديث للموقع، وزر «تحقّق» يفتح ملف روابط الدعوة. ما يُحفظ هناك يحل محل المتغير المقابل أدناه، وإذا تُرك فارغاً يُستخدم المتغير إن وُجد. فالجدول أدناه يلزم منه في Cloudflare سرّا RevenueCat فقط.
+
 **تضيفها أنت من لوحة Cloudflare:** Workers ← thebox ← Settings ← Variables and Secrets. أو بالأوامر: `wrangler secret put` للأسرار، و`vars` في `wrangler.jsonc` للباقي.
 
 | الاسم | النوع | من أين |
 |---|---|---|
-| `APPLE_TEAM_ID` | متغير | developer.apple.com ← Membership ← Team ID (١٠ أحرف) |
-| `ANDROID_CERT_SHA256` | متغير | Play Console ← التطبيق ← Setup ← App signing ← SHA-256 certificate fingerprint. أضف معه بصمة مفتاح الرفع إن أردت تجربة نسخة موقّعة محلياً، بفاصلة بينهما |
+| `APPLE_TEAM_ID` | متغير (أو تبويب «📱 التطبيق») | developer.apple.com ← Membership ← Team ID (١٠ أحرف) |
+| `ANDROID_CERT_SHA256` | متغير (أو تبويب «📱 التطبيق») | Play Console ← التطبيق ← Setup ← App signing ← SHA-256 certificate fingerprint. أضف معه بصمة مفتاح الرفع إن أردت تجربة نسخة موقّعة محلياً، بفاصلة بينهما |
 | `REVENUECAT_WEBHOOK_SECRET` | **سر** | نص عشوائي طويل تختاره أنت، وتضع نفسه في RevenueCat (الخطوة ٤) |
 | `REVENUECAT_API_KEY` | **سر** | RevenueCat ← Project settings ← API keys ← Secret API key (v1، يبدأ بـ `sk_`). يحتاجه «استعادة المشتريات» وحذف العميل من RevenueCat |
-| `REVIEW_LOGIN` | **سر** | حساب مراجع آبل، بالصيغة `review@albox.fun:246810`. انظر «ملاحظات المراجع» أدناه، **واحذفه بعد قبول التطبيق** |
+| `REVIEW_LOGIN` | **سر** (أو تبويب «📱 التطبيق») | حساب مراجعي Apple وGoogle، بالصيغة `review@albox.fun:246810`. انظر «ملاحظات المراجع» أدناه، **واحذفه بعد قبول التطبيق** |
 
 **بعد النشر، تأكد من ملفي روابط الدعوة:**
 
@@ -268,7 +270,7 @@ npm run app:android
 
 **قبل الإرسال:**
 
-- ضع `REVIEW_LOGIN` (مثلاً `review@albox.fun:246810`) كسر في Cloudflare، وانشر.
+- في اللوحة ← «📱 التطبيق» ← «🧪 حساب المراجعين»: اكتب البريد، واضغط «🎲 رمز عشوائي» ثم «حفظ». (أو ضع `REVIEW_LOGIN` بالصيغة `البريد:الرمز` كسر في Cloudflare.)
   - هذا البريد يدخل بالرمز الثابت دون إرسال بريد. وكل حساب آخر يبقى برمز يصل لبريده.
   - **احذفه بعد القبول.**
 - في App Store Connect ← App Review Information:

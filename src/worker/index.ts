@@ -10,7 +10,7 @@ import { MAX_PLAYERS } from '../shared/gameEngine';
 import type { SectionId } from '../shared/types';
 import { Payments } from '../server/payments/service';
 import { createSession, handleAdmin } from './admin';
-import { appleAppSiteAssociation, assetLinks, forgetAtRevenueCat, isAppOrigin, onRevenueCatWebhook, preflight, syncPurchases, withCors } from './app';
+import { appleAppSiteAssociation, assetLinks, forgetAtRevenueCat, reviewLogin, isAppOrigin, onRevenueCatWebhook, preflight, syncPurchases, withCors } from './app';
 import { D1AppUsers, deleteAccount } from './appAccounts';
 import { webhookAuthorized } from '../server/payments/store';
 import { AdminAuth, AuthError } from './adminAuth';
@@ -154,13 +154,6 @@ async function readBody(req: Request): Promise<Record<string, unknown>> {
 
 const str = (v: unknown, max: number) => Array.from(String(v ?? '').trim()).slice(0, max).join('');
 
-/** The App Review account (REVIEW_LOGIN = "email:123456"), when this email is it. */
-function reviewLogin(env: Env, rawEmail: string): { email: string; code: string } | null {
-  const [email, code] = (env.REVIEW_LOGIN ?? '').trim().split(':');
-  if (!email || !/^\d{6}$/.test(code ?? '')) return null;
-  return rawEmail.trim().toLowerCase() === email.toLowerCase() ? { email: email.toLowerCase(), code } : null;
-}
-
 /** Compare without leaking how much matched. */
 function sameText(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -203,8 +196,8 @@ const worker = {
     }
 
     // ---- Invite links open the phone app when it is installed ----
-    if (path === '/.well-known/apple-app-site-association') return appleAppSiteAssociation(env);
-    if (path === '/.well-known/assetlinks.json') return assetLinks(env);
+    if (path === '/.well-known/apple-app-site-association') return appleAppSiteAssociation(env, await services(env).settings.get());
+    if (path === '/.well-known/assetlinks.json') return assetLinks(env, await services(env).settings.get());
     if (path.startsWith('/.well-known/')) return env.ASSETS.fetch(req);
 
     // ---- Game socket: hand the connection to the room's Durable Object ----
@@ -323,8 +316,9 @@ const worker = {
             });
           }
           case 'auth:request-code': {
-            // The App Review account: its code is fixed (REVIEW_LOGIN), nothing to send.
-            if (reviewLogin(env, str(p.email, 254))) return json({ ok: true, email: reviewLogin(env, str(p.email, 254))!.email });
+            // The store reviewers' account (panel «📱 التطبيق» or REVIEW_LOGIN): its code is fixed, nothing to send.
+            const reviewer = reviewLogin(env, await s.settings.get(), str(p.email, 254));
+            if (reviewer) return json({ ok: true, email: reviewer.email });
             // Each email costs money and reputation with the mail provider: cap codes per IP per day.
             if (!(await s.limits.take(`codes-day:${ip}`, 15, 24 * 60 * 60_000))) {
               return json({ ok: false, error: 'طلبت رموزاً كثيرة اليوم، حاول غداً', code: 'rate_limited' });
@@ -334,7 +328,7 @@ const worker = {
             return json({ ok: true, email });
           }
           case 'auth:verify': {
-            const reviewer = reviewLogin(env, str(p.email, 254));
+            const reviewer = reviewLogin(env, await s.settings.get(), str(p.email, 254));
             if (reviewer) {
               if (!sameText(str(p.code, 10), reviewer.code)) throw new AccountError('الرمز غير صحيح');
               const r = await s.accounts.signInReviewer(reviewer.email);
@@ -593,6 +587,7 @@ const worker = {
         appVersion: () => appVersion(env),
         mailer: s.mailer,
         updates: s.updates,
+        appVars: { reviewLogin: !!env.REVIEW_LOGIN?.trim(), appleTeamId: !!env.APPLE_TEAM_ID?.trim(), androidCert: !!env.ANDROID_CERT_SHA256?.trim() },
         footballAi: async () => {
           const st = await s.settings.get();
           const testing = env.ALLOW_TEST_HOOKS === '1';

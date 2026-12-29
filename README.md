@@ -195,9 +195,11 @@ git checkout <الفرع> && npm run deploy:staging
 | `ANDROID_CERT_SHA256` | يفعّل ملف `/.well-known/assetlinks.json` (البصمة، أو أكثر من بصمة بينها فاصلة) |
 | `REVENUECAT_WEBHOOK_SECRET` (سر) | يتحقق من إشعارات `POST /api/app/revenuecat`. الشراء يُعطى بنفس منطق الدفع، ويظهر في المبيعات برقم `ios_…` أو `gp_…` |
 | `REVENUECAT_API_KEY` (سر) | لـ«استعادة المشتريات»، ولحذف العميل من RevenueCat عند حذف الحساب |
-| `REVIEW_LOGIN` (سر) | حساب مراجع المتجر بالصيغة `email:code`: يدخل بالرمز الثابت بلا بريد. احذفه بعد القبول |
+| `REVIEW_LOGIN` (سر) | حساب مراجع المتجر بالصيغة `email:code`: يدخل بالرمز الثابت بلا بريد. احذفه بعد القبول. أو من تبويب «📱 التطبيق» |
 
 **من لوحة التحكم:** المفتاحان العامان لـ RevenueCat، ومعرّف كل خطة وقسم في كل متجر، في «💳 الخطط والأسعار» ← «تطبيق الجوال».
+
+**تبويب «📱 التطبيق» في اللوحة** يغني عن ثلاثة متغيرات: حساب المراجعين (بريد ورمز من ٦ أرقام، وزر «🎲 رمز عشوائي»)، ورقم فريق Apple، وبصمة الأندرويد (تُقبل بنقطتين أو بدونهما، وكل بصمة في سطر). تعمل فور الحفظ دون Cloudflare، وما يُحفظ فيه يحل محل `REVIEW_LOGIN` و`APPLE_TEAM_ID` و`ANDROID_CERT_SHA256`، والفارغ يرجع إليها. كل قسم يقول من أين يعمل الآن (من التبويب، أو من Cloudflare، أو غير مضبوط)، وزر «تحقّق» يفتح ملف روابط الدعوة. رمز المراجعين لا يصل للتطبيق ولا للصفحات (`src/server/appKeys.ts`، `client/src/AdminApp.tsx`).
 
 ### الخادم القديم (Node.js) — مُهمل
 
@@ -316,7 +318,7 @@ git checkout <الفرع> && npm run deploy:staging
 | `node tests/e2e-cards.mjs` — كروت المساعدة: اللوبي، السحب في المتصفح، السؤال السري، الحجب، القفل، شاشة التلفزيون، وتبويب «الكروت» | `--var ADMIN_PASSWORD:test-pass --var ROOMS_PER_IP:10000` على قاعدة جديدة |
 | `node tests/e2e-stats.mjs` — الإحصائيات: الزيارات، روم بثلاثة لاعبين وجولة ومدتها، الأسئلة غير المفهومة وإضافتها كصياغة، وصفحتا اللوحة على الجوال | `--var ADMIN_PASSWORD:test-pass` على قاعدة جديدة |
 | `node tests/e2e-share.mjs` — صورة النتيجة وزر الضيوف: المعاينة ١٠٨٠×١٩٢٠، الأزرار لكل دور (المضيف والضيف)، المشاركة بملف ورابط، الحفظ عند عدم دعم المشاركة، «افتح غرفتك الخاصة» ثم إنشاء غرفة، جولة تناغم، عدّ الأحداث، وبطاقة اللوحة | `--var ADMIN_PASSWORD:test-pass --var ROOMS_PER_IP:10000` على قاعدة جديدة |
-| `node tests/e2e-app.mjs` — التطبيق: CORS والـ WebSocket، وروابط الدعوة، وإشعارات RevenueCat والاستعادة، وحساب المراجع، وشاشات التطبيق (الشراء من المتجر، وبلا إنترنت، وحذف الحساب)، والموقع كما هو | قاعدة جديدة، و`--var ADMIN_PASSWORD:test-pass --var REQUIRE_ACCOUNT:true --var FREE_GAMES:1 --var ROOMS_PER_IP:10000 --var ALLOW_TEST_HOOKS:1 --var REVENUECAT_WEBHOOK_SECRET:rc-test-secret --var REVENUECAT_API_KEY:sk_test_key --var REVENUECAT_API_BASE:http://localhost:3799 --var APPLE_TEAM_ID:ABCDE12345 --var ANDROID_CERT_SHA256:<البصمة في رأس الملف> --var REVIEW_LOGIN:review@albox.fun:246810`، و`SERVER_LOG` = سجل wrangler |
+| `node tests/e2e-app.mjs` — التطبيق: CORS والـ WebSocket، وروابط الدعوة، وإشعارات RevenueCat والاستعادة، وحساب المراجع، وتبويب «📱 التطبيق» (الحفظ والتحقق والحذف والرجوع لمتغيرات Cloudflare)، وشاشات التطبيق (الشراء من المتجر، وبلا إنترنت، وحذف الحساب)، والموقع كما هو | قاعدة جديدة، و`--var ADMIN_PASSWORD:test-pass --var REQUIRE_ACCOUNT:true --var FREE_GAMES:1 --var ROOMS_PER_IP:10000 --var ALLOW_TEST_HOOKS:1 --var REVENUECAT_WEBHOOK_SECRET:rc-test-secret --var REVENUECAT_API_KEY:sk_test_key --var REVENUECAT_API_BASE:http://localhost:3799 --var APPLE_TEAM_ID:ABCDE12345 --var ANDROID_CERT_SHA256:<البصمة في رأس الملف> --var REVIEW_LOGIN:review@albox.fun:246810`، و`SERVER_LOG` = سجل wrangler |
 | `node tests/e2e-invite.mjs` — رابط دعوة لروم آخر يتقدّم على الروم السابق | بدون متغيرات |
 | `node tests/e2e-setup.cjs` — معالج التثبيت على قاعدة فارغة، وبطاقة طريقة اللعب، والبريد، وتغيير كلمة المرور | بدون `ADMIN_PASSWORD` وبدون تشغيل الترحيلات |
 | `node tests/e2e-admin-content.cjs` — المحتوى والمؤقتات والرومات والسجل والتحديثات من لوحة التحكم، ثم استخدامها في اللعب | `--var ADMIN_PASSWORD:test-pass`، مع `DIST_VERSION_FILE=dist/version.json` و`RESTART_CMD` |

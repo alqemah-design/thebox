@@ -13,6 +13,7 @@ import { HarmonyTab } from './AdminHarmony';
 import type { Season, TvMode } from '../../src/shared/look';
 import { ReviewTab } from './AdminReview';
 import { PlansTab } from './AdminPlans';
+import { AppTab } from './AdminApp';
 import { StatsTab } from './AdminStats';
 import { UpdatesTab } from './AdminUpdates';
 
@@ -86,6 +87,11 @@ export interface Settings {
   giftsEnabled?: boolean;
   iapAppleKey?: string;
   iapGoogleKey?: string;
+  /** «📱 التطبيق» (AdminApp.tsx). */
+  reviewEmail?: string;
+  reviewCode?: string;
+  appleTeamId?: string;
+  androidCertSha256?: string;
   reminderEmails?: boolean;
   /** Seasonal theme, the TV's mode, and the computer player (AdminLook.tsx). */
   season?: Season;
@@ -106,7 +112,7 @@ interface Overview {
   live: { rooms: number; roomsPlaying: number; playersOnline: number; screens: number; roomsCreated: number; gamesStarted: number; startedAt: number };
   accounts: { accounts: number; paid: number; exhausted: number; gamesStarted: number };
   payments: { paidCount: number; pendingCount: number; revenueMinor: Record<string, number> };
-  checks?: { contentTable: boolean; mailer: boolean; mailerKind: string; siteUrl: boolean; checkout: boolean };
+  checks?: { contentTable: boolean; mailer: boolean; mailerKind: string; siteUrl: boolean; checkout: boolean; appVars?: { reviewLogin: boolean; appleTeamId: boolean; androidCert: boolean } };
 }
 interface Order {
   orderId: string; email: string; provider: string; amountMinor: number; currency: string; days: number;
@@ -146,7 +152,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T & 
   }
 }
 
-type Tab = 'overview' | 'look' | 'harmony' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates' | 'messages';
+type Tab = 'overview' | 'app' | 'look' | 'harmony' | 'stats' | 'review' | 'cards' | 'football' | 'artists' | 'cities' | 'cars' | 'brands' | 'content' | 'timers' | 'rooms' | 'log' | 'money' | 'plans' | 'pay' | 'mail' | 'accounts' | 'updates' | 'messages';
 const TABS: [Tab, string][] = [
   ['overview', 'نظرة عامة'],
   ['stats', 'الإحصائيات'],
@@ -166,6 +172,7 @@ const TABS: [Tab, string][] = [
   ['log', 'سجل الأسئلة'],
   ['money', 'الربح والاشتراك'],
   ['plans', 'الخطط والأسعار'],
+  ['app', '📱 التطبيق'],
   ['pay', 'بوابة الدفع'],
   ['mail', 'البريد والأمان'],
   ['accounts', 'الحسابات'],
@@ -238,6 +245,7 @@ export function AdminPanel() {
           {tab === 'updates' && <UpdatesTab settings={data.settings} onSaved={load} />}
           {tab === 'money' && <MoneyTab settings={data.settings} onSaved={load} mailerReady={data.checks?.mailer} />}
           {tab === 'plans' && <PlansTab settings={data.settings} onSaved={load} />}
+          {tab === 'app' && <AppTab settings={data.settings} appVars={data.checks?.appVars} onSaved={load} />}
           {tab === 'pay' && <PaymentsTab settings={data.settings} onSaved={load} />}
           {tab === 'mail' && <MailSecurityTab settings={data.settings} onSaved={load} />}
           {tab === 'accounts' && <AccountsTab defaultDays={data.settings.subscriptionDays} onChange={load} />}
