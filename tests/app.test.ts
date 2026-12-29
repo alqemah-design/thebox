@@ -6,6 +6,8 @@ import { customerPurchases, storeOrderId, storeProduct, webhookAction, webhookAu
 import { D1AppUsers, deleteAccount } from '../src/worker/appAccounts';
 import { API_ORIGIN, SITE_ORIGIN, isApp, platform, roomFromLink, wsUrl } from '../client/src/platform';
 import { withMigrations } from './helpers/sqliteD1';
+import { androidPrints, appleTeam, reviewLogin, type AppVars as Env } from '../src/server/appKeys';
+import { DEFAULTS, SettingsError, validate } from '../src/server/settingsCore';
 
 const offer = {
   plans: { month: { enabled: true, priceMinor: 2900, apple: 'fun.albox.month', google: 'month' }, year: { enabled: false, priceMinor: 14900, apple: 'fun.albox.year', google: 'year' } },
@@ -208,5 +210,35 @@ describe('the app in the browser code', () => {
 
   it('room sockets follow the server address', () => {
     expect(wsUrl('AB CD')).toBe(`${API_ORIGIN.replace(/^http/, 'ws')}/ws?code=AB%20CD`);
+  });
+});
+
+describe('the phone app values from the panel («📱 التطبيق»), else the server variables', () => {
+  const FP = Array.from({ length: 32 }, (_, i) => (i * 7 + 16).toString(16).toUpperCase().padStart(2, '0').slice(-2)).join(':');
+  const none = { reviewEmail: '', reviewCode: '', appleTeamId: '', androidCertSha256: '' };
+  const env = { REVIEW_LOGIN: 'review@albox.fun:111111', APPLE_TEAM_ID: 'ABCDE12345', ANDROID_CERT_SHA256: FP } as unknown as Env;
+
+  it('accepts only valid values, tidied', () => {
+    const s = validate({ reviewEmail: ' Store@AlBox.fun ', reviewCode: '135790', appleTeamId: 'zyxwv98765', androidCertSha256: `${FP.replace(/:/g, '').toLowerCase()}\n${FP}` }, DEFAULTS);
+    expect([s.reviewEmail, s.reviewCode, s.appleTeamId, s.androidCertSha256]).toEqual(['store@albox.fun', '135790', 'ZYXWV98765', `${FP},${FP}`]);
+    expect(() => validate({ reviewEmail: 'not-an-email' }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ reviewCode: '12345' }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ appleTeamId: 'ABC' }, DEFAULTS)).toThrow(SettingsError);
+    expect(() => validate({ androidCertSha256: `${FP}, AB:CD` }, DEFAULTS)).toThrow(SettingsError);
+    expect(validate({ appleTeamId: '', androidCertSha256: '', reviewEmail: '', reviewCode: '' }, s)).toMatchObject(none);
+  });
+
+  it('the panel wins; empty falls back to the server variables', () => {
+    const panel = { reviewEmail: 'store@albox.fun', reviewCode: '135790', appleTeamId: 'ZYXWV98765', androidCertSha256: FP.split(':').reverse().join(':') };
+    expect(appleTeam(env, panel)).toBe('ZYXWV98765');
+    expect(appleTeam(env, none)).toBe('ABCDE12345');
+    expect(appleTeam({} as Env, none)).toBe('');
+    expect(androidPrints(env, panel)).toEqual([panel.androidCertSha256]);
+    expect(androidPrints(env, none)).toEqual([FP]);
+    expect(reviewLogin(env, panel, 'STORE@albox.fun')).toEqual({ email: 'store@albox.fun', code: '135790' });
+    expect(reviewLogin(env, panel, 'review@albox.fun')).toBeNull();
+    expect(reviewLogin(env, none, 'review@albox.fun')).toEqual({ email: 'review@albox.fun', code: '111111' });
+    expect(reviewLogin(env, { ...panel, reviewCode: '' }, 'review@albox.fun')).toEqual({ email: 'review@albox.fun', code: '111111' });
+    expect(reviewLogin({} as Env, none, 'review@albox.fun')).toBeNull();
   });
 });

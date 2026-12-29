@@ -83,6 +83,17 @@ export interface Settings {
   /** RevenueCat's public SDK keys of the phone app (appl_… and goog_…): public by design, sent to the app. */
   iapAppleKey: string;
   iapGoogleKey: string;
+  /**
+   * The phone app in the stores (tab «📱 التطبيق»). Each one, when empty, falls back to the server variable
+   * of the same use (REVIEW_LOGIN, APPLE_TEAM_ID, ANDROID_CERT_SHA256).
+   * The store reviewers' account: this email signs in with this fixed 6-digit code, no email sent.
+   */
+  reviewEmail: string;
+  reviewCode: string;
+  /** Apple Team ID (10 letters and digits): invite links open the iPhone app. */
+  appleTeamId: string;
+  /** SHA-256 fingerprints of the Android app's signing certificates, comma-separated: invite links open the Android app. */
+  androidCertSha256: string;
   /** Email subscribers two days before their subscription ends. */
   reminderEmails: boolean;
   /** Public address of the game (https://…), used for return and webhook links. */
@@ -230,6 +241,10 @@ export const DEFAULTS: Settings = {
   giftsEnabled: true,
   iapAppleKey: '',
   iapGoogleKey: '',
+  reviewEmail: '',
+  reviewCode: '',
+  appleTeamId: '',
+  androidCertSha256: '',
   reminderEmails: true,
   siteUrl: '',
   hideSeconds: 60,
@@ -276,6 +291,18 @@ export function envDefaults(env: Record<string, string | undefined>): Settings {
 }
 
 export class SettingsError extends Error {}
+
+/**
+ * Android signing fingerprints from what the owner pasted (comma, space or new line between them; with or
+ * without the colons, any case): «AB:CD:…» in upper case. Pieces that are not a SHA-256 fingerprint are left out.
+ */
+export function certPrints(raw: string): string[] {
+  return raw
+    .split(/[\s,]+/)
+    .map((p) => p.trim().toUpperCase().replace(/:/g, ''))
+    .filter((p) => /^[0-9A-F]{64}$/.test(p))
+    .map((p) => p.match(/../g)!.join(':'));
+}
 
 const int = (v: unknown, min: number, max: number, name: string) => {
   const n = Number(v);
@@ -410,6 +437,29 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
     const key = String(patch[k] ?? '').trim();
     if (key && !new RegExp(`^${prefix}[A-Za-z0-9]{8,100}$`).test(key)) throw new SettingsError(`مفتاح RevenueCat العام يبدأ بـ ${prefix}`);
     next[k] = key;
+  }
+  if ('reviewEmail' in patch) {
+    const e = String(patch.reviewEmail ?? '').trim().toLowerCase();
+    if (e && (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))) throw new SettingsError('بريد حساب المراجع غير صحيح');
+    next.reviewEmail = e;
+  }
+  if ('reviewCode' in patch) {
+    const c = String(patch.reviewCode ?? '').trim();
+    if (c && !/^\d{6}$/.test(c)) throw new SettingsError('رمز حساب المراجع: ٦ أرقام');
+    next.reviewCode = c;
+  }
+  if ('appleTeamId' in patch) {
+    const t = String(patch.appleTeamId ?? '').trim().toUpperCase();
+    if (t && !/^[A-Z0-9]{10}$/.test(t)) throw new SettingsError('رقم فريق Apple: ١٠ أحرف وأرقام إنجليزية');
+    next.appleTeamId = t;
+  }
+  if ('androidCertSha256' in patch) {
+    const raw = String(patch.androidCertSha256 ?? '').trim();
+    const prints = certPrints(raw);
+    if (raw && prints.length !== raw.split(/[\s,]+/).filter(Boolean).length) {
+      throw new SettingsError('بصمة الأندرويد: ٣٢ زوجاً من الأرقام والحروف (A-F)، مثل AB:CD:…، وبين البصمتين فاصلة');
+    }
+    next.androidCertSha256 = prints.join(',');
   }
   if ('reminderEmails' in patch) next.reminderEmails = patch.reminderEmails !== false;
   if ('paymentDescription' in patch) next.paymentDescription = text(patch.paymentDescription, 80, 'وصف الدفع') || DEFAULTS.paymentDescription;

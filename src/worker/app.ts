@@ -6,6 +6,8 @@
 import type { Payments } from '../server/payments/service';
 import { customerPurchases, storeProduct, webhookAction, type StoreTransaction } from '../server/payments/store';
 import type { Settings } from '../server/settingsCore';
+import { androidPrints, appleTeam, type AppKeys } from '../server/appKeys';
+export { reviewLogin } from '../server/appKeys';
 import type { Env } from './env';
 import { json } from './http';
 import type { D1AppUsers } from './appAccounts';
@@ -49,11 +51,11 @@ const wellKnown = (body: unknown) =>
 
 /**
  * /.well-known/apple-app-site-association: only invite links (https://albox.fun/?room=ABCD) open the
- * app; every other page stays in the browser. Needs APPLE_TEAM_ID (from the Apple developer account).
+ * app; every other page stays in the browser. Needs the Apple Team ID (panel or APPLE_TEAM_ID).
  */
-export function appleAppSiteAssociation(env: Env): Response {
-  const team = (env.APPLE_TEAM_ID ?? '').trim();
-  if (!/^[A-Z0-9]{10}$/.test(team)) return json({ ok: false, error: 'APPLE_TEAM_ID is not set' }, 404);
+export function appleAppSiteAssociation(env: Env, s: AppKeys): Response {
+  const team = appleTeam(env, s);
+  if (!team) return json({ ok: false, error: 'APPLE_TEAM_ID is not set' }, 404);
   return wellKnown({
     applinks: {
       details: [
@@ -66,12 +68,9 @@ export function appleAppSiteAssociation(env: Env): Response {
   });
 }
 
-/** /.well-known/assetlinks.json for Android App Links. Needs ANDROID_CERT_SHA256 (Play Console → App signing). */
-export function assetLinks(env: Env): Response {
-  const prints = (env.ANDROID_CERT_SHA256 ?? '')
-    .split(',')
-    .map((s) => s.trim().toUpperCase())
-    .filter((s) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(s));
+/** /.well-known/assetlinks.json for Android App Links. Needs the fingerprint (panel or ANDROID_CERT_SHA256; Play Console → App signing). */
+export function assetLinks(env: Env, s: AppKeys): Response {
+  const prints = androidPrints(env, s);
   if (!prints.length) return json({ ok: false, error: 'ANDROID_CERT_SHA256 is not set' }, 404);
   return wellKnown([
     {

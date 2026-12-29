@@ -330,6 +330,55 @@ await web.getByTestId('account-bar').getByRole('button', { name: /جدّد|اش�
 await web.goto(`${URL_BASE}/admin`);
 check('website: /admin is there', await web.getByLabel('كلمة المرور').waitFor({ timeout: 15_000 }).then(() => true, () => false));
 
+
+// ---- «📱 التطبيق» in the panel: the same three values without Cloudflare (the panel's wins) ----
+const put = (body) => admin('/settings', { method: 'PUT', body, token: adminToken });
+const aasaTeam = async () => (await (await fetch(`${URL_BASE}/.well-known/apple-app-site-association`)).json()).applinks?.details?.[0]?.appIDs?.[0];
+const printsNow = async () => (await (await fetch(`${URL_BASE}/.well-known/assetlinks.json`)).json())[0]?.target?.sha256_cert_fingerprints;
+check('panel: a wrong Team ID is refused', !(await put({ appleTeamId: 'SHORT' })).ok);
+check('panel: a wrong fingerprint is refused', !(await put({ androidCertSha256: 'AB:CD' })).ok);
+check('panel: a wrong reviewer code is refused', !(await put({ reviewCode: '12ab' })).ok);
+check('panel: the overview says the three are also set in Cloudflare',
+  JSON.stringify((await admin('/overview', { token: adminToken })).checks?.appVars) === JSON.stringify({ reviewLogin: true, appleTeamId: true, androidCert: true }));
+await web.getByLabel('كلمة المرور').fill('test-pass');
+await web.getByRole('button', { name: /دخول/ }).click();
+await web.getByRole('tab', { name: '📱 التطبيق' }).click();
+const keyStatus = web.getByTestId('key-status');
+check('panel tab: each value works from Cloudflare until saved here', (await keyStatus.allInnerTexts()).every((t) => t.includes('من متغير في Cloudflare')), await keyStatus.allInnerTexts());
+// The reviewers' account, from the tab.
+await web.getByTestId('review-email').fill('store-review@albox.fun');
+await web.getByTestId('review-random').click();
+const panelCode = await web.getByTestId('review-code').inputValue();
+check('panel tab: «🎲 رمز عشوائي» gives 6 digits', /^\d{6}$/.test(panelCode), panelCode);
+await web.getByTestId('review-save').click();
+await web.getByText('✅ حُفظ حساب المراجعين').waitFor();
+check('panel tab: the reviewer now works from the panel', (await keyStatus.first().innerText()).includes('من هذه الصفحة'));
+// («send code» for the reviewer is checked above with the Cloudflare one; codes are limited to 3 a minute.)
+const inNew = await rpc('auth:verify', { email: 'store-review@albox.fun', code: panelCode });
+check('panel reviewer: the panel code signs in', inNew.ok && inNew.account.email === 'store-review@albox.fun', inNew);
+check('panel reviewer: replaces the Cloudflare one', !(await rpc('auth:verify', { email: 'review@albox.fun', code: '246810' })).ok);
+// Apple and Android, from the tab.
+await web.getByTestId('apple-team').fill('zyxwv98765');
+await web.getByTestId('apple-save').click();
+await web.getByText('✅ حُفظ رقم فريق Apple').waitFor();
+check('panel tab: the Team ID is used at once (upper case)', (await aasaTeam()) === 'ZYXWV98765.fun.albox.app', await aasaTeam());
+const loose = FINGERPRINT.replace(/:/g, '').toLowerCase();
+await web.getByTestId('android-prints').fill(`${loose}\n${FINGERPRINT.split(':').reverse().join(':')}`);
+await web.getByTestId('android-save').click();
+await web.getByText('✅ حُفظت بصمة الأندرويد').waitFor();
+const prints = await printsNow();
+check('panel tab: fingerprints pasted without colons or on two lines are tidied and used at once',
+  prints?.length === 2 && prints[0] === FINGERPRINT && prints[1] === FINGERPRINT.split(':').reverse().join(':'), prints);
+if (SHOTS) await web.screenshot({ path: `${SHOTS}/admin-app-tab.png`, fullPage: true });
+// Deleted from the panel: the Cloudflare values work again.
+await web.getByTestId('review-delete').click();
+await web.getByText('✅ حُذف حساب المراجعين').waitFor();
+check('panel tab: reviewer deleted, the Cloudflare one works again', (await rpc('auth:verify', { email: 'review@albox.fun', code: '246810' })).ok
+  && !(await rpc('auth:verify', { email: 'store-review@albox.fun', code: panelCode })).ok);
+await put({ appleTeamId: '', androidCertSha256: '' });
+check('panel: emptied, the Cloudflare Team ID and fingerprint are back', (await aasaTeam()) === 'ABCDE12345.fun.albox.app' && (await printsNow())?.[0] === FINGERPRINT);
+check('panel: the reviewer code is never sent to the app', !JSON.stringify(await rpc('app:config', {})).includes(panelCode));
+
 check('no errors in the pages', errors.length === 0, errors);
 await browser.close();
 rc.close();

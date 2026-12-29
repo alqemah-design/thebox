@@ -1193,6 +1193,11 @@ html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: n
 .admin .check-row small { flex-basis: 100%; padding-inline-start: 32px; }
 .plan-edit .check-row small { flex-basis: auto; padding: 0; }
 .row-actions { display: flex; gap: 8px; margin: 8px 0 14px; }
+.row-actions { flex-wrap: wrap; }
+.app-key-status { margin: 4px 0 8px; font-weight: 700; color: var(--muted); }
+.app-key-status.ok { color: var(--yes-ink); }
+.app-tab textarea { width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid transparent; background: var(--card); color: inherit; font: 0.9rem/1.5 ui-monospace, monospace; outline: none; resize: vertical; }
+.app-tab textarea:focus { border-color: var(--accent); }
 
 /* Admin: yes / partly / no for each property of a cars or brands item */
 .admin .tag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 12px; border: 0; padding: 0; }
