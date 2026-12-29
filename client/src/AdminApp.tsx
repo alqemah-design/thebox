@@ -76,9 +76,10 @@ export function AppTab({ settings, appVars, onSaved }: { settings: Settings; app
 
       <h2>🤖 بصمة تطبيق الأندرويد (روابط الدعوة في الأندرويد)</h2>
       <p className="hint">
-        بها تفتح روابط الدعوة تطبيقَ الأندرويد. تجدها في Play Console ← لعبة الصندوق ← الاختبار والإصدار ← <b>توقيع التطبيق</b>{' '}
-        (App signing) ← «شهادة مفتاح توقيع التطبيق» ← <b dir="ltr">SHA-256</b>. انسخها كما هي (AB:CD:…). وإن كانت أكثر من بصمة
-        فضع كل واحدة في سطر.
+        بها تفتح روابط الدعوة تطبيقَ الأندرويد. تجدها في Play Console ← لعبة الصندوق ← <b>«محمي من خلال Google Play»</b> ←
+        «الحماية في متجر Play» (افتح السهم) ← <b>«توقيع التطبيق من Google Play»</b> ← تحت «مفتاح كلاسيكي» انسخ{' '}
+        <b dir="ltr">SHA-256</b> بزر النسخ (لا SHA-1، ولا مفتاح التحميل). ويمكن إضافة SHA-256 الذي تحت «مفتاح تشفير ما بعد الحوسبة
+        الكمية» في سطر ثانٍ.
       </p>
       <Status panel={!!settings.androidCertSha256} server={appVars?.androidCert} />
       <label className="price-input"><span>SHA-256</span>

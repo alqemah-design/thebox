@@ -106,14 +106,19 @@ const PASSWORD = 'family-box-2026!';
 
   // Now sign-up can be turned on, and back off.
   await p.getByRole('tab', { name: 'نظرة عامة' }).click();
-  p.once('dialog', (d) => d.accept());
+  let confirmText = '';
+  p.once('dialog', (d) => { confirmText = d.message(); d.accept(); });
   await mode.getByRole('button', { name: /تفعيل التسجيل/ }).click();
   await mode.getByText('إنشاء الغرفة يحتاج تسجيلاً').waitFor({ timeout: 15_000 });
+  if (!/تفاصيل تسجيل الدخول/.test(confirmText) || !/حساب المراجعين/.test(confirmText)) throw new Error(`no store reminder in the confirm: ${confirmText}`);
   const cfg2 = await (await p.request.post(`${URL}/api/rpc/app:config`, { data: {} })).json();
   if (!cfg2.config.requireAccount) throw new Error('sign-up not on');
   await mode.getByRole('button', { name: /فتح اللعبة للجميع/ }).click();
   await mode.getByText('اللعبة مفتوحة مجاناً للجميع').waitFor({ timeout: 15_000 });
-  step('one-click switch between open and sign-up');
+  await mode.getByRole('button', { name: 'الخيارات' }).click();
+  await p.getByTestId('store-signin-hint').filter({ hasText: 'تفاصيل تسجيل الدخول' }).waitFor();
+  await p.getByRole('tab', { name: 'نظرة عامة' }).click();
+  step('one-click switch between open and sign-up, with the stores reminder');
 
   // Change password, then log in with the new one.
   await p.getByRole('tab', { name: 'البريد والأمان' }).click();

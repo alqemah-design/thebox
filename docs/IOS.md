@@ -161,7 +161,7 @@ npm run app:ios
 | الاسم | النوع | من أين |
 |---|---|---|
 | `APPLE_TEAM_ID` | متغير (أو تبويب «📱 التطبيق») | developer.apple.com ← Membership ← Team ID (١٠ أحرف) |
-| `ANDROID_CERT_SHA256` | متغير (أو تبويب «📱 التطبيق») | Play Console ← التطبيق ← Setup ← App signing ← SHA-256 certificate fingerprint. أضف معه بصمة مفتاح الرفع إن أردت تجربة نسخة موقّعة محلياً، بفاصلة بينهما |
+| `ANDROID_CERT_SHA256` | متغير (أو تبويب «📱 التطبيق») | Play Console ← التطبيق ← «محمي من خلال Google Play» ← «الحماية في متجر Play» ← «توقيع التطبيق من Google Play» ← «مفتاح كلاسيكي» ← SHA-256 (يمكن إضافة بصمة «مفتاح ما بعد الحوسبة الكمية» معها). أضف معه بصمة مفتاح الرفع إن أردت تجربة نسخة موقّعة محلياً، بفاصلة بينهما |
 | `REVENUECAT_WEBHOOK_SECRET` | **سر** | نص عشوائي طويل تختاره أنت، وتضع نفسه في RevenueCat (الخطوة ٤) |
 | `REVENUECAT_API_KEY` | **سر** | RevenueCat ← Project settings ← API keys ← Secret API key (v1، يبدأ بـ `sk_`). يحتاجه «استعادة المشتريات» وحذف العميل من RevenueCat |
 | `REVIEW_LOGIN` | **سر** (أو تبويب «📱 التطبيق») | حساب مراجعي Apple وGoogle، بالصيغة `review@albox.fun:246810`. انظر «ملاحظات المراجع» أدناه، **واحذفه بعد قبول التطبيق** |
@@ -256,7 +256,7 @@ https://albox.fun/.well-known/assetlinks.json
 1. أنشئ التطبيق باسم «لعبة الصندوق». الحزمة `fun.albox.app` تُحدَّد تلقائياً من أول ملف ترفعه.
 2. ارفع ملف `.aab` إلى **Testing ← Internal testing**. الرفع الأول يكون يدوياً من الموقع، فـ Google لا تقبل الرفع الآلي قبله.
 3. اقبل **Play App Signing**، فتحفظ Google مفتاح توقيع التطبيق، ويبقى مفتاحك للرفع فقط.
-4. **بعد الرفع الأول:** انسخ بصمة SHA-256 من App signing إلى `ANDROID_CERT_SHA256`.
+4. **بعد الرفع الأول:** انسخ بصمة SHA-256 من «توقيع التطبيق من Google Play» (تحت «محمي من خلال Google Play») إلى تبويب «📱 التطبيق» في اللوحة.
 
 ### ج) بحاسوب (Android Studio)
 
