@@ -270,6 +270,20 @@ await adminInApp.goto(`${URL_BASE}/setup`);
 await adminInApp.waitForLoadState('networkidle');
 check('app: /setup shows the not-found page', /غير موجودة|404/.test(await adminInApp.locator('body').innerText()));
 
+// iOS reports «connected» when the app starts, and can report a brief «disconnected» on coming back to
+// the front: with the server reachable, neither may show the offline screen, not even for a moment.
+await app.evaluate(() => {
+  sessionStorage.removeItem('offline-seen');
+  new MutationObserver(() => { if (document.querySelector('[data-testid="offline"]')) sessionStorage.setItem('offline-seen', '1'); })
+    .observe(document.body, { childList: true, subtree: true });
+  window.dispatchEvent(new Event('online'));
+  window.dispatchEvent(new Event('offline'));
+  window.dispatchEvent(new Event('online'));
+});
+await sleep(1500);
+await app.getByTestId('account-bar').waitFor(); // (the old code reloaded the page here)
+check('app: «connected» or a brief «disconnected» with the server reachable shows nothing', !(await app.evaluate(() => sessionStorage.getItem('offline-seen'))));
+
 // Offline: a calm screen with «حاول مرة أخرى», gone once the internet is back.
 await app.context().setOffline(true);
 await app.evaluate(() => window.dispatchEvent(new Event('offline')));
