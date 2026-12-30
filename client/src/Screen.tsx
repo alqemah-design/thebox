@@ -15,7 +15,7 @@ import { BoxBadges, CardBanner } from './Cards';
 import { call, socket } from './socket';
 import { useGameFeedback } from './useGameFeedback';
 import { syncSection, useContentVersion } from './contentSync';
-import { SeasonDecor, SeasonRibbon, setLook } from './look';
+import { SeasonDecor, SeasonPreviewBadge, SeasonRibbon, setLook } from './look';
 import { HarmonyResults, TvHarmony, TvHarmonyLobby } from './Harmony';
 import { apiUrl, SITE_ORIGIN, siteHost } from './platform';
 import { BrandBox, ResultBox } from './Brand';
@@ -103,7 +103,8 @@ export function PresenterScreen() {
   if (!s) {
     return (
       <main className="tv tv-start">
-        <SeasonDecor />
+        <SeasonDecor where="home" tv />
+        <SeasonPreviewBadge />
         <SeasonRibbon />
         <BrandBox className="tv-start-logo" size={120} alt="الصندوق" priority />
         <h1>شاشة العرض</h1>
@@ -134,7 +135,8 @@ export function PresenterScreen() {
 
   return (
     <main className={`tv tv-phase-${s.phase}`} ref={fitRef}>
-      <SeasonDecor />
+      <SeasonDecor where={s.phase === 'lobby' ? 'home' : 'inside'} tv />
+      <SeasonPreviewBadge />
       <h1 className="sr-only">شاشة العرض، لعبة الصندوق</h1>
       <header className="tv-bar">
         <div className="tv-brand"><BrandBox size={64} priority /> <strong>الصندوق</strong></div>

@@ -15,7 +15,7 @@ import { useGameFeedback } from './useGameFeedback';
 import { isApp } from './platform';
 import { syncSection, useContentVersion } from './contentSync';
 import { UpdateBanner } from './update';
-import { ModeButton, MusicButton, SeasonDecor, SeasonRibbon, setLook } from './look';
+import { ModeButton, MusicButton, SeasonDecor, SeasonPreviewBadge, SeasonRibbon, setLook } from './look';
 import { SECTION_LABELS } from '../../src/shared/sectionLabels';
 import { countLabel } from '../../src/shared/countLabel';
 import { BrandBox } from './Brand';
@@ -155,7 +155,8 @@ export function App() {
       {state && <header><h1 className="sr-only">لعبة الصندوق، غرفة {state.code}</h1></header>}
       {!connected && <div className="banner">جارٍ إعادة الاتصال…</div>}
       <UpdateBanner inGame={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
-      <SeasonDecor />
+      <SeasonDecor where={state ? 'inside' : 'home'} />
+      <SeasonPreviewBadge />
       <SettingsBar state={state} notify={notify} muted={muted} setMuted={setMuted} />
       {pendingTv && !state && (
         <div className="announcement tv-pending" role="status">📺 التلفزيون جاهز: أنشئ غرفة وسيُعرض عليه تلقائياً</div>

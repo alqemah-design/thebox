@@ -9,6 +9,8 @@ import { SEASON_INFO, isSeason, isTvMode, musicVolumeOf, type Look, type Season,
 export type Mode = 'auto' | 'light' | 'dark';
 const MODE_KEY = 'alsundooq:mode';
 const LOOK_KEY = 'alsundooq:look';
+/** A season the owner tries on this device only, from the panel (nobody else sees it). */
+const PREVIEW_KEY = 'alsundooq:season-preview';
 const MODES: Mode[] = ['auto', 'light', 'dark'];
 
 const read = (k: string) => {
@@ -28,12 +30,22 @@ let look: Look = (() => {
     return { season: 'none', tvMode: 'dark', music: true, musicVolume: musicVolumeOf(undefined) };
   }
 })();
+let preview: Season | null = (() => {
+  const v = read(PREVIEW_KEY);
+  return isSeason(v) && v !== 'none' ? v : null;
+})();
 const listeners = new Set<() => void>();
 const dark = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+
+/** The season this page wears: the owner's preview on this device, else the owner's choice. */
+const shown = (): Season => preview ?? look.season;
+/** A season with a drawn scene is made for the dark look only. */
+const sceneOn = () => page !== 'admin' && shown() !== 'none' && SEASON_INFO[shown() as Exclude<Season, 'none'>].scene === true;
 
 /** The mode in use on this page: the TV follows the owner, everything else the player. */
 const wanted = (): Mode => (page === 'tv' ? (look.tvMode as TvMode) : playerMode);
 const resolved = (): 'light' | 'dark' => {
+  if (sceneOn()) return 'dark';
   const m = wanted();
   if (m !== 'auto') return m;
   return dark && !dark.matches ? 'light' : 'dark';
@@ -44,7 +56,7 @@ function apply() {
   const mode = resolved();
   root.dataset.mode = mode;
   // The owner's panel stays plain; the game and the TV wear the season.
-  if (page !== 'admin' && look.season !== 'none') root.dataset.season = look.season;
+  if (page !== 'admin' && shown() !== 'none') root.dataset.season = shown();
   else delete root.dataset.season;
   const bar = getComputedStyle(root).getPropertyValue('--bg2').trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar || (mode === 'light' ? '#ffffff' : '#2b1d4e'));
@@ -64,6 +76,12 @@ export function initLook(p: typeof page) {
   page = p;
   apply();
   dark?.addEventListener?.('change', apply);
+  // The owner starts or ends a preview from the panel in another tab.
+  addEventListener('storage', (e) => {
+    if (e.key !== PREVIEW_KEY) return;
+    preview = isSeason(e.newValue) && e.newValue !== 'none' ? e.newValue : null;
+    apply();
+  });
 }
 
 /** The season and TV mode as the server says (app:config, or a room's perks). */
@@ -81,6 +99,20 @@ export function setLook(next: Partial<Look> | undefined | null) {
   write(LOOK_KEY, JSON.stringify(look));
   apply();
 }
+
+/**
+ * Try a season on this device only (the owner, from the panel): the game and the TV opened in this
+ * browser wear it, whatever the owner's setting says. Null ends the preview.
+ */
+export function setSeasonPreview(s: Season | null) {
+  preview = s && s !== 'none' ? s : null;
+  if (preview) write(PREVIEW_KEY, preview);
+  else {
+    try { localStorage.removeItem(PREVIEW_KEY); } catch { /* storage unavailable */ }
+  }
+  apply();
+}
+export const seasonPreview = () => preview;
 
 /** The player's choice on this phone: follow the device, or always light / dark. */
 export function setPlayerMode(m: Mode) {
@@ -100,7 +132,7 @@ function useLookVersion() {
 
 export function useSeason(): Season {
   useLookVersion();
-  return look.season;
+  return shown();
 }
 
 const MODE_LABEL: Record<Mode, { icon: string; text: string }> = {
@@ -112,6 +144,8 @@ const MODE_LABEL: Record<Mode, { icon: string; text: string }> = {
 /** Settings-menu item that cycles: follow the device → light → dark. */
 export function ModeButton() {
   useLookVersion();
+  // The season's scene is dark only: no light mode to switch to while it is on.
+  if (sceneOn()) return null;
   const next = MODES[(MODES.indexOf(playerMode) + 1) % MODES.length];
   const now = MODE_LABEL[playerMode];
   return (
@@ -146,13 +180,37 @@ export function SeasonRibbon() {
   return <p className="season-ribbon" data-testid="season-ribbon">{SEASON_INFO[season].greeting}</p>;
 }
 
-/** A few ornaments floating behind the page (decoration only). */
-export function SeasonDecor() {
+/**
+ * Behind the page (decoration only): a few floating ornaments, or the season's drawn scene. The scene
+ * is richer on the home screen and the TV's waiting screens ('home'), and lighter in a game ('inside').
+ */
+export function SeasonDecor({ where = 'inside', tv = false }: { where?: 'home' | 'inside'; tv?: boolean }) {
   const season = useSeason();
   if (season === 'none') return null;
+  if (SEASON_INFO[season].scene) {
+    return (
+      <div className={`season-scene${tv ? ' tv-scene' : ''}`} data-scene={season} data-where={where} data-testid="season-scene" aria-hidden>
+        <i className="scene-sky start" /><i className="scene-sky end" />
+        <i className="scene-line start" /><i className="scene-line end" />
+      </div>
+    );
+  }
   return (
     <div className="season-decor" aria-hidden>
       {SEASON_INFO[season].decor.map((e, i) => <span key={i}>{e}</span>)}
+    </div>
+  );
+}
+
+/** On the owner's own device while a preview is on: what is shown, and a way back. */
+export function SeasonPreviewBadge() {
+  useLookVersion();
+  if (!preview) return null;
+  const info = SEASON_INFO[preview as Exclude<Season, 'none'>];
+  return (
+    <div className="season-preview-badge" role="status" data-testid="season-preview-badge">
+      <span>👁️ معاينة {info.name} {info.icon}: على هذا الجهاز فقط</span>
+      <button type="button" onClick={() => setSeasonPreview(null)} data-testid="season-preview-stop">إيقاف المعاينة</button>
     </div>
   );
 }
