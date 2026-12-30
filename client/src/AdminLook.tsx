@@ -1,9 +1,9 @@
 // Admin panel: the game's look (seasonal theme, the TV's light or dark mode), the background music
 // and «🤖 الروبوت».
 import { useState } from 'react';
-import { MUSIC_VOLUME_MAX, MUSIC_VOLUME_MIN, SEASONS, SEASON_INFO, SEASON_TIME_ZONE, activeSeason, musicVolumeOf, upcomingSeasons, type Season, type TvMode } from '../../src/shared/look';
+import { MUSIC_VOLUME_MAX, MUSIC_VOLUME_MIN, SEASONS, SEASON_INFO, SEASON_TIME_ZONE, THEMES, THEME_INFO, activeSeason, musicVolumeOf, upcomingSeasons, type Season, type Theme, type TvMode } from '../../src/shared/look';
 import { MUSIC_URL } from './music';
-import { seasonPreview, setSeasonPreview } from './look';
+import { lookPreview, previewName, setLookPreview, type Preview } from './look';
 import { BOT_HUMANS_LIMIT, BOT_MAX } from '../../src/shared/gameEngine';
 import { api, Toggle, type Settings } from './Admin';
 
@@ -31,8 +31,34 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
     if (res.ok) onSaved();
   };
 
+  const theme: Theme = settings.theme ?? 'classic';
   return (
     <section className="admin-section look-tab">
+      <SeasonPreview />
+
+      <h2>🖼️ الثيم الأساسي</h2>
+      <p className="hint">
+        مظهر اللعبة اليومي عند كل اللاعبين وعلى التلفزيون. الثيم الموسمي (أدناه) يظهر بدلاً منه في وقته، ثم يعود. جرّبه على جهازك أولاً من
+        «معاينة على جهازك فقط».
+      </p>
+      <div className="method-choices theme-choices" role="radiogroup" aria-label="الثيم الأساسي">
+        {THEMES.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={theme === id}
+            data-testid={`theme-${id}`}
+            className={`choice ${theme === id ? 'on' : ''}`}
+            onClick={() => theme !== id && save({ theme: id }, `الثيم الأساسي الآن: ${THEME_INFO[id].name} ${THEME_INFO[id].icon}`)}
+          >
+            {id === 'lagoon' && <img className="theme-thumb" src="/themes/lagoon/thumbnail.webp" alt="" width={600} height={400} loading="lazy" />}
+            <strong>{THEME_INFO[id].icon} {THEME_INFO[id].name}</strong>
+            <small>{THEME_INFO[id].text}</small>
+          </button>
+        ))}
+      </div>
+
       <h2>🎨 الثيم الموسمي</h2>
       <p className="hint">
         يغيّر ألوان اللعبة ويضيف تحية وزينة خفيفة على الصفحة الرئيسية والتلفزيون، في الوضعين النهاري والليلي (رمضان مشهد مرسوم لليلي فقط: يلبس كل الأجهزة الليلي ما دام مفعّلاً). يصل لكل اللاعبين خلال
@@ -77,8 +103,6 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
           );
         })}
       </div>
-
-      <SeasonPreview />
 
       <h2>📺 مظهر التلفزيون</h2>
       <p className="hint">الجوالات تتبع إعداد كل جهاز (ويستطيع كل لاعب التبديل من زر ☀️/🌙 أسفل الشاشة). أما شاشة العرض فتتبع اختيارك هنا.</p>
@@ -134,24 +158,30 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
   );
 }
 
-/** Try a season on this browser only: nobody else sees it, and the setting above does not change. */
+/** Try a season or a base theme on this browser only: nobody else sees it, and the settings above do not change. */
 function SeasonPreview() {
-  const [on, setOn] = useState(seasonPreview());
-  const pick = (id: Season | null) => {
-    setSeasonPreview(id);
-    setOn(seasonPreview());
+  const [on, setOn] = useState(lookPreview());
+  const pick = (p: Preview | null) => {
+    setLookPreview(p);
+    setOn(lookPreview());
   };
+  const same = (p: Preview) => on?.kind === p.kind && on.id === p.id;
+  const choices: Preview[] = [
+    ...THEMES.map((id): Preview => ({ kind: 'theme', id })),
+    ...SEASONS.filter((id): id is Exclude<Season, 'none'> => id !== 'none').map((id): Preview => ({ kind: 'season', id })),
+  ];
   return (
     <div className="season-preview" data-testid="season-preview">
       <h3>👁️ معاينة على جهازك فقط</h3>
       <p className="hint">
-        جرّب ثيماً على هذا المتصفح قبل تفعيله: تلبسه اللعبة وشاشة العرض المفتوحتان هنا فقط، ولا يتغير شيء عند اللاعبين ولا اختيارك أعلاه.
-        {on && <> الآن: <strong>{SEASON_INFO[on as Exclude<Season, 'none'>].icon} {SEASON_INFO[on as Exclude<Season, 'none'>].name}</strong>.</>}
+        جرّب ثيماً على هذا المتصفح قبل تفعيله: تلبسه اللعبة وشاشة العرض المفتوحتان هنا فقط، ولا يتغير شيء عند اللاعبين ولا اختياراتك.
+        {on && <> الآن: <strong>{previewName(on).icon} {previewName(on).name}</strong>.</>}
       </p>
       <div className="row-start">
-        {SEASONS.filter((id): id is Exclude<Season, 'none'> => id !== 'none').map((id) => (
-          <button key={id} type="button" className={`btn small ${on === id ? 'primary' : ''}`} aria-pressed={on === id} data-testid={`season-preview-${id}`} onClick={() => pick(id)}>
-            {SEASON_INFO[id].icon} {SEASON_INFO[id].name}
+        {choices.map((p) => (
+          <button key={`${p.kind}-${p.id}`} type="button" className={`btn small ${same(p) ? 'primary' : ''}`} aria-pressed={same(p)}
+            data-testid={`${p.kind}-preview-${p.id}`} onClick={() => pick(p)}>
+            {previewName(p).icon} {previewName(p).name}
           </button>
         ))}
         {on && <button type="button" className="btn small" data-testid="season-preview-off" onClick={() => pick(null)}>إيقاف المعاينة</button>}

@@ -28,6 +28,19 @@ export const SEASON_INFO: Record<Exclude<Season, 'none'>, SeasonInfo> = {
 
 export const isSeason = (v: unknown): v is Season => typeof v === 'string' && (SEASONS as readonly string[]).includes(v);
 
+/**
+ * The game's everyday look, chosen by the owner: «الكلاسيكي» (the purple box colours, light and dark)
+ * or «لاغون» (navy, a turquoise glow and glass cubes; dark only). A season, while on, dresses the game
+ * instead, and the base theme comes back after it.
+ */
+export const THEMES = ['classic', 'lagoon'] as const;
+export type Theme = (typeof THEMES)[number];
+export const isTheme = (v: unknown): v is Theme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
+export const THEME_INFO: Record<Theme, { name: string; icon: string; text: string; darkOnly?: boolean }> = {
+  classic: { name: 'الكلاسيكي', icon: '📦', text: 'ألوان الصندوق البنفسجية المعروفة، نهاري وليلي.' },
+  lagoon: { name: 'لاغون', icon: '💎', text: 'كحلي بوهج فيروزي ومكعبات زجاجية، وأزرار ذهبية. ليلي فقط.', darkOnly: true },
+};
+
 /** The TV screen: always dark (as before), always light, or following the TV's own setting. */
 export const TV_MODES = ['dark', 'light', 'auto'] as const;
 export type TvMode = (typeof TV_MODES)[number];
@@ -45,6 +58,8 @@ export const MUSIC_VOLUME_DEFAULT = 40;
 /** What every device needs to dress itself (in app:config and in each room's perks). */
 export interface Look {
   season: Season;
+  /** The everyday look when no season is on (older servers send none: classic). */
+  theme?: Theme;
   tvMode: TvMode;
   /** The owner allows the background music. */
   music: boolean;
@@ -56,8 +71,8 @@ export const musicVolumeOf = (v: unknown): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(MUSIC_VOLUME_MAX, Math.max(MUSIC_VOLUME_MIN, Math.round(v))) : MUSIC_VOLUME_DEFAULT;
 
 /** The look the server sends, from its settings. */
-export function lookOf(s: { season?: Season; seasonAuto?: boolean; tvMode?: TvMode; music?: boolean; musicVolume?: number }, now: number = Date.now()): Look {
-  return { season: activeSeason(s, now), tvMode: isTvMode(s.tvMode) ? s.tvMode : 'dark', music: s.music !== false, musicVolume: musicVolumeOf(s.musicVolume) };
+export function lookOf(s: { season?: Season; seasonAuto?: boolean; theme?: Theme; tvMode?: TvMode; music?: boolean; musicVolume?: number }, now: number = Date.now()): Look {
+  return { season: activeSeason(s, now), theme: isTheme(s.theme) ? s.theme : 'classic', tvMode: isTvMode(s.tvMode) ? s.tvMode : 'dark', music: s.music !== false, musicVolume: musicVolumeOf(s.musicVolume) };
 }
 
 /* ---------------- Automatic themes by date ---------------- */

@@ -29,6 +29,7 @@ const phone = async (colorScheme) => {
   return p;
 };
 const look = (p) => p.evaluate(() => ({
+  theme: document.documentElement.dataset.theme ?? '',
   mode: document.documentElement.dataset.mode,
   season: document.documentElement.dataset.season ?? '',
   bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
@@ -218,6 +219,49 @@ if (shots) await own.screenshot({ path: `${shots}/look-preview.png` });
 await own.getByTestId('season-preview-stop').click();
 check('stopping from the game ends it', (await look(own)).season === '' && (await own.getByTestId('season-preview-badge').count()) === 0);
 await own.close();
+
+// --- «لاغون», the base theme, from the panel: dark on every device, its own scene; a season takes over while it is on ---
+await settings({ season: 'none' });
+await adminPage.reload();
+await adminPage.getByRole('tab', { name: '🎨 المظهر والموسيقى والروبوت' }).click();
+await adminPage.getByTestId('theme-lagoon').click();
+await adminPage.getByText('✅ الثيم الأساسي الآن: لاغون 💎').waitFor();
+check('the panel saves the base theme', (await admin('/overview')).settings.theme === 'lagoon');
+check('…and stays plain itself', (await look(adminPage)).theme === '');
+await light.reload();
+await light.getByTestId('theme-scene').waitFor();
+l = await look(light);
+check('Lagoon: the phone set to light is dark, in navy', l.theme === 'lagoon' && l.mode === 'dark' && l.season === '' && l.bg === '#040f24', l);
+const glow = await light.evaluate(() => getComputedStyle(document.querySelector('.scene-glow')).backgroundImage);
+check('…its glow and cubes drawn from the kit', /themes\/lagoon\/glow-home\.webp/.test(glow), glow);
+await light.getByTestId('settings-btn').click();
+check('…and no light/dark switch', (await light.getByTestId('mode-btn').count()) === 0);
+await light.keyboard.press('Escape');
+if (shots) await light.screenshot({ path: `${shots}/look-lagoon.png` });
+await settings({ season: 'eid' });
+await light.reload();
+await light.getByTestId('season-ribbon').getByText('عيدكم مبارك 🎉').waitFor();
+l = await look(light);
+check('a season on: it dresses the game instead, light allowed again', l.season === 'eid' && l.theme === '' && l.mode === 'light' && (await light.getByTestId('theme-scene').count()) === 0, l);
+await settings({ season: 'none', theme: 'classic' });
+
+// --- The owner previews Lagoon on their own device: nobody else, no setting changed ---
+await adminPage.reload();
+await adminPage.getByRole('tab', { name: '🎨 المظهر والموسيقى والروبوت' }).click();
+await adminPage.getByTestId('theme-preview-lagoon').click();
+const own2 = await adminPage.context().newPage();
+own2.on('pageerror', (e) => errors.push(e.message));
+await own2.goto(`${URL_BASE}/`);
+await own2.getByTestId('season-preview-badge').getByText(/لاغون/).waitFor();
+l = await look(own2);
+check('a Lagoon preview on the owner\'s device', l.theme === 'lagoon' && l.mode === 'dark', l);
+await dark.reload();
+await dark.getByLabel('اسمك').waitFor();
+await sleep(500);
+check('…not on a player\'s phone, and the setting stays classic', (await look(dark)).theme === '' && (await admin('/overview')).settings.theme === 'classic');
+await own2.getByTestId('season-preview-stop').click();
+check('stopping it: the classic look again', (await look(own2)).theme === '');
+await own2.close();
 
 // --- The season off: the usual look again ---
 await settings({ season: 'none' });

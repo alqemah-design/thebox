@@ -89,11 +89,13 @@
   --text: #fff7e8; --muted: #d9b896; --accent: #fdc686; --accent2: #e68c45; --accent-ink: #fdc686;
   --yes: #81deac; --no: #ffa983; --maybe: #c9acf1; --no-strong: #ffa983; --maybe-strong: #c9acf1;
   --yes-ink: #81deac; --no-ink: #ffa983; --err: #ffa983; --masked: #7a5a46;
+  --yes-on: #0b3022; --no-on: #390f07; --maybe-on: #27183e;
   color-scheme: dark;
 }
-:root[data-season='ramadan'] :is(.answer-bubble.yes, .chip.yes, .pill.yes, .answer-btn.yes, .tri .tri-yes.on, .ready-count.all, .tv-guess.yes) { color: #0b3022; }
-:root[data-season='ramadan'] :is(.answer-bubble.no, .chip.no, .pill.no, .answer-btn.no, .tri .tri-no.on, .tag.warn, .btn.danger, .timer.urgent, .kick:hover, .avatar-chip button, .account-bar .quota.empty) { color: #390f07; }
-:root[data-season='ramadan'] :is(.answer-bubble.sometimes, .chip.sometimes, .pill.sometimes, .answer-btn.sometimes, .tri .tri-sometimes.on) { color: #27183e; }
+:root:is([data-season='ramadan'], [data-theme='lagoon']) :is(.answer-bubble.yes, .chip.yes, .pill.yes, .answer-btn.yes, .tri .tri-yes.on, .ready-count.all, .tv-guess.yes) { color: var(--yes-on); }
+:root:is([data-season='ramadan'], [data-theme='lagoon']) :is(.answer-bubble.no, .chip.no, .pill.no, .answer-btn.no, .tri .tri-no.on, .kick:hover, .avatar-chip button) { color: var(--no-on); }
+:root[data-season='ramadan'] :is(.tag.warn, .btn.danger, .timer.urgent, .account-bar .quota.empty) { color: var(--no-on); }
+:root:is([data-season='ramadan'], [data-theme='lagoon']) :is(.answer-bubble.sometimes, .chip.sometimes, .pill.sometimes, .answer-btn.sometimes, .tri .tri-sometimes.on) { color: var(--maybe-on); }
 /* The landing hero's purple glow and the blue TV button belong to the usual colours: warm them for the scene. */
 :root[data-season='ramadan'] .hero::before { background: radial-gradient(closest-side at 50% 35%, #fdc68622, transparent); }
 :root[data-season='ramadan'] .btn.tv-btn { background: linear-gradient(180deg, #965130, #642f15); color: #fff1c0; box-shadow: inset 0 0 0 1px #ed8e3388; }
@@ -137,6 +139,121 @@
   .season-scene .scene-line.start { -webkit-mask-image: linear-gradient(to right, #000 50%, transparent 96%); mask-image: linear-gradient(to right, #000 50%, transparent 96%); }
   .season-scene .scene-line.end { -webkit-mask-image: linear-gradient(to left, #000 50%, transparent 96%); mask-image: linear-gradient(to left, #000 50%, transparent 96%); }
 }
+
+/*
+ * «لاغون» (the designer's Lagoon Night kit): the everyday look the owner can pick instead of the classic
+ * purple. Navy, a turquoise glow with glass cubes (client/public/themes/lagoon/), navy cards with a light
+ * top edge, gold buttons. Dark only (client/src/look.tsx). Colours from the kit's tokens.json and
+ * colors.json; answer fills keep dark text (contrast 7.9:1 or more).
+ */
+:root[data-theme='lagoon'] {
+  --bg: #040f24; --bg2: #0c223f; --card: #102c4e; --card2: #173e63;
+  --text: #f7fcff; --muted: #aac2d9; --accent: #ffd263; --accent2: #ff9b15; --accent-ink: #6fffe6;
+  --yes: #65e8b8; --no: #ff9989; --maybe: #c7b8ff; --no-strong: #ff9989; --maybe-strong: #c7b8ff;
+  --yes-ink: #65e8b8; --no-ink: #ff9989; --err: #ff9989; --masked: #4a6380;
+  --yes-on: #063327; --no-on: #3c1017; --maybe-on: #251541;
+  --lg-tile: radial-gradient(ellipse 70% 45% at 52% 0%, #52f1ff16, transparent), linear-gradient(180deg, #173e63, #102c4e, #0d223e);
+  --lg-active: radial-gradient(ellipse 64% 44% at 52% 0%, #37e1d02b, transparent), linear-gradient(180deg, #235675, #12385a, #122844);
+  --lg-edge: inset 0 1px 0 #b4f7ff26, 0 4px 0 #020a18b0;
+  color-scheme: dark;
+}
+:root[data-theme='lagoon'] body { background: #040f24; }
+:root[data-theme='lagoon'] .hero::before { background: none; }
+/* Cards and panels: the navy tile, a thin blue edge lit from the top. */
+:root[data-theme='lagoon'] :is(.start-card, .code-card, .hidden-card, .box-card, .player-list li, .stat-rows li, .stats-card, .choice) {
+  background: var(--lg-tile); border: 1px solid #22597a; border-top-color: #4f9cb5; box-shadow: var(--lg-edge);
+}
+:root[data-theme='lagoon'] :is(.start-card, .code-card, .hidden-card) { border-radius: 25px; }
+:root[data-theme='lagoon'] .box-card.turn { border-color: #ffcb49; box-shadow: inset 0 1px 0 #fff4a3, 0 0 14px #ffbd2652, 0 4px 0 #020a18b0; }
+:root[data-theme='lagoon'] .box-card.selected { background: var(--lg-active); border-color: #65e8b8; box-shadow: 0 0 0 3px #65e8b844, 0 4px 0 #020a18b0; }
+:root[data-theme='lagoon'] .box-card.winner { border-color: #ffd263; box-shadow: 0 0 22px #ffd26366, 0 4px 0 #020a18b0; }
+:root[data-theme='lagoon'] .box-card.opened { background: #124f4b; border-color: #65e8b8; color: #a8ffdc; opacity: 1; }
+:root[data-theme='lagoon'] .stat-rows li.win { border-color: #ffd263; box-shadow: inset 0 0 0 1px #ffd263, 0 0 14px #ffbd2640; }
+:root[data-theme='lagoon'] :is(.choice.on, .choice[aria-checked='true'], .method-choices .choice.on, .setup .choice.on) {
+  background: var(--lg-active); border-color: #ffcb49; outline: 1.25px solid #ffcb49; outline-offset: 0;
+  box-shadow: inset 0 1px 0 #fff4a3, 0 0 14px #ffbd2652, 0 4px 0 #020a18b0;
+}
+/* Buttons: gold for the main action, a dark panel for the rest, turquoise for the TV. */
+:root[data-theme='lagoon'] .btn { background: linear-gradient(#103b56, #0c223f); border: 1px solid #35819a; color: var(--text); }
+:root[data-theme='lagoon'] :is(.btn.primary, .btn.gold, .card-use-btn) {
+  background: linear-gradient(#ffe788, #ffd349 22%, #ffac19 85%, #ff9b15); color: #372008; border: 1px solid #fff2a0;
+  box-shadow: inset 0 1px 0 #ffffff80, 0 3px 0 #ad5510;
+}
+:root[data-theme='lagoon'] .btn.tv-btn { background: linear-gradient(#57f7dd, #14bec0); color: #00273f; border-color: #adfde8; box-shadow: 0 3px 0 #056b87; }
+:root[data-theme='lagoon'] .btn.danger { background: #b62242; color: #fff; border-color: #ff8c9d; }
+:root[data-theme='lagoon'] .btn.danger:active:not(:disabled) { background: #971936; }
+:root[data-theme='lagoon'] .btn.whatsapp { border-color: transparent; }
+:root[data-theme='lagoon'] .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+:root[data-theme='lagoon'] .btn:disabled { opacity: 1; background: linear-gradient(#334b62, #24374e); color: #b8cbd9; border-color: #476179; box-shadow: 0 3px 0 #142337; }
+:root[data-theme='lagoon'] :is(.btn, .choice, input, .link):focus-visible { outline: 3px solid #8efff6; outline-offset: 3px; }
+:root[data-theme='lagoon'] :is(input, select, textarea) { background: #041329; border: 1px solid #26557a; border-top-color: #021022; border-radius: 15px; color: var(--text); }
+:root[data-theme='lagoon'] :is(input, textarea)::placeholder { color: #9eb7ce; opacity: 1; }
+:root[data-theme='lagoon'] input:focus { border-color: #8efff6; }
+:root[data-theme='lagoon'] .timer { background: #102f4c; border: 1px solid #35819a; }
+:root[data-theme='lagoon'] .timer.urgent { background: #ff6c73; color: #350814; border-color: #ffb3b6; }
+:root[data-theme='lagoon'] .tag.warn { background: #563613; color: #ffdf8d; border: 1px solid #f8b835; }
+:root[data-theme='lagoon'] .account-bar .quota.empty { background: #563613; color: #ffdf8d; }
+:root[data-theme='lagoon'] .idea { background: #071c36; border: 1px solid #326885; }
+:root[data-theme='lagoon'] :is(.toast, .question-banner) { background: #fff1cd; color: #102640; border: 1px solid #ffd263; }
+:root[data-theme='lagoon'] .settings-menu { background: #0c223f; border: 1px solid #4f9cb5; }
+:root[data-theme='lagoon'] .menu-item:is(:hover, :focus-visible) { background: #173e63; }
+:root[data-theme='lagoon'] .sheet { background: #010712a3; }
+:root[data-theme='lagoon'] .sheet-card, :root[data-theme='lagoon'] .sheet-actions { background: #0c223f; }
+:root[data-theme='lagoon'] .tour { background: #010712c7; }
+:root[data-theme='lagoon'] .tour-card { background: #102c4e; border: 1px solid #4f9cb5; }
+/* The title in gold, lit left to right whatever the language. */
+:root[data-theme='lagoon'] :is(.hero-title, .hero h1) {
+  background: linear-gradient(90deg, #fff3bd 0%, #ffdf7f 50%, #ffb42b 100%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; filter: drop-shadow(0 3px 0 #07152c);
+}
+
+/* The scene, built from the kit's layers as its composition.json says: the floor, the glow (centred), the
+   cubes pinned to the screen's physical left and right, then the fog from the top of the screen. The
+   numbers change with the screen's shape: phone, tablet upright, tablet sideways, computer and TV. */
+.lagoon-scene {
+  --g-w: 100vw; --g-top: 0vh; --g-o: 1; --c-w: 23.85vw; --c-top: 0vh; --c-o: 1;
+  --fog: linear-gradient(to bottom, #040f2411 0%, #040f2400 17%, #040f24ac 35%, #040f24 44%);
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: #040f24;
+}
+.lagoon-scene[data-where='inside'] {
+  --g-w: 113.84vw; --g-top: -8.06vh; --g-o: 0.46; --c-w: 27.05vw; --c-top: -8.06vh; --c-o: 0.38;
+  --fog: linear-gradient(to bottom, #04102520 0%, #05122679 19.25%, #040f24 38.5%);
+}
+@media (min-aspect-ratio: 62/100) and (max-aspect-ratio: 1/1) {
+  .lagoon-scene { --g-w: 81vw; --g-top: -0.6vh; --c-w: 16.85vw; }
+  .lagoon-scene[data-where='inside'] { --g-w: 80vw; --g-top: -9.9vh; --g-o: 0.46; --c-w: 15.6vw; --c-top: -4vh; --c-o: 0.39; }
+}
+@media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 145/100) {
+  .lagoon-scene { --g-w: 45.8vw; --g-top: -1.7vh; --g-o: 0.9; --c-w: 9.65vw; --c-o: 0.93; }
+  .lagoon-scene[data-where='inside'] { --g-w: 46vw; --g-top: -8.5vh; --g-o: 0.46; --c-w: 9.45vw; --c-top: -4.7vh; --c-o: 0.4; }
+}
+@media (min-aspect-ratio: 1451/1000) {
+  .lagoon-scene { --g-w: 39vw; --g-top: -1.5vh; --g-o: 0.84; --c-w: 8.1vw; --c-o: 0.91; }
+  .lagoon-scene[data-where='inside'] { --g-w: 38vw; --g-top: -8.1vh; --g-o: 0.45; --c-w: 7.9vw; --c-top: -4.1vh; --c-o: 0.39; }
+}
+/* In a game the TV keeps its middle for the boxes and the question: the drawing fades out there. Its
+   waiting screens keep the glow, as on a computer. */
+.lagoon-scene.tv-scene[data-where='inside'] {
+  --g-w: 112vw; --g-top: -13.8vh; --g-o: 0.32; --c-w: 8.85vw; --c-top: -2.6vh; --c-o: 0.43;
+  --fog: linear-gradient(to bottom, #041025b0 0%, #05122694 14%, #040f2485 30%, #040f24 52%);
+}
+.lagoon-scene.tv-scene[data-where='inside'] .scene-art {
+  --m: linear-gradient(to right, #000 0%, #000 11%, #00000094 17%, #0000002e 21%, transparent 24.5%, transparent 75.5%, #0000002e 79%, #00000094 83%, #000 89%, #000 100%);
+  -webkit-mask-image: var(--m); mask-image: var(--m);
+}
+.lagoon-scene .scene-art { position: absolute; inset: 0; }
+.lagoon-scene .scene-art i { position: absolute; display: block; background-repeat: no-repeat; background-size: 100% 100%; }
+/* A short phone: the glow no wider than the screen is tall, the cubes no taller than 82% of it. */
+.lagoon-scene .scene-glow { left: 50%; top: var(--g-top); width: min(var(--g-w), 100vh); aspect-ratio: 1200 / 1080; transform: translateX(-50%); opacity: var(--g-o); background-image: url('/themes/lagoon/glow-home.webp'); }
+.lagoon-scene .scene-cubes { top: var(--c-top); width: min(var(--c-w), 24.6vh); aspect-ratio: 450 / 1500; opacity: var(--c-o); }
+.lagoon-scene .scene-cubes.left { left: 0; background-image: url('/themes/lagoon/cubes-left-home.webp'); }
+.lagoon-scene .scene-cubes.right { right: 0; background-image: url('/themes/lagoon/cubes-right-home.webp'); }
+.lagoon-scene[data-where='inside'] .scene-glow { background-image: url('/themes/lagoon/glow-inside.webp'); }
+.lagoon-scene[data-where='inside'] .scene-cubes.left { background-image: url('/themes/lagoon/cubes-left-inside.webp'); }
+.lagoon-scene[data-where='inside'] .scene-cubes.right { background-image: url('/themes/lagoon/cubes-right-inside.webp'); }
+.lagoon-scene::after { content: ''; position: absolute; inset: 0; background: var(--fog); }
+.theme-choices .choice { align-content: start; }
+.theme-thumb { width: 100%; max-width: 240px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; }
 
 /* The owner's preview of a season on their own device (from the panel). */
 .season-preview-badge { position: relative; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; max-width: 100%; margin: 0 auto 10px; padding: 5px 6px 5px 14px; border-radius: 99px; background: #000c; color: #fff; font-size: 0.8rem; line-height: 1.3; box-shadow: 0 4px 16px #0006; }

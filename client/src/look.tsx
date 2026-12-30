@@ -4,13 +4,21 @@
 // next visit opens in the right look before the server answers.
 import { useEffect, useState } from 'react';
 import { setMusicChosen, useMusic } from './music';
-import { SEASON_INFO, isSeason, isTvMode, musicVolumeOf, type Look, type Season, type TvMode } from '../../src/shared/look';
+import { SEASON_INFO, THEME_INFO, isSeason, isTheme, isTvMode, musicVolumeOf, type Look, type Season, type Theme, type TvMode } from '../../src/shared/look';
 
 export type Mode = 'auto' | 'light' | 'dark';
 const MODE_KEY = 'alsundooq:mode';
 const LOOK_KEY = 'alsundooq:look';
-/** A season the owner tries on this device only, from the panel (nobody else sees it). */
-const PREVIEW_KEY = 'alsundooq:season-preview';
+/** A season or a base theme the owner tries on this device only, from the panel (nobody else sees it). */
+const PREVIEW_KEY = 'alsundooq:look-preview';
+export type Preview = { kind: 'season'; id: Exclude<Season, 'none'> } | { kind: 'theme'; id: Theme };
+const previewOf = (v: string | null | undefined): Preview | null => {
+  const [kind, id] = (v ?? '').split(':');
+  if (kind === 'season' && isSeason(id) && id !== 'none') return { kind, id };
+  if (kind === 'theme' && isTheme(id)) return { kind, id };
+  return null;
+};
+const previewKey = (p: Preview) => `${p.kind}:${p.id}`;
 const MODES: Mode[] = ['auto', 'light', 'dark'];
 
 const read = (k: string) => {
@@ -25,22 +33,32 @@ let playerMode: Mode = MODES.includes(read(MODE_KEY) as Mode) ? (read(MODE_KEY) 
 let look: Look = (() => {
   try {
     const v = JSON.parse(read(LOOK_KEY) ?? '{}');
-    return { season: isSeason(v.season) ? v.season : 'none', tvMode: isTvMode(v.tvMode) ? v.tvMode : 'dark', music: v.music !== false, musicVolume: musicVolumeOf(v.musicVolume) };
+    return { season: isSeason(v.season) ? v.season : 'none', theme: isTheme(v.theme) ? v.theme : 'classic', tvMode: isTvMode(v.tvMode) ? v.tvMode : 'dark', music: v.music !== false, musicVolume: musicVolumeOf(v.musicVolume) };
   } catch {
-    return { season: 'none', tvMode: 'dark', music: true, musicVolume: musicVolumeOf(undefined) };
+    return { season: 'none', theme: 'classic', tvMode: 'dark', music: true, musicVolume: musicVolumeOf(undefined) };
   }
 })();
-let preview: Season | null = (() => {
-  const v = read(PREVIEW_KEY);
-  return isSeason(v) && v !== 'none' ? v : null;
-})();
+let preview: Preview | null = previewOf(read(PREVIEW_KEY));
 const listeners = new Set<() => void>();
 const dark = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 
-/** The season this page wears: the owner's preview on this device, else the owner's choice. */
-const shown = (): Season => preview ?? look.season;
-/** A season with a drawn scene is made for the dark look only. */
-const sceneOn = () => page !== 'admin' && shown() !== 'none' && SEASON_INFO[shown() as Exclude<Season, 'none'>].scene === true;
+/**
+ * The season this page wears: the owner's preview on this device, else the owner's choice. Previewing
+ * a base theme shows it without the season, so the owner sees the theme itself.
+ */
+const shown = (): Season => (preview ? (preview.kind === 'season' ? preview.id : 'none') : look.season);
+/** The base theme this page wears: a season, while on, dresses the game instead. */
+const shownTheme = (): Theme => {
+  if (shown() !== 'none') return 'classic';
+  if (preview?.kind === 'theme') return preview.id;
+  return isTheme(look.theme) ? look.theme : 'classic';
+};
+/** A season with a drawn scene, or a dark-only theme: the dark look on every device. */
+const sceneOn = () => {
+  if (page === 'admin') return false;
+  const s = shown();
+  return s !== 'none' ? SEASON_INFO[s].scene === true : THEME_INFO[shownTheme()].darkOnly === true;
+};
 
 /** The mode in use on this page: the TV follows the owner, everything else the player. */
 const wanted = (): Mode => (page === 'tv' ? (look.tvMode as TvMode) : playerMode);
@@ -58,6 +76,8 @@ function apply() {
   // The owner's panel stays plain; the game and the TV wear the season.
   if (page !== 'admin' && shown() !== 'none') root.dataset.season = shown();
   else delete root.dataset.season;
+  if (page !== 'admin' && shownTheme() !== 'classic') root.dataset.theme = shownTheme();
+  else delete root.dataset.theme;
   const bar = getComputedStyle(root).getPropertyValue('--bg2').trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar || (mode === 'light' ? '#ffffff' : '#2b1d4e'));
   listeners.forEach((f) => f());
@@ -79,7 +99,7 @@ export function initLook(p: typeof page) {
   // The owner starts or ends a preview from the panel in another tab.
   addEventListener('storage', (e) => {
     if (e.key !== PREVIEW_KEY) return;
-    preview = isSeason(e.newValue) && e.newValue !== 'none' ? e.newValue : null;
+    preview = previewOf(e.newValue);
     apply();
   });
 }
@@ -89,30 +109,33 @@ export function setLook(next: Partial<Look> | undefined | null) {
   if (!next) return;
   const merged: Look = {
     season: isSeason(next.season) ? next.season : look.season,
+    // An older server sends no theme: the classic look.
+    theme: isTheme(next.theme) ? next.theme : 'classic',
     tvMode: isTvMode(next.tvMode) ? next.tvMode : look.tvMode,
     // An older server sends no music fields: keep what we had.
     music: typeof next.music === 'boolean' ? next.music : look.music,
     musicVolume: next.musicVolume === undefined ? look.musicVolume : musicVolumeOf(next.musicVolume),
   };
-  if (merged.season === look.season && merged.tvMode === look.tvMode && merged.music === look.music && merged.musicVolume === look.musicVolume) return;
+  if (merged.season === look.season && merged.theme === look.theme && merged.tvMode === look.tvMode && merged.music === look.music && merged.musicVolume === look.musicVolume) return;
   look = merged;
   write(LOOK_KEY, JSON.stringify(look));
   apply();
 }
 
 /**
- * Try a season on this device only (the owner, from the panel): the game and the TV opened in this
- * browser wear it, whatever the owner's setting says. Null ends the preview.
+ * Try a season or a base theme on this device only (the owner, from the panel): the game and the TV
+ * opened in this browser wear it, whatever the owner's setting says. Null ends the preview.
  */
-export function setSeasonPreview(s: Season | null) {
-  preview = s && s !== 'none' ? s : null;
-  if (preview) write(PREVIEW_KEY, preview);
+export function setLookPreview(p: Preview | null) {
+  preview = p;
+  if (preview) write(PREVIEW_KEY, previewKey(preview));
   else {
     try { localStorage.removeItem(PREVIEW_KEY); } catch { /* storage unavailable */ }
   }
   apply();
 }
-export const seasonPreview = () => preview;
+export const lookPreview = () => preview;
+export const previewName = (p: Preview) => (p.kind === 'season' ? SEASON_INFO[p.id] : THEME_INFO[p.id]);
 
 /** The player's choice on this phone: follow the device, or always light / dark. */
 export function setPlayerMode(m: Mode) {
@@ -186,7 +209,16 @@ export function SeasonRibbon() {
  */
 export function SeasonDecor({ where = 'inside', tv = false }: { where?: 'home' | 'inside'; tv?: boolean }) {
   const season = useSeason();
-  if (season === 'none') return null;
+  if (season === 'none') {
+    if (shownTheme() !== 'lagoon') return null;
+    return (
+      <div className={`theme-scene lagoon-scene${tv ? ' tv-scene' : ''}`} data-scene="lagoon" data-where={where} data-testid="theme-scene" aria-hidden>
+        <div className="scene-art">
+          <i className="scene-glow" /><i className="scene-cubes left" /><i className="scene-cubes right" />
+        </div>
+      </div>
+    );
+  }
   if (SEASON_INFO[season].scene) {
     return (
       <div className={`season-scene${tv ? ' tv-scene' : ''}`} data-scene={season} data-where={where} data-testid="season-scene" aria-hidden>
@@ -206,11 +238,11 @@ export function SeasonDecor({ where = 'inside', tv = false }: { where?: 'home' |
 export function SeasonPreviewBadge() {
   useLookVersion();
   if (!preview) return null;
-  const info = SEASON_INFO[preview as Exclude<Season, 'none'>];
+  const info = previewName(preview);
   return (
     <div className="season-preview-badge" role="status" data-testid="season-preview-badge">
       <span>👁️ معاينة {info.name} {info.icon}: على هذا الجهاز فقط</span>
-      <button type="button" onClick={() => setSeasonPreview(null)} data-testid="season-preview-stop">إيقاف المعاينة</button>
+      <button type="button" onClick={() => setLookPreview(null)} data-testid="season-preview-stop">إيقاف المعاينة</button>
     </div>
   );
 }

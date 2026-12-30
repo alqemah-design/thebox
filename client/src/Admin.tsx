@@ -10,7 +10,7 @@ import { TagSectionTab } from './AdminTagSection';
 import { LogTab, MailSecurityTab, MessagesTab, RoomsTab, TimersTab } from './AdminOps';
 import { LookTab } from './AdminLook';
 import { HarmonyTab } from './AdminHarmony';
-import type { Season, TvMode } from '../../src/shared/look';
+import type { Season, Theme, TvMode } from '../../src/shared/look';
 import { ReviewTab } from './AdminReview';
 import { PlansTab } from './AdminPlans';
 import { AppTab } from './AdminApp';
@@ -96,6 +96,7 @@ export interface Settings {
   /** Seasonal theme, the TV's mode, and the computer player (AdminLook.tsx). */
   season?: Season;
   seasonAuto?: boolean;
+  theme?: Theme;
   tvMode?: TvMode;
   /** Background music for everyone, and its loudness in percent. */
   music?: boolean;

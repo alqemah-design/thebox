@@ -2,7 +2,7 @@
 // Pure part (types, defaults, validation): shared by the Node server and the Cloudflare Worker.
 import { CARD_IDS } from '../shared/cards';
 import { HARMONY_CATEGORY_MAX, HARMONY_POOL_MAX, HARMONY_POOL_MIN } from '../shared/harmony';
-import { MUSIC_VOLUME_DEFAULT, MUSIC_VOLUME_MAX, MUSIC_VOLUME_MIN, SEASONS, TV_MODES, isSeason, isTvMode, type Season, type TvMode } from '../shared/look';
+import { MUSIC_VOLUME_DEFAULT, MUSIC_VOLUME_MAX, MUSIC_VOLUME_MIN, SEASONS, THEMES, TV_MODES, isSeason, isTheme, isTvMode, type Season, type Theme, type TvMode } from '../shared/look';
 import type { CardId } from '../shared/types';
 import { SUPPORTED_CURRENCIES, toMajor, toMinor } from './payments/providers';
 import { PACK_SECTIONS, PLAN_IDS, packsOf, plansOf, type Packs, type Plans } from './plans';
@@ -136,6 +136,8 @@ export interface Settings {
   season: Season;
   /** The theme follows the calendar (Ramadan, the Eids, the national day, summer): look.ts activeSeason. */
   seasonAuto: boolean;
+  /** The everyday look when no season is on: classic or lagoon (look.ts THEMES). */
+  theme: Theme;
   /** The TV screen's mode: dark (as before), light, or following the TV's own setting. */
   tvMode: TvMode;
   /** Background music allowed (each device still has its own switch: TV on, phones off at first). */
@@ -268,6 +270,7 @@ export const DEFAULTS: Settings = {
   mailFrom: '',
   season: 'none',
   seasonAuto: false,
+  theme: 'classic',
   tvMode: 'dark',
   music: true,
   musicVolume: MUSIC_VOLUME_DEFAULT,
@@ -509,6 +512,10 @@ export function validate(patch: Record<string, unknown>, current: Settings): Set
   }
   if ('seasonAuto' in patch) {
     next.seasonAuto = patch.seasonAuto === true;
+  }
+  if ('theme' in patch) {
+    if (!isTheme(patch.theme)) throw new SettingsError(`الثيم الأساسي غير معروف (${THEMES.join('، ')})`);
+    next.theme = patch.theme;
   }
   if ('tvMode' in patch) {
     if (!isTvMode(patch.tvMode)) throw new SettingsError(`مظهر التلفاز غير معروف (${TV_MODES.join('، ')})`);
