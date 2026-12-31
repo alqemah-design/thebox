@@ -11,10 +11,15 @@ export interface SeasonInfo {
   greeting: string;
   /** Ornaments floating in the background (six). */
   decor: string[];
+  /**
+   * A drawn scene behind the page instead of the floating ornaments (client/public/seasons/<id>/), made
+   * for the dark look only: while it is on, every device shows the dark look.
+   */
+  scene?: boolean;
 }
 
 export const SEASON_INFO: Record<Exclude<Season, 'none'>, SeasonInfo> = {
-  ramadan: { name: 'رمضان', icon: '🌙', greeting: 'رمضان كريم 🌙', decor: ['🌙', '⭐', '🏮', '✨', '🌙', '⭐'] },
+  ramadan: { name: 'رمضان', icon: '🌙', greeting: 'رمضان كريم 🌙', decor: ['🌙', '⭐', '🏮', '✨', '🌙', '⭐'], scene: true },
   eid: { name: 'العيد', icon: '🎉', greeting: 'عيدكم مبارك 🎉', decor: ['🎉', '🎈', '🎁', '✨', '🍬', '🎊'] },
   national: { name: 'اليوم الوطني', icon: '💚', greeting: 'اليوم الوطني 💚', decor: ['💚', '🌴', '⚔️', '✨', '💚', '🎆'] },
   summer: { name: 'الصيف', icon: '☀️', greeting: 'صيف ممتع ☀️', decor: ['☀️', '🌊', '🍉', '🏖️', '🍦', '🌴'] },

@@ -1,6 +1,6 @@
 // The look (light / dark, seasonal themes, the TV's mode) and «🤖 الروبوت» end to end, against
-// wrangler dev with ADMIN_PASSWORD=test-pass on a fresh database. The owner picks Ramadan and a
-// light TV in the panel; phones follow their device and their own switch; a host adds the computer
+// wrangler dev with ADMIN_PASSWORD=test-pass on a fresh database. The owner picks Eid and a
+// light TV in the panel; Ramadan has its own drawn scene, dark only, and a preview on one device; phones follow their device and their own switch; a host adds the computer
 // player, plays a round against it in a browser, and the TV shows it all; then the limits.
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -34,41 +34,41 @@ const look = (p) => p.evaluate(() => ({
   bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
 }));
 
-// --- The panel: Ramadan, and a light TV ---
+// --- The panel: Eid, and a light TV ---
 const adminPage = await phone('dark');
 await adminPage.goto(`${URL_BASE}/admin`);
 await adminPage.getByLabel('كلمة المرور').fill('test-pass');
 await adminPage.getByRole('button', { name: /دخول/ }).click();
 await adminPage.getByRole('tab', { name: '🎨 المظهر والموسيقى والروبوت' }).click();
-await adminPage.getByTestId('season-ramadan').click();
-await adminPage.getByText('✅ تفعّل ثيم رمضان 🌙').waitFor();
+await adminPage.getByTestId('season-eid').click();
+await adminPage.getByText('✅ تفعّل ثيم العيد 🎉').waitFor();
 await adminPage.getByTestId('tv-mode-light').click();
 await adminPage.getByText(/التلفزيون الآن/).waitFor();
 let st = (await admin('/overview')).settings;
-check('the panel saves the season and the TV mode', st.season === 'ramadan' && st.tvMode === 'light', st);
+check('the panel saves the season and the TV mode', st.season === 'eid' && st.tvMode === 'light', st);
 check('the panel itself stays plain', (await look(adminPage)).season === '');
 check('a season the game does not know is refused', !(await settings({ season: 'xmas' })).ok);
 if (shots) await adminPage.screenshot({ path: `${shots}/look-admin.png`, fullPage: true });
 
-// --- A phone in light mode: the light look, Ramadan's colours and greeting ---
+// --- A phone in light mode: the light look, Eid's colours and greeting ---
 const light = await phone('light');
 await light.goto(`${URL_BASE}/`);
-await light.getByTestId('season-ribbon').getByText('رمضان كريم 🌙').waitFor();
+await light.getByTestId('season-ribbon').getByText('عيدكم مبارك 🎉').waitFor();
 let l = await look(light);
 check('a phone set to light gets the light look', l.mode === 'light', l);
-check('with Ramadan’s light colours', l.season === 'ramadan' && l.bg === '#f5efdf', l);
-if (shots) await light.screenshot({ path: `${shots}/look-light-ramadan.png` });
+check('with Eid’s light colours', l.season === 'eid' && l.bg === '#fbf0f6', l);
+if (shots) await light.screenshot({ path: `${shots}/look-light-eid.png` });
 // Its own switch, in the ⚙️ menu: device → light → dark (kept after a reload) → device.
 await light.getByTestId('settings-btn').click();
 await light.getByTestId('mode-btn').click();
 check('switch: always light', (await look(light)).mode === 'light');
 await light.getByTestId('mode-btn').click();
 l = await look(light);
-check('switch: always dark, Ramadan’s night colours', l.mode === 'dark' && l.bg === '#0d1836', l);
+check('switch: always dark, Eid’s night colours', l.mode === 'dark' && l.bg === '#2a0f3a', l);
 await light.reload();
 await light.getByTestId('season-ribbon').waitFor();
 check('the choice stays on the phone', (await look(light)).mode === 'dark');
-if (shots) await light.screenshot({ path: `${shots}/look-dark-ramadan.png` });
+if (shots) await light.screenshot({ path: `${shots}/look-dark-eid.png` });
 await light.getByTestId('settings-btn').click();
 await light.getByTestId('mode-btn').click();
 check('back to following the device', (await look(light)).mode === 'light');
@@ -101,13 +101,13 @@ tv.on('pageerror', (e) => errors.push(e.message));
 await tv.goto(`${URL_BASE}/tv?room=${code}`);
 await tv.locator('main.tv:not(.tv-start)').waitFor();
 l = await look(tv);
-check('the TV is light as the owner chose, in Ramadan colours', l.mode === 'light' && l.season === 'ramadan', l);
+check('the TV is light as the owner chose, in Eid colours', l.mode === 'light' && l.season === 'eid', l);
 const T = new Client();
 let ts = null;
 T.on('screen:update', (x) => (ts = x));
 check('a second screen watches the room', (await T.call('screen:watch', { code })).ok);
 await until('first screen update', () => ts);
-check('the room tells devices the look', ts?.perks?.look?.season === 'ramadan' && ts?.perks?.botAvailable === true, ts?.perks);
+check('the room tells devices the look', ts?.perks?.look?.season === 'eid' && ts?.perks?.botAvailable === true, ts?.perks);
 const bot = ts.players.find((p) => p.bot);
 check('the computer player is in the room', bot?.name === 'الروبوت' && bot.avatar === '🤖', ts.players);
 
@@ -175,6 +175,49 @@ check('the owner turns it off: refused', await until('the switch to reach the ro
 await host.reload();
 await host.getByText(/غرفة الانتظار|الدور|النتائج/).first().waitFor();
 await settings({ botEnabled: true });
+
+// --- Ramadan: a drawn scene made for the night, so every device is dark (the phone set to light, the light TV) ---
+await settings({ season: 'ramadan' });
+await light.reload();
+await light.getByTestId('season-scene').waitFor();
+l = await look(light);
+check('Ramadan: the phone set to light is dark, in coffee colours', l.mode === 'dark' && l.season === 'ramadan' && l.bg === '#190604', l);
+check('…the scene shows on the home screen, rich', (await light.getByTestId('season-scene').getAttribute('data-where')) === 'home');
+const sky = await light.evaluate(() => getComputedStyle(document.querySelector('.scene-sky')).backgroundImage);
+check('…drawn from the season\'s pictures', /seasons\/ramadan\/sky-home\.webp/.test(sky), sky);
+check('…with no ornaments floating', (await light.locator('.season-decor').count()) === 0);
+await light.getByTestId('settings-btn').click();
+check('…and no light/dark switch to offer', (await light.getByTestId('mode-btn').count()) === 0);
+await light.keyboard.press('Escape');
+if (shots) await light.screenshot({ path: `${shots}/look-ramadan.png` });
+await tv.reload();
+await tv.locator('main.tv:not(.tv-start)').waitFor();
+await tv.getByTestId('season-scene').waitFor();
+l = await look(tv);
+check('the TV the owner set to light is dark in Ramadan too', l.mode === 'dark' && l.season === 'ramadan', l);
+if (shots) await tv.screenshot({ path: `${shots}/look-ramadan-tv.png` });
+
+// --- A preview on the owner's own device: nobody else sees it, the setting stays ---
+await settings({ season: 'none' });
+await adminPage.reload();
+await adminPage.getByRole('tab', { name: '🎨 المظهر والموسيقى والروبوت' }).click();
+await adminPage.getByTestId('season-preview-ramadan').click();
+check('the panel itself stays plain during a preview', (await look(adminPage)).season === '');
+const own = await adminPage.context().newPage();
+own.on('pageerror', (e) => errors.push(e.message));
+await own.goto(`${URL_BASE}/`);
+await own.getByTestId('season-preview-badge').waitFor();
+l = await look(own);
+check('the game on the owner\'s device wears the preview', l.season === 'ramadan' && l.mode === 'dark', l);
+await dark.reload();
+await dark.getByLabel('اسمك').waitFor();
+await sleep(500);
+check('…a player\'s phone does not', (await look(dark)).season === '' && (await dark.getByTestId('season-preview-badge').count()) === 0);
+check('…and the owner\'s setting did not change', (await admin('/overview')).settings.season === 'none');
+if (shots) await own.screenshot({ path: `${shots}/look-preview.png` });
+await own.getByTestId('season-preview-stop').click();
+check('stopping from the game ends it', (await look(own)).season === '' && (await own.getByTestId('season-preview-badge').count()) === 0);
+await own.close();
 
 // --- The season off: the usual look again ---
 await settings({ season: 'none' });

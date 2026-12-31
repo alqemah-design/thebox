@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { MUSIC_VOLUME_MAX, MUSIC_VOLUME_MIN, SEASONS, SEASON_INFO, SEASON_TIME_ZONE, activeSeason, musicVolumeOf, upcomingSeasons, type Season, type TvMode } from '../../src/shared/look';
 import { MUSIC_URL } from './music';
+import { seasonPreview, setSeasonPreview } from './look';
 import { BOT_HUMANS_LIMIT, BOT_MAX } from '../../src/shared/gameEngine';
 import { api, Toggle, type Settings } from './Admin';
 
@@ -34,7 +35,7 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
     <section className="admin-section look-tab">
       <h2>🎨 الثيم الموسمي</h2>
       <p className="hint">
-        يغيّر ألوان اللعبة ويضيف تحية وزينة خفيفة على الصفحة الرئيسية والتلفزيون، في الوضعين النهاري والليلي. يصل لكل اللاعبين خلال
+        يغيّر ألوان اللعبة ويضيف تحية وزينة خفيفة على الصفحة الرئيسية والتلفزيون، في الوضعين النهاري والليلي (رمضان مشهد مرسوم لليلي فقط: يلبس كل الأجهزة الليلي ما دام مفعّلاً). يصل لكل اللاعبين خلال
         ثوانٍ (ومن في غرفة يراه مع أول حركة). اختر واحداً بنفسك وأطفئه بعد المناسبة، أو فعّل «تلقائي حسب التاريخ».
       </p>
       <Toggle
@@ -76,6 +77,8 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
           );
         })}
       </div>
+
+      <SeasonPreview />
 
       <h2>📺 مظهر التلفزيون</h2>
       <p className="hint">الجوالات تتبع إعداد كل جهاز (ويستطيع كل لاعب التبديل من زر ☀️/🌙 أسفل الشاشة). أما شاشة العرض فتتبع اختيارك هنا.</p>
@@ -128,5 +131,36 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
       />
       {msg && <p role="status">{msg}</p>}
     </section>
+  );
+}
+
+/** Try a season on this browser only: nobody else sees it, and the setting above does not change. */
+function SeasonPreview() {
+  const [on, setOn] = useState(seasonPreview());
+  const pick = (id: Season | null) => {
+    setSeasonPreview(id);
+    setOn(seasonPreview());
+  };
+  return (
+    <div className="season-preview" data-testid="season-preview">
+      <h3>👁️ معاينة على جهازك فقط</h3>
+      <p className="hint">
+        جرّب ثيماً على هذا المتصفح قبل تفعيله: تلبسه اللعبة وشاشة العرض المفتوحتان هنا فقط، ولا يتغير شيء عند اللاعبين ولا اختيارك أعلاه.
+        {on && <> الآن: <strong>{SEASON_INFO[on as Exclude<Season, 'none'>].icon} {SEASON_INFO[on as Exclude<Season, 'none'>].name}</strong>.</>}
+      </p>
+      <div className="row-start">
+        {SEASONS.filter((id): id is Exclude<Season, 'none'> => id !== 'none').map((id) => (
+          <button key={id} type="button" className={`btn small ${on === id ? 'primary' : ''}`} aria-pressed={on === id} data-testid={`season-preview-${id}`} onClick={() => pick(id)}>
+            {SEASON_INFO[id].icon} {SEASON_INFO[id].name}
+          </button>
+        ))}
+        {on && <button type="button" className="btn small" data-testid="season-preview-off" onClick={() => pick(null)}>إيقاف المعاينة</button>}
+      </div>
+      {on && (
+        <p className="hint">
+          افتح: <a className="link" href="/" target="_blank" rel="noopener">اللعبة ↗</a> · <a className="link" href="/tv" target="_blank" rel="noopener">شاشة العرض ↗</a>
+        </p>
+      )}
+    </div>
   );
 }
