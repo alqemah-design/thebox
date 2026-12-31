@@ -252,7 +252,7 @@ await light.reload();
 await light.getByTestId('season-ribbon').getByText('عيدكم مبارك 🎉').waitFor();
 l = await look(light);
 check('a season on: it dresses the game instead, light allowed again', l.season === 'eid' && l.theme === '' && l.mode === 'light' && (await light.getByTestId('theme-scene').count()) === 0, l);
-// «معبد الزمرد» and «سرّ نجد»: dark on every device, their own drawing on both sides, the waiting room lit.
+// «غابة الزمرد» and «سرّ نجد»: dark on every device, their own drawing on both sides, the waiting room lit.
 for (const [id, bg] of [['emerald', '#002724'], ['najd', '#3c150f']]) {
   await settings({ season: 'none', theme: id });
   await light.reload();

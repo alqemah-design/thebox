@@ -357,7 +357,7 @@
 [data-mode='light'] .lagoon-scene[data-where='inside'] .scene-cubes.left { background-image: url('/themes/lagoon/light/cubes-left-inside.webp'); }
 [data-mode='light'] .lagoon-scene[data-where='inside'] .scene-cubes.right { background-image: url('/themes/lagoon/light/cubes-right-inside.webp'); }
 /*
- * «معبد الزمرد» (Emerald) and «سرّ نجد» (Najd), from the designer's Sandouq packages: two dark-only
+ * «غابة الزمرد» (Emerald) and «سرّ نجد» (Najd), from the designer's Sandouq packages: two dark-only
  * themes on one plan. The kit's own colours (colors.css, tokens.json) become the game's tokens below;
  * each theme then adds its panel ornament: gold studs for Emerald, a Sadu band for Najd.
  */

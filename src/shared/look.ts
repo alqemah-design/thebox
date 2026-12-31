@@ -30,7 +30,7 @@ export const isSeason = (v: unknown): v is Season => typeof v === 'string' && (S
 
 /**
  * The game's everyday look, chosen by the owner: «الكلاسيكي» (the purple box colours, light and dark)
- * or a drawn theme: «لاغون» (a turquoise glow and glass cubes, by day and by night), «معبد الزمرد» or
+ * or a drawn theme: «لاغون» (a turquoise glow and glass cubes, by day and by night), «غابة الزمرد» or
  * «سرّ نجد» (dark only). A season, while on, dresses the game
  * instead, and the base theme comes back after it.
  */
@@ -44,7 +44,7 @@ export const THEME_INFO: Record<Theme, { name: string; icon: string; text: strin
     thumbs: ['/themes/lagoon/thumbnail.webp', '/themes/lagoon/light/thumbnail.webp'],
   },
   emerald: {
-    name: 'معبد الزمرد', icon: '🌿', text: 'معبد أخضر بين الأشجار، وألواح بإطار ذهبي، وأزرار ذهبية ونعناعية. ليلي فقط.', darkOnly: true,
+    name: 'غابة الزمرد', icon: '🌿', text: 'غابة خضراء وأعمدة قديمة فوق الماء، وألواح بإطار ذهبي، وأزرار ذهبية ونعناعية. ليلي فقط.', darkOnly: true,
     thumbs: ['/themes/emerald/thumbnail.webp'],
   },
   najd: {
