@@ -141,7 +141,7 @@ export function App() {
   };
 
   // The owner may switch the season on or off while a room is open.
-  useEffect(() => setLook(state?.perks?.look), [state?.perks?.look?.season, state?.perks?.look?.tvMode, state?.perks?.look?.music, state?.perks?.look?.musicVolume]);
+  useEffect(() => setLook(state?.perks?.look), [state?.perks?.look?.season, state?.perks?.look?.theme, state?.perks?.look?.tvMode, state?.perks?.look?.music, state?.perks?.look?.musicVolume]);
 
   const screen = !state ? <Home notify={notify} /> : (
     <Suspense fallback={<p className="muted center room-loading">جارٍ التحميل…</p>}>

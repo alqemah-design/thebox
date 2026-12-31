@@ -98,7 +98,7 @@ export function PresenterScreen() {
   useEffect(() => {
     call<{ config?: { look?: Parameters<typeof setLook>[0] } }>('app:config', {}).then((r) => r.ok && setLook(r.config?.look)).catch(() => {});
   }, []);
-  useEffect(() => setLook(s?.perks?.look), [s?.perks?.look?.season, s?.perks?.look?.tvMode, s?.perks?.look?.music, s?.perks?.look?.musicVolume]);
+  useEffect(() => setLook(s?.perks?.look), [s?.perks?.look?.season, s?.perks?.look?.theme, s?.perks?.look?.tvMode, s?.perks?.look?.music, s?.perks?.look?.musicVolume]);
 
   if (!s) {
     return (

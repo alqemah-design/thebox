@@ -352,7 +352,9 @@ const panelCode = await web.getByTestId('review-code').inputValue();
 check('panel tab: «🎲 رمز عشوائي» gives 6 digits', /^\d{6}$/.test(panelCode), panelCode);
 await web.getByTestId('review-save').click();
 await web.getByText('✅ حُفظ حساب المراجعين').waitFor();
-check('panel tab: the reviewer now works from the panel', (await keyStatus.first().innerText()).includes('من هذه الصفحة'));
+// The status line follows once the panel reloads its overview after the save.
+const fromPanel = await keyStatus.first().getByText(/من هذه الصفحة/).waitFor({ timeout: 5000 }).then(() => true, () => false);
+check('panel tab: the reviewer now works from the panel', fromPanel, await keyStatus.first().innerText());
 // («send code» for the reviewer is checked above with the Cloudflare one; codes are limited to 3 a minute.)
 const inNew = await rpc('auth:verify', { email: 'store-review@albox.fun', code: panelCode });
 check('panel reviewer: the panel code signs in', inNew.ok && inNew.account.email === 'store-review@albox.fun', inNew);

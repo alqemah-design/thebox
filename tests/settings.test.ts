@@ -129,10 +129,19 @@ describe('the look and the computer player', () => {
     expect(() => validate({ tvMode: 'blue' }, DEFAULTS)).toThrow(SettingsError);
     expect(validate({ botEnabled: false }, DEFAULTS).botEnabled).toBe(false);
   });
+  it('the base theme: classic by default, lagoon by choice, nothing else; sent with the look', () => {
+    expect(DEFAULTS.theme).toBe('classic');
+    expect(validate({ theme: 'lagoon' }, DEFAULTS).theme).toBe('lagoon');
+    expect(() => validate({ theme: 'pink' }, DEFAULTS)).toThrow(SettingsError);
+    expect(lookOf({ theme: 'lagoon' }).theme).toBe('lagoon');
+    expect(lookOf({}).theme).toBe('classic');
+    // A season, while on, is sent too: the devices let it dress the game instead of the base theme.
+    expect(lookOf({ theme: 'lagoon', season: 'eid' })).toMatchObject({ theme: 'lagoon', season: 'eid' });
+  });
   it('settings saved before they existed get the defaults', () => {
-    const { season, tvMode, botEnabled, ...old } = DEFAULTS;
+    const { season, theme, tvMode, botEnabled, ...old } = DEFAULTS;
     const loaded = validate(old as Record<string, unknown>, DEFAULTS);
-    expect([loaded.season, loaded.tvMode, loaded.botEnabled]).toEqual([season, tvMode, botEnabled]);
+    expect([loaded.season, loaded.theme, loaded.tvMode, loaded.botEnabled]).toEqual([season, theme, tvMode, botEnabled]);
   });
 });
 
