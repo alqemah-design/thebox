@@ -139,12 +139,6 @@ const SECTION_TEXT: Record<SectionId, string> = {
   free: 'اكتب أي شيء تخبّيه واسأل أي سؤال، واللاعبون يجاوبون عن صناديقهم بأنفسهم.',
 };
 
-const sectionCount = (id: SectionId) => {
-  if (id === 'free') return 'بلا حدود: أنتم تكتبون الأشياء والأسئلة';
-  const one = (id === 'general' ? 'شيء' : SECTION_LABELS[id].one) as Noun;
-  return `${countLabel(STATS.items[id], one)} و${countLabel(STATS.questions[id], 'سؤال')}`;
-};
-
 const FEATURES = [
   { icon: '⚽', title: 'قسم كرة القدم', text: `خبّئ واحداً من ${countLabel(STATS.items.football, 'لاعب')}، حاليين ومعتزلين، واسأل عن جنسيته وناديه ومركزه وبطولاته: من ميسي وسالم الدوسري إلى بيليه وماجد عبدالله.` },
   { icon: '🃏', title: 'كروت المساعدة', text: 'قبل كل جولة يسحب كل لاعب كرتاً سرياً: يحجب صندوقه، أو يقفله، أو يسكت لاعباً، أو يسأل سؤالاً سرياً.' },
@@ -218,8 +212,7 @@ export function LandingSections({ onStart, onTour }: { onStart: () => void; onTo
             <li key={id} className="section-card">
               <a href={sectionPage(id)}>
                 <img src={`/sections/${id}.webp`} srcSet={`/sections/${id}-144.webp 144w, /sections/${id}.webp 224w`} sizes="72px" alt="" width={72} height={72} loading="lazy" decoding="async" />
-                <h3>{SECTION_LABELS[id].icon} {SECTION_LABELS[id].title}</h3>
-                <span className="section-count">{sectionCount(id)}</span>
+                <h3>{SECTION_LABELS[id].title}</h3>
                 <p>{SECTION_TEXT[id]}</p>
               </a>
             </li>
