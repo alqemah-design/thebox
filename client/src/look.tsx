@@ -78,7 +78,9 @@ function apply() {
   else delete root.dataset.season;
   if (page !== 'admin' && shownTheme() !== 'classic') root.dataset.theme = shownTheme();
   else delete root.dataset.theme;
-  const bar = getComputedStyle(root).getPropertyValue('--bg2').trim();
+  // The status bar: the theme's own colour if it has one (Lagoon matches its floor), else the panel.
+  const css = getComputedStyle(root);
+  const bar = (css.getPropertyValue('--bar') || css.getPropertyValue('--bg2')).trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar || (mode === 'light' ? '#ffffff' : '#2b1d4e'));
   listeners.forEach((f) => f());
 }

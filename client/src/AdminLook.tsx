@@ -52,7 +52,12 @@ export function LookTab({ settings, onSaved }: { settings: Settings; onSaved: ()
             className={`choice ${theme === id ? 'on' : ''}`}
             onClick={() => theme !== id && save({ theme: id }, `الثيم الأساسي الآن: ${THEME_INFO[id].name} ${THEME_INFO[id].icon}`)}
           >
-            {id === 'lagoon' && <img className="theme-thumb" src="/themes/lagoon/thumbnail.webp" alt="" width={600} height={400} loading="lazy" />}
+            {id === 'lagoon' && (
+              <span className="theme-thumbs">
+                <img className="theme-thumb" src="/themes/lagoon/thumbnail.webp" alt="ليلاً" width={600} height={400} loading="lazy" />
+                <img className="theme-thumb" src="/themes/lagoon/light/thumbnail.webp" alt="نهاراً" width={600} height={400} loading="lazy" />
+              </span>
+            )}
             <strong>{THEME_INFO[id].icon} {THEME_INFO[id].name}</strong>
             <small>{THEME_INFO[id].text}</small>
           </button>

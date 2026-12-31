@@ -38,7 +38,7 @@ export type Theme = (typeof THEMES)[number];
 export const isTheme = (v: unknown): v is Theme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
 export const THEME_INFO: Record<Theme, { name: string; icon: string; text: string; darkOnly?: boolean }> = {
   classic: { name: 'الكلاسيكي', icon: '📦', text: 'ألوان الصندوق البنفسجية المعروفة، نهاري وليلي.' },
-  lagoon: { name: 'لاغون', icon: '💎', text: 'كحلي بوهج فيروزي ومكعبات زجاجية، وأزرار ذهبية. ليلي فقط.', darkOnly: true },
+  lagoon: { name: 'لاغون', icon: '💎', text: 'وهج فيروزي ومكعبات زجاجية وأزرار ذهبية: كحلي ليلاً، وسماوي فاتح نهاراً.' },
 };
 
 /** The TV screen: always dark (as before), always light, or following the TV's own setting. */

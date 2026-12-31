@@ -143,11 +143,11 @@
 /*
  * «لاغون» (the designer's Lagoon Night kit): the everyday look the owner can pick instead of the classic
  * purple. Navy, a turquoise glow with glass cubes (client/public/themes/lagoon/), navy cards with a light
- * top edge, gold buttons. Dark only (client/src/look.tsx). Colours from the kit's tokens.json and
+ * top edge, gold buttons. At night; its day look follows below. Colours from the kit's tokens.json and
  * colors.json; answer fills keep dark text (contrast 7.9:1 or more).
  */
 :root[data-theme='lagoon'] {
-  --bg: #040f24; --bg2: #0c223f; --card: #102c4e; --card2: #173e63;
+  --bg: #040f24; --bg2: #0c223f; --bar: #040f24; --card: #102c4e; --card2: #173e63;
   --text: #f7fcff; --muted: #aac2d9; --accent: #ffd263; --accent2: #ff9b15; --accent-ink: #6fffe6;
   --yes: #65e8b8; --no: #ff9989; --maybe: #c7b8ff; --no-strong: #ff9989; --maybe-strong: #c7b8ff;
   --yes-ink: #65e8b8; --no-ink: #ff9989; --err: #ff9989; --masked: #4a6380;
@@ -252,7 +252,113 @@
 .lagoon-scene[data-where='inside'] .scene-cubes.left { background-image: url('/themes/lagoon/cubes-left-inside.webp'); }
 .lagoon-scene[data-where='inside'] .scene-cubes.right { background-image: url('/themes/lagoon/cubes-right-inside.webp'); }
 .lagoon-scene::after { content: ''; position: absolute; inset: 0; background: var(--fog); }
+/*
+ * «لاغون» by day (the designer's Lagoon Light kit): the same theme when the device or the player picks
+ * the light look. A pale sky floor, white tiles with a blue-grey edge, gold for the chosen one and the
+ * main action, aqua for the rest, a blue TV button. Colours from the kit's tokens-light.json; every text
+ * pair is 5:1 or more (contrast-light.csv).
+ */
+:root[data-theme='lagoon'][data-mode='light'] {
+  --bg: #eaf6fd; --bg2: #ffffff; --bar: #eaf6fd; --card: #ffffff; --card2: #e4f3fc;
+  --text: #082841; --muted: #425e73; --accent: #ffc53a; --accent2: #ffa817; --accent-ink: #00615f;
+  --yes: #85edbd; --no: #ffa398; --maybe: #ccbdff; --no-strong: #ffa398; --maybe-strong: #ccbdff;
+  --yes-ink: #0e7856; --no-ink: #ae3541; --err: #ae3541; --masked: #8fa9bb;
+  --yes-on: #023b32; --no-on: #530c20; --maybe-on: #281647;
+  --lg-tile: linear-gradient(180deg, #ffffff, #f5fcff, #e4f3fc);
+  --lg-active: linear-gradient(180deg, #fffced, #fff5d4, #ffe9a5);
+  --lg-edge: 0 2px 6px #08284114;
+  color-scheme: light;
+}
+:root[data-theme='lagoon'][data-mode='light'] body { background: #eaf6fd; }
+:root[data-theme='lagoon'][data-mode='light'] :is(.start-card, .code-card, .hidden-card, .box-card, .player-list li, .stat-rows li, .stats-card, .choice) {
+  background: var(--lg-tile); border: 1px solid #598399; box-shadow: var(--lg-edge);
+}
+:root[data-theme='lagoon'][data-mode='light'] :is(.start-card, .code-card, .hidden-card) { background: linear-gradient(180deg, #ffffff, #f3fbff, #def3fc); border-color: #6294a9; }
+:root[data-theme='lagoon'][data-mode='light'] .box-card.turn { background: var(--lg-active); border: 2.5px solid #b56900; box-shadow: 0 0 12px #ffb52040, var(--lg-edge); }
+:root[data-theme='lagoon'][data-mode='light'] .box-card.selected { background: var(--lg-active); border: 2.5px solid #0e7856; box-shadow: 0 0 0 3px #85edbd88, var(--lg-edge); }
+:root[data-theme='lagoon'][data-mode='light'] .box-card.winner { border: 2.5px solid #985000; box-shadow: 0 0 18px #ffd15b99, var(--lg-edge); }
+:root[data-theme='lagoon'][data-mode='light'] .box-card.opened { background: #c6f9e9; border-color: #087e70; color: #08483d; }
+:root[data-theme='lagoon'][data-mode='light'] .stat-rows li.win { background: #ffd15b; color: #402203; border-color: #985000; box-shadow: var(--lg-edge); }
+:root[data-theme='lagoon'][data-mode='light'] :is(.choice.on, .choice[aria-checked='true'], .method-choices .choice.on, .setup .choice.on) {
+  background: var(--lg-active); border-color: #b56900; outline: 1.5px solid #b56900; outline-offset: 0; box-shadow: var(--lg-edge);
+}
+:root[data-theme='lagoon'][data-mode='light'] .btn { background: linear-gradient(#7af5df, #30d2c9); border: 1px solid #046b75; color: #003044; box-shadow: 0 3px 0 #046b75; }
+:root[data-theme='lagoon'][data-mode='light'] :is(.btn.primary, .btn.gold, .card-use-btn) {
+  background: linear-gradient(#ffed92, #ffda55 22%, #ffb520 85%, #ffa817); color: #372008; border: 1px solid #aa5a00;
+  box-shadow: inset 0 1px 0 #ffffffa0, 0 3px 0 #aa5a00;
+}
+:root[data-theme='lagoon'][data-mode='light'] .btn.tv-btn { background: linear-gradient(#12639b, #084979); color: #ffffff; border-color: #053459; box-shadow: 0 3px 0 #053459; }
+:root[data-theme='lagoon'][data-mode='light'] .btn.danger { background: #ad173b; color: #ffffff; border-color: #7a0c27; box-shadow: 0 3px 0 #63081f; }
+:root[data-theme='lagoon'][data-mode='light'] .btn.danger:active:not(:disabled) { background: #8c0f2f; border-color: #63081f; }
+:root[data-theme='lagoon'][data-mode='light'] .btn.whatsapp { border-color: transparent; box-shadow: none; }
+:root[data-theme='lagoon'][data-mode='light'] .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+:root[data-theme='lagoon'][data-mode='light'] .btn:disabled { background: linear-gradient(#e7eff4, #d3e1ea); color: #44596b; border-color: #637d8f; box-shadow: 0 3px 0 #637d8f66; }
+:root[data-theme='lagoon'][data-mode='light'] :is(.btn, .choice, input, .link):focus-visible { outline: 3px solid #046b75; outline-offset: 3px; }
+:root[data-theme='lagoon'][data-mode='light'] :is(input, select, textarea) { background: #ffffff; border: 1px solid #567d91; color: #082841; }
+:root[data-theme='lagoon'][data-mode='light'] :is(input, textarea)::placeholder { color: #476376; }
+:root[data-theme='lagoon'][data-mode='light'] input:focus { border-color: #046b75; }
+:root[data-theme='lagoon'][data-mode='light'] .timer { background: #e3faff; color: #07425d; border: 1px solid #397588; }
+:root[data-theme='lagoon'][data-mode='light'] .timer.urgent { background: #bf2441; color: #ffffff; border-color: #86172e; }
+:root[data-theme='lagoon'][data-mode='light'] .tag.warn { background: #ffe49b; color: #583300; border: 1px solid #9a5b00; }
+:root[data-theme='lagoon'][data-mode='light'] .account-bar .quota.empty { background: #ffe49b; color: #583300; }
+:root[data-theme='lagoon'][data-mode='light'] .idea { background: #ffffff; border: 1px solid #6990a1; }
+/* Gold as text on the pale floor: the kit's darker gold (5.7:1), not the button gold. */
+:root[data-theme='lagoon'][data-mode='light'] .hero-price { color: #805000; }
+:root[data-theme='lagoon'][data-mode='light'] .help-btn { border-color: #805000; color: #805000; }
+:root[data-theme='lagoon'][data-mode='light'] .help-btn.on { background: #805000; color: #ffffff; }
+:root[data-theme='lagoon'][data-mode='light'] .toast { background: #cdf7e8; color: #064d3d; border: 1px solid #11755c; }
+:root[data-theme='lagoon'][data-mode='light'] .question-banner { background: #fff2ce; color: #10263f; border: 1px solid #a36302; }
+:root[data-theme='lagoon'][data-mode='light'] .settings-menu { background: #ffffff; border: 1px solid #567d91; }
+:root[data-theme='lagoon'][data-mode='light'] .menu-item:is(:hover, :focus-visible) { background: #e4f3fc; }
+:root[data-theme='lagoon'][data-mode='light'] .sheet { background: #0828415c; }
+:root[data-theme='lagoon'][data-mode='light'] .sheet-card, :root[data-theme='lagoon'][data-mode='light'] .sheet-actions { background: #f6fcff; }
+:root[data-theme='lagoon'][data-mode='light'] .tour { background: #0828418c; }
+:root[data-theme='lagoon'][data-mode='light'] .tour-card { background: #f6fcff; border: 1px solid #567d91; }
+:root[data-theme='lagoon'][data-mode='light'] :is(.hero-title, .hero h1) {
+  background: linear-gradient(90deg, #6f3d00 0%, #905000 50%, #6f3900 100%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; filter: drop-shadow(0 1px 0 #ffffff);
+}
+
+/* Its scene: the light layers, with the kit's light composition (the same screen shapes as at night). */
+[data-mode='light'] .lagoon-scene {
+  --g-w: 107vw; --g-top: 0vh; --g-o: 1; --c-w: 23.8vw; --c-top: 0vh; --c-o: 1;
+  --fog: linear-gradient(to bottom, #eaf6fd06 0%, #eaf6fd00 15%, #eaf6fd57 29%, #eaf6fdbb 38%, #eaf6fd 48%);
+  background: #eaf6fd;
+}
+[data-mode='light'] .lagoon-scene[data-where='inside'] {
+  --g-w: 111vw; --g-top: -5vh; --g-o: 0.52; --c-w: 25vw; --c-top: -6vh; --c-o: 0.46;
+  --fog: linear-gradient(to bottom, #eaf6fd12 0%, #eaf6fd55 15%, #eaf6fdac 28%, #eaf6fd 43%);
+}
+@media (min-aspect-ratio: 62/100) and (max-aspect-ratio: 1/1) {
+  [data-mode='light'] .lagoon-scene { --g-w: 82vw; --g-top: -1vh; --c-w: 17vw; }
+  [data-mode='light'] .lagoon-scene[data-where='inside'] { --g-w: 78vw; --g-top: -6vh; --g-o: 0.51; --c-w: 15vw; --c-top: -3vh; --c-o: 0.44; }
+}
+@media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 145/100) {
+  [data-mode='light'] .lagoon-scene { --g-w: 51vw; --g-top: -2vh; --g-o: 0.95; --c-w: 10.6vw; --c-o: 0.98; }
+  [data-mode='light'] .lagoon-scene[data-where='inside'] { --g-w: 56vw; --g-top: -8vh; --g-o: 0.55; --c-w: 9.7vw; --c-top: -3vh; --c-o: 0.42; }
+}
+@media (min-aspect-ratio: 1451/1000) {
+  [data-mode='light'] .lagoon-scene { --g-w: 45vw; --g-top: -2vh; --g-o: 0.95; --c-w: 9.45vw; --c-o: 0.99; }
+  [data-mode='light'] .lagoon-scene[data-where='inside'] { --g-w: 44vw; --g-top: -7vh; --g-o: 0.53; --c-w: 8.5vw; --c-top: -3vh; --c-o: 0.48; }
+}
+/* The TV by day: the kit gives its waiting screens their own glow; in a game the middle stays clear. */
+[data-mode='light'] .lagoon-scene.tv-scene[data-where='home'] {
+  --g-w: 58vw; --g-top: -8vh; --g-o: 0.96; --c-w: 10.3vw; --c-top: 0vh; --c-o: 1;
+  --fog: linear-gradient(to bottom, #eaf6fd00 0%, #eaf6fd05 18%, #eaf6fd36 33%, #eaf6fdbb 55%, #eaf6fd 70%);
+}
+[data-mode='light'] .lagoon-scene.tv-scene[data-where='inside'] {
+  --g-w: 108vw; --g-top: -15vh; --g-o: 0.44; --c-w: 9vw; --c-top: -3vh; --c-o: 0.51;
+  --fog: linear-gradient(to bottom, #eaf6fd08 0%, #eaf6fd22 16%, #eaf6fd90 36%, #eaf6fd 54%);
+}
+[data-mode='light'] .lagoon-scene .scene-glow { background-image: url('/themes/lagoon/light/glow-home.webp'); }
+[data-mode='light'] .lagoon-scene .scene-cubes.left { background-image: url('/themes/lagoon/light/cubes-left-home.webp'); }
+[data-mode='light'] .lagoon-scene .scene-cubes.right { background-image: url('/themes/lagoon/light/cubes-right-home.webp'); }
+[data-mode='light'] .lagoon-scene[data-where='inside'] .scene-glow { background-image: url('/themes/lagoon/light/glow-inside.webp'); }
+[data-mode='light'] .lagoon-scene[data-where='inside'] .scene-cubes.left { background-image: url('/themes/lagoon/light/cubes-left-inside.webp'); }
+[data-mode='light'] .lagoon-scene[data-where='inside'] .scene-cubes.right { background-image: url('/themes/lagoon/light/cubes-right-inside.webp'); }
 .theme-choices .choice { align-content: start; }
+.theme-thumbs { display: flex; gap: 8px; }
+.theme-thumbs .theme-thumb { flex: 1; min-width: 0; }
 .theme-thumb { width: 100%; max-width: 240px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; }
 
 /* The owner's preview of a season on their own device (from the panel). */
