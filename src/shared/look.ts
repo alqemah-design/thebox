@@ -30,15 +30,27 @@ export const isSeason = (v: unknown): v is Season => typeof v === 'string' && (S
 
 /**
  * The game's everyday look, chosen by the owner: «الكلاسيكي» (the purple box colours, light and dark)
- * or «لاغون» (navy, a turquoise glow and glass cubes; dark only). A season, while on, dresses the game
+ * or a drawn theme: «لاغون» (a turquoise glow and glass cubes, by day and by night), «معبد الزمرد» or
+ * «سرّ نجد» (dark only). A season, while on, dresses the game
  * instead, and the base theme comes back after it.
  */
-export const THEMES = ['classic', 'lagoon'] as const;
+export const THEMES = ['classic', 'lagoon', 'emerald', 'najd'] as const;
 export type Theme = (typeof THEMES)[number];
 export const isTheme = (v: unknown): v is Theme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
-export const THEME_INFO: Record<Theme, { name: string; icon: string; text: string; darkOnly?: boolean }> = {
+export const THEME_INFO: Record<Theme, { name: string; icon: string; text: string; darkOnly?: boolean; thumbs?: string[] }> = {
   classic: { name: 'الكلاسيكي', icon: '📦', text: 'ألوان الصندوق البنفسجية المعروفة، نهاري وليلي.' },
-  lagoon: { name: 'لاغون', icon: '💎', text: 'وهج فيروزي ومكعبات زجاجية وأزرار ذهبية: كحلي ليلاً، وسماوي فاتح نهاراً.' },
+  lagoon: {
+    name: 'لاغون', icon: '💎', text: 'وهج فيروزي ومكعبات زجاجية وأزرار ذهبية: كحلي ليلاً، وسماوي فاتح نهاراً.',
+    thumbs: ['/themes/lagoon/thumbnail.webp', '/themes/lagoon/light/thumbnail.webp'],
+  },
+  emerald: {
+    name: 'معبد الزمرد', icon: '🌿', text: 'معبد أخضر بين الأشجار، وألواح بإطار ذهبي، وأزرار ذهبية ونعناعية. ليلي فقط.', darkOnly: true,
+    thumbs: ['/themes/emerald/thumbnail.webp'],
+  },
+  najd: {
+    name: 'سرّ نجد', icon: '🏰', text: 'بيوت طين وفوانيس عند الغروب، وألواح بشريط سدو، وأزرار ذهبية وكريمية. ليلي فقط.', darkOnly: true,
+    thumbs: ['/themes/najd/thumbnail.webp'],
+  },
 };
 
 /** The TV screen: always dark (as before), always light, or following the TV's own setting. */

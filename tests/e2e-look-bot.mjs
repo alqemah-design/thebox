@@ -252,6 +252,22 @@ await light.reload();
 await light.getByTestId('season-ribbon').getByText('عيدكم مبارك 🎉').waitFor();
 l = await look(light);
 check('a season on: it dresses the game instead, light allowed again', l.season === 'eid' && l.theme === '' && l.mode === 'light' && (await light.getByTestId('theme-scene').count()) === 0, l);
+// «معبد الزمرد» and «سرّ نجد»: dark on every device, their own drawing on both sides, the waiting room lit.
+for (const [id, bg] of [['emerald', '#002724'], ['najd', '#3c150f']]) {
+  await settings({ season: 'none', theme: id });
+  await light.reload();
+  await light.getByTestId('theme-scene').waitFor();
+  l = await look(light);
+  check(`${id}: the phone set to light is dark, on its floor`, l.theme === id && l.mode === 'dark' && l.bg === bg, l);
+  const side = await light.evaluate(() => getComputedStyle(document.querySelector('.bx-side')).backgroundImage);
+  check(`…its drawing from the kit`, side.includes(`/themes/${id}/inside.webp`), side);
+  const hero = await light.evaluate(() => getComputedStyle(document.querySelector('.hero'), '::before').backgroundImage);
+  check(`…and its home picture behind the logo`, hero.includes(`/themes/${id}/home.webp`), hero);
+  await light.getByTestId('settings-btn').click();
+  check(`…and no light/dark switch`, (await light.getByTestId('mode-btn').count()) === 0);
+  await light.keyboard.press('Escape');
+  if (shots) await light.screenshot({ path: `${shots}/look-${id}.png` });
+}
 await settings({ season: 'none', theme: 'classic' });
 
 // --- The owner previews Lagoon on their own device: nobody else, no setting changed ---

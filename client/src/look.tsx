@@ -209,10 +209,21 @@ export function SeasonRibbon() {
  * Behind the page (decoration only): a few floating ornaments, or the season's drawn scene. The scene
  * is richer on the home screen and the TV's waiting screens ('home'), and lighter in a game ('inside').
  */
-export function SeasonDecor({ where = 'inside', tv = false }: { where?: 'home' | 'inside'; tv?: boolean }) {
+export function SeasonDecor({ where: asked = 'inside', tv = false }: { where?: 'home' | 'room' | 'inside'; tv?: boolean }) {
   const season = useSeason();
+  const theme = shownTheme();
+  // The waiting room: Emerald and Najd light it on its own; the others treat it as in a game (a phone)
+  // or as a waiting screen (the TV).
+  const where = asked === 'room' && (season !== 'none' || theme === 'lagoon') ? (tv ? 'home' : 'inside') : asked;
+  if (season === 'none' && (theme === 'emerald' || theme === 'najd')) {
+    return (
+      <div className={`theme-scene bx-scene${tv ? ' tv-scene' : ''}`} data-scene={theme} data-where={where} data-testid="theme-scene" aria-hidden>
+        <i className="bx-side left" /><i className="bx-side right" /><i className="bx-air" />
+      </div>
+    );
+  }
   if (season === 'none') {
-    if (shownTheme() !== 'lagoon') return null;
+    if (theme !== 'lagoon') return null;
     return (
       <div className={`theme-scene lagoon-scene${tv ? ' tv-scene' : ''}`} data-scene="lagoon" data-where={where} data-testid="theme-scene" aria-hidden>
         <div className="scene-art">
