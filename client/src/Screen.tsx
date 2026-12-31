@@ -135,7 +135,7 @@ export function PresenterScreen() {
 
   return (
     <main className={`tv tv-phase-${s.phase}`} ref={fitRef}>
-      <SeasonDecor where={s.phase === 'lobby' ? 'home' : 'inside'} tv />
+      <SeasonDecor where={s.phase === 'lobby' ? 'room' : 'inside'} tv />
       <SeasonPreviewBadge />
       <h1 className="sr-only">شاشة العرض، لعبة الصندوق</h1>
       <header className="tv-bar">

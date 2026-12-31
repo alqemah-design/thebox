@@ -92,10 +92,10 @@
   --yes-on: #0b3022; --no-on: #390f07; --maybe-on: #27183e;
   color-scheme: dark;
 }
-:root:is([data-season='ramadan'], [data-theme='lagoon']) :is(.answer-bubble.yes, .chip.yes, .pill.yes, .answer-btn.yes, .tri .tri-yes.on, .ready-count.all, .tv-guess.yes) { color: var(--yes-on); }
-:root:is([data-season='ramadan'], [data-theme='lagoon']) :is(.answer-bubble.no, .chip.no, .pill.no, .answer-btn.no, .tri .tri-no.on, .kick:hover, .avatar-chip button) { color: var(--no-on); }
+:root:is([data-season='ramadan'], [data-theme]) :is(.answer-bubble.yes, .chip.yes, .pill.yes, .answer-btn.yes, .tri .tri-yes.on, .ready-count.all, .tv-guess.yes) { color: var(--yes-on); }
+:root:is([data-season='ramadan'], [data-theme]) :is(.answer-bubble.no, .chip.no, .pill.no, .answer-btn.no, .tri .tri-no.on, .kick:hover, .avatar-chip button) { color: var(--no-on); }
 :root[data-season='ramadan'] :is(.tag.warn, .btn.danger, .timer.urgent, .account-bar .quota.empty) { color: var(--no-on); }
-:root:is([data-season='ramadan'], [data-theme='lagoon']) :is(.answer-bubble.sometimes, .chip.sometimes, .pill.sometimes, .answer-btn.sometimes, .tri .tri-sometimes.on) { color: var(--maybe-on); }
+:root:is([data-season='ramadan'], [data-theme]) :is(.answer-bubble.sometimes, .chip.sometimes, .pill.sometimes, .answer-btn.sometimes, .tri .tri-sometimes.on) { color: var(--maybe-on); }
 /* The landing hero's purple glow and the blue TV button belong to the usual colours: warm them for the scene. */
 :root[data-season='ramadan'] .hero::before { background: radial-gradient(closest-side at 50% 35%, #fdc68622, transparent); }
 :root[data-season='ramadan'] .btn.tv-btn { background: linear-gradient(180deg, #965130, #642f15); color: #fff1c0; box-shadow: inset 0 0 0 1px #ed8e3388; }
@@ -356,6 +356,164 @@
 [data-mode='light'] .lagoon-scene[data-where='inside'] .scene-glow { background-image: url('/themes/lagoon/light/glow-inside.webp'); }
 [data-mode='light'] .lagoon-scene[data-where='inside'] .scene-cubes.left { background-image: url('/themes/lagoon/light/cubes-left-inside.webp'); }
 [data-mode='light'] .lagoon-scene[data-where='inside'] .scene-cubes.right { background-image: url('/themes/lagoon/light/cubes-right-inside.webp'); }
+/*
+ * «غابة الزمرد» (Emerald) and «سرّ نجد» (Najd), from the designer's Sandouq packages: two dark-only
+ * themes on one plan. The kit's own colours (colors.css, tokens.json) become the game's tokens below;
+ * each theme then adds its panel ornament: gold studs for Emerald, a Sadu band for Najd.
+ */
+:root[data-theme='emerald'] {
+  --bg: #002724; --bg2: #00342b; --bar: #002724; --card: #003f38; --card2: #004d40;
+  --text: #fff9e8; --muted: #b4d7cc; --accent: #ffd76b; --accent2: #ffa012; --accent-ink: #8affdb;
+  --bx-input: #001c1a; --bx-edge: #61af9f; --bx-edge2: #80afa6; --bx-label: #122817; --bx-shadow: #00120e;
+  --bx-tile: linear-gradient(165deg, #003f38, #002e29, #002724);
+  --bx-active: linear-gradient(165deg, #004d40, #05443b, #002e29);
+  --bx-panel: radial-gradient(ellipse at 50% 0%, #00473b, #00342b, #002620);
+  --bx-alt: linear-gradient(#77ffe1, #22dbb2); --bx-alt-ink: #002a22; --bx-alt-edge: #058764;
+  --bx-dim: linear-gradient(#345752, #25413d);
+  --bx-heading: linear-gradient(180deg, #fff8a8, #ffd454, #ffb227);
+  --bx-question: #fff2cd; --bx-question-ink: #122817;
+  --bx-place-ink: #122817;
+  --bx-halo: #08ffc755;
+  --bx-home: url('/themes/emerald/home.webp'); --bx-inside: url('/themes/emerald/inside.webp');
+}
+:root[data-theme='najd'] {
+  --bg: #3c150f; --bg2: #591d12; --bar: #3c150f; --card: #602115; --card2: #6c2514;
+  --text: #fff4d9; --muted: #e8c4a6; --accent: #ffe49b; --accent2: #ffa012; --accent-ink: #ffdf99;
+  --bx-input: #2c0c06; --bx-edge: #d89b65; --bx-edge2: #e1ac80; --bx-label: #3d1300; --bx-shadow: #200700;
+  --bx-tile: linear-gradient(165deg, #602115, #46150d, #3c150f);
+  --bx-active: linear-gradient(165deg, #6c2514, #642719, #46150d);
+  --bx-panel: radial-gradient(ellipse at 50% 0%, #712a1d, #591d12, #48150f);
+  --bx-alt: linear-gradient(#ffefca, #ffd59a); --bx-alt-ink: #401906; --bx-alt-edge: #995624;
+  --bx-dim: linear-gradient(#764333, #542b23);
+  --bx-heading: linear-gradient(180deg, #fffece, #ffe7a5, #ffc46c);
+  --bx-question: #ffe6b6; --bx-question-ink: #3d1300;
+  --bx-place-ink: #3d1300;
+  --bx-halo: #ffc45842;
+  --bx-home: url('/themes/najd/home.webp'); --bx-inside: url('/themes/najd/inside.webp');
+}
+:root:is([data-theme='emerald'], [data-theme='najd']) {
+  --yes: #8af2c8; --no: #ffab9d; --maybe: #d4c5ff; --no-strong: #ffab9d; --maybe-strong: #d4c5ff;
+  --yes-ink: #8af2c8; --no-ink: #ffab9d; --err: #ffab9d; --masked: color-mix(in srgb, var(--bx-edge) 55%, var(--bg));
+  --yes-on: #052e25; --no-on: #510e13; --maybe-on: #281444;
+  color-scheme: dark;
+}
+:root:is([data-theme='emerald'], [data-theme='najd']) body { background: var(--bg); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .hero { isolation: isolate; }
+/* Home: the square drawing behind the logo, the box standing on its platform (composition.json: on a
+   390 phone the scene is 390 wide and the logo 173.6 wide, 89.76 from its top). */
+:root:is([data-theme='emerald'], [data-theme='najd']) .hero::before {
+  --lw: min(60vw, 220px); --lt: 28px;
+  inset: auto; left: 50%; top: calc(var(--lt) - var(--lw) * 0.517); width: calc(var(--lw) * 2.2465); aspect-ratio: 1;
+  transform: translateX(-50%);
+  /* Under the title the drawing sinks into the floor colour, so the gold title stays readable. */
+  background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--bg) 72%, transparent) 76%, var(--bg) 93%), var(--bx-home) center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 76%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 76%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+:root:is([data-theme='emerald'], [data-theme='najd']) .app-hero::before { --lw: min(40vw, 160px); --lt: 12px; }
+/* Panels (start, code, hidden thing): the kit's panel with a gold edge. */
+:root:is([data-theme='emerald'], [data-theme='najd']) :is(.start-card, .code-card, .hidden-card) { position: relative; background: var(--bx-panel); border-radius: 25px; }
+:root[data-theme='emerald'] :is(.start-card, .code-card, .hidden-card) {
+  border: 2.5px solid #d1993e;
+  box-shadow: 0 0 0 1px #4b2608, inset 0 0 0 1.1px #ffe59a, inset 0 4px 6px #0006, inset 0 0 24px #0003, 0 4px 0 #482506, 0 9px 16px #0006;
+}
+:root[data-theme='emerald'] :is(.start-card, .code-card, .hidden-card)::before, :root[data-theme='emerald'] :is(.start-card, .code-card, .hidden-card)::after {
+  content: ''; position: absolute; left: 50%; top: -1px; width: 13px; height: 13px; transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(120deg, #fff8b3, #fb3 55%, #ac600c); border: 1px solid #78400c; box-shadow: 0 0 0 1.5px #ffdf83, inset 0 0 0 2px #935615;
+  pointer-events: none;
+}
+:root[data-theme='emerald'] :is(.start-card, .code-card, .hidden-card)::after { top: calc(100% + 1px); }
+:root[data-theme='najd'] :is(.start-card, .code-card, .hidden-card) {
+  border: 1.5px solid #bf6b40; padding-top: 38px;
+  box-shadow: inset 0 0 3px #ffc17580, inset 0 0 0 3px #461409, 0 4px 0 #2b0e08, 0 7px 14px #14030066;
+  background: repeating-linear-gradient(35deg, #fff3cc03 0 0.6px, #22040904 0.8px 1.8px), var(--bx-panel);
+}
+/* The Sadu band across the top of each Najd panel. */
+:root[data-theme='najd'] :is(.start-card, .code-card, .hidden-card)::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 22px; border-radius: 23px 23px 0 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #0003 0 0.7px, #ffffff10 0.8px 1.7px),
+    linear-gradient(45deg, transparent 39%, #f9dfaf 39% 47%, #2c1615 47% 53%, #f9dfaf 53% 61%, transparent 61%) center / 40px 40px,
+    linear-gradient(-45deg, transparent 39%, #f9dfaf 39% 47%, #2c1615 47% 53%, #f9dfaf 53% 61%, transparent 61%) center / 40px 40px,
+    repeating-linear-gradient(90deg, #982012 0 14px, #3d1714 14px 26px, #982012 26px 40px) center / 40px 100%;
+  border-bottom: 1.5px solid #f8c087; box-shadow: 0 2px 0 #3e0c04, 0 3.5px 0 #da924c, 0 5px 4px #22010177;
+}
+/* Cards and rows. */
+:root:is([data-theme='emerald'], [data-theme='najd']) :is(.box-card, .player-list li, .stat-rows li, .stats-card, .choice) {
+  background: var(--bx-tile); border: 1.3px solid var(--bx-edge); box-shadow: inset 0 1.6px 0.8px #fffcde21, 0 4px 0 #0004, 0 5px 8px #0002;
+}
+:root:is([data-theme='emerald'], [data-theme='najd']) :is(.box-card.turn, .box-card.winner, .choice.on, .choice[aria-checked='true'], .method-choices .choice.on, .setup .choice.on) {
+  background: var(--bx-active); border-color: #ffd151; outline: 0;
+  box-shadow: 0 0 0 1.6px #ffc33c, 0 0 0 4.3px #d488143b, 0 6px 14px #170d0033, inset 0 1.6px 0 #fff8985e;
+}
+:root:is([data-theme='emerald'], [data-theme='najd']) .box-card.selected { background: var(--bx-active); border-color: #3dce94; box-shadow: 0 0 0 3px #3dce9455, 0 4px 0 #0004; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .box-card.opened { background: linear-gradient(165deg, #0d6152, #07443a); border-color: #42c890; box-shadow: 0 0 0 1.6px #42c89066, 0 4px 0 #0004; opacity: 1; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .stat-rows li.win { background: var(--bx-active); border-color: #ffd05b; box-shadow: 0 0 0 1.6px #ffc33c, 0 0 14px #ffc33c40; }
+/* Buttons: gold for the main action, mint (Emerald) or cream (Najd) for the rest, deep blue for the TV. */
+:root:is([data-theme='emerald'], [data-theme='najd']) .btn {
+  background: var(--bx-alt); color: var(--bx-alt-ink); border: 1.3px solid var(--bx-alt-edge);
+  box-shadow: 0 2.7px 0 var(--bx-alt-edge), 0 4.6px 5px #0005, inset 0 1.6px 2px #fff9, inset 0 0 0 1.6px #fff6;
+}
+:root:is([data-theme='emerald'], [data-theme='najd']) :is(.btn.primary, .btn.gold, .card-use-btn) {
+  background: linear-gradient(180deg, #fff6a9 0%, #ffd94e 22%, #ffb000 85%, #ffa012 100%); color: var(--bx-label); border: 1.3px solid #db8012;
+  box-shadow: 0 3px 0 #995013, 0 5px 6px #0006, inset 0 1.6px 1.6px #fffeb4, inset 0 -3px 4px #cb5b034f, inset 0 0 0 2px #ffe284b3;
+}
+:root[data-theme='emerald'] .btn.tv-btn { background: linear-gradient(#114b67, #073758); }
+:root[data-theme='najd'] .btn.tv-btn { background: linear-gradient(#194b60, #123046); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .btn.tv-btn { color: #ffffff; border-color: #64d8dc; box-shadow: 0 3px 0 #113049, inset 0 1.6px 2.4px #fff3; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .btn.danger { background: #ab1730; color: #ffffff; border-color: #ff9c87; box-shadow: 0 3px 0 #5a0a18; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .btn.whatsapp { border-color: transparent; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .btn:disabled { opacity: 1; background: var(--bx-dim); color: var(--text); border-color: var(--bx-edge2); box-shadow: 0 3px 0 var(--bx-shadow); }
+:root:is([data-theme='emerald'], [data-theme='najd']) :is(.btn, .choice, input, .link):focus-visible { outline: 3px solid #ffd76b; outline-offset: 3px; }
+:root:is([data-theme='emerald'], [data-theme='najd']) :is(input, select, textarea) {
+  background: var(--bx-input); border: 1.3px solid var(--bx-edge); border-radius: 14px; color: var(--text);
+  box-shadow: inset 0 3px 7px #0005, 0 1px 0 #fff1c522;
+}
+:root:is([data-theme='emerald'], [data-theme='najd']) .start-card :is(input, .avatar) { background: var(--bx-input); }
+:root:is([data-theme='emerald'], [data-theme='najd']) :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .timer { background: var(--card); color: var(--text); border: 1.3px solid var(--bx-edge); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .timer.urgent { background: #ab1730; color: #ffffff; border-color: #ff9c87; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .tag.warn, :root:is([data-theme='emerald'], [data-theme='najd']) .account-bar .quota.empty { background: #ffd05b; color: var(--bx-place-ink); border: 1px solid #d4820c; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .idea { background: var(--bx-input); border: 1.1px solid var(--bx-edge); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .toast { background: #98f4d3; color: #002a1f; border: 1px solid #42c890; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .question-banner { background: var(--bx-question); color: var(--bx-question-ink); border: 1.5px solid #ec9b24; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .settings-menu, :root:is([data-theme='emerald'], [data-theme='najd']) .tour-card { background: var(--bx-panel); border: 1.5px solid var(--bx-edge); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .menu-item:is(:hover, :focus-visible) { background: var(--card2); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .sheet { background: #000a; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .sheet-card, :root:is([data-theme='emerald'], [data-theme='najd']) .sheet-actions { background: var(--bg2); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .tour { background: #000c; }
+:root:is([data-theme='emerald'], [data-theme='najd']) .help-btn { border-color: var(--accent); color: var(--accent); }
+:root:is([data-theme='emerald'], [data-theme='najd']) .hero-price { color: var(--accent); }
+/* The title in the kit's gold, top to bottom, with a dark drop under it. */
+:root:is([data-theme='emerald'], [data-theme='najd']) :is(.hero-title, .hero h1) {
+  background: var(--bx-heading); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 #000b) drop-shadow(0 0 10px #000a);
+}
+
+/* The scene: the inside drawing twice, pinned to the screen's physical left and right at its full height,
+   each fading out toward the middle (composition.json: opacity and the fade per screen and scene),
+   then a soft fog of the floor colour. The middle stays clear for the game. */
+.bx-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: var(--bg); direction: ltr; --o: 0.6; --full: 9%; --end: 32%; }
+.bx-scene .bx-side { position: absolute; inset: 0; display: block; background: var(--bx-inside) no-repeat; background-size: auto 100%; opacity: var(--o); }
+.bx-scene .bx-side.left { background-position: left top; -webkit-mask-image: linear-gradient(to right, #000 0%, #000 var(--full), transparent var(--end)); mask-image: linear-gradient(to right, #000 0%, #000 var(--full), transparent var(--end)); }
+.bx-scene .bx-side.right { background-position: right top; -webkit-mask-image: linear-gradient(to left, #000 0%, #000 var(--full), transparent var(--end)); mask-image: linear-gradient(to left, #000 0%, #000 var(--full), transparent var(--end)); }
+.bx-scene .bx-air { position: absolute; inset: 0; display: block; background: linear-gradient(180deg, var(--bg) 0%, transparent 20%, transparent 68%, var(--bg) 103%); opacity: 0.7; }
+.bx-scene[data-where='home'] { --o: 0.68; --full: 6%; --end: 29%; }
+.bx-scene[data-where='home'] .bx-air { background: linear-gradient(180deg, #0002, transparent 25%, var(--bg) 88%); opacity: 0.78; }
+.bx-scene[data-where='room'] { --o: 0.92; --full: 9%; --end: 47%; }
+.bx-scene[data-where='room'] .bx-air { background: radial-gradient(ellipse 43% 54% at 50% 19%, var(--bx-halo), transparent 95%); opacity: 1; }
+@media (max-aspect-ratio: 598/1000) {
+  .bx-scene { --o: 0.39; --full: 1%; --end: 24%; }
+  .bx-scene[data-where='home'] { --o: 0.48; --full: 0%; --end: 22%; }
+  .bx-scene[data-where='room'] { --o: 0.55; --full: 3%; --end: 32%; }
+}
+@media (min-aspect-ratio: 598/1000) and (max-aspect-ratio: 999/1000) {
+  .bx-scene { --o: 0.45; --full: 3%; --end: 30%; }
+}
+.bx-scene.tv-scene { --o: 0.82; --full: 6%; --end: 23.5%; }
+.bx-scene.tv-scene[data-where='home'] { --o: 0.68; --full: 6%; --end: 29%; }
+.bx-scene.tv-scene[data-where='room'] { --o: 0.88; --full: 8%; --end: 24%; }
 .theme-choices .choice { align-content: start; }
 .theme-thumbs { display: flex; gap: 8px; }
 .theme-thumbs .theme-thumb { flex: 1; min-width: 0; }

@@ -155,7 +155,7 @@ export function App() {
       {state && <header><h1 className="sr-only">لعبة الصندوق، غرفة {state.code}</h1></header>}
       {!connected && <div className="banner">جارٍ إعادة الاتصال…</div>}
       <UpdateBanner inGame={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
-      <SeasonDecor where={state ? 'inside' : 'home'} />
+      <SeasonDecor where={!state ? 'home' : state.phase === 'lobby' ? 'room' : 'inside'} />
       <SeasonPreviewBadge />
       <SettingsBar state={state} notify={notify} muted={muted} setMuted={setMuted} />
       {pendingTv && !state && (

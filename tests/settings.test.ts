@@ -129,9 +129,11 @@ describe('the look and the computer player', () => {
     expect(() => validate({ tvMode: 'blue' }, DEFAULTS)).toThrow(SettingsError);
     expect(validate({ botEnabled: false }, DEFAULTS).botEnabled).toBe(false);
   });
-  it('the base theme: classic by default, lagoon by choice, nothing else; sent with the look', () => {
+  it('the base theme: classic by default, lagoon, emerald or najd by choice, nothing else; sent with the look', () => {
     expect(DEFAULTS.theme).toBe('classic');
     expect(validate({ theme: 'lagoon' }, DEFAULTS).theme).toBe('lagoon');
+    expect(validate({ theme: 'emerald' }, DEFAULTS).theme).toBe('emerald');
+    expect(validate({ theme: 'najd' }, DEFAULTS).theme).toBe('najd');
     expect(() => validate({ theme: 'pink' }, DEFAULTS)).toThrow(SettingsError);
     expect(lookOf({ theme: 'lagoon' }).theme).toBe('lagoon');
     expect(lookOf({}).theme).toBe('classic');
