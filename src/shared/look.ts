@@ -44,12 +44,12 @@ export const THEME_INFO: Record<Theme, { name: string; icon: string; text: strin
     thumbs: ['/themes/lagoon/thumbnail.webp', '/themes/lagoon/light/thumbnail.webp'],
   },
   emerald: {
-    name: 'غابة الزمرد', icon: '🌿', text: 'غابة خضراء وأعمدة قديمة فوق الماء، وألواح بإطار ذهبي، وأزرار ذهبية ونعناعية. ليلي فقط.', darkOnly: true,
-    thumbs: ['/themes/emerald/thumbnail.webp'],
+    name: 'غابة الزمرد', icon: '🌿', text: 'غابة خضراء وأعمدة قديمة فوق الماء، وألواح بإطار ذهبي، وأزرار ذهبية ونعناعية: ليلاً تحت القمر، ونهاراً في ضوء الشمس.',
+    thumbs: ['/themes/emerald/thumbnail.webp', '/themes/emerald/light/thumbnail.webp'],
   },
   najd: {
-    name: 'سرّ نجد', icon: '🏰', text: 'بيوت طين وفوانيس عند الغروب، وألواح بشريط سدو، وأزرار ذهبية وكريمية. ليلي فقط.', darkOnly: true,
-    thumbs: ['/themes/najd/thumbnail.webp'],
+    name: 'سرّ نجد', icon: '🏰', text: 'بيوت طين وفوانيس، وألواح بشريط سدو، وأزرار ذهبية وكريمية: غروب دافئ ليلاً، وسماء زرقاء نهاراً.',
+    thumbs: ['/themes/najd/thumbnail.webp', '/themes/najd/light/thumbnail.webp'],
   },
 };
 

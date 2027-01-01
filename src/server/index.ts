@@ -117,6 +117,11 @@ app.get('/api/content', (_req, res) => {
   res.set('Cache-Control', 'no-cache');
   res.json(currentContent());
 });
+// The look (season, base theme) for the guide pages, which run no game script (public/look.js).
+app.get('/api/look', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json({ ok: true, look: lookOf(settings.get()) });
+});
 // ----- Online payments: return page and provider notifications -----
 
 /** The player comes back from the payment page: confirm with the provider, then show the result. */

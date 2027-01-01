@@ -357,8 +357,8 @@
 [data-mode='light'] .lagoon-scene[data-where='inside'] .scene-cubes.left { background-image: url('/themes/lagoon/light/cubes-left-inside.webp'); }
 [data-mode='light'] .lagoon-scene[data-where='inside'] .scene-cubes.right { background-image: url('/themes/lagoon/light/cubes-right-inside.webp'); }
 /*
- * «غابة الزمرد» (Emerald) and «سرّ نجد» (Najd), from the designer's Sandouq packages: two dark-only
- * themes on one plan. The kit's own colours (colors.css, tokens.json) become the game's tokens below;
+ * «غابة الزمرد» (Emerald) and «سرّ نجد» (Najd), from the designer's Sandouq packages: two themes on
+ * one plan, night here and day below. The kit's own colours (colors.css, tokens.json) become the game's tokens below;
  * each theme then adds its panel ornament: gold studs for Emerald, a Sadu band for Najd.
  */
 :root[data-theme='emerald'] {
@@ -514,6 +514,129 @@
 .bx-scene.tv-scene { --o: 0.82; --full: 6%; --end: 23.5%; }
 .bx-scene.tv-scene[data-where='home'] { --o: 0.68; --full: 6%; --end: 29%; }
 .bx-scene.tv-scene[data-where='room'] { --o: 0.88; --full: 8%; --end: 24%; }
+
+/*
+ * Their day look (the designer's «Light» packages): a sunlit forest on pale mint for Emerald, a blue sky
+ * over mud houses on cream for Najd. Colours from each kit's tokens-light.json (every text pair 7:1 or
+ * more, contrast-light.csv); the panels keep their ornaments in the day colours.
+ */
+:root[data-theme='emerald'][data-mode='light'] {
+  --bg: #e7f8ee; --bg2: #f4fff2; --bar: #e7f8ee; --card: #fdfffa; --card2: #e2f6e9;
+  --text: #073d35; --muted: #31594f; --accent: #714200; --accent2: #ffb919; --accent-ink: #00584e;
+  --bx-input: #fbfff8; --bx-edge: #4d8574; --bx-edge2: #497b69; --bx-label: #3e2004; --bx-shadow: #497b69;
+  --bx-tile: linear-gradient(165deg, #fdfffa, #f4fff2, #e2f6e9);
+  --bx-active: linear-gradient(165deg, #fff9d8, #fef1c1, #fce7a2);
+  --bx-panel: radial-gradient(ellipse at 50% 0%, #fefff5, #f0fbe8, #d7f0da);
+  --bx-alt: linear-gradient(#9bffe3, #47e3bd); --bx-alt-ink: #003e32; --bx-alt-edge: #087459;
+  --bx-dim: linear-gradient(#e4eeea, #cdded5);
+  --bx-heading: linear-gradient(180deg, #764000, #8b5100, #5e2d00);
+  --bx-question: #fffae6; --bx-question-ink: #073d35;
+  --bx-halo: #90eac55e; --bx-tint: #1146382d; --bx-tv: linear-gradient(#086075, #083f54);
+  --bx-home: url('/themes/emerald/light/home.webp'); --bx-inside: url('/themes/emerald/light/inside.webp');
+}
+:root[data-theme='najd'][data-mode='light'] {
+  --bg: #fff2d9; --bg2: #fff4df; --bar: #fff2d9; --card: #fffcf1; --card2: #f8e5c7;
+  --text: #481f16; --muted: #754337; --accent: #773604; --accent2: #ffb919; --accent-ink: #803219;
+  --bx-input: #fffbed; --bx-edge: #a36841; --bx-edge2: #995d41; --bx-label: #3e2004; --bx-shadow: #995d41;
+  --bx-tile: linear-gradient(165deg, #fffcf1, #fff4df, #f8e5c7);
+  --bx-active: linear-gradient(165deg, #fff6d4, #ffe9af, #fcd993);
+  --bx-panel: radial-gradient(ellipse at 50% 0%, #fffbe9, #fff0cd, #f2dab3);
+  --bx-alt: linear-gradient(#fffcee, #ffe3ad); --bx-alt-ink: #54210d; --bx-alt-edge: #995624;
+  --bx-dim: linear-gradient(#f2e5d6, #e4d0ba);
+  --bx-heading: linear-gradient(180deg, #783508, #884200, #5d240a);
+  --bx-question: #fffae6; --bx-question-ink: #481f16;
+  --bx-halo: #ffd18762; --bx-tint: #70351b2d; --bx-tv: linear-gradient(#16556a, #113a50);
+  --bx-home: url('/themes/najd/light/home.webp'); --bx-inside: url('/themes/najd/light/inside.webp');
+}
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] {
+  --yes: #baf5d9; --no: #ffd0c7; --maybe: #e4d7ff; --no-strong: #ffd0c7; --maybe-strong: #e4d7ff;
+  --yes-ink: #17764b; --no-ink: #b63e3f; --err: #b11d38; --masked: color-mix(in srgb, var(--bx-edge) 45%, var(--bg));
+  --yes-on: #063f2b; --no-on: #77112c; --maybe-on: #492073;
+  color-scheme: light;
+}
+/* Wide screens and TVs: the sharper copy of the scene (2560 wide). */
+@media (min-width: 1500px), (min-height: 1450px) {
+  :root[data-theme='emerald'][data-mode='light'] { --bx-inside: url('/themes/emerald/light/inside-2k.webp'); }
+  :root[data-theme='najd'][data-mode='light'] { --bx-inside: url('/themes/najd/light/inside-2k.webp'); }
+}
+/* Home: the drawing melts into a pale frost under the title, and the title sits on a soft halo. */
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .hero::before {
+  background: linear-gradient(180deg, transparent 58%, color-mix(in srgb, var(--bg) 78%, transparent) 74%, var(--bg) 92%), var(--bx-home) center / 100% 100% no-repeat;
+}
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] :is(.hero-title, .hero h1) { filter: drop-shadow(0 1.4px 0 #ffdc80) drop-shadow(0 0 7px #ffffffe6) drop-shadow(0 0 14px #ffffffb3); }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] :is(.hero .lead, .hero p) { text-shadow: 0 0 8px var(--bg), 0 0 3px var(--bg); }
+/* Panels. */
+:root[data-theme='emerald'][data-mode='light'] :is(.start-card, .code-card, .hidden-card) {
+  border-color: #9b6013;
+  box-shadow: 0 0 0 1px #6a360e, inset 0 0 0 1.4px #fff7a9, inset 0 3px 7px #24684821, inset 0 0 30px #73c39726, 0 3.5px 0 #885007, 0 9px 19px #0b43322d;
+}
+:root[data-theme='emerald'][data-mode='light'] :is(.start-card, .code-card, .hidden-card)::before, :root[data-theme='emerald'][data-mode='light'] :is(.start-card, .code-card, .hidden-card)::after {
+  background: linear-gradient(125deg, #b6ffce, #13aa74 43%, #085440 77%); border-color: #ffef99; box-shadow: 0 0 0 1.6px #854709, inset 0 0 0 1.4px #ffd668;
+}
+:root[data-theme='najd'][data-mode='light'] :is(.start-card, .code-card, .hidden-card) {
+  border-color: #93502e;
+  background: repeating-linear-gradient(38deg, #fff2c904 0 0.6px, #b0652906 0.8px 1.8px), var(--bx-panel);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 0 0 2.5px #ffd494, 0 3.5px 0 #9b4c25, 0 8px 16px #72311d36;
+}
+:root[data-theme='najd'][data-mode='light'] :is(.start-card, .code-card, .hidden-card)::before {
+  background: repeating-linear-gradient(90deg, #32100526 0 0.7px, #fff7d51c 0.8px 1.7px),
+    linear-gradient(45deg, transparent 39%, #fff0bb 39% 47%, #472219 47% 53%, #fff0bb 53% 61%, transparent 61%) center / 40px 40px,
+    linear-gradient(-45deg, transparent 39%, #fff0bb 39% 47%, #472219 47% 53%, #fff0bb 53% 61%, transparent 61%) center / 40px 40px,
+    repeating-linear-gradient(90deg, #ac3028 0 14px, #641919 14px 26px, #ac3028 26px 40px) center / 40px 100%;
+  border-bottom-color: #ffce7b; box-shadow: 0 1.5px 0 #792819, 0 3px 0 #db9546, 0 5px 4px #5813042d;
+}
+/* Cards, rows, choices. */
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] :is(.box-card, .player-list li, .stat-rows li, .stats-card, .choice) {
+  box-shadow: inset 0 1.6px 1px #ffffff, 0 3px 0 var(--bx-tint), 0 4.5px 8.6px color-mix(in srgb, var(--bx-tint) 60%, transparent);
+}
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] :is(.box-card.turn, .box-card.winner, .choice.on, .choice[aria-checked='true'], .method-choices .choice.on, .setup .choice.on) {
+  border-color: #8c5309; box-shadow: 0 0 0 1.4px #ffd25b, 0 0 0 3px #a8620e, 0 5px 12px #88540933;
+}
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .box-card.selected { border-color: #17764b; box-shadow: 0 0 0 3px #baf5d9, 0 3px 0 var(--bx-tint); }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .box-card.opened { background: #c7f6e8; border-color: #177652; color: #004d3b; box-shadow: 0 0 0 1.4px #17765233, 0 3px 0 var(--bx-tint); }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .stat-rows li.win { background: #ffde71; color: #3e2004; border-color: #9b5504; box-shadow: 0 0 0 1.4px #ffd25b, 0 3px 0 var(--bx-tint); }
+/* Buttons. */
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .btn { box-shadow: 0 2.7px 0 var(--bx-alt-edge), 0 4.8px 6px var(--bx-tint), inset 0 1.9px 1.8px #ffffffdd; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] :is(.btn.primary, .btn.gold, .card-use-btn) {
+  background: linear-gradient(180deg, #fff1a1 0%, #ffd651 22%, #ffb919 85%, #ffae0f 100%); color: #3e2004; border-color: #905005;
+  box-shadow: 0 3.4px 0 #9c540d, 0 5.4px 7px #80531344, inset 0 1.9px 1.9px #fffedc, inset 0 0 0 1.8px #ffe198;
+}
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .btn.tv-btn { background: var(--bx-tv); color: #ffffff; border-color: #093848; box-shadow: 0 3px 0 #0c3445, inset 0 1.6px 2.2px #fffa; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .btn.danger { background: #aa1833; color: #ffffff; border-color: #86152b; box-shadow: 0 2.2px 0 #661627; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .btn.danger:active:not(:disabled) { background: #7e1631; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .btn.whatsapp { box-shadow: none; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .btn:disabled { color: var(--text); box-shadow: 0 2.6px 0 var(--bx-edge2); }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] :is(.btn, .choice, input, .link):focus-visible { outline-color: var(--accent-ink); }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] :is(input, select, textarea) { box-shadow: inset 0 2.4px 5.8px var(--bx-tint), 0 1px 0 #fffffa; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .timer.urgent { background: #b11d38; border-color: #80152c; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] :is(.tag.warn, .account-bar .quota.empty) { background: #ffebb1; color: #542d04; border-color: #9b660d; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .toast { background: #c1f6dc; color: #004232; border-color: #147950; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .question-banner { border-color: #975d02; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .sheet { background: color-mix(in srgb, var(--text) 60%, transparent); }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .tour { background: color-mix(in srgb, var(--text) 70%, transparent); }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .help-btn.on { background: var(--accent); color: #ffffff; }
+/* The scene by day: the kit's light composition (a little softer than at night), a pale fog. */
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene .bx-air { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, transparent 20%, transparent 69%, var(--bg) 100%); opacity: 0.8; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene[data-where='home'] .bx-air { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 13%, transparent) 0%, transparent 27%, var(--bg) 90%); opacity: 0.86; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene[data-where='room'] .bx-air { background: radial-gradient(ellipse 43% 54% at 50% 19%, var(--bx-halo), transparent 95%); opacity: 1; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene { --o: 0.48; --full: 5%; --end: 29%; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene[data-where='home'] { --o: 0.74; --full: 6%; --end: 30%; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene[data-where='room'] { --o: 0.87; --full: 9%; --end: 39%; }
+@media (max-aspect-ratio: 598/1000) {
+  :root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene { --o: 0.25; --full: 0%; --end: 19%; }
+  :root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene[data-where='home'] { --o: 0.43; --full: 0%; --end: 19%; }
+  :root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene[data-where='room'] { --o: 0.38; --full: 0%; --end: 23%; }
+}
+@media (min-aspect-ratio: 598/1000) and (max-aspect-ratio: 999/1000) {
+  :root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene { --o: 0.32; --full: 2%; --end: 25%; }
+  :root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene[data-where='home'] { --o: 0.54; --full: 3%; --end: 26%; }
+  :root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene[data-where='room'] { --o: 0.66; --full: 5%; --end: 32%; }
+}
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene.tv-scene { --o: 0.63; --full: 5%; --end: 23%; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene.tv-scene[data-where='home'] { --o: 0.83; --full: 6%; --end: 24%; }
+:root:is([data-theme='emerald'], [data-theme='najd'])[data-mode='light'] .bx-scene.tv-scene[data-where='room'] { --o: 0.88; --full: 8%; --end: 24%; }
+/* Najd's sky is a touch brighter: the kit lowers each opacity by about 6%. */
+:root[data-theme='najd'][data-mode='light'] .bx-scene .bx-side { opacity: calc(var(--o) * 0.94); }
 .theme-choices .choice { align-content: start; }
 .theme-thumbs { display: flex; gap: 8px; }
 .theme-thumbs .theme-thumb { flex: 1; min-width: 0; }
