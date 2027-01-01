@@ -242,6 +242,11 @@ const worker = {
       return json(pack, 200, { ETag: etag, 'Cache-Control': 'no-cache' });
     }
 
+    // ---- The look (season, base theme) for the guide pages, which run no game script (public/look.js) ----
+    if (path === '/api/look' && req.method === 'GET') {
+      return json({ ok: true, look: lookOf(await s.settings.get()) }, 200, { 'Cache-Control': 'public, max-age=60' });
+    }
+
     // ---- Create a room: checks, then reserve a fresh code in its Durable Object ----
     if (path === '/api/rooms' && req.method === 'POST') {
       try {

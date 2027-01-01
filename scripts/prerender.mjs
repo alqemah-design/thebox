@@ -15,6 +15,7 @@
 //
 // The site address comes from SITE_URL (default https://albox.fun).
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
@@ -38,6 +39,7 @@ let other;
 let info;
 let social;
 let pricing;
+let lookData;
 try {
   const { LandingHero, LandingSections, FAQ } = await vite.ssrLoadModule('/src/Landing.tsx');
   social = (await vite.ssrLoadModule(fileURLToPath(new URL('../src/shared/social.ts', import.meta.url)))).activeSocial().map((a) => a.url);
@@ -51,6 +53,14 @@ try {
   const { publicOffer } = await vite.ssrLoadModule(fileURLToPath(new URL('../src/server/plans.ts', import.meta.url)));
   const { sectionPlayable } = await vite.ssrLoadModule(fileURLToPath(new URL('../src/shared/content.ts', import.meta.url)));
   const { MAX_PLAYERS } = await vite.ssrLoadModule(fileURLToPath(new URL('../src/shared/gameEngine.ts', import.meta.url)));
+  const lookMod = await vite.ssrLoadModule(fileURLToPath(new URL('../src/shared/look.ts', import.meta.url)));
+  lookData = {
+    seasons: [...lookMod.SEASONS],
+    themes: [...lookMod.THEMES],
+    scene: Object.entries(lookMod.SEASON_INFO).filter(([, v]) => v.scene).map(([k]) => k),
+    decor: Object.fromEntries(Object.entries(lookMod.SEASON_INFO).map(([k, v]) => [k, v.decor ?? []])),
+    dark: Object.entries(lookMod.THEME_INFO).filter(([, v]) => v.darkOnly).map(([k]) => k),
+  };
   const offer = publicOffer(DEFAULTS);
   pricing = {
     title: PRICING_TITLE,
@@ -160,6 +170,80 @@ const page = (html, { title, desc, path, noindex = false, ld = '' }) => {
 };
 
 const write = (name, html) => writeFileSync(new URL(name, dist), html);
+
+// The guide pages run no game script, so this small one dresses them like the game: the owner's season
+// or base theme and the visitor's day/night choice (remembered by the game on this device, then checked
+// with the server's /api/look), and the theme's scene behind the page (as in a game: 'inside').
+const lookJs = `(function () {
+  var D = ${JSON.stringify(lookData)};
+  var has = function (list, v) { return list.indexOf(v) >= 0; };
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var look; try { look = JSON.parse(get('alsundooq:look') || '{}') || {}; } catch (e) { look = {}; }
+  var root = document.documentElement;
+  var season = function () {
+    var p = (get('alsundooq:look-preview') || '').split(':');
+    if (p[0] === 'season' && has(D.seasons, p[1]) && p[1] !== 'none') return p[1];
+    if (p[0] === 'theme' && has(D.themes, p[1])) return 'none';
+    return has(D.seasons, look.season) ? look.season : 'none';
+  };
+  var theme = function () {
+    var p = (get('alsundooq:look-preview') || '').split(':');
+    if (season() !== 'none') return 'classic';
+    if (p[0] === 'theme' && has(D.themes, p[1])) return p[1];
+    return has(D.themes, look.theme) ? look.theme : 'classic';
+  };
+  var scene = function (s, t) {
+    if (s === 'none' && (t === 'emerald' || t === 'najd')) return '<div class="theme-scene bx-scene" data-scene="' + t + '" data-where="inside" aria-hidden="true"><i class="bx-side left"></i><i class="bx-side right"></i><i class="bx-air"></i></div>';
+    if (s === 'none' && t === 'lagoon') return '<div class="theme-scene lagoon-scene" data-scene="lagoon" data-where="inside" aria-hidden="true"><div class="scene-art"><i class="scene-glow"></i><i class="scene-cubes left"></i><i class="scene-cubes right"></i></div></div>';
+    if (s === 'none') return '';
+    if (has(D.scene, s)) return '<div class="season-scene" data-scene="' + s + '" data-where="inside" aria-hidden="true"><i class="scene-sky start"></i><i class="scene-sky end"></i><i class="scene-line start"></i><i class="scene-line end"></i></div>';
+    return '<div class="season-decor" aria-hidden="true">' + (D.decor[s] || []).map(function (e) { return '<span>' + e + '</span>'; }).join('') + '</div>';
+  };
+  var drawn = null;
+  var draw = function () {
+    var app = document.querySelector('#root > .app');
+    if (!app) return;
+    var html = scene(season(), theme());
+    if (html === drawn) return;
+    var old = document.getElementById('look-scene');
+    if (old) old.remove();
+    drawn = html;
+    if (!html) return;
+    var box = document.createElement('div');
+    box.id = 'look-scene';
+    box.innerHTML = html;
+    app.insertBefore(box, app.firstChild);
+  };
+  var apply = function () {
+    var s = season(), t = theme();
+    var mode = get('alsundooq:mode');
+    var forced = s !== 'none' ? has(D.scene, s) : has(D.dark, t);
+    var dark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    root.dataset.mode = forced ? 'dark' : mode === 'light' || mode === 'dark' ? mode : dark && !dark.matches ? 'light' : 'dark';
+    if (s !== 'none') root.dataset.season = s; else delete root.dataset.season;
+    if (t !== 'classic') root.dataset.theme = t; else delete root.dataset.theme;
+    var css = getComputedStyle(root);
+    var bar = (css.getPropertyValue('--bar') || css.getPropertyValue('--bg2')).trim();
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && bar) meta.setAttribute('content', bar);
+    draw();
+  };
+  apply();
+  document.addEventListener('DOMContentLoaded', draw);
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
+  addEventListener('storage', function (e) { if (e.key && e.key.indexOf('alsundooq:') === 0) { try { look = JSON.parse(get('alsundooq:look') || '{}') || {}; } catch (x) { look = {}; } apply(); } });
+  fetch('/api/look').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !d.look) return;
+    var next = Object.assign({}, look, { season: d.look.season, theme: d.look.theme });
+    if (next.season === look.season && next.theme === look.theme) return;
+    look = next;
+    try { localStorage.setItem('alsundooq:look', JSON.stringify(look)); } catch (e) { /* storage unavailable */ }
+    apply();
+  }).catch(function () {});
+})();
+`;
+const lookVersion = createHash('sha256').update(lookJs).digest('hex').slice(0, 10);
+write('look.js', lookJs);
 const home = page(shell, { ld: structured.map(jsonld).join('\n    ') }).replace('<div id="root"></div>', `<div id="root">${landing.markup}</div>`);
 write('index.html', home);
 write('admin.html', page(shell, { title: 'لوحة التحكم · الصندوق', noindex: true }));
@@ -238,7 +322,9 @@ for (const p of info) {
     .replace(/\s*<script type="module"[^>]*><\/script>/, '')
     .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
     .replace(/\s*<link rel="preload" as="image"[^>]*>/, '')
-    .replace('<div id="root"></div>', `<div id="root">${p.markup}</div>`);
+    .replace('<div id="root"></div>', `<div id="root">${p.markup}</div>`)
+    // After the stylesheet, so the page is dressed before its first paint.
+    .replace('</head>', `  <script src="/look.js?v=${lookVersion}"></script>\n  </head>`);
   const file = `${p.path.slice(1)}.html`;
   mkdirSync(new URL(file.replace(/[^/]*$/, ''), dist), { recursive: true });
   write(file, html);

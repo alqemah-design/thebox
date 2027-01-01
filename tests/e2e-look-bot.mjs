@@ -253,20 +253,37 @@ await light.getByTestId('season-ribbon').getByText('عيدكم مبارك 🎉')
 l = await look(light);
 check('a season on: it dresses the game instead, light allowed again', l.season === 'eid' && l.theme === '' && l.mode === 'light' && (await light.getByTestId('theme-scene').count()) === 0, l);
 // «غابة الزمرد» and «سرّ نجد»: dark on every device, their own drawing on both sides, the waiting room lit.
-for (const [id, bg] of [['emerald', '#002724'], ['najd', '#3c150f']]) {
+for (const [id, bg, dayBg] of [['emerald', '#002724', '#e7f8ee'], ['najd', '#3c150f', '#fff2d9']]) {
   await settings({ season: 'none', theme: id });
   await light.reload();
+  // The phone remembers the last theme; wait for the server's answer to replace it.
+  await light.waitForFunction((t) => document.documentElement.dataset.theme === t, id, { timeout: 10_000 }).catch(() => {});
   await light.getByTestId('theme-scene').waitFor();
   l = await look(light);
-  check(`${id}: the phone set to light is dark, on its floor`, l.theme === id && l.mode === 'dark' && l.bg === bg, l);
+  check(`${id}: by day on the phone set to light, on its pale floor`, l.theme === id && l.mode === 'light' && l.bg === dayBg, l);
   const side = await light.evaluate(() => getComputedStyle(document.querySelector('.bx-side')).backgroundImage);
-  check(`…its drawing from the kit`, side.includes(`/themes/${id}/inside.webp`), side);
+  check(`…its day drawing from the kit`, side.includes(`/themes/${id}/light/inside`), side);
   const hero = await light.evaluate(() => getComputedStyle(document.querySelector('.hero'), '::before').backgroundImage);
-  check(`…and its home picture behind the logo`, hero.includes(`/themes/${id}/home.webp`), hero);
+  check(`…and its day home picture behind the logo`, hero.includes(`/themes/${id}/light/home.webp`), hero);
   await light.getByTestId('settings-btn').click();
-  check(`…and no light/dark switch`, (await light.getByTestId('mode-btn').count()) === 0);
+  check(`…with the light/dark switch`, (await light.getByTestId('mode-btn').count()) === 1);
   await light.keyboard.press('Escape');
-  if (shots) await light.screenshot({ path: `${shots}/look-${id}.png` });
+  if (shots) await light.screenshot({ path: `${shots}/look-${id}-day.png` });
+  await dark.reload();
+  await dark.waitForFunction((t) => document.documentElement.dataset.theme === t, id, { timeout: 10_000 }).catch(() => {});
+  await dark.getByTestId('theme-scene').waitFor();
+  l = await look(dark);
+  check(`…by night on the phone set to dark`, l.theme === id && l.mode === 'dark' && l.bg === bg, l);
+  const sideN = await dark.evaluate(() => getComputedStyle(document.querySelector('.bx-side')).backgroundImage);
+  check(`…with the night drawing`, sideN.includes(`/themes/${id}/inside.webp`), sideN);
+  if (shots) await dark.screenshot({ path: `${shots}/look-${id}.png` });
+  // A guide page (no game script), opened first on a new phone: look.js asks /api/look.
+  const fresh = await phone('light');
+  await fresh.goto(`${URL_BASE}/sections/brands`);
+  await fresh.locator('#look-scene .bx-scene').waitFor();
+  l = await look(fresh);
+  check(`…a guide page wears it too (${id}, day, from /api/look)`, l.theme === id && l.mode === 'light' && l.bg === dayBg, l);
+  await fresh.context().close();
 }
 await settings({ season: 'none', theme: 'classic' });
 
